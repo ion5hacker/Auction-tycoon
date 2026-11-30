@@ -113,5 +113,16 @@
     "rank_exporter",
     "rank_major",
     "rank_empire"
+  ],
+  "events.json": [
+    "rub_crash",
+    "rub_boom",
+    "mnt_drop",
+    "customs_crisis",
+    "export_boom",
+    "storm",
+    "auction_holiday",
+    "tokyo_closed",
+    "inspection_fever"
   ]
 }

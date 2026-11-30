@@ -1,4 +1,5 @@
 import { auctions, balance, carById, cars, countryById, dealers } from '../../data';
+import { hallClosed } from '../worldEvents/info';
 import { generateLots } from '../lots/generate';
 import { dayOf } from '../clock';
 import { trustOf } from '../dealers/trust';
@@ -92,7 +93,7 @@ function newLotOrder(state: GameState, dealer: Dealer, day: number, n: number): 
   const rng = Rng.from(`${state.seed}:orders:lot:${day}:${dealer.id}`);
   if (rng.float() >= c.chancePerDay) return null;
   const pool = auctions
-    .filter((h) => state.halls.joined.includes(h.id))
+    .filter((h) => state.halls.joined.includes(h.id) && !hallClosed(state, h.id))
     .flatMap((h) => generateLots(h, day, state.seed))
     .filter((l) => {
       const m = carById.get(l.modelId);

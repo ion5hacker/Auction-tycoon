@@ -330,3 +330,12 @@ describe('миграция v17 → v18', () => {
     expect(gameStateSchema.safeParse(migrated).success).toBe(true);
   });
 });
+
+describe('миграция v18 → v19', () => {
+  it('добавляет пустые мировые события, остальное не трогает', () => {
+    const { events: _e, ...rest } = fresh();
+    const migrated = migrate({ ...rest, version: 18, money: 19 });
+    expect(migrated).toMatchObject({ version: STATE_VERSION, money: 19, events: { active: [], generatedThroughDay: -1 } });
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+  });
+});

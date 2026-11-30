@@ -2,10 +2,12 @@ import { useMemo } from 'preact/hooks';
 import { dayOf } from '../../core/clock';
 import { daysUntilAuction, generateLots, isAuctionDay, weekdayOfDay } from '../../core/lots/generate';
 import { filterLots } from '../../core/lots/filter';
+import { hallClosed } from '../../core/worldEvents/info';
 import { auctionById, auctions, balance } from '../../data';
 import { t } from '../../i18n';
 import { useAuctionUi } from '../../store/auctionUi';
 import { useGame } from '../../store/gameStore';
+import { NewsPanel } from '../NewsPanel';
 import { JoinHall } from './JoinHall';
 import { HallPicker } from './HallPicker';
 import { Filters } from './Filters';
@@ -38,6 +40,7 @@ export function AuctionScreen() {
   return (
     <section class="auction">
       <HallPicker />
+      <NewsPanel />
       <div class="panel hall-head">
         <h2 class="hall-name">{t(hall.nameKey)}</h2>
         <p>{t('auction.today', { day: day + 1, weekday: t(`weekday.${weekdayOfDay(day)}`) })}</p>
@@ -49,6 +52,8 @@ export function AuctionScreen() {
       )}
       {!joined ? (
         <JoinHall hallId={hall.id} />
+      ) : hallClosed(game, hall.id) ? (
+        <div class="panel" data-testid="hall-closed">{t('hall.closedNow')}</div>
       ) : !isAuctionDay(hall, day) ? (
         <div class="panel" data-testid="closed">
           {t('auction.closed', { when: t('auction.in', { count: daysUntilAuction(hall, day) }) })}

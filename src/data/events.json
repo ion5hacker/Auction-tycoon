@@ -1,0 +1,139 @@
+[
+  {
+    "id": "rub_crash",
+    "nameKey": "event.rub_crash.name",
+    "textKey": "event.rub_crash.text",
+    "weight": 3,
+    "days": {
+      "min": 2,
+      "max": 3
+    },
+    "fxShock": {
+      "currency": "RUB",
+      "mult": 0.88
+    }
+  },
+  {
+    "id": "rub_boom",
+    "nameKey": "event.rub_boom.name",
+    "textKey": "event.rub_boom.text",
+    "weight": 3,
+    "days": {
+      "min": 2,
+      "max": 3
+    },
+    "fxShock": {
+      "currency": "RUB",
+      "mult": 1.1
+    }
+  },
+  {
+    "id": "mnt_drop",
+    "nameKey": "event.mnt_drop.name",
+    "textKey": "event.mnt_drop.text",
+    "weight": 2,
+    "days": {
+      "min": 2,
+      "max": 3
+    },
+    "fxShock": {
+      "currency": "MNT",
+      "mult": 0.9
+    }
+  },
+  {
+    "id": "customs_crisis",
+    "nameKey": "event.customs_crisis.name",
+    "textKey": "event.customs_crisis.text",
+    "weight": 3,
+    "days": {
+      "min": 3,
+      "max": 4
+    },
+    "effects": [
+      {
+        "stat": "salePrice",
+        "mod": -0.08
+      }
+    ]
+  },
+  {
+    "id": "export_boom",
+    "nameKey": "event.export_boom.name",
+    "textKey": "event.export_boom.text",
+    "weight": 3,
+    "days": {
+      "min": 2,
+      "max": 4
+    },
+    "effects": [
+      {
+        "stat": "salePrice",
+        "mod": 0.06
+      }
+    ]
+  },
+  {
+    "id": "storm",
+    "nameKey": "event.storm.name",
+    "textKey": "event.storm.text",
+    "weight": 2,
+    "days": {
+      "min": 2,
+      "max": 3
+    },
+    "effects": [
+      {
+        "stat": "shippingTime",
+        "mod": 0.3
+      },
+      {
+        "stat": "damageRisk",
+        "mod": 0.5
+      }
+    ]
+  },
+  {
+    "id": "auction_holiday",
+    "nameKey": "event.auction_holiday.name",
+    "textKey": "event.auction_holiday.text",
+    "weight": 2,
+    "days": {
+      "min": 2,
+      "max": 3
+    },
+    "effects": [
+      {
+        "stat": "auctionFee",
+        "mod": -0.2
+      }
+    ]
+  },
+  {
+    "id": "tokyo_closed",
+    "nameKey": "event.tokyo_closed.name",
+    "textKey": "event.tokyo_closed.text",
+    "weight": 1,
+    "days": {
+      "min": 1,
+      "max": 1
+    },
+    "closesHall": "tokyo_central"
+  },
+  {
+    "id": "inspection_fever",
+    "nameKey": "event.inspection_fever.name",
+    "textKey": "event.inspection_fever.text",
+    "weight": 2,
+    "days": {
+      "min": 3,
+      "max": 3
+    },
+    "effects": [
+      {
+        "stat": "dealerNitpick",
+        "mod": 0.3
+      }
+    ]
+  }
+]

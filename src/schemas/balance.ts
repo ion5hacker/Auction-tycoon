@@ -187,6 +187,8 @@ export const balanceSchema = z.object({
     /** Сколько поручений может ждать в очереди. */
     maxOrders: z.number().int().positive(),
   }),
+  /** Мировые события: с какого момента и как часто. */
+  events: z.object({ requires: requiresSchema, chancePerDay: z.number().min(0).max(1) }),
   /** Заказы дилеров по описанию. */
   orders: z.object({
     /** Дилеры с доверием ниже этого заказов не дают. */

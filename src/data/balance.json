@@ -310,5 +310,11 @@
         }
       ]
     }
+  },
+  "events": {
+    "requires": {
+      "rank": 2
+    },
+    "chancePerDay": 0.4
   }
 }

@@ -5,6 +5,7 @@ import { fxStateSchema } from './currencies';
 import { loansStateSchema } from './banks';
 import { perksStateSchema } from './perks';
 import { officeStateSchema } from './offices';
+import { eventsStateSchema } from './events';
 import { lotSchema } from './lot';
 import { staffStateSchema } from './staff';
 import { ledgerEntrySchema, ordersStateSchema, receivableSchema, salesStateSchema } from './sales';
@@ -33,6 +34,7 @@ export const gameStateSchema = z.object({
   trust: z.record(z.string(), z.number().min(0)),
   receivables: z.array(receivableSchema),
   orders: ordersStateSchema,
+  events: eventsStateSchema,
   halls: z.object({ joined: z.array(z.string()) }),
   bidder: z.object({
     orders: z.array(z.object({ lot: lotSchema, limit: z.number().int().min(0), placedAtMs: z.number() })),
