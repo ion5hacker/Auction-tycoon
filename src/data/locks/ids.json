@@ -1,0 +1,25 @@
+{
+  "makers.json": [
+    "hondai",
+    "nisun",
+    "tomowa"
+  ],
+  "cars.json": [
+    "hondai_fitto",
+    "hondai_freedo",
+    "nisun_moko",
+    "nisun_notey",
+    "nisun_sirena",
+    "nisun_xtrek",
+    "tomowa_alfardo",
+    "tomowa_corolo",
+    "tomowa_hybria",
+    "tomowa_ravo"
+  ],
+  "auctions.json": [
+    "tokyo_central"
+  ],
+  "countries.json": [
+    "russia"
+  ]
+}

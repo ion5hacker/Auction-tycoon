@@ -1,0 +1,132 @@
+[
+  {
+    "id": "tomowa_corolo",
+    "makerId": "tomowa",
+    "nameKey": "car.tomowa_corolo.name",
+    "class": "sedan",
+    "yearFrom": 2012,
+    "yearTo": 2024,
+    "basePrice": 1400000,
+    "rarity": 10,
+    "demand": {
+      "russia": 1.0
+    }
+  },
+  {
+    "id": "tomowa_hybria",
+    "makerId": "tomowa",
+    "nameKey": "car.tomowa_hybria.name",
+    "class": "hatch",
+    "yearFrom": 2009,
+    "yearTo": 2024,
+    "basePrice": 1200000,
+    "rarity": 10,
+    "demand": {
+      "russia": 1.1
+    }
+  },
+  {
+    "id": "tomowa_ravo",
+    "makerId": "tomowa",
+    "nameKey": "car.tomowa_ravo.name",
+    "class": "suv",
+    "yearFrom": 2013,
+    "yearTo": 2024,
+    "basePrice": 2200000,
+    "rarity": 6,
+    "demand": {
+      "russia": 1.3
+    }
+  },
+  {
+    "id": "tomowa_alfardo",
+    "makerId": "tomowa",
+    "nameKey": "car.tomowa_alfardo.name",
+    "class": "minivan",
+    "yearFrom": 2008,
+    "yearTo": 2024,
+    "basePrice": 2800000,
+    "rarity": 4,
+    "demand": {
+      "russia": 1.2
+    }
+  },
+  {
+    "id": "nisun_notey",
+    "makerId": "nisun",
+    "nameKey": "car.nisun_notey.name",
+    "class": "hatch",
+    "yearFrom": 2012,
+    "yearTo": 2024,
+    "basePrice": 1000000,
+    "rarity": 10,
+    "demand": {
+      "russia": 1.0
+    }
+  },
+  {
+    "id": "nisun_sirena",
+    "makerId": "nisun",
+    "nameKey": "car.nisun_sirena.name",
+    "class": "minivan",
+    "yearFrom": 2010,
+    "yearTo": 2024,
+    "basePrice": 1600000,
+    "rarity": 6,
+    "demand": {
+      "russia": 1.1
+    }
+  },
+  {
+    "id": "nisun_xtrek",
+    "makerId": "nisun",
+    "nameKey": "car.nisun_xtrek.name",
+    "class": "suv",
+    "yearFrom": 2013,
+    "yearTo": 2024,
+    "basePrice": 2000000,
+    "rarity": 6,
+    "demand": {
+      "russia": 1.2
+    }
+  },
+  {
+    "id": "nisun_moko",
+    "makerId": "nisun",
+    "nameKey": "car.nisun_moko.name",
+    "class": "kei",
+    "yearFrom": 2011,
+    "yearTo": 2021,
+    "basePrice": 600000,
+    "rarity": 8,
+    "demand": {
+      "russia": 0.4
+    }
+  },
+  {
+    "id": "hondai_fitto",
+    "makerId": "hondai",
+    "nameKey": "car.hondai_fitto.name",
+    "class": "hatch",
+    "yearFrom": 2013,
+    "yearTo": 2024,
+    "basePrice": 1100000,
+    "rarity": 9,
+    "demand": {
+      "russia": 1.0
+    }
+  },
+  {
+    "id": "hondai_freedo",
+    "makerId": "hondai",
+    "nameKey": "car.hondai_freedo.name",
+    "class": "minivan",
+    "yearFrom": 2008,
+    "yearTo": 2024,
+    "basePrice": 1700000,
+    "rarity": 6,
+    "demand": {
+      "russia": 1.15
+    }
+  }
+]

@@ -1,0 +1,22 @@
+import { z } from 'zod';
+import { i18nKeySchema, idSchema, requiresSchema } from './common';
+import { carClassSchema } from './cars';
+
+export const countrySchema = z.object({
+  id: idSchema,
+  nameKey: i18nKeySchema,
+  /** Код валюты ISO 4217 (формат цен дилеров — Этап 3). */
+  currency: z.string().regex(/^[A-Z]{3}$/),
+  /** Классы машин, которые страна берёт. */
+  wantedClasses: z.array(carClassSchema).min(1),
+  /** Предпочтительный возраст машины, лет. Вне диапазона цена падает. */
+  preferredAgeYears: z.object({ min: z.number().min(0), max: z.number().min(0) }),
+  /** Базовое время доставки, минуты реального времени. */
+  baseShippingMinutes: z.number().positive(),
+  /** Ввозная пошлина, доля от цены. */
+  dutyRate: z.number().min(0).max(1),
+  requires: requiresSchema,
+});
+export const countriesSchema = z.array(countrySchema).min(1);
+
+export type Country = z.infer<typeof countrySchema>;
