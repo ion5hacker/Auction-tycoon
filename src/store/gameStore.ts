@@ -39,6 +39,8 @@ export interface GameStore {
   acceptOffer(carId: string): void;
   /** Заказ дилера: отдать подходящую машину по фиксированной цене. */
   fulfillOrder(orderId: string, carId: string): void;
+  /** Принять заказ по лоту (получить аванс, если дилер платит вперёд). */
+  acceptOrder(orderId: string): void;
   /** Поручение биддеру: торговать лот до лимита / снять поручение. */
   placeOrder(lot: Lot, limit: number): void;
   cancelOrder(lotId: string): void;
@@ -86,6 +88,7 @@ export const useGame = create<GameStore>((set) => ({
   askPrice: (carId, price) => dispatch({ type: 'sale.ask', carId, price }),
   acceptOffer: (carId) => dispatch({ type: 'sale.accept', carId }),
   fulfillOrder: (orderId, carId) => dispatch({ type: 'order.fulfill', orderId, carId }),
+  acceptOrder: (orderId) => dispatch({ type: 'order.accept', orderId }),
   placeOrder: (lot, limit) => dispatch({ type: 'bidder.place', lot, limit }),
   cancelOrder: (lotId) => dispatch({ type: 'bidder.cancel', lotId }),
   takeLoan: (bankId, amount) => dispatch({ type: 'loan.take', bankId, amount }),

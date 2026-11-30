@@ -34,6 +34,11 @@ export const migrations: MigrationMap = {
   // v14 -> v15: доверие дилеров (ни у кого нет) и ожидаемые оплаты (нет).
   14: (d) => ({ ...d, trust: {}, receivables: [] }),
   // v15 -> v16: заказы дилеров (открытых нет; генерация начнётся с ближайшего дня).
+  // v16 -> v17: у заказов появились вид, лот, бюджет, комиссия, аванс; старые — «по описанию», принятые.
+  16: (d) => {
+    const orders = d.orders as { open: Rec[] };
+    return { ...d, orders: { ...orders, open: orders.open.map((o) => ({ kind: 'desc', lot: null, budget: 0, commission: 0, accepted: true, advance: 0, buyByMs: o.deadlineMs, ...o })) } };
+  },
   15: (d) => ({ ...d, orders: { open: [], nextId: 1, generatedThroughDay: -1 } }),
   13: (d) => {
     const rates = { JPY: 1, RUB: 1.6, MNT: 0.045, KGS: 1.7, NZD: 90 };

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render } from 'preact';
 import { App } from '../App';
 import { useGame, time } from '../../store/gameStore';
@@ -15,7 +15,7 @@ const car: Car = {
   id: lot.id, lot, price: 800_000, cost: 900_000, boughtAtMs: 0, damage: 0, status: 'arrived',
   shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 120_000 },
 };
-const order = { id: 'ord1', dealerId: 'dealer_vadim', carClass: 'hatch', minGrade: '4', price: 1_500_000, createdAtMs: T0, deadlineMs: T0 + 3_600_000 };
+const order = { id: 'ord1', dealerId: 'dealer_vadim', carClass: 'hatch', minGrade: '4', price: 1_500_000, createdAtMs: T0, deadlineMs: T0 + 3_600_000, kind: 'desc' as const, lot: null, budget: 0, commission: 0, accepted: true, advance: 0, buyByMs: T0 + 3_600_000 };
 
 function mount(garage: Car[]) {
   time.now = () => T0;
@@ -44,3 +44,23 @@ describe('заказы дилеров на экране «Дилеры»', () =>
     expect(g.money).toBe(1_000_000 + order.price);
   });
 });
+
+describe('заказ по лоту', () => {
+  it('принять: аванс на счёт, кнопка сдачи появляется только после принятия', async () => {
+    time.now = () => T0;
+    const lo = { ...order, id: 'ord2', kind: 'lot' as const, lot: { id: car.id, hallId: lot.hallId, number: lot.number, modelId: lot.modelId }, price: 0, budget: 1_000_000, commission: 0.1, accepted: false, buyByMs: T0 + 3_600_000 };
+    const s = createInitialState('orders-ui2', T0);
+    useGame.setState({ game: { ...s, money: 1_000_000, trust: { dealer_vadim: 50 }, garage: [car], orders: { open: [lo], nextId: 3, generatedThroughDay: 0 } }, tab: 'dealers', saveEnabled: false });
+    const root = document.createElement('div');
+    document.body.replaceChildren(root);
+    render(<App />, root);
+    expect($(root, `order-fulfill-ord2-${car.id}`)).toBeNull(); // пока не принят
+    $(root, 'order-accept-ord2')!.click();
+    const advance = useGame.getState().game.orders.open[0]!.advance;
+    expect(advance).toBeGreaterThan(0);
+    expect(useGame.getState().game.money).toBe(1_000_000 + advance);
+    await vi.waitFor(() => expect($(root, 'order-advance-ord2')).not.toBeNull());
+    expect($(root, `order-fulfill-ord2-${car.id}`)).not.toBeNull();
+  });
+});
+

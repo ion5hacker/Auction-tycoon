@@ -91,6 +91,17 @@ export interface Order {
   price: number;
   createdAtMs: number;
   deadlineMs: number;
+  kind: 'desc' | 'lot';
+  /** Конкретный лот (для kind 'lot'). */
+  lot: { id: string; hallId: string; number: number; modelId: string } | null;
+  /** Максимум затрат, который дилер возместит, иены (0 — для заказа по описанию). */
+  budget: number;
+  commission: number;
+  accepted: boolean;
+  /** Полученный аванс, иены. */
+  advance: number;
+  /** До какого момента заказ можно принять (для 'desc' равен сроку). */
+  buyByMs: number;
 }
 
 export interface OrdersState {

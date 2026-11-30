@@ -312,3 +312,12 @@ describe('миграция v15 → v16', () => {
     expect(gameStateSchema.safeParse(migrated).success).toBe(true);
   });
 });
+
+describe('миграция v16 → v17', () => {
+  it('старые заказы становятся принятыми заказами по описанию', () => {
+    const old = { id: 'ord1', dealerId: 'dealer_vadim', carClass: 'hatch', minGrade: '4', price: 1_000_000, createdAtMs: 0, deadlineMs: 5 };
+    const migrated = migrate({ ...fresh(), version: 16, orders: { open: [old], nextId: 2, generatedThroughDay: 0 } });
+    expect(migrated).toMatchObject({ version: STATE_VERSION, orders: { open: [{ ...old, kind: 'desc', lot: null, budget: 0, commission: 0, accepted: true, advance: 0, buyByMs: 5 }] } });
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+  });
+});

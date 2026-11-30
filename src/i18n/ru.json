@@ -428,5 +428,12 @@
   "car.class.minivan": "минивэн",
   "car.class.suv": "внедорожник",
   "car.class.sport": "спорткар",
-  "car.class.truck": "грузовик"
+  "car.class.truck": "грузовик",
+  "orders.lot": "Лот №{n}, {hall}: {model}",
+  "orders.budget": "Бюджет затрат: {amount}, комиссия {pct}",
+  "orders.prepay": "Аванс при принятии: {amount}",
+  "orders.noPrepay": "Аванса нет: дилер ещё мало тебе доверяет",
+  "orders.accept": "Принять заказ",
+  "orders.advance": "Аванс получен: {amount}",
+  "orders.riskLot": "Затраты сверх бюджета не возмещаются; просрочка вернёт аванс и снизит доверие"
 }

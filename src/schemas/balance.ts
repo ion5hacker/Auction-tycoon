@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { requiresSchema } from './common';
 
 const weights = z.record(z.string(), z.number().positive());
 const range = z.object({ min: z.number(), max: z.number() }).refine((r) => r.min <= r.max, 'min must be <= max');
@@ -202,6 +203,20 @@ export const balanceSchema = z.object({
     trustGain: z.number().int().min(0),
     trustLossExpired: z.number().int().min(0),
     trustLossWrong: z.number().int().min(0),
+    /** Заказ по номеру лота: дилер называет зал, лот и бюджет; прибыль игрока — комиссия. */
+    lot: z.object({
+      requires: requiresSchema,
+      /** Шанс заказа по лоту в день у дилера, у которого нет другого заказа. */
+      chancePerDay: z.number().min(0).max(1),
+      /** Бюджет = рыночная цена лота × это число; сверх бюджета дилер не возмещает. */
+      budgetFactor: z.number().min(1),
+      /** Комиссия сверх возмещённых затрат, доля. */
+      commission: z.number().min(0).max(1),
+      /** Сколько дней после дня торгов есть на доставку. */
+      deliveryDays: z.number().int().min(1),
+      /** Аванс дилера при принятии заказа: доля выплаты по порогам доверия (по возрастанию). */
+      prepay: z.array(z.object({ minTrust: z.number().int().min(0), share: z.number().min(0).max(1) })),
+    }),
   }),
   /** Комиссия посредника на ранге 1 (доля от ставки). */
   intermediaryCommissionRate: z.number().min(0).max(1),

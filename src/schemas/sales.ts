@@ -56,6 +56,19 @@ export const orderSchema = z.object({
   price: z.number().int().positive(),
   createdAtMs: z.number(),
   deadlineMs: z.number(),
+  /** 'desc' — по описанию, 'lot' — по номеру лота. */
+  kind: z.enum(['desc', 'lot']),
+  /** Конкретный лот (для kind 'lot'). */
+  lot: z.object({ id: z.string(), hallId: z.string(), number: z.number().int(), modelId: z.string() }).nullable(),
+  /** Максимум затрат, который дилер возместит, иены (0 — для заказа по описанию). */
+  budget: z.number().int().min(0),
+  commission: z.number().min(0),
+  /** Принят игроком; заказы по описанию действуют сразу. */
+  accepted: z.boolean(),
+  /** Полученный аванс, иены. */
+  advance: z.number().int().min(0),
+  /** До какого момента заказ можно принять (для 'desc' — срок). */
+  buyByMs: z.number(),
 });
 export const ordersStateSchema = z.object({
   open: z.array(orderSchema),

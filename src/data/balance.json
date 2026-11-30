@@ -290,6 +290,25 @@
     "priceFactor": 0.62,
     "trustGain": 4,
     "trustLossExpired": 5,
-    "trustLossWrong": 10
+    "trustLossWrong": 10,
+    "lot": {
+      "requires": {
+        "rank": 4
+      },
+      "chancePerDay": 0.5,
+      "budgetFactor": 1.15,
+      "commission": 0.08,
+      "deliveryDays": 3,
+      "prepay": [
+        {
+          "minTrust": 40,
+          "share": 0.3
+        },
+        {
+          "minTrust": 70,
+          "share": 0.5
+        }
+      ]
+    }
   }
 }

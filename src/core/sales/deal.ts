@@ -9,9 +9,10 @@ import type { Deal } from './types';
 /**
  * Закрывает сделку: машина уходит дилеру, деньги — игроку (сразу или после задержки оплаты),
  * запись в журнал и книгу учёта. `local` — цена в валюте торга; в йены она переводится по курсу на момент продажи.
+ * `prepaid` — аванс, уже полученный от дилера: к выплате (деньги или долг) остаётся цена минус аванс.
  * Общая для обычной продажи с торгом и для выполнения заказа. Не система: событий других систем не слушает.
  */
-export function closeDeal(state: GameState, carId: string, dealerId: string, currency: string, local: number): SystemResult {
+export function closeDeal(state: GameState, carId: string, dealerId: string, currency: string, local: number, prepaid = 0): SystemResult {
   const car = state.garage.find((c) => c.id === carId)!;
   const freight = car.shipment?.fee ?? 0;
   const price = toYen(state, currency, local);
@@ -45,9 +46,10 @@ export function closeDeal(state: GameState, carId: string, dealerId: string, cur
   };
   const sale = { type: 'car.sold' as const, carId: car.id, price, profit: deal.profit };
   if (delay > 0) {
-    const receivable = { carId: car.id, dealerId, amount: price, dueAtMs: deal.soldAtMs + delay };
+    const receivable = { carId: car.id, dealerId, amount: price - prepaid, dueAtMs: deal.soldAtMs + delay };
     return { state: { ...sold, receivables: [...sold.receivables, receivable] }, events: [sale] };
   }
-  const next = addLedger({ ...sold, money: sold.money + price }, { atMs: deal.soldAtMs, kind: 'sale', amount: price, carId: car.id });
-  return { state: next, events: [{ type: 'money.changed', delta: price }, sale] };
+  const due = price - prepaid;
+  const next = addLedger({ ...sold, money: sold.money + due }, { atMs: deal.soldAtMs, kind: 'sale', amount: due, carId: car.id });
+  return { state: next, events: [{ type: 'money.changed', delta: due }, sale] };
 }
