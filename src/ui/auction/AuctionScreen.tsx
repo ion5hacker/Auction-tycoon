@@ -17,6 +17,7 @@ export function AuctionScreen() {
   const day = useGame((s) => dayOf(s.game.clock.gameMs, DAY_MS));
   const seed = useGame((s) => s.game.seed);
   const { filter, selectedLotId, select } = useAuctionUi();
+  const live = useGame((s) => s.game.bidding.session?.lot);
 
   const lots = useMemo(() => generateLots(hall, day, seed), [day, seed]);
   const shown = useMemo(() => filterLots(lots, filter), [lots, filter]);
@@ -30,6 +31,11 @@ export function AuctionScreen() {
         <h2 class="hall-name">{t(hall.nameKey)}</h2>
         <p>{t('auction.today', { day: day + 1, weekday: t(`weekday.${weekdayOfDay(day)}`) })}</p>
       </div>
+      {live && (
+        <button class="btn live-banner" onClick={() => select(live.id)} data-testid="banner">
+          {t('bidding.banner', { n: live.number })}
+        </button>
+      )}
       {!isAuctionDay(hall, day) ? (
         <div class="panel" data-testid="closed">
           {t('auction.closed', { when: t('auction.in', { count: daysUntilAuction(hall, day) }) })}

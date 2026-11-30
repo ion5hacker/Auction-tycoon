@@ -2,6 +2,7 @@ import { balance, carById } from '../../data';
 import { t } from '../../i18n';
 import { formatNumber, formatYen } from '../../i18n/format';
 import type { Lot } from '../../core/lots/types';
+import { useGame } from '../../store/gameStore';
 
 /** Badge tier by the grade's position in gradeOrder (best first). */
 export function gradeTier(grade: string): 'high' | 'mid' | 'low' | 'bad' {
@@ -15,6 +16,7 @@ export function GradeBadge({ grade }: { grade: string }) {
 
 export function LotCard({ lot, onOpen }: { lot: Lot; onOpen: (id: string) => void }) {
   const model = carById.get(lot.modelId)!;
+  const status = useGame((s) => s.game.bidding.results[lot.id]?.status);
   return (
     <button class="lot-card" onClick={() => onOpen(lot.id)} data-lot={lot.id}>
       <GradeBadge grade={lot.grade} />
@@ -23,6 +25,7 @@ export function LotCard({ lot, onOpen }: { lot: Lot; onOpen: (id: string) => voi
         <span class="lot-sub">
           {lot.year} · {formatNumber(lot.mileageKm)} {t('unit.km')}
         </span>
+        {status && <span class={`lot-status status-${status}`}>{t(`bidding.status.${status}`)}</span>}
       </span>
       <span class="lot-price">
         <span class="lot-no">{t('auction.lot.number', { n: lot.number })}</span>

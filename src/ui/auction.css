@@ -78,3 +78,37 @@
 .defect-list li { margin: 4px 0; }
 .defect-list b { color: var(--c-amber); }
 .legend { margin: 8px 0 0; font-size: 13px; color: var(--c-mist); }
+
+/* Live bidding */
+.live { text-align: center; }
+.live p { margin: 0; }
+.live-label { color: var(--c-mist); font-size: 14px; }
+.live-price { margin: 4px 0 8px; font: 18px/1.4 var(--font-head); color: var(--c-gold); }
+.live-timer { font-size: 20px; color: var(--c-white); }
+.live-timer.urgent { color: var(--c-red); animation: blink 0.5s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0.35; } }
+.live-leader { margin: 8px 0 12px; color: var(--c-neon); }
+.live-leader[data-leader='player'] { color: var(--c-green); }
+.live-note { margin-top: 8px; font-size: 13px; color: var(--c-mist); }
+
+.bid-btn {
+  width: 100%;
+  min-height: 72px;
+  padding: 0 16px;
+  border: var(--px) solid var(--c-ink);
+  border-radius: 0;
+  background: var(--c-gold);
+  color: var(--c-ink);
+  font: 14px/1.4 var(--font-head);
+  touch-action: manipulation;
+}
+.bid-btn:active:not(:disabled) { background: var(--c-amber); transform: translateY(2px); }
+.bid-btn:disabled { background: var(--c-slate); color: var(--c-mist); }
+
+.result-won { color: var(--c-green); }
+.result-lost, .result-reserve_not_met { color: var(--c-amber); }
+.lot-status { font-size: 12px; }
+.status-won { color: var(--c-green); }
+.status-lost, .status-reserve_not_met { color: var(--c-amber); }
+.status-unsold { color: var(--c-mist); }
+.live-banner { align-self: stretch; background: var(--c-red); }
