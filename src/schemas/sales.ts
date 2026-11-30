@@ -3,6 +3,8 @@ import { z } from 'zod';
 const offerSchema = z.object({
   carId: z.string(),
   dealerId: z.string(),
+  /** Валюта торга (валюта страны); цены offer/ceiling — в её единицах. */
+  currency: z.string(),
   offer: z.number().int().min(0),
   ceiling: z.number().int().min(0),
   found: z.boolean(),
@@ -17,7 +19,13 @@ const dealSchema = z.object({
   dealerId: z.string(),
   countryId: z.string(),
   soldAtMs: z.number(),
+  /** Выручка в иенах по курсу на момент продажи. */
   salePrice: z.number().int().min(0),
+  /** Сколько заплатил дилер в своей валюте, курс на момент продажи и вклад курса в йенах (против базового курса). */
+  currency: z.string(),
+  local: z.number().int().min(0),
+  rate: z.number().positive(),
+  fxEffect: z.number().int(),
   cost: z.number().int().min(0),
   freight: z.number().int().min(0),
   profit: z.number().int(),

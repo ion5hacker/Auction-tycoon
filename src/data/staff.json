@@ -6,7 +6,9 @@
     "salaryPerDay": 60000,
     "hireFee": 150000,
     "effects": [],
-    "requires": { "rank": 1 }
+    "requires": {
+      "rank": 1
+    }
   },
   {
     "id": "translator",
@@ -15,6 +17,19 @@
     "salaryPerDay": 50000,
     "hireFee": 120000,
     "effects": [],
-    "requires": { "rank": 1 }
+    "requires": {
+      "rank": 1
+    }
+  },
+  {
+    "id": "lawyer",
+    "nameKey": "staff.lawyer.name",
+    "descKey": "staff.lawyer.desc",
+    "salaryPerDay": 90000,
+    "hireFee": 300000,
+    "effects": [],
+    "requires": {
+      "rank": 1
+    }
   }
 ]

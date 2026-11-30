@@ -41,6 +41,7 @@ export function DaySummary() {
         {game.sales.journal.slice(0, 5).map((d) => (
           <p key={d.carId} class="live-note" data-testid={`journal-${d.carId}`} data-sign={d.profit < 0 ? 'neg' : 'pos'}>
             {t('summary.journal.row', { model: t(carById.get(d.modelId)!.nameKey), price: formatYen(d.salePrice), profit: formatYen(d.profit) })}
+            {d.fxEffect !== 0 && <> · {t('summary.journal.fx', { amount: formatYen(d.fxEffect) })}</>}
           </p>
         ))}
       </div>

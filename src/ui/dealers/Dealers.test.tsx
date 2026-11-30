@@ -8,9 +8,12 @@ import type { Car } from '../../core/logistics/types';
 import { carById } from '../../data';
 import { mkLot } from '../../core/testing/bidKit';
 import { t } from '../../i18n';
-import { formatYen } from '../../i18n/format';
+import { formatCurrency, formatRate, formatYen } from '../../i18n/format';
+import { currencyById } from '../../data';
 
 const T0 = 5_000_000;
+const RATE = currencyById.get('RUB')!.baseRate;
+const yen = (local: number): number => Math.round(local * RATE);
 const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 1_000_000, hidden: { trueGrade: '4', hiddenDefects: [] } });
 const car: Car = {
   id: lot.id, lot, price: 800_000, cost: 900_000, boughtAtMs: 0, damage: 0, status: 'arrived',
@@ -57,8 +60,9 @@ describe('экран «Дилеры»', () => {
     click($(root, `sale-open-${car.id}`));
     await until(root, `sale-offer-${car.id}`);
     const o = game().sales.offers[car.id]!;
-    expect($(root, `sale-offer-${car.id}`)!.textContent).toBe(t('sale.offer', { amount: formatYen(o.offer) }));
-    expect(root.textContent).not.toContain(formatYen(o.ceiling));
+    expect($(root, `sale-offer-${car.id}`)!.textContent).toBe(t('sale.offer', { amount: formatCurrency(o.offer, 'RUB') }));
+    expect($(root, `sale-yen-${car.id}`)!.textContent).toBe(t('sale.yen', { yen: formatYen(yen(o.offer)), rate: formatRate(RATE), code: 'RUB' }));
+    expect(root.textContent).not.toContain(formatCurrency(o.ceiling, 'RUB'));
     expect($(root, `sale-rounds-${car.id}`)!.textContent).toBe(t('sale.rounds', { count: 3 }));
   });
 
@@ -69,12 +73,12 @@ describe('экран «Дилеры»', () => {
     const o = game().sales.offers[car.id]!;
     click($(root, `sale-accept-${car.id}`));
     await vi.waitFor(() => expect($(root, `sellable-${car.id}`)).toBeNull());
-    expect(game().money).toBe(1_000_000 + o.offer);
+    expect(game().money).toBe(1_000_000 + yen(o.offer));
     useGame.getState().setTab('office');
     await until(root, 'summary-revenue');
-    expect($(root, 'summary-revenue')!.textContent).toBe(formatYen(o.offer));
-    expect($(root, 'summary-totals')!.textContent).toBe(t('summary.totals', { deals: 1, profit: formatYen(o.offer - 1_020_000) }));
-    expect($(root, `journal-${car.id}`)!.textContent).toContain(formatYen(o.offer - 1_020_000));
+    expect($(root, 'summary-revenue')!.textContent).toBe(formatYen(yen(o.offer)));
+    expect($(root, 'summary-totals')!.textContent).toBe(t('summary.totals', { deals: 1, profit: formatYen(yen(o.offer) - 1_020_000) }));
+    expect($(root, `journal-${car.id}`)!.textContent).toContain(formatYen(yen(o.offer) - 1_020_000));
   });
 
   it('просить цену: тратит попытку', async () => {

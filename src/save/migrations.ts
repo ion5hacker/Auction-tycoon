@@ -30,6 +30,16 @@ export const migrations: MigrationMap = {
   // v10 -> v11: кредиты (долгов нет).
   // v11 -> v12: у рейсов появились порт и перевозчик (старым — Тояма и стандартный перевозчик).
   // v12 -> v13: у машин появилось повреждение при перевозке (старые — целые).
+  // v13 -> v14: курсы валют; открытые предложения дилеров (были в иенах) сбрасываются, старые сделки — в иенах по курсу 1.
+  13: (d) => {
+    const rates = { JPY: 1, RUB: 1.6, MNT: 0.045, KGS: 1.7, NZD: 90 };
+    const sales = d.sales as { offers: unknown; journal: Record<string, unknown>[] };
+    return {
+      ...d,
+      sales: { ...sales, offers: {}, journal: sales.journal.map((j) => ({ currency: 'JPY', local: j.salePrice, rate: 1, fxEffect: 0, ...j })) },
+      fx: { rates, prev: rates, paidThroughDay: Math.max(0, Math.floor(((d.clock as { gameMs: number }).gameMs ?? 0) / (20 * 60_000))) },
+    };
+  },
   12: (d) => ({ ...d, garage: ((d.garage as Record<string, unknown>[]) ?? []).map((c) => ({ damage: 0, ...c })) }),
   11: (d) => ({
     ...d,

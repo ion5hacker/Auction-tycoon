@@ -2,6 +2,8 @@
 export interface SaleOffer {
   carId: string;
   dealerId: string;
+  /** Валюта торга (валюта страны); `offer` и `ceiling` — в её единицах. */
+  currency: string;
   /** Текущее предложение дилера. */
   offer: number;
   /** Дальше этой суммы дилер не платит. Скрыт от UI. */
@@ -29,7 +31,15 @@ export interface Deal {
   dealerId: string;
   countryId: string;
   soldAtMs: number;
+  /** Выручка в иенах по курсу на момент продажи (курс не фиксируется заранее). */
   salePrice: number;
+  currency: string;
+  /** Сколько заплатил дилер в своей валюте. */
+  local: number;
+  /** Курс на момент продажи, иен за единицу валюты. */
+  rate: number;
+  /** Вклад курса: выручка минус то, что было бы по базовому курсу, иены (+ выиграл, − потерял). */
+  fxEffect: number;
   /** Полная стоимость покупки со сборами и фрахт. */
   cost: number;
   freight: number;

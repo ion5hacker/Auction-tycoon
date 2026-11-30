@@ -2,6 +2,7 @@ import type { ZodType } from 'zod';
 import { auctionsSchema } from './auctions';
 import { balanceSchema } from './balance';
 import { banksSchema } from './banks';
+import { currenciesSchema } from './currencies';
 import { carsSchema } from './cars';
 import { countriesSchema } from './countries';
 import { dealersSchema } from './dealers';
@@ -17,6 +18,7 @@ export const dataSchemas: Record<string, ZodType> = {
   'balance.json': balanceSchema,
   'makers.json': makersSchema,
   'cars.json': carsSchema,
+  'currencies.json': currenciesSchema,
   'banks.json': banksSchema,
   'ports.json': portsSchema,
   'carriers.json': carriersSchema,
@@ -44,3 +46,4 @@ export * from './offices';
 export * from './perks';
 export * from './banks';
 export * from './logistics';
+export * from './currencies';

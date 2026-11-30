@@ -20,13 +20,20 @@
     "tokyo_central"
   ],
   "countries.json": [
+    "kyrgyzstan",
+    "mongolia",
+    "new_zealand",
     "russia"
   ],
   "dealers.json": [
+    "dealer_asan",
+    "dealer_bat",
+    "dealer_jack",
     "dealer_vadim"
   ],
   "staff.json": [
     "bidder",
+    "lawyer",
     "translator"
   ],
   "traits.json": [
@@ -90,5 +97,12 @@
     "hayate_express",
     "kame_maru",
     "tokai_line"
+  ],
+  "currencies.json": [
+    "JPY",
+    "KGS",
+    "MNT",
+    "NZD",
+    "RUB"
   ]
 }

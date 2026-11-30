@@ -148,6 +148,20 @@
     ".hhhhh.",
     "..kkk.."
    ]
+  },
+  "worker_lawyer": {
+   "rows": [
+    "..kkkk..",
+    ".kxxxxk.",
+    ".kxkkxk.",
+    "..kxxk..",
+    ".keeeek.",
+    "keeeeeek",
+    "keeeeeek",
+    ".keeeek.",
+    ".kkkkkk.",
+    "........"
+   ]
   }
  }
 }

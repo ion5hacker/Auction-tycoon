@@ -14,6 +14,8 @@ const [desk, room, floor, building] = offices as [(typeof offices)[0], (typeof o
 const fresh = (over: Partial<GameState> = {}): GameState => ({ ...createInitialState('office', 0), money: 100_000_000, ...over });
 const act = (s: GameState, a: Parameters<typeof applyAction>[1]) => applyAction(s, a);
 const atDay = (s: GameState, day: number): GameState => ({ ...s, clock: { ...s.clock, gameMs: day * DAY } });
+/** Состояние в день N, где курсы уже пересчитаны: пустой тик действительно ничего не меняет. */
+const idleAtDay = (day: number): GameState => ({ ...atDay(fresh(), day), fx: { ...fresh().fx, paidThroughDay: day } });
 const at2 = () => act(fresh(), { type: 'office.upgrade' }).state;
 
 describe('переезд', () => {
@@ -84,7 +86,7 @@ describe('мебель', () => {
 
 describe('аренда', () => {
   it('бесплатный уровень: тик ничего не меняет', () => {
-    const s = atDay(fresh(), 10);
+    const s = idleAtDay(10);
     expect(tickAll(s).state).toBe(s);
   });
   it('платится в начале каждого дня, офлайн — за все пропущенные', () => {

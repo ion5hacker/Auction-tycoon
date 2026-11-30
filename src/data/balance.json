@@ -232,5 +232,9 @@
       "minShare": 0.03,
       "maxShare": 0.12
     }
+  },
+  "fx": {
+    "reversion": 0.05,
+    "maxDeviation": 0.4
   }
 }

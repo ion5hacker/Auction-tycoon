@@ -3,6 +3,7 @@ import { availableMoney, costParamsFor, maxAffordablePrice } from '../core/biddi
 import { applyAction, tickAll, type GameAction } from '../core/game';
 import { generateLots, isAuctionDay } from '../core/lots/generate';
 import { localValue } from '../core/sales/pricing';
+import { askStepOf } from '../core/fx/rates';
 import { cheapestRoute } from '../core/logistics/quote';
 import type { Lot } from '../core/lots/types';
 import type { GameState } from '../core/state';
@@ -90,7 +91,8 @@ export function manage(s0: GameState, st: Strategy): GameState {
     s = apply(s, { type: 'sale.open', carId: c.id, dealerId: dealer.id });
     for (let r = 0; r < balance.sales.rounds && s.sales.offers[c.id]; r++) {
       const o = s.sales.offers[c.id]!;
-      const price = Math.ceil((o.offer * st.askMarkup) / 1000) * 1000;
+      const step = askStepOf(o.currency);
+      const price = Math.ceil((o.offer * st.askMarkup) / step) * step;
       s = apply(s, { type: 'sale.ask', carId: c.id, price });
     }
     if (s.sales.offers[c.id]) s = apply(s, { type: 'sale.accept', carId: c.id });

@@ -14,6 +14,16 @@ export function formatPercent(share: number): string {
   return new Intl.NumberFormat(currentLocale(), { style: 'percent', maximumFractionDigits: 0 }).format(share);
 }
 
+/** Сумма в валюте по коду ISO (₽, ₮, сом, NZ$…): для цен дилеров в их деньгах. */
+export function formatCurrency(amount: number, code: string): string {
+  return new Intl.NumberFormat(currentLocale(), { style: 'currency', currency: code, maximumFractionDigits: 0 }).format(amount);
+}
+
+/** Курс: «1,62» — иен за единицу валюты (больше знаков для мелких валют вроде тугрика). */
+export function formatRate(rate: number): string {
+  return new Intl.NumberFormat(currentLocale(), { maximumSignificantDigits: 3 }).format(rate);
+}
+
 export function formatNumber(n: number): string {
   return new Intl.NumberFormat(currentLocale()).format(n);
 }

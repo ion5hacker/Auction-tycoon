@@ -275,3 +275,22 @@ describe('миграция v12 → v13', () => {
     expect(gameStateSchema.safeParse(migrated).success).toBe(true);
   });
 });
+
+describe('миграция v13 → v14', () => {
+  it('добавляет курсы, сбрасывает открытые предложения, старые сделки — в иенах по курсу 1', () => {
+    const lot = generateLots(auctions[0]!, 0, 'mig14')[0]!;
+    const deal = { carId: 'x', modelId: 'm', dealerId: 'dealer_vadim', countryId: 'russia', soldAtMs: 0, salePrice: 1_234_000, cost: 1, freight: 1, profit: 5 };
+    const offer = { carId: 'o', dealerId: 'dealer_vadim', offer: 1, ceiling: 2, found: false, roundsLeft: 3, expiresAtMs: 9, rng: 1 };
+    const { fx: _f, ...rest } = fresh();
+    const v13 = { ...rest, version: 13, money: 4, clock: { gameMs: 20 * 60_000 * 3 + 5, lastRealMs: 0 }, sales: { offers: { o: offer }, journal: [deal], stats: { deals: 1, profit: 5 } } };
+    expect(lot).toBeDefined();
+    const migrated = migrate(v13) as unknown as GameState;
+    expect(migrated.version).toBe(STATE_VERSION);
+    expect(migrated.sales.offers).toEqual({});
+    expect(migrated.sales.journal[0]).toMatchObject({ currency: 'JPY', local: 1_234_000, rate: 1, fxEffect: 0, salePrice: 1_234_000 });
+    expect(migrated.fx.paidThroughDay).toBe(3);
+    expect(migrated.fx.rates.JPY).toBe(1);
+    expect(migrated.money).toBe(4);
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+  });
+});

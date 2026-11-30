@@ -2,7 +2,8 @@ import { balance, carById, countryById, dealerById } from '../../data';
 import { statMod } from '../effects';
 import { addLedger } from '../ledger';
 import { Rng } from '../rng';
-import { dealerCeiling, hasHiddenIssues, roundStep, SALE_STEP } from '../sales/pricing';
+import { askStepOf, baseRateOf, toYen, rateOf } from '../fx/rates';
+import { dealerCeiling, hasHiddenIssues, roundTo } from '../sales/pricing';
 import type { Deal, SaleOffer } from '../sales/types';
 import type { GameState } from '../state';
 import { noop, type System, type SystemResult } from './types';
@@ -17,10 +18,14 @@ const cfg = balance.sales;
 
 const withOffer = (s: GameState, o: SaleOffer): GameState => ({ ...s, sales: { ...s.sales, offers: { ...s.sales.offers, [o.carId]: o } } });
 
-/** Закрывает сделку: машина уходит дилеру, деньги — игроку, запись в журнал и книгу учёта. */
-function sell(state: GameState, o: SaleOffer, price: number): SystemResult {
+/**
+ * Закрывает сделку: машина уходит дилеру, деньги — игроку, запись в журнал и книгу учёта.
+ * `local` — цена в валюте торга; в йены она переводится по курсу на момент продажи (курс не фиксируется).
+ */
+function sell(state: GameState, o: SaleOffer, local: number): SystemResult {
   const car = state.garage.find((c) => c.id === o.carId)!;
   const freight = car.shipment?.fee ?? 0;
+  const price = toYen(state, o.currency, local);
   const deal: Deal = {
     carId: car.id,
     modelId: car.lot.modelId,
@@ -28,6 +33,10 @@ function sell(state: GameState, o: SaleOffer, price: number): SystemResult {
     countryId: car.shipment!.countryId,
     soldAtMs: state.clock.gameMs,
     salePrice: price,
+    currency: o.currency,
+    local,
+    rate: rateOf(state, o.currency),
+    fxEffect: price - Math.round(local * baseRateOf(o.currency)),
     cost: car.cost,
     freight,
     profit: price - car.cost - freight,
@@ -63,7 +72,7 @@ export function askBlock(state: GameState, carId: string, price: number): AskBlo
   if (!o) return 'none';
   if (state.clock.gameMs >= o.expiresAtMs) return 'expired';
   if (o.roundsLeft <= 0) return 'rounds';
-  if (!Number.isInteger(price) || price % SALE_STEP !== 0) return 'step';
+  if (!Number.isInteger(price) || price % askStepOf(o.currency) !== 0) return 'step';
   if (price <= o.offer) return 'low';
   return null;
 }
@@ -91,13 +100,17 @@ export const dealersSystem: System<DealerAction> = (state, action) => {
       const rng = new Rng(state.rng);
       const found = hasHiddenIssues(car.lot) && rng.float() < dealer.nitpick * statMod(state, 'dealerNitpick');
       const noise = rng.float() * 2 - 1;
-      const ceiling = roundStep(dealerCeiling(car.lot, model, country, dealer, found, noise) * statMod(state, 'salePrice') * (1 - car.damage));
+      // Потолок считается в иенах по базовому курсу и переводится в валюту страны: дилер платит местными деньгами.
+      const step = askStepOf(country.currency);
+      const ceilingYen = dealerCeiling(car.lot, model, country, dealer, found, noise) * statMod(state, 'salePrice') * (1 - car.damage);
+      const ceiling = roundTo(ceilingYen / baseRateOf(country.currency), step);
       const share = cfg.opening.min + rng.float() * (cfg.opening.max - cfg.opening.min);
-      const offer = Math.min(ceiling, roundStep(ceiling * share));
+      const offer = Math.min(ceiling, roundTo(ceiling * share, step));
       if (ceiling <= 0) return noop(state);
       const o: SaleOffer = {
         carId: car.id,
         dealerId: dealer.id,
+        currency: country.currency,
         offer,
         ceiling,
         found,
@@ -122,7 +135,7 @@ export const dealersSystem: System<DealerAction> = (state, action) => {
       }
       // Отказ: раунд потрачен; если цена не выше потолка, дилер поднимает предложение.
       const raised =
-        action.price > o.ceiling ? o.offer : Math.min(o.ceiling, Math.max(o.offer, roundStep(o.offer + (o.ceiling - o.offer) * cfg.raiseShare)));
+        action.price > o.ceiling ? o.offer : Math.min(o.ceiling, Math.max(o.offer, roundTo(o.offer + (o.ceiling - o.offer) * cfg.raiseShare, askStepOf(o.currency))));
       return { state: withOffer(state, { ...o, offer: raised, roundsLeft: o.roundsLeft - 1, rng: rng.state }), events: [] };
     }
 

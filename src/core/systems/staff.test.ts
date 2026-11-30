@@ -12,6 +12,8 @@ const DAY = balance.dayLengthMinutes * 60_000;
 const bidder = staffRoleById.get('bidder')!;
 const translator = staffRoleById.get('translator')!;
 const fresh = (over: Partial<GameState> = {}): GameState => ({ ...createInitialState('staff', 0), ...over });
+/** Состояние в день N, где курсы уже пересчитаны: пустой тик действительно ничего не меняет. */
+const idleAtDay = (day: number): GameState => ({ ...atDay(fresh(), day), fx: { ...fresh().fx, paidThroughDay: day } });
 const hire = (s: GameState, roleId: string) => applyAction(s, { type: 'staff.hire', roleId });
 const atDay = (s: GameState, day: number, frac = 0): GameState => ({ ...s, clock: { ...s.clock, gameMs: (day + frac) * DAY } });
 
@@ -97,7 +99,7 @@ describe('зарплата', () => {
     expect(poor.events).toContainEqual({ type: 'staff.left', employeeId: 'translator-2', reason: 'unpaid' });
   });
   it('без штата тик ничего не меняет; потом нанятому не начисляют задним числом', () => {
-    const s = atDay(fresh(), 30);
+    const s = idleAtDay(30);
     expect(tickAll(s).state).toBe(s);
     const hired = hire(s, 'bidder').state;
     expect(tickAll(atDay(hired, 30, 0.5)).state.money).toBe(hired.money);

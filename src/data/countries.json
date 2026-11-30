@@ -29,5 +29,105 @@
       "x": -440,
       "y": 235
     }
+  },
+  {
+    "id": "mongolia",
+    "nameKey": "country.mongolia.name",
+    "currency": "MNT",
+    "wantedClasses": [
+      "suv",
+      "hatch",
+      "sedan"
+    ],
+    "preferredAgeYears": {
+      "min": 4,
+      "max": 10
+    },
+    "baseShippingMinutes": 9,
+    "dutyRate": 0.1,
+    "requires": {
+      "rank": 1,
+      "staff": [
+        "lawyer"
+      ]
+    },
+    "freightFee": 95000,
+    "nameToKey": "country.mongolia.to",
+    "nameInKey": "country.mongolia.in",
+    "mapPos": {
+      "x": -450,
+      "y": 190
+    },
+    "ports": [
+      "toyama",
+      "niigata"
+    ]
+  },
+  {
+    "id": "kyrgyzstan",
+    "nameKey": "country.kyrgyzstan.name",
+    "currency": "KGS",
+    "wantedClasses": [
+      "sedan",
+      "hatch"
+    ],
+    "preferredAgeYears": {
+      "min": 3,
+      "max": 8
+    },
+    "baseShippingMinutes": 14,
+    "dutyRate": 0.12,
+    "requires": {
+      "rank": 1,
+      "staff": [
+        "lawyer"
+      ]
+    },
+    "freightFee": 130000,
+    "nameToKey": "country.kyrgyzstan.to",
+    "nameInKey": "country.kyrgyzstan.in",
+    "mapPos": {
+      "x": -450,
+      "y": 145
+    },
+    "ports": [
+      "toyama",
+      "niigata"
+    ]
+  },
+  {
+    "id": "new_zealand",
+    "nameKey": "country.new_zealand.name",
+    "currency": "NZD",
+    "wantedClasses": [
+      "hatch",
+      "suv",
+      "minivan"
+    ],
+    "preferredAgeYears": {
+      "min": 3,
+      "max": 7
+    },
+    "baseShippingMinutes": 12,
+    "dutyRate": 0.2,
+    "requires": {
+      "rank": 1,
+      "staff": [
+        "lawyer"
+      ],
+      "officeLevel": 2
+    },
+    "freightFee": 150000,
+    "nameToKey": "country.new_zealand.to",
+    "nameInKey": "country.new_zealand.in",
+    "mapPos": {
+      "x": 55,
+      "y": -130
+    },
+    "ports": [
+      "yokohama",
+      "nagoya",
+      "osaka"
+    ]
   }
 ]

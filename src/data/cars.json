@@ -9,7 +9,10 @@
     "basePrice": 1400000,
     "rarity": 10,
     "demand": {
-      "russia": 1.0
+      "russia": 1.0,
+      "mongolia": 0.8,
+      "kyrgyzstan": 1.15,
+      "new_zealand": 0.9
     }
   },
   {
@@ -22,7 +25,10 @@
     "basePrice": 1200000,
     "rarity": 10,
     "demand": {
-      "russia": 1.1
+      "russia": 1.1,
+      "mongolia": 0.9,
+      "kyrgyzstan": 1.05,
+      "new_zealand": 0.95
     }
   },
   {
@@ -35,7 +41,10 @@
     "basePrice": 2200000,
     "rarity": 6,
     "demand": {
-      "russia": 1.3
+      "russia": 1.3,
+      "mongolia": 1.25,
+      "kyrgyzstan": 0.9,
+      "new_zealand": 1.0
     }
   },
   {
@@ -48,7 +57,10 @@
     "basePrice": 2800000,
     "rarity": 4,
     "demand": {
-      "russia": 1.2
+      "russia": 1.2,
+      "mongolia": 0.85,
+      "kyrgyzstan": 0.8,
+      "new_zealand": 1.05
     }
   },
   {
@@ -61,7 +73,10 @@
     "basePrice": 1000000,
     "rarity": 10,
     "demand": {
-      "russia": 1.0
+      "russia": 1.0,
+      "mongolia": 0.9,
+      "kyrgyzstan": 1.05,
+      "new_zealand": 0.95
     }
   },
   {
@@ -74,7 +89,10 @@
     "basePrice": 1600000,
     "rarity": 6,
     "demand": {
-      "russia": 1.1
+      "russia": 1.1,
+      "mongolia": 0.85,
+      "kyrgyzstan": 0.8,
+      "new_zealand": 1.05
     }
   },
   {
@@ -87,7 +105,10 @@
     "basePrice": 2000000,
     "rarity": 6,
     "demand": {
-      "russia": 1.2
+      "russia": 1.2,
+      "mongolia": 1.25,
+      "kyrgyzstan": 0.9,
+      "new_zealand": 1.0
     }
   },
   {
@@ -100,7 +121,10 @@
     "basePrice": 600000,
     "rarity": 8,
     "demand": {
-      "russia": 0.4
+      "russia": 0.4,
+      "mongolia": 0.35,
+      "kyrgyzstan": 0.35,
+      "new_zealand": 0.5
     }
   },
   {
@@ -113,7 +137,10 @@
     "basePrice": 1100000,
     "rarity": 9,
     "demand": {
-      "russia": 1.0
+      "russia": 1.0,
+      "mongolia": 0.9,
+      "kyrgyzstan": 1.05,
+      "new_zealand": 0.95
     }
   },
   {
@@ -126,7 +153,10 @@
     "basePrice": 1700000,
     "rarity": 6,
     "demand": {
-      "russia": 1.15
+      "russia": 1.15,
+      "mongolia": 0.85,
+      "kyrgyzstan": 0.8,
+      "new_zealand": 1.05
     }
   }
 ]

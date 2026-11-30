@@ -6,5 +6,29 @@
     "countryId": "russia",
     "budget": 2500000,
     "nitpick": 0.6
+  },
+  {
+    "id": "dealer_bat",
+    "nameKey": "dealer.bat.name",
+    "traitKey": "dealer.bat.trait",
+    "countryId": "mongolia",
+    "budget": 1800000,
+    "nitpick": 0.35
+  },
+  {
+    "id": "dealer_asan",
+    "nameKey": "dealer.asan.name",
+    "traitKey": "dealer.asan.trait",
+    "countryId": "kyrgyzstan",
+    "budget": 2200000,
+    "nitpick": 0.5
+  },
+  {
+    "id": "dealer_jack",
+    "nameKey": "dealer.jack.name",
+    "traitKey": "dealer.jack.trait",
+    "countryId": "new_zealand",
+    "budget": 3500000,
+    "nitpick": 0.8
   }
 ]

@@ -48,6 +48,5 @@ export function dealerCeiling(
   return Math.min(dealer.budget, Math.round(value));
 }
 
-/** Округление вверх до тысячи: предложения и цены в UI кратны 1000 ¥. */
-export const SALE_STEP = 1000;
-export const roundStep = (v: number): number => Math.round(v / SALE_STEP) * SALE_STEP;
+/** Округление до шага цены торга в валюте (≈ 1000 ¥ по базовому курсу): предложения и цены кратны ему. */
+export const roundTo = (v: number, step: number): number => Math.round(v / step) * step;

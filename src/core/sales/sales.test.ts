@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { balance, carById, countryById, dealerById } from '../../data';
+import { balance, carById, countryById, currencyById, dealerById } from '../../data';
 import { baseLot, mkLot } from '../testing/bidKit';
 import { createInitialState, type GameState } from '../state';
 import type { Car } from '../logistics/types';
@@ -9,6 +9,10 @@ import { acceptChance, askBlock, dealersSystem } from '../systems/dealers';
 import { dealerCeiling, hasHiddenIssues, localValue } from './pricing';
 
 const russia = countryById.get('russia')!;
+const RATE = currencyById.get('RUB')!.baseRate;
+const STEP = currencyById.get('RUB')!.askStep;
+/** Рубли → иены по базовому курсу (в тестах курс ещё не дрейфовал). */
+const yen = (local: number): number => Math.round(local * RATE);
 const vadim = dealerById.get('dealer_vadim')!;
 const DAY = balance.dayLengthMinutes * 60_000;
 
@@ -60,7 +64,8 @@ describe('торг с дилером', () => {
     const s = open(world());
     const o = s.sales.offers[ID]!;
     expect(o.offer).toBeLessThan(o.ceiling);
-    expect(o.ceiling).toBeLessThanOrEqual(vadim.budget);
+    expect(o.currency).toBe('RUB');
+    expect(yen(o.ceiling)).toBeLessThanOrEqual(vadim.budget + yen(STEP));
     expect(o.roundsLeft).toBe(balance.sales.rounds);
     expect(s.rng).not.toBe(world().rng);
   });
@@ -78,26 +83,26 @@ describe('торг с дилером', () => {
     const s0 = open(world([arrivedCar()], { money: 1_000_000 }));
     const o = s0.sales.offers[ID]!;
     const r = run(s0, { type: 'sale.accept', carId: ID });
-    expect(r.state.money).toBe(1_000_000 + o.offer);
+    expect(r.state.money).toBe(1_000_000 + yen(o.offer));
     expect(r.state.garage).toEqual([]);
     expect(r.state.sales.offers).toEqual({});
-    expect(r.state.sales.stats).toEqual({ deals: 1, profit: o.offer - 900_000 - 120_000 });
-    expect(r.state.sales.journal[0]).toMatchObject({ carId: ID, salePrice: o.offer, cost: 900_000, freight: 120_000, dealerId: vadim.id });
-    expect(r.events).toContainEqual({ type: 'car.sold', carId: ID, price: o.offer, profit: o.offer - 1_020_000 });
-    expect(daySummary(r.state.ledger, 0)).toMatchObject({ revenue: o.offer });
+    expect(r.state.sales.stats).toEqual({ deals: 1, profit: yen(o.offer) - 900_000 - 120_000 });
+    expect(r.state.sales.journal[0]).toMatchObject({ carId: ID, salePrice: yen(o.offer), currency: 'RUB', local: o.offer, rate: RATE, fxEffect: 0, cost: 900_000, freight: 120_000, dealerId: vadim.id });
+    expect(r.events).toContainEqual({ type: 'car.sold', carId: ID, price: yen(o.offer), profit: yen(o.offer) - 1_020_000 });
+    expect(daySummary(r.state.ledger, 0)).toMatchObject({ revenue: yen(o.offer) });
   });
-  it('цена не выше предложения запрещена; шаг 1000', () => {
+  it('цена не выше предложения запрещена; шаг цены — в валюте страны', () => {
     const s = open(world());
     const o = s.sales.offers[ID]!;
     expect(askBlock(s, ID, o.offer)).toBe('low');
-    expect(askBlock(s, ID, o.offer + 1500)).toBe('step');
-    expect(askBlock(s, ID, o.offer + 1000)).toBeNull();
-    expect(askBlock(s, 'nope', 1000)).toBe('none');
+    expect(askBlock(s, ID, o.offer + STEP + 1)).toBe('step');
+    expect(askBlock(s, ID, o.offer + STEP)).toBeNull();
+    expect(askBlock(s, 'nope', STEP)).toBe('none');
   });
   it('цена выше потолка: отказ, раунд потрачен, предложение не растёт', () => {
     const s = open(world());
     const o = s.sales.offers[ID]!;
-    const r = run(s, { type: 'sale.ask', carId: ID, price: o.ceiling + 50_000 });
+    const r = run(s, { type: 'sale.ask', carId: ID, price: o.ceiling + 5 * STEP });
     expect(r.state.garage).toHaveLength(1);
     expect(r.state.sales.offers[ID]).toMatchObject({ offer: o.offer, roundsLeft: o.roundsLeft - 1 });
   });
@@ -129,7 +134,7 @@ describe('торг с дилером', () => {
     const play = () => {
       let s = open(world());
       const o = s.sales.offers[ID]!;
-      for (let i = 0; i < 3; i++) s = run(s, { type: 'sale.ask', carId: ID, price: o.offer + 20_000 + i * 1000 }).state;
+      for (let i = 0; i < 3; i++) s = run(s, { type: 'sale.ask', carId: ID, price: o.offer + (20 + i) * STEP }).state;
       return s;
     };
     expect(play()).toEqual(play());
@@ -139,14 +144,14 @@ describe('торг с дилером', () => {
     for (let n = 0; n < 40; n++) {
       const s = open(world([arrivedCar(lotOf({ id: `x${n}` }))], { seed: `s${n}`, rng: n + 1 }));
       const o = Object.values(s.sales.offers)[0]!;
-      const ask = o.offer + 1000;
+      const ask = o.offer + STEP;
       const r = run(s, { type: 'sale.ask', carId: o.carId, price: ask });
       if (r.state.garage.length === 0) {
         hits++;
-        expect(r.state.sales.journal[0]!.salePrice).toBe(ask);
+        expect(r.state.sales.journal[0]).toMatchObject({ local: ask, salePrice: yen(ask) });
       }
     }
-    expect(hits).toBeGreaterThan(30); // на 1000 ¥ выше предложения шанс ≈ 100%
+    expect(hits).toBeGreaterThan(30); // на один шаг выше предложения шанс ≈ 100%
   });
   it('нитпик: дилер находит скрытое не всегда и платит за найденное меньше', () => {
     const bad = lotOf({ grade: '5', hidden: { trueGrade: '3', hiddenDefects: [] } });

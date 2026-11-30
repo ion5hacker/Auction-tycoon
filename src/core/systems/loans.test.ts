@@ -16,6 +16,8 @@ const small = bankById.get('small_bank')!;
 const big = bankById.get('big_bank')!;
 const fresh = (over: Partial<GameState> = {}): GameState => ({ ...createInitialState('loans', 0), ...over });
 const atDay = (s: GameState, day: number, frac = 0): GameState => ({ ...s, clock: { ...s.clock, gameMs: (day + frac) * DAY } });
+/** Состояние в день N, где курсы уже пересчитаны: пустой тик действительно ничего не меняет. */
+const idleAtDay = (day: number): GameState => ({ ...atDay(fresh(), day), fx: { ...fresh().fx, paidThroughDay: day } });
 const take = (s: GameState, amount = 1_000_000, bankId = 'small_bank') => applyAction(s, { type: 'loan.take', bankId, amount });
 const repay = (s: GameState, amount: number, loanId = 'loan-1') => applyAction(s, { type: 'loan.repay', loanId, amount });
 
@@ -82,7 +84,7 @@ describe('проценты', () => {
     expect(r.events).toContainEqual({ type: 'loan.capitalized', loanId: 'loan-1', amount: interest });
   });
   it('без кредитов тик ничего не меняет', () => {
-    const s = atDay(fresh(), 5);
+    const s = idleAtDay(5);
     expect(tickAll(s).state).toBe(s);
   });
   it('просрочка удваивает ставку с первого дня после срока', () => {

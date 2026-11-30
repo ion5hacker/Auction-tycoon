@@ -1,0 +1,37 @@
+[
+  {
+    "id": "JPY",
+    "nameKey": "currency.JPY.name",
+    "baseRate": 1,
+    "volatility": 0,
+    "askStep": 1000
+  },
+  {
+    "id": "RUB",
+    "nameKey": "currency.RUB.name",
+    "baseRate": 1.6,
+    "volatility": 0.025,
+    "askStep": 500
+  },
+  {
+    "id": "MNT",
+    "nameKey": "currency.MNT.name",
+    "baseRate": 0.045,
+    "volatility": 0.02,
+    "askStep": 20000
+  },
+  {
+    "id": "KGS",
+    "nameKey": "currency.KGS.name",
+    "baseRate": 1.7,
+    "volatility": 0.03,
+    "askStep": 500
+  },
+  {
+    "id": "NZD",
+    "nameKey": "currency.NZD.name",
+    "baseRate": 90,
+    "volatility": 0.012,
+    "askStep": 10
+  }
+]

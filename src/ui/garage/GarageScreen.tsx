@@ -1,11 +1,8 @@
-import { countries } from '../../data';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 import { CarRow } from './CarRow';
-import { RoutePicker } from './RoutePicker';
-
-const country = countries[0]!; // MVP: a single export country; picker comes with more countries
+import { ShipPanel } from './ShipPanel';
 
 /** Garage: purchases waiting for payment and paid cars ready to ship. */
 export function GarageScreen() {
@@ -31,7 +28,7 @@ export function GarageScreen() {
       {stock.length > 0 && <h2 class="section-title">{t('garage.stock.title')}</h2>}
       {stock.map((c) => (
         <CarRow key={c.id} lot={c.lot} testId={`stock-${c.id}`}>
-          <RoutePicker car={c} countryId={country.id} />
+          <ShipPanel car={c} />
         </CarRow>
       ))}
     </section>

@@ -1,7 +1,8 @@
-import { balance } from '../data';
+import { balance, currencies } from '../data';
 import type { BiddingState, Purchase } from './bidding/types';
 import type { Car } from './logistics/types';
 import type { BidderState } from './bidder/types';
+import type { FxState } from '../schemas/currencies';
 import type { LoansState } from '../schemas/banks';
 import type { PerksState } from '../schemas/perks';
 import type { OfficeState } from '../schemas/offices';
@@ -11,7 +12,7 @@ import { createClock, type ClockState } from './clock';
 import { seedToState, type RngState } from './rng';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 13;
+export const STATE_VERSION = 14;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -47,7 +48,12 @@ export interface GameState {
   perks: PerksState;
   /** Кредиты (v11). */
   loans: LoansState;
+  /** Курсы валют (v14): колеблются по дням, ничем не фиксируются. */
+  fx: FxState;
 }
+
+/** Базовые курсы всех валют: стартовые значения. */
+export const baseRates = (): Record<string, number> => Object.fromEntries(currencies.map((c) => [c.id, c.baseRate]));
 
 export function createInitialState(seed: string, nowMs: number): GameState {
   return {
@@ -70,5 +76,6 @@ export function createInitialState(seed: string, nowMs: number): GameState {
     office: { level: 1, furniture: [], paidThroughDay: -1 },
     perks: { owned: [] },
     loans: { items: [], taken: 0, paidThroughDay: -1 },
+    fx: { rates: baseRates(), prev: baseRates(), paidThroughDay: 0 },
   };
 }
