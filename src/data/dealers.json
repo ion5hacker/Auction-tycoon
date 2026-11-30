@@ -38,5 +38,25 @@
     "nitpick": 0.8,
     "raiseShare": 0.45,
     "payDelayMinutes": 0
+  },
+  {
+    "id": "dealer_mike",
+    "nameKey": "dealer.mike.name",
+    "traitKey": "dealer.mike.trait",
+    "countryId": "usa",
+    "budget": 9000000,
+    "nitpick": 0.7,
+    "raiseShare": 0.4,
+    "payDelayMinutes": 0
+  },
+  {
+    "id": "dealer_oliver",
+    "nameKey": "dealer.oliver.name",
+    "traitKey": "dealer.oliver.trait",
+    "countryId": "uk",
+    "budget": 7000000,
+    "nitpick": 0.55,
+    "raiseShare": 0.3,
+    "payDelayMinutes": 4
   }
 ]

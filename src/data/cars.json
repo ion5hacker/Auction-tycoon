@@ -12,7 +12,9 @@
       "russia": 1.0,
       "mongolia": 0.8,
       "kyrgyzstan": 1.15,
-      "new_zealand": 0.9
+      "new_zealand": 0.9,
+      "usa": 0,
+      "uk": 0
     }
   },
   {
@@ -28,7 +30,9 @@
       "russia": 1.1,
       "mongolia": 0.9,
       "kyrgyzstan": 1.05,
-      "new_zealand": 0.95
+      "new_zealand": 0.95,
+      "usa": 0,
+      "uk": 0
     }
   },
   {
@@ -44,7 +48,9 @@
       "russia": 1.3,
       "mongolia": 1.25,
       "kyrgyzstan": 0.9,
-      "new_zealand": 1.0
+      "new_zealand": 1.0,
+      "usa": 0,
+      "uk": 0
     }
   },
   {
@@ -60,7 +66,9 @@
       "russia": 1.2,
       "mongolia": 0.85,
       "kyrgyzstan": 0.8,
-      "new_zealand": 1.05
+      "new_zealand": 1.05,
+      "usa": 0,
+      "uk": 0
     }
   },
   {
@@ -76,7 +84,9 @@
       "russia": 1.0,
       "mongolia": 0.9,
       "kyrgyzstan": 1.05,
-      "new_zealand": 0.95
+      "new_zealand": 0.95,
+      "usa": 0,
+      "uk": 0
     }
   },
   {
@@ -92,7 +102,9 @@
       "russia": 1.1,
       "mongolia": 0.85,
       "kyrgyzstan": 0.8,
-      "new_zealand": 1.05
+      "new_zealand": 1.05,
+      "usa": 0,
+      "uk": 0
     }
   },
   {
@@ -108,7 +120,9 @@
       "russia": 1.2,
       "mongolia": 1.25,
       "kyrgyzstan": 0.9,
-      "new_zealand": 1.0
+      "new_zealand": 1.0,
+      "usa": 0,
+      "uk": 0
     }
   },
   {
@@ -124,7 +138,9 @@
       "russia": 0.4,
       "mongolia": 0.35,
       "kyrgyzstan": 0.35,
-      "new_zealand": 0.5
+      "new_zealand": 0.5,
+      "usa": 0,
+      "uk": 0
     }
   },
   {
@@ -140,7 +156,9 @@
       "russia": 1.0,
       "mongolia": 0.9,
       "kyrgyzstan": 1.05,
-      "new_zealand": 0.95
+      "new_zealand": 0.95,
+      "usa": 0,
+      "uk": 0
     }
   },
   {
@@ -156,7 +174,142 @@
       "russia": 1.15,
       "mongolia": 0.85,
       "kyrgyzstan": 0.8,
-      "new_zealand": 1.05
+      "new_zealand": 1.05,
+      "usa": 0,
+      "uk": 0
+    }
+  },
+  {
+    "id": "tomowa_supro",
+    "makerId": "tomowa",
+    "nameKey": "car.tomowa_supro.name",
+    "class": "sport",
+    "yearFrom": 1993,
+    "yearTo": 2002,
+    "basePrice": 2200000,
+    "rarity": 3,
+    "legend": true,
+    "demand": {
+      "usa": 1.5,
+      "uk": 1.3,
+      "russia": 0,
+      "mongolia": 0,
+      "kyrgyzstan": 0,
+      "new_zealand": 0
+    }
+  },
+  {
+    "id": "nisun_skyrider",
+    "makerId": "nisun",
+    "nameKey": "car.nisun_skyrider.name",
+    "class": "sport",
+    "yearFrom": 1989,
+    "yearTo": 2002,
+    "basePrice": 2000000,
+    "rarity": 3,
+    "legend": true,
+    "demand": {
+      "usa": 1.6,
+      "uk": 1.4,
+      "russia": 0,
+      "mongolia": 0,
+      "kyrgyzstan": 0,
+      "new_zealand": 0
+    }
+  },
+  {
+    "id": "hondai_nexa",
+    "makerId": "hondai",
+    "nameKey": "car.hondai_nexa.name",
+    "class": "sport",
+    "yearFrom": 1990,
+    "yearTo": 2005,
+    "basePrice": 3000000,
+    "rarity": 1.5,
+    "legend": true,
+    "demand": {
+      "usa": 1.7,
+      "uk": 1.5,
+      "russia": 0,
+      "mongolia": 0,
+      "kyrgyzstan": 0,
+      "new_zealand": 0
+    }
+  },
+  {
+    "id": "tomowa_landcrusa",
+    "makerId": "tomowa",
+    "nameKey": "car.tomowa_landcrusa.name",
+    "class": "suv",
+    "yearFrom": 1990,
+    "yearTo": 2001,
+    "basePrice": 2400000,
+    "rarity": 2.5,
+    "legend": true,
+    "demand": {
+      "usa": 1.3,
+      "uk": 1.1,
+      "russia": 0,
+      "mongolia": 0,
+      "kyrgyzstan": 0,
+      "new_zealand": 0
+    }
+  },
+  {
+    "id": "nisun_cedrick",
+    "makerId": "nisun",
+    "nameKey": "car.nisun_cedrick.name",
+    "class": "sedan",
+    "yearFrom": 1991,
+    "yearTo": 2001,
+    "basePrice": 1400000,
+    "rarity": 3,
+    "legend": true,
+    "demand": {
+      "usa": 1.0,
+      "uk": 1.2,
+      "russia": 0,
+      "mongolia": 0,
+      "kyrgyzstan": 0,
+      "new_zealand": 0
+    }
+  },
+  {
+    "id": "hondai_civik_ek",
+    "makerId": "hondai",
+    "nameKey": "car.hondai_civik_ek.name",
+    "class": "hatch",
+    "yearFrom": 1995,
+    "yearTo": 2001,
+    "basePrice": 1000000,
+    "rarity": 3,
+    "legend": true,
+    "demand": {
+      "usa": 1.1,
+      "uk": 1.3,
+      "russia": 0,
+      "mongolia": 0,
+      "kyrgyzstan": 0,
+      "new_zealand": 0
+    }
+  },
+  {
+    "id": "nisun_pickup_d21",
+    "makerId": "nisun",
+    "nameKey": "car.nisun_pickup_d21.name",
+    "class": "truck",
+    "yearFrom": 1990,
+    "yearTo": 2001,
+    "basePrice": 900000,
+    "rarity": 2,
+    "legend": true,
+    "demand": {
+      "usa": 1.4,
+      "uk": 0.6,
+      "russia": 0,
+      "mongolia": 0,
+      "kyrgyzstan": 0,
+      "new_zealand": 0
     }
   }
 ]

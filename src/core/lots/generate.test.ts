@@ -65,7 +65,7 @@ describe('машины', () => {
   it('редкие модели встречаются реже частых', () => {
     const share = (id: string) => many.filter((l) => l.modelId === id).length / many.length;
     expect(share('tomowa_alfardo')).toBeLessThan(share('tomowa_corolo')); // rarity 4 vs 10
-    expect(cars.every((c) => many.some((l) => l.modelId === c.id))).toBe(true); // ни одна не выпала навсегда
+    expect(cars.filter((c) => !c.legend).every((c) => many.some((l) => l.modelId === c.id))).toBe(true); // ни одна не выпала навсегда
   });
 });
 

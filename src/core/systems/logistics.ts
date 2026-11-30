@@ -1,3 +1,4 @@
+import { countryAccepts } from '../market/age';
 import { balance, carrierById, countryById } from '../../data';
 import { statMod } from '../effects';
 import type { Car } from '../logistics/types';
@@ -34,7 +35,7 @@ export const logisticsSystem: System<LogisticsAction> = (state, action) => {
   if (action?.type === 'ship.dispatch') {
     const car = state.garage.find((c) => c.id === action.carId);
     const country = countryById.get(action.countryId);
-    if (!car || car.status !== 'in_garage' || !country || !meetsRequires(state, country.requires)) return noop(state);
+    if (!car || car.status !== 'in_garage' || !country || !meetsRequires(state, country.requires) || !countryAccepts(country, car.lot.year)) return noop(state);
     const quote = shippingQuote(state, { hallId: car.lot.hallId, countryId: country.id, portId: action.portId, carrierId: action.carrierId });
     if (!quote || state.money < quote.total) return noop(state);
     const now = state.clock.gameMs;

@@ -25,6 +25,8 @@ export const auctionHallSchema = z.object({
   /** Членский взнос за открытие зала. */
   /** Во сколько раз чаще модели этого класса попадают в лоты зала (нет записи — 1). Характер зала. */
   classWeights: z.record(z.string(), z.number().positive()).optional(),
+  /** Возраст машин в лотах зала, лет; нет — обычный диапазон (от нового до `lots.maxAgeYears`). Классические залы — 25+. */
+  ageYears: z.object({ min: z.number().int().min(0), max: z.number().int().min(0) }).optional(),
   membershipFee: z.number().int().min(0),
   requires: requiresSchema,
 });

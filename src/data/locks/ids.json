@@ -5,31 +5,43 @@
     "tomowa"
   ],
   "cars.json": [
+    "hondai_civik_ek",
     "hondai_fitto",
     "hondai_freedo",
+    "hondai_nexa",
+    "nisun_cedrick",
     "nisun_moko",
     "nisun_notey",
+    "nisun_pickup_d21",
     "nisun_sirena",
+    "nisun_skyrider",
     "nisun_xtrek",
     "tomowa_alfardo",
     "tomowa_corolo",
     "tomowa_hybria",
-    "tomowa_ravo"
+    "tomowa_landcrusa",
+    "tomowa_ravo",
+    "tomowa_supro"
   ],
   "auctions.json": [
-    "tokyo_central",
-    "hokkaido_regional"
+    "classic_yokohama",
+    "hokkaido_regional",
+    "tokyo_central"
   ],
   "countries.json": [
     "kyrgyzstan",
     "mongolia",
     "new_zealand",
-    "russia"
+    "russia",
+    "uk",
+    "usa"
   ],
   "dealers.json": [
     "dealer_asan",
     "dealer_bat",
     "dealer_jack",
+    "dealer_mike",
+    "dealer_oliver",
     "dealer_vadim"
   ],
   "staff.json": [
@@ -100,11 +112,13 @@
     "tokai_line"
   ],
   "currencies.json": [
+    "GBP",
     "JPY",
     "KGS",
     "MNT",
     "NZD",
-    "RUB"
+    "RUB",
+    "USD"
   ],
   "ranks.json": [
     "rank_novice",

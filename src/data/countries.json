@@ -129,5 +129,77 @@
       "nagoya",
       "osaka"
     ]
+  },
+  {
+    "id": "usa",
+    "nameKey": "country.usa.name",
+    "nameToKey": "country.usa.to",
+    "nameInKey": "country.usa.in",
+    "currency": "USD",
+    "wantedClasses": [
+      "sport",
+      "suv",
+      "sedan",
+      "truck"
+    ],
+    "preferredAgeYears": {
+      "min": 25,
+      "max": 40
+    },
+    "baseShippingMinutes": 16,
+    "mapPos": {
+      "x": 46,
+      "y": -24
+    },
+    "ports": [
+      "yokohama",
+      "nagoya",
+      "osaka"
+    ],
+    "freightFee": 300000,
+    "dutyRate": 0.025,
+    "minAgeYears": 25,
+    "requires": {
+      "rank": 6,
+      "staff": [
+        "lawyer"
+      ]
+    }
+  },
+  {
+    "id": "uk",
+    "nameKey": "country.uk.name",
+    "nameToKey": "country.uk.to",
+    "nameInKey": "country.uk.in",
+    "currency": "GBP",
+    "wantedClasses": [
+      "sport",
+      "sedan",
+      "hatch",
+      "suv"
+    ],
+    "preferredAgeYears": {
+      "min": 25,
+      "max": 40
+    },
+    "baseShippingMinutes": 20,
+    "mapPos": {
+      "x": -452,
+      "y": -158
+    },
+    "ports": [
+      "osaka",
+      "nagoya",
+      "yokohama"
+    ],
+    "freightFee": 340000,
+    "dutyRate": 0.1,
+    "minAgeYears": 25,
+    "requires": {
+      "rank": 6,
+      "staff": [
+        "lawyer"
+      ]
+    }
   }
 ]

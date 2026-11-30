@@ -63,5 +63,36 @@
       "hatch": 0.5,
       "sedan": 0.3
     }
+  },
+  {
+    "id": "classic_yokohama",
+    "nameKey": "auction.classic_yokohama.name",
+    "weekdays": [
+      3,
+      6
+    ],
+    "lotsPerDay": 8,
+    "lotSeconds": {
+      "min": 20,
+      "max": 40
+    },
+    "timerResetSeconds": 6,
+    "bidStep": 50000,
+    "buyerFeeFlat": 50000,
+    "buyerFeeRate": 0.015,
+    "recycleFee": 10000,
+    "membershipFee": 10000000,
+    "requires": {
+      "rank": 6
+    },
+    "transferBase": 20000,
+    "pos": {
+      "x": -5,
+      "y": -30
+    },
+    "ageYears": {
+      "min": 25,
+      "max": 35
+    }
   }
 ]

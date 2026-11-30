@@ -18,6 +18,8 @@ export const carModelSchema = z
     basePrice: z.number().int().positive(),
     /** Вес редкости при генерации лотов: больше — чаще. */
     rarity: z.number().positive(),
+    /** JDM-легенда: возрасту не дешевеет, а дорожает (коллекционная цена), см. `balance.market.legend`. */
+    legend: z.boolean().optional(),
     /** Спрос по странам: countryId → множитель цены (1 = норма). */
     demand: z.record(idSchema, z.number().min(0).max(3)),
   })

@@ -139,7 +139,8 @@ describe('новые страны', () => {
   it('у каждой страны есть дилер, валюта, спрос по всем моделям и маршруты', () => {
     for (const c of countries) {
       expect(dealers.some((d) => d.countryId === c.id), c.id).toBe(true);
-      for (const m of cars) expect(m.demand[c.id], `${m.id}.${c.id}`).toBeGreaterThan(0);
+      for (const m of cars) expect(m.demand[c.id], `${m.id}.${c.id}`).toBeGreaterThanOrEqual(0); // 0 — страна эту модель не берёт
+      expect(cars.some((m) => (m.demand[c.id] ?? 0) > 0), c.id).toBe(true);
     }
     expect(novel.length).toBeGreaterThanOrEqual(3);
   });

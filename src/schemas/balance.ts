@@ -60,6 +60,8 @@ export const balanceSchema = z.object({
     depreciationPerYear: z.number().min(0).max(0.5),
     /** Минимальная доля цены после амортизации. */
     depreciationFloor: z.number().min(0).max(1),
+    /** Цена JDM-легенд: множитель возраста = 1 + рост за год × возраст, не выше потолка. */
+    legend: z.object({ growthPerYear: z.number().min(0).max(0.2), cap: z.number().min(1) }),
     /** Скидка за каждые 10 000 км сверх нормы, доля. */
     mileagePer10k: z.number().min(0).max(0.2),
     /** Множитель цены по оценке лота. */

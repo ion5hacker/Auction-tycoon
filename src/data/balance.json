@@ -154,6 +154,10 @@
       "C": 1.0,
       "D": 0.97,
       "E": 0.93
+    },
+    "legend": {
+      "growthPerYear": 0.04,
+      "cap": 2.5
     }
   },
   "intermediaryCommissionRate": 0.05,

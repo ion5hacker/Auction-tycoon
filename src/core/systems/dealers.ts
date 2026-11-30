@@ -1,3 +1,4 @@
+import { countryAccepts } from '../market/age';
 import { balance, carById, countryById, dealerById } from '../../data';
 import { statMod } from '../effects';
 import { addLedger } from '../ledger';
@@ -54,7 +55,7 @@ export const dealersSystem: System<DealerAction> = (state, action) => {
       if (!car || !dealer || car.status !== 'arrived' || !car.shipment || state.sales.offers[car.id]) return noop(state);
       const country = countryById.get(car.shipment.countryId);
       const model = carById.get(car.lot.modelId);
-      if (!country || !model || dealer.countryId !== country.id) return noop(state);
+      if (!country || !model || dealer.countryId !== country.id || !countryAccepts(country, car.lot.year)) return noop(state);
 
       const rng = new Rng(state.rng);
       const found = hasHiddenIssues(car.lot) && rng.float() < dealer.nitpick * statMod(state, 'dealerNitpick');

@@ -33,5 +33,19 @@
     "baseRate": 90,
     "volatility": 0.012,
     "askStep": 10
+  },
+  {
+    "id": "USD",
+    "nameKey": "currency.USD.name",
+    "baseRate": 150,
+    "volatility": 0.015,
+    "askStep": 10
+  },
+  {
+    "id": "GBP",
+    "nameKey": "currency.GBP.name",
+    "baseRate": 190,
+    "volatility": 0.02,
+    "askStep": 5
   }
 ]

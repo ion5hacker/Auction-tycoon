@@ -24,6 +24,8 @@ export const countrySchema = z.object({
   freightFee: z.number().int().min(0),
   /** Ввозная пошлина, доля от цены. */
   dutyRate: z.number().min(0).max(1),
+  /** Страна берёт только машины не моложе этого возраста, лет (США и Великобритания — правило 25 лет). */
+  minAgeYears: z.number().int().min(0).optional(),
   requires: requiresSchema,
 });
 export const countriesSchema = z.array(countrySchema).min(1);

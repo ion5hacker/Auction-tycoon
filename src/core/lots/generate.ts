@@ -66,7 +66,9 @@ export function generateLots(hall: AuctionHall, day: number, worldSeed: string, 
 
   // Модели, у которых есть годы выпуска в окне maxAgeYears.
   const ref = b.market.referenceYear;
-  const pool = cars.filter((c) => c.yearFrom <= ref && c.yearTo >= ref - b.lots.maxAgeYears);
+  // Возраст лотов зала: обычный (новые…`maxAgeYears`) или свой (классический зал — 25+ лет).
+  const ages = hall.ageYears ?? { min: 0, max: b.lots.maxAgeYears };
+  const pool = cars.filter((c) => c.yearFrom <= ref - ages.min && c.yearTo >= ref - ages.max);
   if (pool.length === 0) throw new Error('no car models fit the allowed lot age range');
   const rarity = Object.fromEntries(pool.map((c) => [c.id, c.rarity * (hall.classWeights?.[c.class] ?? 1)]));
   const poolIds = pool.map((c) => c.id);
@@ -75,7 +77,7 @@ export function generateLots(hall: AuctionHall, day: number, worldSeed: string, 
   for (let n = 1; n <= hall.lotsPerDay; n++) {
     const modelId = weighted(rng, rarity, poolIds);
     const model = pool.find((c) => c.id === modelId)!;
-    const year = rng.int(Math.max(model.yearFrom, ref - b.lots.maxAgeYears), Math.min(model.yearTo, ref));
+    const year = rng.int(Math.max(model.yearFrom, ref - ages.max), Math.min(model.yearTo, ref - ages.min));
     const age = ref - year;
     const perYear = b.lots.mileagePerYear;
     const mileageKm = Math.round(((age || 0.5) * rng.int(perYear.min, perYear.max)) / 100) * 100;

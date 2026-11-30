@@ -18,7 +18,9 @@ export function normalMileagePerYear(b: Balance): number {
 export function marketPrice(input: PriceInput, b: Balance): number {
   const { model, year, mileageKm, grade, interiorGrade } = input;
   const age = Math.max(0, b.market.referenceYear - year);
-  const ageFactor = Math.max(b.market.depreciationFloor, Math.pow(1 - b.market.depreciationPerYear, age));
+  const ageFactor = model.legend
+    ? Math.min(b.market.legend.cap, 1 + b.market.legend.growthPerYear * age)
+    : Math.max(b.market.depreciationFloor, Math.pow(1 - b.market.depreciationPerYear, age));
   const excess10k = (mileageKm - normalMileagePerYear(b) * age) / 10_000;
   const mileageFactor = Math.min(1.2, Math.max(0.5, 1 - b.market.mileagePer10k * excess10k));
   const gradeFactor = b.market.gradeMultiplier[grade];

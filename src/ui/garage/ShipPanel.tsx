@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { Car } from '../../core/logistics/types';
+import { countryAccepts } from '../../core/market/age';
 import { meetsRequires } from '../../core/requires';
 import { countries } from '../../data';
 import { t } from '../../i18n';
@@ -14,6 +15,7 @@ export function ShipPanel({ car }: { car: Car }) {
   const [pick, setPick] = useState(open[0]?.id ?? countries[0]!.id);
   const country = countries.find((c) => c.id === pick)!;
   const locked = !meetsRequires(game, country.requires);
+  const tooYoung = !locked && !countryAccepts(country, car.lot.year);
   const id = car.id;
   return (
     <div class="route">
@@ -27,6 +29,8 @@ export function ShipPanel({ car }: { car: Car }) {
       </div>
       {locked ? (
         <p class="live-note" data-sign="neg" data-testid={`country-locked-${id}`}>{t('dealers.locked', { need: requirementText(country.requires) })}</p>
+      ) : tooYoung ? (
+        <p class="live-note" data-sign="neg" data-testid={`country-young-${id}`}>{t('garage.country.tooYoung', { country: t(country.nameKey), years: country.minAgeYears ?? 0 })}</p>
       ) : (
         <RoutePicker key={country.id} car={car} countryId={country.id} />
       )}
