@@ -1,6 +1,9 @@
 import 'fake-indexeddb/auto';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { createInitialState } from '../core/state';
+import { createInitialState, STATE_VERSION } from '../core/state';
+import { auctions } from '../data';
+import { generateLots } from '../core/lots/generate';
+import { act } from '../core/testing/bidKit';
 import { IndexedDbBackend, MemoryBackend } from './indexeddb';
 import { SaveManager } from './manager';
 import { migrate, SaveVersionError, type MigrationMap } from './migrations';
@@ -100,5 +103,57 @@ describe('экспорт/импорт', () => {
   it('мусор отвергается', () => {
     expect(() => importSave('hello')).toThrow();
     expect(() => importSave('AT1.@@@')).toThrow();
+  });
+});
+
+describe('миграция v1 → v2', () => {
+  it('добавляет торги и покупки, сохраняя остальное', () => {
+    const { bidding: _b, purchases: _p, ...rest } = fresh();
+    const v1 = { ...rest, version: 1, money: 777 };
+    const migrated = migrate(v1, 2);
+    expect(migrated).toMatchObject({ version: 2, money: 777, bidding: { session: null, results: {} }, purchases: [] });
+  });
+  it('v1-сейв из хранилища проходит всю цепочку до текущей версии', async () => {
+    const { bidding: _b, purchases: _p, ...rest } = fresh();
+    const b = new MemoryBackend();
+    await b.save({ slot: 'main', version: 1, data: { ...rest, version: 1 }, updatedAt: 0 });
+    const loaded = await new SaveManager(b, { throttleMs: 1 }).load();
+    expect(loaded?.version).toBe(STATE_VERSION);
+    expect(loaded?.purchases).toEqual([]);
+  });
+});
+
+describe('миграция v2 → v3', () => {
+  it('сейв без торгов: просто поднимает версию', () => {
+    const { ...v2 } = { ...fresh(), version: 2 };
+    expect(migrate(v2, 3)).toMatchObject({ version: 3, bidding: { session: null, results: {} } });
+  });
+  it('идущая сессия получает выключенную автоставку, схема принимает результат', () => {
+    const lot = generateLots(auctions[0]!, 0, 'mig')[0]!;
+    const s = act(fresh(), { type: 'bid.start', lot, hall: auctions[0]! }).state;
+    const { autoBid: _a, ...oldSession } = s.bidding.session!;
+    const v2 = { ...s, version: 2, bidding: { ...s.bidding, session: oldSession } };
+    const migrated = migrate(v2) as unknown as GameState;
+    expect(migrated.version).toBe(STATE_VERSION);
+    expect(migrated.bidding.session!.autoBid).toBeNull();
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+    expect(migrated.bidding.session!.lot.id).toBe(lot.id);
+  });
+});
+
+describe('миграция v3 → v4', () => {
+  it('добавляет пустой склад, остальное не трогает', () => {
+    const { garage: _g, ...rest } = fresh();
+    const migrated = migrate({ ...rest, version: 3, money: 123 });
+    expect(migrated).toMatchObject({ version: STATE_VERSION, money: 123, garage: [] });
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+  });
+  it('сейв v3 с покупкой и результатом торгов переживает всю цепочку', () => {
+    const { garage: _g, ...rest } = fresh();
+    const lot = generateLots(auctions[0]!, 0, 'mig4')[0]!;
+    const purchases = [{ lot, price: 1, cost: 2, paid: false, wonAtMs: 0 }];
+    const m = migrate({ ...rest, version: 3, purchases }) as unknown as GameState;
+    expect(m.purchases).toEqual(purchases);
+    expect(m.garage).toEqual([]);
   });
 });

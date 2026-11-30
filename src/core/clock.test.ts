@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { advanceClock, createClock, hoursToMs } from './clock';
+import { advanceClock, createClock, dayOf, hoursToMs } from './clock';
 
 describe('clock', () => {
   it('прибавляет прошедшее время', () => {
@@ -20,5 +20,9 @@ describe('clock', () => {
     const r = advanceClock({ gameMs: 500, lastRealMs: 9000 }, 1000, hoursToMs(1));
     expect(r.elapsedMs).toBe(0);
     expect(r.clock.gameMs).toBe(500);
+  });
+
+  it('номер игрового дня', () => {
+    expect([0, 59_999, 60_000, 150_000].map((ms) => dayOf(ms, 60_000))).toEqual([0, 0, 1, 2]);
   });
 });

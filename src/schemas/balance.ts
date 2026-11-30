@@ -11,14 +11,37 @@ export const balanceSchema = z.object({
   xpCurve: z.array(z.number().int().positive()).min(1),
   /** Автосейв не чаще, чем раз в N мс. */
   autosaveThrottleMs: z.number().int().positive(),
+  /** Длина игрового дня в минутах реального времени (аукционный день). */
+  dayLengthMinutes: z.number().positive(),
   /** Генератор лотов. */
   lots: z.object({
+    /** Оценки от лучшей к худшей. Явный порядок: у числовых ключей объекта он не гарантирован. */
+    gradeOrder: z.array(z.string()).min(2),
     /** Вес выпадения оценки лота (S, 6, 5, 4.5, 4, 3.5, 3, 2, R). */
     gradeWeights: weights,
     /** Вес выпадения оценки салона (A–E). */
     interiorWeights: weights,
     /** Пробег за год эксплуатации, км. */
     mileagePerYear: range,
+    /** Максимальный возраст машины на аукционе, лет. */
+    maxAgeYears: z.number().int().positive(),
+    /** Дефекты на схеме кузова: код = тип + степень (A2, U1, W3, C1), X — замена детали. */
+    defects: z.object({
+      zones: z.array(z.string()).min(1),
+      typeWeights: weights,
+      severityWeights: weights,
+      /** Сколько дефектов у лота данной оценки. */
+      countByGrade: z.record(z.string(), range),
+    }),
+    /** Скрытое состояние: оценка иногда не отражает правду. */
+    hidden: z.object({
+      /** Шанс, что реальная оценка отличается от заявленной на шаг. */
+      mismatchChance: z.number().min(0).max(1),
+      /** При расхождении: доля случаев, когда машина хуже оценки. */
+      worseShare: z.number().min(0).max(1),
+      /** Сколько дефектов скрыто от схемы, если машина хуже оценки. */
+      hiddenDefects: range,
+    }),
     /** Шанс скрытого резерва у лота. */
     reserveChance: z.number().min(0).max(1),
     /** Резерв как доля рыночной цены. */
@@ -28,6 +51,10 @@ export const balanceSchema = z.object({
   }),
   /** Модель рыночной цены. */
   market: z.object({
+    /** Год игрового мира: от него считается возраст машин. */
+    referenceYear: z.number().int(),
+    /** Множитель цены по оценке салона. */
+    interiorMultiplier: z.record(z.string(), z.number().positive()),
     /** Потеря цены за год возраста, доля. */
     depreciationPerYear: z.number().min(0).max(0.5),
     /** Минимальная доля цены после амортизации. */
@@ -38,6 +65,29 @@ export const balanceSchema = z.object({
     gradeMultiplier: z.record(z.string(), z.number().positive()),
     /** Разброс цены продажи вокруг рыночной, доля (± значение). */
     priceNoise: z.number().min(0).max(0.5),
+  }),
+  /** Живые торги: NPC-покупатели. */
+  bidding: z.object({
+    npcCount: z.object({ min: z.number().int().min(0), max: z.number().int().min(0) }),
+    /** Лимит NPC как доля реальной рыночной цены лота. */
+    limitShare: range,
+    /** Задержка реакции NPC на чужую ставку, мс: агрессивные быстрее (min), осторожные медленнее (max). */
+    reactionMs: z.object({ min: z.number().positive(), max: z.number().positive() }),
+    /** Случайный разброс задержки, доля (±). */
+    reactionJitter: z.number().min(0).max(0.9),
+    /** Через сколько мс автоставка (лимит игрока) отвечает на чужую ставку. */
+    autoBidDelayMs: z.number().positive(),
+  }),
+  /** Переговоры с продавцом по лотам, не дошедшим до резерва. */
+  negotiation: z.object({
+    /** Сколько предложений игрок может сделать. */
+    rounds: z.number().int().positive(),
+    /** Сколько минут переговоры открыты после торгов. */
+    validMinutes: z.number().positive(),
+    /** Предложение ниже этой доли резерва не принимается никогда. */
+    lowballShare: z.number().min(0).max(1),
+    /** Встречное предложение: резерв + до этой доли сверху. */
+    counterMargin: z.number().min(0).max(0.5),
   }),
   /** Комиссия посредника на ранге 1 (доля от ставки). */
   intermediaryCommissionRate: z.number().min(0).max(1),

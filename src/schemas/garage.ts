@@ -1,0 +1,19 @@
+import { z } from 'zod';
+import { lotSchema } from './lot';
+
+export const shipmentSchema = z.object({
+  countryId: z.string(),
+  departedAtMs: z.number(),
+  arrivesAtMs: z.number(),
+  fee: z.number().int().min(0),
+});
+
+export const carSchema = z.object({
+  id: z.string(),
+  lot: lotSchema,
+  price: z.number().int().min(0),
+  cost: z.number().int().min(0),
+  boughtAtMs: z.number(),
+  status: z.enum(['in_garage', 'shipping', 'arrived']),
+  shipment: shipmentSchema.nullable(),
+});

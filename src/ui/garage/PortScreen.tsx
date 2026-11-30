@@ -1,0 +1,44 @@
+import { countryById } from '../../data';
+import { t } from '../../i18n';
+import { formatDuration } from '../../i18n/format';
+import { useGame } from '../../store/gameStore';
+import { useClockTick } from '../useClockTick';
+import { CarRow } from './CarRow';
+
+/** Port: cars at sea with a countdown, and cars that have arrived (waiting for a dealer). */
+export function PortScreen() {
+  const game = useGame((s) => s.game);
+  const transit = game.garage.filter((c) => c.status === 'shipping');
+  const arrived = game.garage.filter((c) => c.status === 'arrived');
+  useClockTick(transit.length > 0);
+
+  if (transit.length === 0 && arrived.length === 0) {
+    return <div class="panel" data-testid="port-empty">{t('port.empty')}</div>;
+  }
+
+  return (
+    <section class="garage">
+      {transit.length > 0 && <h2 class="section-title">{t('port.transit.title')}</h2>}
+      {transit.map((c) => {
+        const sh = c.shipment!;
+        const total = sh.arrivesAtMs - sh.departedAtMs;
+        const done = Math.min(1, Math.max(0, (game.clock.gameMs - sh.departedAtMs) / total));
+        return (
+          <CarRow key={c.id} lot={c.lot} testId={`transit-${c.id}`}>
+            <p class="live-note">{t('port.to', { to: t(countryById.get(sh.countryId)!.nameToKey) })}</p>
+            <div class="progress" role="progressbar" aria-valuenow={Math.round(done * 100)} aria-valuemin={0} aria-valuemax={100}>
+              <div class="progress-bar" style={{ width: `${Math.round(done * 10) * 10}%` }} />
+            </div>
+            <p class="eta" data-testid={`eta-${c.id}`}>{t('port.eta', { time: formatDuration(sh.arrivesAtMs - game.clock.gameMs) })}</p>
+          </CarRow>
+        );
+      })}
+      {arrived.length > 0 && <h2 class="section-title">{t('port.arrived.title')}</h2>}
+      {arrived.map((c) => (
+        <CarRow key={c.id} lot={c.lot} testId={`arrived-${c.id}`}>
+          <p class="live-leader" data-leader="player">{t('port.arrived', { in: t(countryById.get(c.shipment!.countryId)!.nameInKey) })}</p>
+        </CarRow>
+      ))}
+    </section>
+  );
+}

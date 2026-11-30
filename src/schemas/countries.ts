@@ -5,6 +5,9 @@ import { carClassSchema } from './cars';
 export const countrySchema = z.object({
   id: idSchema,
   nameKey: i18nKeySchema,
+  /** «в Россию» — фраза направления (винительный падеж) и «в России» — местонахождения (предложный). */
+  nameToKey: i18nKeySchema,
+  nameInKey: i18nKeySchema,
   /** Код валюты ISO 4217 (формат цен дилеров — Этап 3). */
   currency: z.string().regex(/^[A-Z]{3}$/),
   /** Классы машин, которые страна берёт. */
@@ -13,6 +16,8 @@ export const countrySchema = z.object({
   preferredAgeYears: z.object({ min: z.number().min(0), max: z.number().min(0) }),
   /** Базовое время доставки, минуты реального времени. */
   baseShippingMinutes: z.number().positive(),
+  /** Фрахт до страны, йены (перегон до порта платится залом: `transferFee`). */
+  freightFee: z.number().int().min(0),
   /** Ввозная пошлина, доля от цены. */
   dutyRate: z.number().min(0).max(1),
   requires: requiresSchema,

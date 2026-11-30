@@ -32,3 +32,6 @@ export function advanceClock(clock: ClockState, nowMs: number, maxElapsedMs: num
 }
 
 export const hoursToMs = (h: number): number => h * 3_600_000;
+
+/** Номер игрового дня (с 0; день 0 — понедельник) по накопленному игровому времени. */
+export const dayOf = (gameMs: number, dayLengthMs: number): number => Math.floor(gameMs / dayLengthMs);

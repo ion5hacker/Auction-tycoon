@@ -1,0 +1,94 @@
+// @vitest-environment jsdom
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { render } from 'preact';
+import { AuctionScreen } from './AuctionScreen';
+import { useGame } from '../../store/gameStore';
+import { useAuctionUi } from '../../store/auctionUi';
+import { createInitialState } from '../../core/state';
+import { NO_FILTER } from '../../core/lots/filter';
+import { balance, auctions } from '../../data';
+import { generateLots } from '../../core/lots/generate';
+import { t } from '../../i18n';
+import { formatYen } from '../../i18n/format';
+
+const DAY_MS = balance.dayLengthMinutes * 60_000;
+const hall = auctions[0]!;
+
+function setDay(day: number) {
+  const g = createInitialState('ui-seed', 0);
+  useGame.setState({ game: { ...g, clock: { ...g.clock, gameMs: day * DAY_MS + 1000 } } });
+}
+function mount() {
+  const root = document.createElement('div');
+  document.body.replaceChildren(root);
+  render(<AuctionScreen />, root);
+  return root;
+}
+const change = (el: Element, value: string) => {
+  (el as HTMLSelectElement).value = value;
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+};
+
+describe('экран аукциона', () => {
+  beforeEach(() => {
+    useAuctionUi.setState({ filter: NO_FILTER, selectedLotId: null });
+    setDay(0); // понедельник — зал торгует
+  });
+
+  it('показывает лоты дня и их число', () => {
+    const root = mount();
+    expect(root.querySelectorAll('.lot-card')).toHaveLength(hall.lotsPerDay);
+    expect(root.querySelector('[data-testid=count]')!.textContent).toBe(t('auction.lots.count', { count: hall.lotsPerDay }));
+  });
+
+  it('в выходной зал закрыт и показывает, когда откроется', () => {
+    setDay(5); // суббота
+    const root = mount();
+    expect(root.querySelectorAll('.lot-card')).toHaveLength(0);
+    expect(root.querySelector('[data-testid=closed]')!.textContent).toBe(
+      t('auction.closed', { when: t('auction.in', { count: 2 }) }),
+    );
+  });
+
+  it('тап по лоту открывает аукционный лист с дефектами, «назад» возвращает к списку', async () => {
+    const lot = generateLots(hall, 0, 'ui-seed').find((l) => l.defects.length > 0)!;
+    const root = mount();
+    (root.querySelector(`[data-lot="${lot.id}"]`) as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(root.querySelector('[data-testid=sheet]')).not.toBeNull());
+
+    const sheet = root.querySelector('[data-testid=sheet]')!;
+    expect(sheet.querySelectorAll('[data-defective=true]').length).toBe(new Set(lot.defects.map((d) => d.zone)).size);
+    for (const d of lot.defects) expect(sheet.textContent).toContain(d.code);
+    expect(sheet.querySelectorAll('.defect-list li')).toHaveLength(lot.defects.length);
+
+    (sheet.querySelector('.btn') as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(root.querySelectorAll('.lot-card').length).toBe(hall.lotsPerDay));
+  });
+
+  it('аукционный лист не раскрывает резерв и скрытые дефекты', () => {
+    const day = [0, 1, 2, 3, 4].find((d) =>
+      generateLots(hall, d, 'ui-seed').some((l) => l.reserve !== null && l.reserve > l.startPrice && l.hidden.hiddenDefects.length > 0),
+    )!;
+    const lot = generateLots(hall, day, 'ui-seed').find((l) => l.reserve !== null && l.reserve > l.startPrice && l.hidden.hiddenDefects.length > 0)!;
+    setDay(day);
+    useAuctionUi.setState({ selectedLotId: lot.id });
+    const root = mount();
+    expect(root.textContent).not.toContain(formatYen(lot.reserve!));
+    expect(root.querySelectorAll('.defect-list li')).toHaveLength(lot.defects.length); // без скрытых
+  });
+
+  it('фильтр по марке сужает ленту', async () => {
+    const root = mount();
+    const selects = root.querySelectorAll('select');
+    change(selects[0]!, 'nisun');
+    await vi.waitFor(() => expect(root.querySelectorAll('.lot-card').length).toBeLessThan(hall.lotsPerDay));
+    const n = root.querySelectorAll('.lot-card').length;
+    expect(n).toBeGreaterThan(0);
+    expect(root.querySelector('[data-testid=count]')!.textContent).toBe(t('auction.lots.count', { count: n }));
+  });
+
+  it('пустая выдача по фильтрам показывает сообщение', async () => {
+    useAuctionUi.setState({ filter: { ...NO_FILTER, maxPrice: 1 } });
+    expect(mount().querySelector('.panel:last-child')!.textContent).toBe(t('auction.empty.filtered'));
+  });
+});

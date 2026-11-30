@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { auctions, balance, cars, countries, makers } from './index';
+import { dictionaries } from '../i18n';
 
 const lists = { 'makers.json': makers, 'cars.json': cars, 'auctions.json': auctions, 'countries.json': countries };
 
@@ -64,6 +65,40 @@ describe('ID не переименовываются (замок)', () => {
     const lock = JSON.parse(readFileSync(lockPath, 'utf8')) as Record<string, string[]>;
     for (const [file, ids] of Object.entries(current)) {
       expect(ids.filter((id) => !lock[file]?.includes(id)), `${file}: добавь id в locks/ids.json`).toEqual([]);
+    }
+  });
+});
+
+describe('balance.lots', () => {
+  it('порядок оценок покрывает все веса, множители и таблицу дефектов', () => {
+    const order = [...balance.lots.gradeOrder].sort();
+    expect(Object.keys(balance.lots.gradeWeights).sort()).toEqual(order);
+    expect(Object.keys(balance.lots.defects.countByGrade).sort()).toEqual(order);
+    expect(Object.keys(balance.market.gradeMultiplier).sort()).toEqual(order);
+  });
+  it('оценки салона согласованы с множителями', () => {
+    expect(Object.keys(balance.lots.interiorWeights).sort()).toEqual(Object.keys(balance.market.interiorMultiplier).sort());
+  });
+});
+
+describe('ключи локализации для данных, которые UI собирает динамически', () => {
+  const ru = dictionaries.ru;
+  it('зоны кузова, типы дефектов и дни недели есть в ru.json', () => {
+    const keys = [
+      ...balance.lots.defects.zones.map((z) => `zone.${z}`),
+      ...Object.keys(balance.lots.defects.typeWeights).map((t) => `defect.${t}`),
+      ...[1, 2, 3, 4, 5, 6, 7].map((d) => `weekday.${d}`),
+    ];
+    expect(keys.filter((k) => !(k in ru))).toEqual([]);
+  });
+});
+
+describe('падежные формы стран', () => {
+  it('«в Россию» и «в России» заданы и различаются с именительным', () => {
+    for (const c of countries) {
+      const [nom, to, inn] = [c.nameKey, c.nameToKey, c.nameInKey].map((k) => dictionaries.ru[k]);
+      expect(typeof to === 'string' && typeof inn === 'string', c.id).toBe(true);
+      expect(new Set([nom, to, inn]).size, c.id).toBe(3);
     }
   });
 });
