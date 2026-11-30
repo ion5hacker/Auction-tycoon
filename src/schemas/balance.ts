@@ -89,6 +89,28 @@ export const balanceSchema = z.object({
     /** Встречное предложение: резерв + до этой доли сверху. */
     counterMargin: z.number().min(0).max(0.5),
   }),
+  /** Продажа дилерам: цена, торг, журналы. */
+  sales: z.object({
+    /** Во сколько раз цена в стране экспорта выше рыночной цены в Японии. */
+    exportPremium: z.number().positive(),
+    /** Множитель цены, если страна не берёт этот класс машин. */
+    wrongClassFactor: z.number().min(0).max(1),
+    /** Скидка за каждый год вне предпочтительного возраста страны, доля. */
+    agePenaltyPerYear: z.number().min(0).max(0.3),
+    /** Минимальный множитель возраста. */
+    ageFloor: z.number().min(0).max(1),
+    /** Первое предложение дилера как доля его потолка. */
+    opening: range,
+    /** Какую долю разрыва до потолка дилер добавляет после отказа. */
+    raiseShare: z.number().min(0).max(1),
+    rounds: z.number().int().positive(),
+    /** Сколько минут предложение дилера открыто. */
+    validMinutes: z.number().positive(),
+    /** Сколько последних сделок хранить в журнале. */
+    journalLimit: z.number().int().positive(),
+    /** Сколько игровых дней хранить записи книги учёта (для сводок). */
+    ledgerKeepDays: z.number().int().positive(),
+  }),
   /** Комиссия посредника на ранге 1 (доля от ставки). */
   intermediaryCommissionRate: z.number().min(0).max(1),
 });

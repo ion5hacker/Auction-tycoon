@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { auctions, balance, cars, countries, makers } from './index';
+import { auctions, balance, cars, countries, dealers, makers } from './index';
 import { dictionaries } from '../i18n';
 
-const lists = { 'makers.json': makers, 'cars.json': cars, 'auctions.json': auctions, 'countries.json': countries };
+const lists = { 'makers.json': makers, 'cars.json': cars, 'auctions.json': auctions, 'countries.json': countries, 'dealers.json': dealers };
 
 describe('целостность данных', () => {
   it.each(Object.entries(lists))('%s: id уникальны', (_f, list) => {
@@ -20,6 +20,14 @@ describe('целостность данных', () => {
   it('спрос в cars ссылается на существующие страны', () => {
     const ids = new Set(countries.map((c) => c.id));
     for (const c of cars) for (const k of Object.keys(c.demand)) expect(ids, `${c.id}.demand.${k}`).toContain(k);
+  });
+
+  it('дилер живёт в существующей стране и берёт хотя бы одну модель', () => {
+    const ids = new Set(countries.map((c) => c.id));
+    for (const d of dealers) {
+      expect(ids, d.id).toContain(d.countryId);
+      expect(cars.some((c) => (c.demand[d.countryId] ?? 0) > 0), d.id).toBe(true);
+    }
   });
 
   it('стартовый набор: 3 марки, 10 моделей, 1 зал, Россия', () => {

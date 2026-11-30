@@ -1,0 +1,57 @@
+/** Предложение дилера по машине, пока идёт торг. Потолок (`ceiling`) игроку не показывается. */
+export interface SaleOffer {
+  carId: string;
+  dealerId: string;
+  /** Текущее предложение дилера. */
+  offer: number;
+  /** Дальше этой суммы дилер не платит. Скрыт от UI. */
+  ceiling: number;
+  /** Дилер нашёл расхождение с аукционным листом (скрытое состояние). */
+  found: boolean;
+  roundsLeft: number;
+  expiresAtMs: number;
+  rng: number;
+}
+
+/** Строка книги учёта: деньги, ушедшие или пришедшие по машине. */
+export interface LedgerEntry {
+  atMs: number;
+  kind: 'purchase' | 'freight' | 'sale';
+  /** Со знаком: расход отрицательный. */
+  amount: number;
+  carId: string;
+}
+
+/** Сделка в журнале продаж. */
+export interface Deal {
+  carId: string;
+  modelId: string;
+  dealerId: string;
+  countryId: string;
+  soldAtMs: number;
+  salePrice: number;
+  /** Полная стоимость покупки со сборами и фрахт. */
+  cost: number;
+  freight: number;
+  profit: number;
+}
+
+export interface SalesStats {
+  deals: number;
+  profit: number;
+}
+
+export interface SalesState {
+  offers: Record<string, SaleOffer>;
+  journal: Deal[];
+  stats: SalesStats;
+}
+
+export interface DaySummary {
+  day: number;
+  purchases: number;
+  freight: number;
+  revenue: number;
+  /** Деньги за день: выручка минус расходы. */
+  net: number;
+}

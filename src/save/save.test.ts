@@ -157,3 +157,17 @@ describe('миграция v3 → v4', () => {
     expect(m.garage).toEqual([]);
   });
 });
+
+describe('миграция v4 → v5', () => {
+  it('добавляет пустые продажи и книгу учёта, остальное не трогает', () => {
+    const { sales: _s, ledger: _l, ...rest } = fresh();
+    const migrated = migrate({ ...rest, version: 4, money: 321 });
+    expect(migrated).toMatchObject({
+      version: STATE_VERSION,
+      money: 321,
+      sales: { offers: {}, journal: [], stats: { deals: 0, profit: 0 } },
+      ledger: [],
+    });
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+  });
+});

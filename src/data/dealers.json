@@ -1,0 +1,10 @@
+[
+  {
+    "id": "dealer_vadim",
+    "nameKey": "dealer.vadim.name",
+    "traitKey": "dealer.vadim.trait",
+    "countryId": "russia",
+    "budget": 2500000,
+    "nitpick": 0.6
+  }
+]
