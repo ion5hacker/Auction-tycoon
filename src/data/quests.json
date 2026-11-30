@@ -1,0 +1,66 @@
+[
+  {
+    "id": "win_two_lots",
+    "nameKey": "quest.win_two_lots.name",
+    "event": "lot.won",
+    "goal": 2,
+    "reward": {
+      "money": 100000,
+      "xp": 15
+    }
+  },
+  {
+    "id": "win_four_lots",
+    "nameKey": "quest.win_four_lots.name",
+    "event": "lot.won",
+    "goal": 4,
+    "reward": {
+      "money": 250000,
+      "xp": 30
+    }
+  },
+  {
+    "id": "sell_one",
+    "nameKey": "quest.sell_one.name",
+    "event": "car.sold",
+    "goal": 1,
+    "reward": {
+      "money": 150000,
+      "xp": 10
+    }
+  },
+  {
+    "id": "sell_three",
+    "nameKey": "quest.sell_three.name",
+    "event": "car.sold",
+    "goal": 3,
+    "reward": {
+      "money": 400000,
+      "xp": 30
+    }
+  },
+  {
+    "id": "profit_two",
+    "nameKey": "quest.profit_two.name",
+    "event": "car.sold",
+    "profitable": true,
+    "goal": 2,
+    "reward": {
+      "money": 300000,
+      "xp": 25
+    }
+  },
+  {
+    "id": "fill_order",
+    "nameKey": "quest.fill_order.name",
+    "event": "order.done",
+    "goal": 1,
+    "reward": {
+      "money": 300000,
+      "xp": 40
+    },
+    "requires": {
+      "rank": 2
+    }
+  }
+]

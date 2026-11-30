@@ -124,5 +124,13 @@
     "auction_holiday",
     "tokyo_closed",
     "inspection_fever"
+  ],
+  "quests.json": [
+    "win_two_lots",
+    "win_four_lots",
+    "sell_one",
+    "sell_three",
+    "profit_two",
+    "fill_order"
   ]
 }

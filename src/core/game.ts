@@ -9,6 +9,7 @@ import { perksSystem, type PerkAction } from './systems/perks';
 import { officeSystem, type OfficeAction } from './systems/office';
 import { staffSystem, type StaffAction } from './systems/staff';
 import { dealersSystem, type DealerAction } from './systems/dealers';
+import { questsSystem, type QuestAction } from './systems/quests';
 import { eventsSystem, type WorldEventAction } from './systems/events';
 import { auctionSystem, type HallAction } from './systems/auction';
 import { ordersSystem, type OrderAction } from './systems/orders';
@@ -18,15 +19,19 @@ import type { GameEvent } from './events';
 import type { GameState } from './state';
 import type { SystemResult } from './systems/types';
 
-export type GameAction = BiddingAction | FinanceAction | LogisticsAction | DealerAction | StaffAction | BidderAction | OfficeAction | PerkAction | LoanAction | FxAction | OrderAction | HallAction | WorldEventAction;
+export type GameAction = BiddingAction | FinanceAction | LogisticsAction | DealerAction | StaffAction | BidderAction | OfficeAction | PerkAction | LoanAction | FxAction | OrderAction | HallAction | WorldEventAction | QuestAction;
 
 /** Маршрутизация действия в систему по префиксу типа. Системы друг друга не знают. */
 export function applyAction(state: GameState, action: GameAction): SystemResult {
   const r = route(state, action);
   if (r.events.length === 0) return r;
   // События систем награждаются опытом: прогрессия общается с остальными только через них.
-  const p = progressionSystem(r.state, { type: 'progress.events', events: r.events });
-  return p.events.length || p.state !== r.state ? { state: p.state, events: [...r.events, ...p.events] } : r;
+  // Задания видят события систем и сами порождают `quest.done` (опыт и деньги); прогрессия — последняя, она награждает опытом всё.
+  const isQuest = (action as { type?: string } | null)?.type?.startsWith('quest.');
+  const q = isQuest ? { state: r.state, events: [] } : questsSystem(r.state, { type: 'quest.events', events: r.events });
+  const all = [...r.events, ...q.events];
+  const p = progressionSystem(q.state, { type: 'progress.events', events: all });
+  return p.events.length || p.state !== r.state ? { state: p.state, events: [...all, ...p.events] } : q.events.length ? { state: q.state, events: all } : r;
 }
 
 function route(state: GameState, action: GameAction): SystemResult {
@@ -35,6 +40,7 @@ function route(state: GameState, action: GameAction): SystemResult {
   if (type.startsWith('pay.')) return financeSystem(state, action as FinanceAction);
   if (type.startsWith('ship.')) return logisticsSystem(state, action as LogisticsAction);
   if (type.startsWith('sale.')) return dealersSystem(state, action as DealerAction);
+  if (type.startsWith('quest.')) return questsSystem(state, action as QuestAction);
   if (type.startsWith('event.')) return eventsSystem(state, action as WorldEventAction);
   if (type.startsWith('hall.')) return auctionSystem(state, action as HallAction);
   if (type.startsWith('order.')) return ordersSystem(state, action as OrderAction);
@@ -71,6 +77,6 @@ export function tickAll(state: GameState): SystemResult {
     run({ type: 'bid.tick' });
     run({ type: 'bidder.tick' });
   }
-  for (const type of ['ship.tick', 'fx.tick', 'event.tick', 'sale.tick', 'order.tick', 'office.tick', 'loan.tick', 'staff.tick'] as const) run({ type });
+  for (const type of ['ship.tick', 'fx.tick', 'event.tick', 'quest.tick', 'sale.tick', 'order.tick', 'office.tick', 'loan.tick', 'staff.tick'] as const) run({ type });
   return { state: s, events };
 }

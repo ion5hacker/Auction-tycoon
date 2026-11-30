@@ -316,5 +316,11 @@
       "rank": 2
     },
     "chancePerDay": 0.25
+  },
+  "quests": {
+    "requires": {
+      "deals": 1
+    },
+    "perDay": 3
   }
 }

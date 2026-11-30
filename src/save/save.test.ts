@@ -339,3 +339,12 @@ describe('миграция v18 → v19', () => {
     expect(gameStateSchema.safeParse(migrated).success).toBe(true);
   });
 });
+
+describe('миграция v19 → v20', () => {
+  it('добавляет пустые ежедневные задания, остальное не трогает', () => {
+    const { quests: _q, ...rest } = fresh();
+    const migrated = migrate({ ...rest, version: 19, money: 20 });
+    expect(migrated).toMatchObject({ version: STATE_VERSION, money: 20, quests: { day: -1, active: [] } });
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+  });
+});

@@ -22,5 +22,6 @@ export function xpFor(e: GameEvent): number {
   const r = balance.xpRewards;
   if (e.type === 'lot.won') return r.lotWon;
   if (e.type === 'car.sold') return r.carSold + (e.profit > 0 ? r.profitableSale : 0);
+  if (e.type === 'quest.done') return e.xp;
   return 0;
 }

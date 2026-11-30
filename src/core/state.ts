@@ -3,6 +3,7 @@ import type { BiddingState, Purchase } from './bidding/types';
 import type { Car } from './logistics/types';
 import type { BidderState } from './bidder/types';
 import type { EventsState } from '../schemas/events';
+import type { QuestsState } from '../schemas/quests';
 import type { FxState } from '../schemas/currencies';
 import type { LoansState } from '../schemas/banks';
 import type { PerksState } from '../schemas/perks';
@@ -13,7 +14,7 @@ import { createClock, type ClockState } from './clock';
 import { seedToState, type RngState } from './rng';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 19;
+export const STATE_VERSION = 20;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -61,6 +62,8 @@ export interface GameState {
   halls: { joined: string[] };
   /** Мировые события: действующие и последний день розыгрыша (v19). */
   events: EventsState;
+  /** Ежедневные задания: день набора и прогресс (v20). */
+  quests: QuestsState;
 }
 
 /** Базовые курсы всех валют: стартовые значения. */
@@ -93,5 +96,6 @@ export function createInitialState(seed: string, nowMs: number): GameState {
     orders: { open: [], nextId: 1, generatedThroughDay: -1 },
     halls: { joined: ['tokyo_central'] },
     events: { active: [], generatedThroughDay: -1 },
+    quests: { day: -1, active: [] },
   };
 }

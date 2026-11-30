@@ -475,5 +475,14 @@
   "event.inspection_fever.name": "Проверки у дилеров",
   "event.inspection_fever.text": "Дилеры внимательнее ищут скрытые дефекты (+20%).",
   "news.left": "Ещё {time}",
-  "hall.closedNow": "Зал закрыт из-за события: торгов нет"
+  "hall.closedNow": "Зал закрыт из-за события: торгов нет",
+  "quests.title": "Задания на сегодня",
+  "quests.progress": "{n} из {goal} · награда {money} и {xp} опыта",
+  "quests.done": "Выполнено, награда получена",
+  "quest.win_two_lots.name": "Выиграй 2 лота",
+  "quest.win_four_lots.name": "Выиграй 4 лота",
+  "quest.sell_one.name": "Продай машину дилеру",
+  "quest.sell_three.name": "Продай 3 машины",
+  "quest.profit_two.name": "Продай 2 машины с прибылью",
+  "quest.fill_order.name": "Выполни заказ дилера"
 }
