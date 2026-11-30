@@ -1,0 +1,43 @@
+/// <reference types="vitest/config" />
+import { defineConfig } from 'vite';
+import preact from '@preact/preset-vite';
+import { VitePWA } from 'vite-plugin-pwa';
+
+// Base path репозитория на GitHub Pages; для локалки/смены имени репо — VITE_BASE.
+const base = process.env.VITE_BASE ?? '/Auction-tycoon/';
+
+export default defineConfig({
+  base,
+  plugins: [
+    preact(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['icons/*.png'],
+      manifest: {
+        name: 'Auction Tycoon',
+        short_name: 'AuctionTycoon',
+        description: 'Pixel tycoon about exporting Japanese cars',
+        lang: 'ru',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#1a1c2c',
+        theme_color: '#1a1c2c',
+        start_url: base,
+        scope: base,
+        icons: [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: { globPatterns: ['**/*.{js,css,html,png,svg,woff2,json}'] },
+    }),
+  ],
+  // zustand импортирует react: в сборке его подменяет preact-preset, в тестах — алиас.
+  resolve: { alias: { react: 'preact/compat', 'react-dom': 'preact/compat' } },
+  test: {
+    environment: 'node',
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+    server: { deps: { inline: ['zustand'] } },
+  },
+});

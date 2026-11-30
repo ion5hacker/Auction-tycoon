@@ -1,0 +1,6 @@
+{
+  "startMoney": 3000000,
+  "maxOfflineHours": 12,
+  "xpCurve": [100, 250, 500, 900, 1500],
+  "autosaveThrottleMs": 3000
+}
