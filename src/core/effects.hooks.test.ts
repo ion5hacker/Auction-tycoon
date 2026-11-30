@@ -6,7 +6,7 @@ import { collectEffects, effectSources, statMod } from './effects';
 import type { Car } from './logistics/types';
 import { applyAction } from './game';
 import { createInitialState, type GameState } from './state';
-import { shippingFee } from './systems/logistics';
+import { shippingQuote } from './logistics/quote';
 import { act, baseLot, costsAt, hall, mkLot, play, QUIET, session, started } from './testing/bidKit';
 
 /** Подключает временный источник эффектов; afterEach его снимает. */
@@ -53,11 +53,16 @@ describe('auctionFee', () => {
 
 describe('freight', () => {
   it('меняет фрахт страны, но не перегон зала; оплата при отправке берёт новую цену', () => {
+    const route = { hallId: baseLot.hallId, countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line' };
+    const base = shippingQuote(fresh(), route)!;
     give({ stat: 'freight', mod: -0.5 });
-    const fee = shippingFee(fresh(), baseLot.hallId, 'russia')!;
-    expect(fee).toBe(hall.transferFee + russia.freightFee / 2);
+    const q = shippingQuote(fresh(), route)!;
+    const fee = q.total;
+    expect(q.freight).toBe(russia.freightFee / 2);
+    expect(q.transfer).toBe(base.transfer); // перегон эффект не режет
+    expect(fee).toBe(base.transfer + base.portFee + russia.freightFee / 2);
     const car: Car = { id: baseLot.id, lot: baseLot, price: 1, cost: 1, boughtAtMs: 0, status: 'in_garage', shipment: null };
-    const s = applyAction({ ...fresh(), garage: [car] }, { type: 'ship.dispatch', carId: car.id, countryId: 'russia' }).state;
+    const s = applyAction({ ...fresh(), garage: [car] }, { type: 'ship.dispatch', carId: car.id, countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line' }).state;
     expect(s.money).toBe(fresh().money - fee);
     expect(s.garage[0]!.shipment!.fee).toBe(fee);
   });
@@ -97,7 +102,7 @@ describe('salePrice', () => {
     expect(carById.get(lot.modelId)).toBeDefined();
     const car: Car = {
       id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, status: 'arrived',
-      shipment: { countryId: 'russia', departedAtMs: 0, arrivesAtMs: 1, fee: 1 },
+      shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 1 },
     };
     const ceiling = () =>
       applyAction({ ...fresh(), garage: [car] }, { type: 'sale.open', carId: car.id, dealerId: dealerById.get('dealer_vadim')!.id }).state.sales.offers[car.id]!.ceiling;

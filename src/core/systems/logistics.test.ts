@@ -1,26 +1,68 @@
 import { describe, it, expect } from 'vitest';
 import { auctionById, countryById } from '../../data';
 import { gameStateSchema } from '../../schemas/gameState';
+import { balance, portById } from '../../data';
 import { createInitialState, type GameState } from '../state';
 import { at, baseLot } from '../testing/bidKit';
 import { financeSystem } from './finance';
-import { logisticsSystem as ship, shippingFee } from './logistics';
+import { logisticsSystem as ship } from './logistics';
+import { cheapestRoute, routeOptions, shippingQuote } from '../logistics/quote';
 import { withPurchase } from './finance.test';
 
 const id = baseLot.id;
 const russia = countryById.get('russia')!;
-const FEE = auctionById.get(baseLot.hallId)!.transferFee + russia.freightFee;
-const SHIP_MS = russia.baseShippingMinutes * 60_000;
+const ROUTE = { hallId: baseLot.hallId, countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line' };
+const QUOTE = shippingQuote(createInitialState('fee', 0), ROUTE)!;
+const FEE = QUOTE.total;
+const SHIP_MS = QUOTE.travelMs;
 
 const inGarage = (money = 3_000_000): GameState => financeSystem(withPurchase(money), { type: 'pay.purchase', lotId: id }).state;
-const dispatch = (s: GameState, countryId = 'russia') => ship(s, { type: 'ship.dispatch', carId: id, countryId });
+const dispatch = (s: GameState, countryId = 'russia') => ship(s, { type: 'ship.dispatch', carId: id, countryId, portId: ROUTE.portId, carrierId: ROUTE.carrierId });
 const tick = (s: GameState, ms: number) => ship(at(s, ms), { type: 'ship.tick' });
 
 describe('отправка', () => {
-  it('стоимость = перегон зала + фрахт страны', () => {
-    expect(shippingFee(createInitialState('fee', 0), baseLot.hallId, 'russia')).toBe(FEE);
-    expect(shippingFee(createInitialState('fee', 0), 'zzz', 'russia')).toBeNull();
-    expect(shippingFee(createInitialState('fee', 0), baseLot.hallId, 'zzz')).toBeNull();
+  it('смета = перегон (база + км × тариф) + портовый сбор + фрахт страны × перевозчик', () => {
+    const hall = auctionById.get(baseLot.hallId)!;
+    const port = portById.get('toyama')!;
+    const km = Math.round(Math.hypot(hall.pos.x - port.pos.x, hall.pos.y - port.pos.y));
+    expect(QUOTE).toMatchObject({ distanceKm: km, transfer: Math.round(hall.transferBase + km * balance.logistics.transferPerKm), portFee: port.portFee, freight: russia.freightFee });
+    expect(FEE).toBe(QUOTE.transfer + QUOTE.portFee + QUOTE.freight);
+    expect(SHIP_MS).toBe(russia.baseShippingMinutes * 60_000);
+  });
+  it('перевозчик меняет цену и время: экспресс дороже и быстрее, эконом дешевле и медленнее', () => {
+    const s = createInitialState('fee', 0);
+    const q = (carrierId: string) => shippingQuote(s, { ...ROUTE, carrierId })!;
+    expect(q('hayate_express').freight).toBeGreaterThan(q('tokai_line').freight);
+    expect(q('hayate_express').travelMs).toBeLessThan(q('tokai_line').travelMs);
+    expect(q('kame_maru').freight).toBeLessThan(q('tokai_line').freight);
+    expect(q('kame_maru').travelMs).toBeGreaterThan(q('tokai_line').travelMs);
+  });
+  it('порт меняет перегон и сбор: у каждого свой маршрут', () => {
+    const s = createInitialState('fee', 0);
+    const totals = russia.ports.map((portId) => shippingQuote(s, { ...ROUTE, portId })!.total);
+    expect(new Set(totals).size).toBeGreaterThan(1);
+  });
+  it('недопустимый маршрут — null: нет зала/страны/порта/перевозчика, порт не обслуживает страну, перевозчик не ходит из порта', () => {
+    const s = createInitialState('fee', 0);
+    for (const bad of [{ hallId: 'zzz' }, { countryId: 'zzz' }, { portId: 'zzz' }, { carrierId: 'zzz' }, { portId: 'osaka' }, { portId: 'fushiki', carrierId: 'hayate_express' }]) {
+      expect(shippingQuote(s, { ...ROUTE, ...bad }), JSON.stringify(bad)).toBeNull();
+    }
+  });
+  it('допустимые маршруты страны и самый дешёвый из них', () => {
+    const s = createInitialState('fee', 0);
+    const opts = routeOptions('russia');
+    expect(opts.length).toBeGreaterThan(3);
+    for (const o of opts) expect(shippingQuote(s, { hallId: baseLot.hallId, countryId: 'russia', ...o }), JSON.stringify(o)).not.toBeNull();
+    const best = cheapestRoute(s, baseLot.hallId, 'russia')!;
+    for (const o of opts) expect(shippingQuote(s, { hallId: baseLot.hallId, countryId: 'russia', ...o })!.total).toBeGreaterThanOrEqual(best.quote.total);
+    expect(cheapestRoute(s, baseLot.hallId, 'zzz')).toBeNull();
+  });
+  it('нельзя отправить недопустимым маршрутом; рейс запоминает порт и перевозчика', () => {
+    const s = inGarage();
+    const bad = ship(s, { type: 'ship.dispatch', carId: id, countryId: 'russia', portId: 'osaka', carrierId: 'tokai_line' });
+    expect(bad.state).toBe(s);
+    const ok = ship(s, { type: 'ship.dispatch', carId: id, countryId: 'russia', portId: 'niigata', carrierId: 'kame_maru' });
+    expect(ok.state.garage[0]!.shipment).toMatchObject({ portId: 'niigata', carrierId: 'kame_maru' });
   });
 
   it('списывает плату, ставит таймер на время в пути', () => {
@@ -29,7 +71,7 @@ describe('отправка', () => {
     expect(r.state.money).toBe(s.money - FEE);
     expect(r.state.garage[0]).toMatchObject({
       status: 'shipping',
-      shipment: { countryId: 'russia', departedAtMs: 7_000, arrivesAtMs: 7_000 + SHIP_MS, fee: FEE },
+      shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 7_000, arrivesAtMs: 7_000 + SHIP_MS, fee: FEE },
     });
     expect(r.events).toEqual([{ type: 'money.changed', delta: -FEE }]);
   });
@@ -43,7 +85,7 @@ describe('отправка', () => {
     const sent = dispatch(inGarage()).state;
     expect(dispatch(sent).state).toBe(sent);
     const s = inGarage();
-    expect(ship(s, { type: 'ship.dispatch', carId: 'nope', countryId: 'russia' }).state).toBe(s);
+    expect(ship(s, { type: 'ship.dispatch', carId: 'nope', countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line' }).state).toBe(s);
     expect(dispatch(s, 'atlantis').state).toBe(s);
   });
 

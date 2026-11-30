@@ -32,7 +32,7 @@ export interface GameStore {
   /** Оплата выигранной машины (списание полной стоимости, машина на склад). */
   pay(lotId: string): void;
   /** Отправка машины со склада в страну. */
-  shipCar(carId: string, countryId: string): void;
+  shipCar(carId: string, countryId: string, portId: string, carrierId: string): void;
   /** Продажа: показать машину дилеру, назвать цену, принять его предложение. */
   openSale(carId: string, dealerId: string): void;
   askPrice(carId: string, price: number): void;
@@ -79,7 +79,7 @@ export const useGame = create<GameStore>((set) => ({
   offer: (lotId, offer) => dispatch({ type: 'neg.offer', lotId, offer }),
   acceptCounter: (lotId) => dispatch({ type: 'neg.accept', lotId }),
   pay: (lotId) => dispatch({ type: 'pay.purchase', lotId }),
-  shipCar: (carId, countryId) => dispatch({ type: 'ship.dispatch', carId, countryId }),
+  shipCar: (carId, countryId, portId, carrierId) => dispatch({ type: 'ship.dispatch', carId, countryId, portId, carrierId }),
   openSale: (carId, dealerId) => dispatch({ type: 'sale.open', carId, dealerId }),
   askPrice: (carId, price) => dispatch({ type: 'sale.ask', carId, price }),
   acceptOffer: (carId) => dispatch({ type: 'sale.accept', carId }),

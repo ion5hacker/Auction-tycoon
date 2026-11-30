@@ -20,7 +20,7 @@ const lotOf = (o: Parameters<typeof mkLot>[0] = {}) =>
 function arrivedCar(lot = lotOf(), cost = 900_000, fee = 120_000): Car {
   return {
     id: lot.id, lot, price: 800_000, cost, boughtAtMs: 0, status: 'arrived',
-    shipment: { countryId: 'russia', departedAtMs: 0, arrivesAtMs: 1, fee },
+    shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee },
   };
 }
 const world = (cars: Car[] = [arrivedCar()], over: Partial<GameState> = {}): GameState => ({
@@ -182,7 +182,7 @@ describe('книга учёта и сводка дня', () => {
     const lot = lotOf();
     let s = world([], { money: 5_000_000, purchases: [{ lot, price: 800_000, cost: 900_000, paid: false, wonAtMs: 0 }] });
     s = run(s, { type: 'pay.purchase', lotId: lot.id }).state;
-    s = run(s, { type: 'ship.dispatch', carId: lot.id, countryId: 'russia' }).state;
+    s = run(s, { type: 'ship.dispatch', carId: lot.id, countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line' }).state;
     const fee = s.garage[0]!.shipment!.fee;
     expect(daySummary(s.ledger, 0)).toEqual({ day: 0, purchases: 900_000, freight: fee, salaries: 0, office: 0, interest: 0, loans: 0, revenue: 0, net: -900_000 - fee });
     s = { ...s, clock: { ...s.clock, gameMs: DAY * 2 } };

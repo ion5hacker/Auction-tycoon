@@ -28,6 +28,11 @@ export const migrations: MigrationMap = {
   // v8 -> v9: офис (уровень, мебель, аренда); у всех начальный «стол в апачи».
   // v9 -> v10: перки (ни одного куплено; опыт и уровень уже были в состоянии).
   // v10 -> v11: кредиты (долгов нет).
+  // v11 -> v12: у рейсов появились порт и перевозчик (старым — Тояма и стандартный перевозчик).
+  11: (d) => ({
+    ...d,
+    garage: ((d.garage as Record<string, unknown>[]) ?? []).map((c) => (c.shipment ? { ...c, shipment: { portId: 'toyama', carrierId: 'tokai_line', ...(c.shipment as object) } } : c)),
+  }),
   10: (d) => ({ ...d, loans: { items: [], taken: 0, paidThroughDay: -1 } }),
   9: (d) => ({ ...d, perks: { owned: [] } }),
   8: (d) => ({ ...d, office: { level: 1, furniture: [], paidThroughDay: -1 } }),

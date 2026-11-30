@@ -3,6 +3,8 @@ import { lotSchema } from './lot';
 
 export const shipmentSchema = z.object({
   countryId: z.string(),
+  portId: z.string(),
+  carrierId: z.string(),
   departedAtMs: z.number(),
   arrivesAtMs: z.number(),
   fee: z.number().int().min(0),

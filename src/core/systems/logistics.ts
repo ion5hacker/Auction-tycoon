@@ -1,45 +1,34 @@
-import { auctionById, countryById } from '../../data';
-import { statMod } from '../effects';
-import type { GameState } from '../state';
+import { countryById } from '../../data';
+import { shippingQuote } from '../logistics/quote';
 import { addLedger } from '../ledger';
 import type { GameEvent } from '../events';
 import { meetsRequires } from '../requires';
 import { noop, type System } from './types';
 
 export type LogisticsAction =
-  | { type: 'ship.dispatch'; carId: string; countryId: string }
+  | { type: 'ship.dispatch'; carId: string; countryId: string; portId: string; carrierId: string }
   | { type: 'ship.tick' };
 
-/** Перегон от зала + фрахт до страны. Платится при отправке. */
-export function shippingFee(state: GameState, hallId: string, countryId: string): number | null {
-  const hall = auctionById.get(hallId);
-  const country = countryById.get(countryId);
-  return hall && country ? hall.transferFee + Math.round(country.freightFee * statMod(state, 'freight')) : null;
-}
-
 /**
- * Логистика: отправка машины в страну и доставка по таймеру игровых часов.
- * Время в пути — `country.baseShippingMinutes`; перевозчики и порты — Этап 2.
+ * Логистика: отправка машины выбранным маршрутом (порт + перевозчик) и доставка по таймеру игровых часов.
+ * Цена и время — `shippingQuote`; расписание рейсов и риск повреждений — следующие задачи.
  */
 export const logisticsSystem: System<LogisticsAction> = (state, action) => {
   if (action?.type === 'ship.dispatch') {
     const car = state.garage.find((c) => c.id === action.carId);
     const country = countryById.get(action.countryId);
     if (!car || car.status !== 'in_garage' || !country || !meetsRequires(state, country.requires)) return noop(state);
-    const fee = shippingFee(state, car.lot.hallId, country.id);
-    if (fee === null || state.money < fee) return noop(state);
+    const quote = shippingQuote(state, { hallId: car.lot.hallId, countryId: country.id, portId: action.portId, carrierId: action.carrierId });
+    if (!quote || state.money < quote.total) return noop(state);
     const now = state.clock.gameMs;
+    const shipment = { countryId: country.id, portId: action.portId, carrierId: action.carrierId, departedAtMs: now, arrivesAtMs: now + quote.travelMs, fee: quote.total };
     return {
       state: addLedger({
         ...state,
-        money: state.money - fee,
-        garage: state.garage.map((c) =>
-          c === car
-            ? { ...c, status: 'shipping', shipment: { countryId: country.id, departedAtMs: now, arrivesAtMs: now + Math.round(country.baseShippingMinutes * 60_000 * statMod(state, 'shippingTime')), fee } }
-            : c,
-        ),
-      }, { atMs: now, kind: 'freight', amount: -fee, carId: car.id }),
-      events: [{ type: 'money.changed', delta: -fee }],
+        money: state.money - quote.total,
+        garage: state.garage.map((c) => (c === car ? { ...c, status: 'shipping', shipment } : c)),
+      }, { atMs: now, kind: 'freight', amount: -quote.total, carId: car.id }),
+      events: [{ type: 'money.changed', delta: -quote.total }],
     };
   }
 

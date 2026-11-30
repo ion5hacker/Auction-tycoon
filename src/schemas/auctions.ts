@@ -18,8 +18,10 @@ export const auctionHallSchema = z.object({
   buyerFeeRate: z.number().min(0).max(1),
   /** Рисайкл: платится при покупке, возвращается при экспорте. */
   recycleFee: z.number().int().min(0),
-  /** Перегон до порта, йены. */
-  transferFee: z.number().int().min(0),
+  /** Перегон до порта: база + километры × `balance.logistics.transferPerKm`, йены. */
+  transferBase: z.number().int().min(0),
+  /** Позиция зала на карте, км (из той же системы координат, что и у портов). */
+  pos: z.object({ x: z.number(), y: z.number() }),
   /** Членский взнос за открытие зала. */
   membershipFee: z.number().int().min(0),
   requires: requiresSchema,

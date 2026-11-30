@@ -4,7 +4,8 @@ import { render } from 'preact';
 import { App } from '../App';
 import { useGame, time } from '../../store/gameStore';
 import { createInitialState, type GameState } from '../../core/state';
-import { auctions, countryById } from '../../data';
+import { cheapestRoute } from '../../core/logistics/quote';
+import { auctions } from '../../data';
 import { baseLot, mkLot, QUIET } from '../../core/testing/bidKit';
 import { t } from '../../i18n';
 import { formatDuration, formatYen } from '../../i18n/format';
@@ -12,8 +13,9 @@ import { formatDuration, formatYen } from '../../i18n/format';
 const T0 = 5_000_000;
 let nowMs = T0;
 const COST = 260_000;
-const FEE = auctions[0]!.transferFee + countryById.get('russia')!.freightFee;
-const SHIP_MS = countryById.get('russia')!.baseShippingMinutes * 60_000;
+const BEST = cheapestRoute(createInitialState('garage-ui', T0), auctions[0]!.id, 'russia')!;
+const FEE = BEST.quote.total;
+const SHIP_MS = BEST.quote.travelMs;
 const id = baseLot.id;
 
 function setup(over: Partial<GameState> = {}) {
@@ -57,7 +59,7 @@ describe('экран «Склад»', () => {
     await vi.waitFor(() => expect($(root, `stock-${id}`)).not.toBeNull());
     expect(game().money).toBe(before - COST);
     expect($(root, `unpaid-${id}`)).toBeNull();
-    expect($(root, `stock-${id}`)!.textContent).toContain(t('garage.ship.fee', { fee: formatYen(FEE) }));
+    expect($(root, `quote-total-${id}`)!.textContent).toBe(t('garage.quote.total', { total: formatYen(FEE), time: formatDuration(SHIP_MS) }));
   });
 
   it('не хватает денег — кнопка оплаты заблокирована с пояснением', () => {
@@ -92,7 +94,7 @@ describe('экран «Порт»', () => {
     purchases: [],
     clock: { gameMs: 0, lastRealMs: T0 },
     garage: [
-      { id, lot: mkLot(QUIET), price: 1, cost: 2, boughtAtMs: 0, status: 'shipping', shipment: { countryId: 'russia', departedAtMs: 0, arrivesAtMs: arrivesAt, fee: FEE } },
+      { id, lot: mkLot(QUIET), price: 1, cost: 2, boughtAtMs: 0, status: 'shipping', shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: arrivesAt, fee: FEE } },
     ],
   });
   beforeEach(() => setup());

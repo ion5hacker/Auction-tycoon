@@ -1,4 +1,4 @@
-import { countryById } from '../../data';
+import { carrierById, countryById, portById } from '../../data';
 import { t } from '../../i18n';
 import { formatDuration } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
@@ -26,6 +26,7 @@ export function PortScreen() {
         return (
           <CarRow key={c.id} lot={c.lot} testId={`transit-${c.id}`}>
             <p class="live-note">{t('port.to', { to: t(countryById.get(sh.countryId)!.nameToKey) })}</p>
+            <p class="live-note" data-testid={`via-${c.id}`}>{t('port.via', { port: t(portById.get(sh.portId)!.nameKey), carrier: t(carrierById.get(sh.carrierId)!.nameKey) })}</p>
             <div class="progress" role="progressbar" aria-valuenow={Math.round(done * 100)} aria-valuemin={0} aria-valuemax={100}>
               <div class="progress-bar" data-testid={`bar-${c.id}`} style={{ width: `${Math.floor(done * 20) * 5}%` }} />
             </div>

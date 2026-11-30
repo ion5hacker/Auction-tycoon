@@ -21,3 +21,7 @@
 .xp-bar { height: 12px; background: var(--c-ink); border: var(--px) solid var(--c-slate); }
 .xp-fill { height: 100%; background: var(--c-gold); }
 .perk-row[data-owned='true'] .lot-title { color: var(--c-green); }
+.route { display: flex; flex-direction: column; gap: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { flex: 1 1 auto; }
+.chip[aria-pressed='true'] { background: var(--c-dusk); color: var(--c-gold); }

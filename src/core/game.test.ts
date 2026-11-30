@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { auctionById, countryById } from '../data';
+import { shippingQuote } from './logistics/quote';
 import { applyAction, tickAll } from './game';
 import { createInitialState } from './state';
 import { at, BUSY, hall, mkLot, play, started } from './testing/bidKit';
@@ -39,15 +39,16 @@ describe('сквозной путь: торги → оплата → склад 
 
     // 3. отправка в Россию
     const t0 = 100_000;
-    const fee = auctionById.get(hall.id)!.transferFee + countryById.get('russia')!.freightFee;
-    const sent = applyAction(at(paid, t0), { type: 'ship.dispatch', carId: lot.id, countryId: 'russia' }).state;
+    const quote = shippingQuote(paid, { hallId: hall.id, countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line' })!;
+    const fee = quote.total;
+    const sent = applyAction(at(paid, t0), { type: 'ship.dispatch', carId: lot.id, countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line' }).state;
     expect(sent.money).toBe(paid.money - fee);
     expect(sent.garage[0]!.status).toBe('shipping');
 
     // 4. ждём и прибываем; события доходят
     const early = tickAll(at(sent, t0 + 60_000));
     expect(early.state.garage[0]!.status).toBe('shipping');
-    const late = tickAll(at(sent, t0 + countryById.get('russia')!.baseShippingMinutes * 60_000));
+    const late = tickAll(at(sent, t0 + quote.travelMs));
     expect(late.state.garage[0]!.status).toBe('arrived');
     expect(late.events).toEqual([{ type: 'ship.arrived', shipId: lot.id }]);
     // итого потрачено: полная стоимость покупки + доставка

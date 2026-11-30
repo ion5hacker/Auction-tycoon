@@ -2,9 +2,11 @@ import type { Lot } from '../lots/types';
 
 export interface Shipment {
   countryId: string;
+  portId: string;
+  carrierId: string;
   departedAtMs: number;
   arrivesAtMs: number;
-  /** Перегон + фрахт, уплачено при отправке. */
+  /** Перегон + портовый сбор + фрахт, уплачено при отправке. */
   fee: number;
 }
 

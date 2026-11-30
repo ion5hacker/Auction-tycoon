@@ -2,16 +2,31 @@
   {
     "id": "tokyo_central",
     "nameKey": "auction.tokyo_central.name",
-    "weekdays": [1, 2, 3, 4, 5],
+    "weekdays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
     "lotsPerDay": 20,
-    "lotSeconds": { "min": 10, "max": 30 },
+    "lotSeconds": {
+      "min": 10,
+      "max": 30
+    },
     "timerResetSeconds": 5,
     "bidStep": 25000,
     "buyerFeeFlat": 30000,
     "buyerFeeRate": 0.01,
     "recycleFee": 10000,
-    "transferFee": 40000,
     "membershipFee": 0,
-    "requires": { "rank": 1 }
+    "requires": {
+      "rank": 1
+    },
+    "transferBase": 10000,
+    "pos": {
+      "x": 0,
+      "y": 0
+    }
   }
 ]

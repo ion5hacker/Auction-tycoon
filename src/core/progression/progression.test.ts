@@ -70,7 +70,7 @@ describe('через роутер: опыт за настоящие действ
   it('продажа машины даёт опыт, прибыльная — с добавкой', () => {
     const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 1_000_000, hidden: { trueGrade: '4', hiddenDefects: [] } });
     expect(carById.has(lot.modelId)).toBe(true);
-    const car = (cost: number): Car => ({ id: lot.id, lot, price: 1, cost, boughtAtMs: 0, status: 'arrived', shipment: { countryId: 'russia', departedAtMs: 0, arrivesAtMs: 1, fee: 1 } });
+    const car = (cost: number): Car => ({ id: lot.id, lot, price: 1, cost, boughtAtMs: 0, status: 'arrived', shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 1 } });
     const sell = (cost: number) => {
       let s = applyAction(fresh({ garage: [car(cost)] }), { type: 'sale.open', carId: lot.id, dealerId: dealerById.get('dealer_vadim')!.id }).state;
       s = applyAction(s, { type: 'sale.accept', carId: lot.id }).state;

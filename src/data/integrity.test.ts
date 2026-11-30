@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { auctions, balance, banks, cars, countries, dealers, furniture, makers, offices, perks, remarks, staffRoles, traits } from './index';
+import { routeOptions } from '../core/logistics/quote';
+import { auctions, balance, banks, carriers, cars, countries, dealers, furniture, ports, makers, offices, perks, remarks, staffRoles, traits } from './index';
 import { dictionaries } from '../i18n';
 
-const lists = { 'makers.json': makers, 'cars.json': cars, 'auctions.json': auctions, 'countries.json': countries, 'dealers.json': dealers, 'staff.json': staffRoles, 'traits.json': traits, 'remarks.json': remarks, 'offices.json': offices, 'furniture.json': furniture, 'perks.json': perks, 'banks.json': banks };
+const lists = { 'makers.json': makers, 'cars.json': cars, 'auctions.json': auctions, 'countries.json': countries, 'dealers.json': dealers, 'staff.json': staffRoles, 'traits.json': traits, 'remarks.json': remarks, 'offices.json': offices, 'furniture.json': furniture, 'perks.json': perks, 'banks.json': banks, 'ports.json': ports, 'carriers.json': carriers };
 
 describe('целостность данных', () => {
   it.each(Object.entries(lists))('%s: id уникальны', (_f, list) => {
@@ -30,6 +31,16 @@ describe('целостность данных', () => {
     }
   });
 
+  it('порты и перевозчики: ссылки целы, у каждой страны есть хотя бы один маршрут', () => {
+    const portIds = new Set(ports.map((p) => p.id));
+    for (const c of countries) {
+      for (const id of c.ports) expect(portIds, `${c.id}.ports.${id}`).toContain(id);
+      expect(routeOptions(c.id).length, c.id).toBeGreaterThan(0);
+    }
+    for (const c of carriers) for (const id of c.ports) expect(portIds, `${c.id}.ports.${id}`).toContain(id);
+    for (const h of auctions) expect(Number.isFinite(h.pos.x + h.pos.y), h.id).toBe(true);
+  });
+
   it('стартовый набор: 3 марки, 10 моделей, 1 зал, Россия', () => {
     expect([makers.length, cars.length, auctions.length]).toEqual([3, 10, 1]);
     expect(countries.map((c) => c.id)).toContain('russia');
@@ -51,7 +62,7 @@ describe('целостность данных', () => {
   it('стартовых денег хватает хотя бы на одну машину вместе со сборами', () => {
     const cheapest = Math.min(...cars.map((c) => c.basePrice));
     const hall = auctions[0]!;
-    expect(balance.startMoney).toBeGreaterThan(cheapest * 1.1 + hall.buyerFeeFlat + hall.recycleFee + hall.transferFee);
+    expect(balance.startMoney).toBeGreaterThan(cheapest * 1.1 + hall.buyerFeeFlat + hall.recycleFee + hall.transferBase);
   });
 });
 

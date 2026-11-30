@@ -246,3 +246,19 @@ describe('миграция v10 → v11', () => {
     expect(gameStateSchema.safeParse(migrated).success).toBe(true);
   });
 });
+
+describe('миграция v11 → v12', () => {
+  it('рейсам в пути добавляются порт и перевозчик, остальное не трогается', () => {
+    const lot = generateLots(auctions[0]!, 0, 'mig12')[0]!;
+    const shipment = { countryId: 'russia', departedAtMs: 0, arrivesAtMs: 5, fee: 100 };
+    const stock = { id: 'a', lot, price: 1, cost: 1, boughtAtMs: 0, status: 'in_garage', shipment: null };
+    const sea = { ...stock, id: 'b', status: 'shipping', shipment };
+    const v11 = { ...fresh(), version: 11, money: 12, garage: [stock, sea] };
+    const migrated = migrate(v11) as unknown as GameState;
+    expect(migrated.version).toBe(STATE_VERSION);
+    expect(migrated.garage[0]!.shipment).toBeNull();
+    expect(migrated.garage[1]!.shipment).toEqual({ ...shipment, portId: 'toyama', carrierId: 'tokai_line' });
+    expect(migrated.money).toBe(12);
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+  });
+});

@@ -225,5 +225,8 @@
     "step": 100000,
     "overdueMultiplier": 2,
     "graceDays": 2
+  },
+  "logistics": {
+    "transferPerKm": 120
   }
 }

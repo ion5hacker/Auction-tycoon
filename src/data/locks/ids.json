@@ -76,5 +76,18 @@
   "banks.json": [
     "big_bank",
     "small_bank"
+  ],
+  "ports.json": [
+    "fushiki",
+    "nagoya",
+    "niigata",
+    "osaka",
+    "toyama",
+    "yokohama"
+  ],
+  "carriers.json": [
+    "hayate_express",
+    "kame_maru",
+    "tokai_line"
   ]
 }

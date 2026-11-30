@@ -88,13 +88,13 @@ describe('эффекты перков', () => {
   it('shippingTime сокращает время в пути', () => {
     const lot = mkLot({});
     const car: Car = { id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, status: 'in_garage', shipment: null };
-    const eta = (s: GameState) => applyAction({ ...s, garage: [car] }, { type: 'ship.dispatch', carId: car.id, countryId: 'russia' }).state.garage[0]!.shipment!.arrivesAtMs;
+    const eta = (s: GameState) => applyAction({ ...s, garage: [car] }, { type: 'ship.dispatch', carId: car.id, countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line' }).state.garage[0]!.shipment!.arrivesAtMs;
     const base = eta(fresh());
     expect(eta(own(fresh(), 'carrier_deal', 'fast_route'))).toBe(Math.round(base * 0.8));
   });
   it('dealerNitpick: дилер с «Обаянием» находит скрытое реже', () => {
     const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '5', marketPrice: 1_000_000, hidden: { trueGrade: '3', hiddenDefects: [] } });
-    const car: Car = { id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, status: 'arrived', shipment: { countryId: 'russia', departedAtMs: 0, arrivesAtMs: 1, fee: 1 } };
+    const car: Car = { id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, status: 'arrived', shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 1 } };
     const foundShare = (owned: string[]) => {
       let n = 0;
       for (let i = 0; i < 400; i++) {

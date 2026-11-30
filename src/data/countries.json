@@ -19,6 +19,11 @@
     },
     "freightFee": 80000,
     "nameToKey": "country.russia.to",
-    "nameInKey": "country.russia.in"
+    "nameInKey": "country.russia.in",
+    "ports": [
+      "toyama",
+      "fushiki",
+      "niigata"
+    ]
   }
 ]

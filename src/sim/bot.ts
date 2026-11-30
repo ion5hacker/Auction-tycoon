@@ -3,7 +3,7 @@ import { availableMoney, costParamsFor, maxAffordablePrice } from '../core/biddi
 import { applyAction, tickAll, type GameAction } from '../core/game';
 import { generateLots, isAuctionDay } from '../core/lots/generate';
 import { localValue } from '../core/sales/pricing';
-import { shippingFee } from '../core/systems/logistics';
+import { cheapestRoute } from '../core/logistics/quote';
 import type { Lot } from '../core/lots/types';
 import type { GameState } from '../core/state';
 import { dayOf } from '../core/clock';
@@ -39,7 +39,7 @@ export function advance(s: GameState, dt: number): GameState {
 export function botLimit(state: GameState, lot: Lot, st: Strategy): number {
   const model = carById.get(lot.modelId)!;
   const expected = localValue(lot, model, country, lot.grade) * st.resaleShare;
-  const budget = expected * (1 - st.margin) - (shippingFee(state, hall.id, country.id) ?? 0);
+  const budget = expected * (1 - st.margin) - (cheapestRoute(state, hall.id, country.id)?.quote.total ?? 0);
   const price = maxAffordablePrice(budget, costParamsFor(hall, state));
   const limit = Math.floor(price / hall.bidStep) * hall.bidStep;
   return limit >= lot.startPrice ? limit : 0;
@@ -48,7 +48,7 @@ export function botLimit(state: GameState, lot: Lot, st: Strategy): number {
 /** Деньги на отправку: все машины, которые уже куплены или стоят на складе, плюс будущая покупка. */
 function shipReserve(s: GameState): number {
   const waiting = s.purchases.length + s.garage.filter((c) => c.status === 'in_garage').length;
-  return (shippingFee(s, hall.id, country.id) ?? 0) * (waiting + 1);
+  return (cheapestRoute(s, hall.id, country.id)?.quote.total ?? 0) * (waiting + 1);
 }
 
 /** Торгует один лот до конца: автоставка до лимита, время идёт секунда за секундой. */
@@ -81,7 +81,10 @@ function buyDay(s0: GameState, day: number, st: Strategy): GameState {
 export function manage(s0: GameState, st: Strategy): GameState {
   let s = s0;
   for (const p of s.purchases) s = apply(s, { type: 'pay.purchase', lotId: p.lot.id });
-  for (const c of s.garage) if (c.status === 'in_garage') s = apply(s, { type: 'ship.dispatch', carId: c.id, countryId: country.id });
+  for (const c of s.garage) {
+    const best = c.status === 'in_garage' ? cheapestRoute(s, c.lot.hallId, country.id) : null;
+    if (best) s = apply(s, { type: 'ship.dispatch', carId: c.id, countryId: country.id, portId: best.route.portId, carrierId: best.route.carrierId });
+  }
   for (const c of s.garage) {
     if (c.status !== 'arrived') continue;
     s = apply(s, { type: 'sale.open', carId: c.id, dealerId: dealer.id });
