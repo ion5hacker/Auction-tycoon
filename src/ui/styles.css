@@ -127,3 +127,16 @@ html, body {
 @media (orientation: landscape) and (max-height: 500px) {
   .rotate-hint { display: flex; }
 }
+
+.nav-icon { position: relative; display: inline-flex; }
+.nav-badge {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  min-width: 16px;
+  padding: 2px 3px;
+  background: var(--c-gold);
+  color: var(--c-ink);
+  font: 10px/1 var(--font-body);
+  text-align: center;
+}

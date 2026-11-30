@@ -4,6 +4,7 @@ import { trustOf } from '../../core/dealers/trust';
 import { auctionById, carById, dealerById } from '../../data';
 import { t } from '../../i18n';
 import { formatDuration, formatPercent, formatYen } from '../../i18n/format';
+import { useAuctionUi } from '../../store/auctionUi';
 import { useGame } from '../../store/gameStore';
 import { CarRow } from '../garage/CarRow';
 import { useClockTick } from '../useClockTick';
@@ -13,12 +14,13 @@ export function OrdersPanel() {
   const game = useGame((s) => s.game);
   const fulfill = useGame((s) => s.fulfillOrder);
   const accept = useGame((s) => s.acceptOrder);
+  const setTab = useGame((s) => s.setTab);
+  const select = useAuctionUi((s) => s.select);
   const open = game.orders.open;
   useClockTick(open.length > 0);
-  if (open.length === 0) return null;
+  if (open.length === 0) return <div class="panel" data-testid="orders-empty">{t('orders.empty')}</div>;
   return (
     <>
-      <h2 class="section-title">{t('orders.title')}</h2>
       {open.map((o) => {
         const dealer = dealerById.get(o.dealerId)!;
         const fits = game.garage.filter((c) => matchesOrder(c, o));
@@ -29,6 +31,9 @@ export function OrdersPanel() {
                 <span class="lot-title">{t('orders.lot', { n: o.lot.number, hall: t(auctionById.get(o.lot.hallId)!.nameKey), model: t(carById.get(o.lot.modelId)!.nameKey) })}</span>
                 <p class="live-note">{t(dealer.nameKey)}</p>
                 <p class="live-leader" data-leader="player" data-testid={`order-budget-${o.id}`}>{t('orders.budget', { amount: formatYen(o.budget), pct: formatPercent(o.commission) })}</p>
+                {game.clock.gameMs < o.buyByMs && (
+                  <button class="btn small" data-testid={`order-openlot-${o.id}`} onClick={() => { select(o.lot!.id); setTab('auction'); }}>{t('orders.openLot')}</button>
+                )}
                 {!o.accepted && (
                   <>
                     <p class="live-note" data-testid={`order-prepay-${o.id}`}>

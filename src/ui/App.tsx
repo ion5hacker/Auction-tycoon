@@ -6,6 +6,7 @@ import { AuctionScreen } from './auction/AuctionScreen';
 import { GarageScreen } from './garage/GarageScreen';
 import { DealersScreen } from './dealers/DealersScreen';
 import { OfficeScreen } from './office/OfficeScreen';
+import { OrdersScreen } from './dealers/OrdersScreen';
 import { PortScreen } from './garage/PortScreen';
 
 export function App() {
@@ -22,6 +23,8 @@ export function App() {
           <PortScreen />
         ) : tab === 'dealers' ? (
           <DealersScreen />
+        ) : tab === 'orders' ? (
+          <OrdersScreen />
         ) : tab === 'office' ? (
           <OfficeScreen />
         ) : (

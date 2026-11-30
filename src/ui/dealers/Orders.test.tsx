@@ -20,7 +20,7 @@ const order = { id: 'ord1', dealerId: 'dealer_vadim', carClass: 'hatch', minGrad
 function mount(garage: Car[]) {
   time.now = () => T0;
   const s = createInitialState('orders-ui', T0);
-  useGame.setState({ game: { ...s, money: 1_000_000, garage, orders: { open: [order], nextId: 2, generatedThroughDay: 0 } }, tab: 'dealers', saveEnabled: false });
+  useGame.setState({ game: { ...s, money: 1_000_000, garage, orders: { open: [order], nextId: 2, generatedThroughDay: 0 } }, tab: 'orders', saveEnabled: false });
   const root = document.createElement('div');
   document.body.replaceChildren(root);
   render(<App />, root);
@@ -50,7 +50,7 @@ describe('заказ по лоту', () => {
     time.now = () => T0;
     const lo = { ...order, id: 'ord2', kind: 'lot' as const, lot: { id: car.id, hallId: lot.hallId, number: lot.number, modelId: lot.modelId }, price: 0, budget: 1_000_000, commission: 0.1, accepted: false, buyByMs: T0 + 3_600_000 };
     const s = createInitialState('orders-ui2', T0);
-    useGame.setState({ game: { ...s, money: 1_000_000, trust: { dealer_vadim: 50 }, garage: [car], orders: { open: [lo], nextId: 3, generatedThroughDay: 0 } }, tab: 'dealers', saveEnabled: false });
+    useGame.setState({ game: { ...s, money: 1_000_000, trust: { dealer_vadim: 50 }, garage: [car], orders: { open: [lo], nextId: 3, generatedThroughDay: 0 } }, tab: 'orders', saveEnabled: false });
     const root = document.createElement('div');
     document.body.replaceChildren(root);
     render(<App />, root);
@@ -64,3 +64,19 @@ describe('заказ по лоту', () => {
   });
 });
 
+
+describe('экран «Заказы»', () => {
+  it('пусто — подсказка и нет значка; есть заказ — значок на вкладке; «Открыть лот» ведёт в аукцион', async () => {
+    const root = mount([]);
+    expect($(root, 'orders-badge')!.textContent).toBe('1');
+    useGame.setState({ game: { ...useGame.getState().game, orders: { open: [], nextId: 2, generatedThroughDay: 0 } } });
+    await vi.waitFor(() => expect($(root, 'orders-empty')).not.toBeNull());
+    expect($(root, 'orders-badge')).toBeNull();
+
+    const lo = { ...order, id: 'ord3', kind: 'lot' as const, lot: { id: lot.id, hallId: lot.hallId, number: lot.number, modelId: lot.modelId }, price: 0, budget: 1_000_000, commission: 0.1, accepted: false };
+    useGame.setState({ game: { ...useGame.getState().game, orders: { open: [lo], nextId: 4, generatedThroughDay: 0 } } });
+    await vi.waitFor(() => expect($(root, 'order-openlot-ord3')).not.toBeNull());
+    $(root, 'order-openlot-ord3')!.click();
+    expect(useGame.getState().tab).toBe('auction');
+  });
+});

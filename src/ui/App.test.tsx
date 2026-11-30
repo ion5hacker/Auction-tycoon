@@ -19,15 +19,15 @@ describe('оболочка UI', () => {
     useGame.setState({ game: createInitialState('t', 0), tab: 'office', saveEnabled: true });
   });
 
-  it('показывает счётчик денег и 5 вкладок', () => {
+  it('показывает счётчик денег и 6 вкладок', () => {
     const root = mount();
     expect(root.querySelector('[data-testid=money]')!.textContent).toBe(formatYen(useGame.getState().game.money));
-    expect(root.querySelectorAll('.nav-btn')).toHaveLength(5);
+    expect(root.querySelectorAll('.nav-btn')).toHaveLength(6);
   });
 
   it('вкладки подписаны через t()', () => {
-    const labels = [...mount().querySelectorAll('.nav-btn span')].map((e) => e.textContent);
-    expect(labels).toEqual(['office', 'auction', 'garage', 'shipping', 'dealers'].map((k) => t(`nav.${k}`)));
+    const labels = [...mount().querySelectorAll('.nav-btn > span:not(.nav-icon)')].map((e) => e.textContent);
+    expect(labels).toEqual(['office', 'auction', 'garage', 'shipping', 'dealers', 'orders'].map((k) => t(`nav.${k}`)));
   });
 
   it('тап по вкладке переключает экран', async () => {

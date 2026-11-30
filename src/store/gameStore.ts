@@ -6,8 +6,8 @@ import type { Lot } from '../core/lots/types';
 import { applyAction, tickAll, type GameAction } from '../core/game';
 import type { AuctionHall } from '../schemas/auctions';
 
-export type Tab = 'office' | 'auction' | 'garage' | 'shipping' | 'dealers';
-export const TABS: readonly Tab[] = ['office', 'auction', 'garage', 'shipping', 'dealers'];
+export type Tab = 'office' | 'auction' | 'garage' | 'shipping' | 'dealers' | 'orders';
+export const TABS: readonly Tab[] = ['office', 'auction', 'garage', 'shipping', 'dealers', 'orders'];
 
 /** Источник реального времени; в тестах подменяется, чтобы управлять торгами. */
 export const time = { now: (): number => Date.now() };
