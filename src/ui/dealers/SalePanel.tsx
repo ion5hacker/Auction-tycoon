@@ -1,10 +1,11 @@
 import { useState } from 'preact/hooks';
 import { askBlock } from '../../core/systems/dealers';
+import { payDelayMs } from '../../core/dealers/trust';
 import { askStepOf, rateOf, toYen } from '../../core/fx/rates';
 import type { Car } from '../../core/logistics/types';
 import { dealerById } from '../../data';
 import { t } from '../../i18n';
-import { formatCurrency, formatPercent, formatRate, formatYen } from '../../i18n/format';
+import { formatCurrency, formatDuration, formatPercent, formatRate, formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 import { AmountStepper } from '../auction/AmountStepper';
 import { useClockTick } from '../useClockTick';
@@ -19,6 +20,7 @@ export function SalePanel({ car }: { car: Car }) {
   useClockTick(!!o);
   if (!o) return null;
 
+  const delayMs = payDelayMs(game, o.dealerId, dealerById.get(o.dealerId)!.payDelayMinutes);
   const step = askStepOf(o.currency);
   const money = (v: number) => formatCurrency(v, o.currency);
   const amount = Math.max(value ?? o.offer + step * 10, o.offer + step);
@@ -36,6 +38,7 @@ export function SalePanel({ car }: { car: Car }) {
         <p class="live-note" data-testid={`sale-yen-${car.id}`}>{t('sale.yen', { yen: formatYen(toYen(game, o.currency, o.offer)), rate: formatRate(rateOf(game, o.currency)), code: o.currency })}</p>
       )}
       <p class="live-note">{t('sale.profit', { amount: formatYen(profit(o.offer)) })}</p>
+      {delayMs > 0 && <p class="live-note" data-testid={`sale-delay-${car.id}`}>{t('sale.delay', { time: formatDuration(delayMs) })}</p>}
       <button class="bid-btn small" data-testid={`sale-accept-${car.id}`} onClick={() => accept(car.id)}>
         {t('sale.accept', { amount: money(o.offer) })}
       </button>

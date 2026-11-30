@@ -167,7 +167,7 @@
   "country.russia.in": "в России",
   "dealer.vadim.name": "Вадим, Владивосток",
   "dealer.vadim.trait": "Торгуется и придирается к скрытым дефектам",
-  "dealers.noCars": "Нет прибывших машин. Отправь машину в Россию из «Склада»",
+  "dealers.noCars": "Нет прибывших машин. Отправь машину со «Склада»",
   "dealers.cars.title": "Машины для продажи",
   "dealers.show": "Показать дилеру",
   "sale.offer": "Дилер даёт {amount}",
@@ -405,5 +405,14 @@
   "requires.money": "нужно денег: {amount}",
   "summary.journal.fx": "курс {amount}",
   "garage.country": "Страна",
-  "dealers.closed": "{country}: закрыта, {need}"
+  "dealers.closed": "{country}: закрыта, {need}",
+  "dealer.haggle.hard": "Торгуется жёстко: после отказа добавляет мало",
+  "dealer.haggle.normal": "Торгуется как все",
+  "dealer.haggle.soft": "Уступчивый: после отказа быстро добавляет",
+  "dealer.pay.instant": "Платит сразу",
+  "dealer.pay.delay": "Платит через {time} после сделки",
+  "dealer.trust": "Доверие: {trust} из {max}, уровень {level}",
+  "sale.delay": "Дилер заплатит через {time} после сделки",
+  "finance.receivables.title": "Ждём оплату",
+  "finance.receivable": "{amount} от {dealer}, через {time}"
 }

@@ -2,11 +2,12 @@ import { useState } from 'preact/hooks';
 import { forecast, weekReport } from '../../core/finance/report';
 import { accreditationSuspended, bankRoom, overdueDays, totalDebt } from '../../core/loans/info';
 import { repayBlock, takeBlock } from '../../core/systems/loans';
-import { balance, bankById, banks } from '../../data';
+import { balance, bankById, banks, dealerById } from '../../data';
 import { t } from '../../i18n';
-import { formatYen } from '../../i18n/format';
+import { formatDuration, formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 import { AmountStepper } from '../auction/AmountStepper';
+import { useClockTick } from '../useClockTick';
 
 const STEP = balance.loans.step;
 const ROWS = ['purchases', 'freight', 'salaries', 'office', 'interest', 'revenue', 'net'] as const;
@@ -17,6 +18,7 @@ export function FinancePanel() {
   const take = useGame((s) => s.takeLoan);
   const repay = useGame((s) => s.repayLoan);
   const [amount, setAmount] = useState(1_000_000);
+  useClockTick(game.receivables.length > 0);
   const week = weekReport(game);
   const f = forecast(game);
   const sign = (k: (typeof ROWS)[number]) => (k === 'revenue' || k === 'net' ? week[k] : -week[k]);
@@ -38,6 +40,16 @@ export function FinancePanel() {
       </p>
       {accreditationSuspended(game) && <p class="live-note" data-sign="neg" data-testid="suspended-note">{t('finance.suspended')}</p>}
 
+      {game.receivables.length > 0 && (
+        <>
+          <h3 class="limit-title">{t('finance.receivables.title')}</h3>
+          {game.receivables.map((r) => (
+            <p key={r.carId} class="live-note" data-testid={`receivable-${r.carId}`}>
+              {t('finance.receivable', { amount: formatYen(r.amount), dealer: t(dealerById.get(r.dealerId)!.nameKey), time: formatDuration(Math.max(0, r.dueAtMs - game.clock.gameMs)) })}
+            </p>
+          ))}
+        </>
+      )}
       <p class="lot-title" data-testid="debt">{totalDebt(game) > 0 ? t('finance.debt', { amount: formatYen(totalDebt(game)) }) : t('finance.nodebt')}</p>
       {game.loans.items.map((l) => {
         const late = overdueDays(game, l);

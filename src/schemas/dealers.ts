@@ -11,6 +11,10 @@ export const dealerSchema = z.object({
   budget: z.number().int().positive(),
   /** Шанс, что дилер найдёт скрытое состояние машины и сбавит цену (0–1). */
   nitpick: z.number().min(0).max(1),
+  /** Какую долю разрыва до потолка дилер добавляет после отказа: меньше — торгуется жёстче. */
+  raiseShare: z.number().min(0.05).max(1),
+  /** Через сколько игровых минут дилер платит после сделки (0 — сразу); доверие сокращает. */
+  payDelayMinutes: z.number().min(0),
 });
 export const dealersSchema = z.array(dealerSchema).min(1);
 

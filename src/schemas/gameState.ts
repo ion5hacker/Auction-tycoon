@@ -7,7 +7,7 @@ import { perksStateSchema } from './perks';
 import { officeStateSchema } from './offices';
 import { lotSchema } from './lot';
 import { staffStateSchema } from './staff';
-import { ledgerEntrySchema, salesStateSchema } from './sales';
+import { ledgerEntrySchema, receivableSchema, salesStateSchema } from './sales';
 
 /** Форма GameState текущей версии. Проверяется после миграции, до попадания в игру. */
 export const gameStateSchema = z.object({
@@ -30,6 +30,8 @@ export const gameStateSchema = z.object({
   perks: perksStateSchema,
   loans: loansStateSchema,
   fx: fxStateSchema,
+  trust: z.record(z.string(), z.number().min(0)),
+  receivables: z.array(receivableSchema),
   bidder: z.object({
     orders: z.array(z.object({ lot: lotSchema, limit: z.number().int().min(0), placedAtMs: z.number() })),
   }),

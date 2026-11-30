@@ -294,3 +294,12 @@ describe('миграция v13 → v14', () => {
     expect(gameStateSchema.safeParse(migrated).success).toBe(true);
   });
 });
+
+describe('миграция v14 → v15', () => {
+  it('добавляет пустые доверие и ожидаемые оплаты, остальное не трогает', () => {
+    const { trust: _t, receivables: _r, ...rest } = fresh();
+    const migrated = migrate({ ...rest, version: 14, money: 14 });
+    expect(migrated).toMatchObject({ version: STATE_VERSION, money: 14, trust: {}, receivables: [] });
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+  });
+});

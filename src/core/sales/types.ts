@@ -15,6 +15,15 @@ export interface SaleOffer {
   rng: number;
 }
 
+/** Деньги за проданную машину, которые дилер заплатит позже (задержка оплаты — характер дилера). */
+export interface Receivable {
+  carId: string;
+  dealerId: string;
+  /** Сумма в иенах (курс уже применён в момент продажи). */
+  amount: number;
+  dueAtMs: number;
+}
+
 /** Строка книги учёта: деньги, ушедшие или пришедшие по машине. */
 export interface LedgerEntry {
   atMs: number;

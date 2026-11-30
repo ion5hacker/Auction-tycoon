@@ -1,9 +1,10 @@
 import { meetsRequires } from '../../core/requires';
-import { countries, countryById, dealers } from '../../data';
+import { countries, dealers } from '../../data';
 import { t } from '../../i18n';
 import { useGame } from '../../store/gameStore';
 import { CarRow } from '../garage/CarRow';
 import { requirementText } from '../requirements';
+import { DealerCard } from './DealerCard';
 import { FxPanel } from './FxPanel';
 import { SalePanel } from './SalePanel';
 
@@ -19,11 +20,7 @@ export function DealersScreen() {
     <section class="garage">
       <FxPanel />
       {shown.map((dealer) => (
-        <div key={dealer.id} class="panel dealer-card" data-testid={shown[0] === dealer ? 'dealer-card' : `dealer-${dealer.id}`}>
-          <h2 class="section-title">{t(dealer.nameKey)}</h2>
-          <p class="live-note">{t(countryById.get(dealer.countryId)!.nameKey)} · {countryById.get(dealer.countryId)!.currency}</p>
-          <p class="live-note">{t(dealer.traitKey)}</p>
-        </div>
+        <DealerCard key={dealer.id} dealer={dealer} testId={shown[0] === dealer ? 'dealer-card' : `dealer-${dealer.id}`} />
       ))}
       {countries.filter((c) => !meetsRequires(game, c.requires)).map((c) => (
         <p key={c.id} class="live-note" data-testid={`closed-${c.id}`}>{t('dealers.closed', { country: t(c.nameKey), need: requirementText(c.requires) })}</p>

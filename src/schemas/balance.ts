@@ -148,6 +148,25 @@ export const balanceSchema = z.object({
     /** Сколько дней просрочки до приостановки аккредитации. */
     graceDays: z.number().int().min(0),
   }),
+  /** Доверие дилеров: растёт от сделок, уровни дают бонусы. */
+  trust: z.object({
+    gainPerSale: z.number().int().min(0),
+    max: z.number().int().positive(),
+    /** Уровни по возрастанию порога: первый — с нуля. */
+    levels: z
+      .array(
+        z.object({
+          min: z.number().int().min(0),
+          /** Множитель бюджета дилера на одну машину. */
+          budgetMult: z.number().min(1),
+          /** Добавка к доле первого предложения от потолка. */
+          openingBonus: z.number().min(0).max(0.2),
+          /** Множитель задержки оплаты. */
+          payDelayMult: z.number().min(0).max(1),
+        }),
+      )
+      .min(1),
+  }),
   /** Колебание курсов валют. */
   fx: z.object({
     /** Какую долю отклонения от базового курса возвращает дрейф за день (0 — блуждание без возврата). */

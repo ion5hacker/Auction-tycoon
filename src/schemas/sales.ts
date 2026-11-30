@@ -31,6 +31,8 @@ const dealSchema = z.object({
   profit: z.number().int(),
 });
 
+export const receivableSchema = z.object({ carId: z.string(), dealerId: z.string(), amount: z.number().int().min(0), dueAtMs: z.number() });
+
 export const ledgerEntrySchema = z.object({
   atMs: z.number(),
   kind: z.enum(['purchase', 'freight', 'sale', 'salary', 'office', 'interest', 'loan']),

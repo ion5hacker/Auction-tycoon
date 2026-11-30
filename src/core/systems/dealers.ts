@@ -2,6 +2,7 @@ import { balance, carById, countryById, dealerById } from '../../data';
 import { statMod } from '../effects';
 import { addLedger } from '../ledger';
 import { Rng } from '../rng';
+import { payDelayMs, trustAfterSale, trustLevel, trustOf } from '../dealers/trust';
 import { askStepOf, baseRateOf, toYen, rateOf } from '../fx/rates';
 import { dealerCeiling, hasHiddenIssues, roundTo } from '../sales/pricing';
 import type { Deal, SaleOffer } from '../sales/types';
@@ -42,26 +43,26 @@ function sell(state: GameState, o: SaleOffer, local: number): SystemResult {
     profit: price - car.cost - freight,
   };
   const { [o.carId]: _closed, ...offers } = state.sales.offers;
-  const next = addLedger(
-    {
-      ...state,
-      money: state.money + price,
-      garage: state.garage.filter((c) => c !== car),
-      sales: {
-        offers,
-        journal: [deal, ...state.sales.journal].slice(0, cfg.journalLimit),
-        stats: { deals: state.sales.stats.deals + 1, profit: state.sales.stats.profit + deal.profit },
-      },
+  const dealer = dealerById.get(o.dealerId);
+  const delay = payDelayMs(state, o.dealerId, dealer?.payDelayMinutes ?? 0);
+  // Опыт, журнал и доверие — при продаже; деньги — сразу или когда дилер заплатит (задержка оплаты — его характер).
+  const sold: GameState = {
+    ...state,
+    garage: state.garage.filter((c) => c !== car),
+    trust: { ...state.trust, [o.dealerId]: trustAfterSale(trustOf(state, o.dealerId)) },
+    sales: {
+      offers,
+      journal: [deal, ...state.sales.journal].slice(0, cfg.journalLimit),
+      stats: { deals: state.sales.stats.deals + 1, profit: state.sales.stats.profit + deal.profit },
     },
-    { atMs: deal.soldAtMs, kind: 'sale', amount: price, carId: car.id },
-  );
-  return {
-    state: next,
-    events: [
-      { type: 'money.changed', delta: price },
-      { type: 'car.sold', carId: car.id, price, profit: deal.profit },
-    ],
   };
+  const sale = { type: 'car.sold' as const, carId: car.id, price, profit: deal.profit };
+  if (delay > 0) {
+    const receivable = { carId: car.id, dealerId: o.dealerId, amount: price, dueAtMs: deal.soldAtMs + delay };
+    return { state: { ...sold, receivables: [...sold.receivables, receivable] }, events: [sale] };
+  }
+  const next = addLedger({ ...sold, money: sold.money + price }, { atMs: deal.soldAtMs, kind: 'sale', amount: price, carId: car.id });
+  return { state: next, events: [{ type: 'money.changed', delta: price }, sale] };
 }
 
 export type AskBlock = 'none' | 'expired' | 'rounds' | 'step' | 'low';
@@ -102,9 +103,11 @@ export const dealersSystem: System<DealerAction> = (state, action) => {
       const noise = rng.float() * 2 - 1;
       // Потолок считается в иенах по базовому курсу и переводится в валюту страны: дилер платит местными деньгами.
       const step = askStepOf(country.currency);
-      const ceilingYen = dealerCeiling(car.lot, model, country, dealer, found, noise) * statMod(state, 'salePrice') * (1 - car.damage);
+      const lvl = trustLevel(state, dealer.id);
+      const trusted = { ...dealer, budget: Math.round(dealer.budget * lvl.budgetMult) }; // доверие повышает бюджет дилера
+      const ceilingYen = dealerCeiling(car.lot, model, country, trusted, found, noise) * statMod(state, 'salePrice') * (1 - car.damage);
       const ceiling = roundTo(ceilingYen / baseRateOf(country.currency), step);
-      const share = cfg.opening.min + rng.float() * (cfg.opening.max - cfg.opening.min);
+      const share = Math.min(0.99, cfg.opening.min + rng.float() * (cfg.opening.max - cfg.opening.min) + lvl.openingBonus);
       const offer = Math.min(ceiling, roundTo(ceiling * share, step));
       if (ceiling <= 0) return noop(state);
       const o: SaleOffer = {
@@ -135,15 +138,27 @@ export const dealersSystem: System<DealerAction> = (state, action) => {
       }
       // Отказ: раунд потрачен; если цена не выше потолка, дилер поднимает предложение.
       const raised =
-        action.price > o.ceiling ? o.offer : Math.min(o.ceiling, Math.max(o.offer, roundTo(o.offer + (o.ceiling - o.offer) * cfg.raiseShare, askStepOf(o.currency))));
+        action.price > o.ceiling ? o.offer : Math.min(o.ceiling, Math.max(o.offer, roundTo(o.offer + (o.ceiling - o.offer) * (dealerById.get(o.dealerId)?.raiseShare ?? cfg.raiseShare), askStepOf(o.currency))));
       return { state: withOffer(state, { ...o, offer: raised, roundsLeft: o.roundsLeft - 1, rng: rng.state }), events: [] };
     }
 
     case 'sale.tick': {
       const now = state.clock.gameMs;
       const live = Object.entries(state.sales.offers).filter(([, o]) => now < o.expiresAtMs);
-      if (live.length === Object.keys(state.sales.offers).length) return noop(state);
-      return { state: { ...state, sales: { ...state.sales, offers: Object.fromEntries(live) } }, events: [] };
+      const due = state.receivables.filter((r) => r.dueAtMs <= now);
+      const expired = live.length !== Object.keys(state.sales.offers).length;
+      if (!expired && due.length === 0) return noop(state);
+      let s = expired ? { ...state, sales: { ...state.sales, offers: Object.fromEntries(live) } } : state;
+      const events: SystemResult['events'] = [];
+      if (due.length > 0) {
+        // Дилер заплатил: деньги приходят, продажа записывается в книгу учёта в день оплаты (кассовый учёт).
+        s = { ...s, receivables: s.receivables.filter((r) => r.dueAtMs > now) };
+        for (const r of due) {
+          s = addLedger({ ...s, money: s.money + r.amount }, { atMs: r.dueAtMs, kind: 'sale', amount: r.amount, carId: r.carId });
+          events.push({ type: 'money.changed', delta: r.amount });
+        }
+      }
+      return { state: s, events };
     }
   }
   return noop(state);

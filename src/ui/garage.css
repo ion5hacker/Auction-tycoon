@@ -31,3 +31,4 @@
 .map-panel { flex-direction: column; align-items: center; }
 .fx-row { display: flex; flex-direction: column; gap: 2px; padding: 6px 0; border-top: var(--px) solid var(--c-dusk); }
 .fx-row p, .fx-row span { margin: 0; }
+.portrait { width: 64px; height: 64px; image-rendering: pixelated; flex: none; }

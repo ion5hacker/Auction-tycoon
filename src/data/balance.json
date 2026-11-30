@@ -236,5 +236,41 @@
   "fx": {
     "reversion": 0.05,
     "maxDeviation": 0.4
+  },
+  "trust": {
+    "gainPerSale": 3,
+    "max": 100,
+    "levels": [
+      {
+        "min": 0,
+        "budgetMult": 1,
+        "openingBonus": 0,
+        "payDelayMult": 1
+      },
+      {
+        "min": 10,
+        "budgetMult": 1.02,
+        "openingBonus": 0.002,
+        "payDelayMult": 1
+      },
+      {
+        "min": 25,
+        "budgetMult": 1.04,
+        "openingBonus": 0.004,
+        "payDelayMult": 0.75
+      },
+      {
+        "min": 50,
+        "budgetMult": 1.07,
+        "openingBonus": 0.006,
+        "payDelayMult": 0.5
+      },
+      {
+        "min": 80,
+        "budgetMult": 1.1,
+        "openingBonus": 0.01,
+        "payDelayMult": 0.25
+      }
+    ]
   }
 }

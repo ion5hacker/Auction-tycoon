@@ -5,7 +5,9 @@
     "traitKey": "dealer.vadim.trait",
     "countryId": "russia",
     "budget": 2500000,
-    "nitpick": 0.6
+    "nitpick": 0.6,
+    "raiseShare": 0.3,
+    "payDelayMinutes": 0
   },
   {
     "id": "dealer_bat",
@@ -13,7 +15,9 @@
     "traitKey": "dealer.bat.trait",
     "countryId": "mongolia",
     "budget": 1800000,
-    "nitpick": 0.35
+    "nitpick": 0.35,
+    "raiseShare": 0.5,
+    "payDelayMinutes": 4
   },
   {
     "id": "dealer_asan",
@@ -21,7 +25,9 @@
     "traitKey": "dealer.asan.trait",
     "countryId": "kyrgyzstan",
     "budget": 2200000,
-    "nitpick": 0.5
+    "nitpick": 0.5,
+    "raiseShare": 0.35,
+    "payDelayMinutes": 8
   },
   {
     "id": "dealer_jack",
@@ -29,6 +35,8 @@
     "traitKey": "dealer.jack.trait",
     "countryId": "new_zealand",
     "budget": 3500000,
-    "nitpick": 0.8
+    "nitpick": 0.8,
+    "raiseShare": 0.45,
+    "payDelayMinutes": 0
   }
 ]
