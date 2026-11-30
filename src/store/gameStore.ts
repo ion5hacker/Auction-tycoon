@@ -3,7 +3,7 @@ import { balance } from '../data';
 import { advanceClock, hoursToMs } from '../core/clock';
 import { createInitialState, type GameState } from '../core/state';
 import type { Lot } from '../core/lots/types';
-import { biddingSystem, type BiddingAction } from '../core/systems/bidding';
+import { applyAction, tickAll, type GameAction } from '../core/game';
 import type { AuctionHall } from '../schemas/auctions';
 
 export type Tab = 'office' | 'auction' | 'garage' | 'shipping' | 'dealers';
@@ -29,14 +29,18 @@ export interface GameStore {
   /** Предложение продавцу по непроданному лоту / принятие встречной цены. */
   offer(lotId: string, offer: number): void;
   acceptCounter(lotId: string): void;
+  /** Оплата выигранной машины (списание полной стоимости, машина на склад). */
+  pay(lotId: string): void;
+  /** Отправка машины со склада в страну. */
+  shipCar(carId: string, countryId: string): void;
   /** Ставка игрока: сначала догоняем время, потом ставим. */
   placeBid(): void;
 }
 
 /** Сначала догоняем реальное время, потом применяем действие. */
-function dispatch(action: BiddingAction): void {
+function dispatch(action: GameAction): void {
   useGame.getState().tick(time.now());
-  useGame.setState((s) => ({ game: biddingSystem(s.game, action).state }));
+  useGame.setState((s) => ({ game: applyAction(s.game, action).state }));
 }
 
 export const useGame = create<GameStore>((set) => ({
@@ -48,12 +52,14 @@ export const useGame = create<GameStore>((set) => ({
   tick: (nowMs) =>
     set((s) => {
       const clock = advanceClock(s.game.clock, nowMs, hoursToMs(balance.maxOfflineHours)).clock;
-      return { game: biddingSystem({ ...s.game, clock }, { type: 'bid.tick' }).state };
+      return { game: tickAll({ ...s.game, clock }).state };
     }),
   setSaveEnabled: (saveEnabled) => set({ saveEnabled }),
   startBid: (lot, hall, limit) => dispatch({ type: 'bid.start', lot, hall, limit }),
   setLimit: (limit) => dispatch({ type: 'bid.limit', limit }),
   offer: (lotId, offer) => dispatch({ type: 'neg.offer', lotId, offer }),
   acceptCounter: (lotId) => dispatch({ type: 'neg.accept', lotId }),
+  pay: (lotId) => dispatch({ type: 'pay.purchase', lotId }),
+  shipCar: (carId, countryId) => dispatch({ type: 'ship.dispatch', carId, countryId }),
   placeBid: () => dispatch({ type: 'bid.place' }),
 }));

@@ -1,0 +1,130 @@
+// @vitest-environment jsdom
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { render } from 'preact';
+import { App } from '../App';
+import { useGame, time } from '../../store/gameStore';
+import { createInitialState, type GameState } from '../../core/state';
+import { auctions, countryById } from '../../data';
+import { baseLot, mkLot, QUIET } from '../../core/testing/bidKit';
+import { t } from '../../i18n';
+import { formatDuration, formatYen } from '../../i18n/format';
+
+const T0 = 5_000_000;
+let nowMs = T0;
+const COST = 260_000;
+const FEE = auctions[0]!.transferFee + countryById.get('russia')!.freightFee;
+const SHIP_MS = countryById.get('russia')!.baseShippingMinutes * 60_000;
+const id = baseLot.id;
+
+function setup(over: Partial<GameState> = {}) {
+  nowMs = T0;
+  time.now = () => nowMs;
+  const g = createInitialState('garage-ui', T0);
+  useGame.setState({
+    game: { ...g, purchases: [{ lot: mkLot(QUIET), price: 200_000, cost: COST, paid: false, wonAtMs: 0 }], ...over },
+    tab: 'garage',
+    saveEnabled: true,
+  });
+}
+function mount() {
+  const root = document.createElement('div');
+  document.body.replaceChildren(root);
+  render(<App />, root);
+  return root;
+}
+const $ = (root: Element, tid: string) => root.querySelector(`[data-testid="${tid}"]`) as HTMLElement | null;
+const click = (el: Element | null) => (el as HTMLButtonElement).click();
+const game = () => useGame.getState().game;
+
+describe('экран «Склад»', () => {
+  beforeEach(() => setup());
+
+  it('пусто — подсказка', () => {
+    setup({ purchases: [] });
+    expect($(mount(), 'garage-empty')!.textContent).toBe(t('garage.empty'));
+  });
+
+  it('неоплаченная покупка показана с ценой, суммой со сборами и кнопкой оплаты', () => {
+    const root = mount();
+    expect($(root, `unpaid-${id}`)!.textContent).toContain(t('garage.price', { price: formatYen(200_000), cost: formatYen(COST) }));
+    expect($(root, `pay-${id}`)!.textContent).toBe(t('garage.pay', { amount: formatYen(COST) }));
+  });
+
+  it('оплата списывает деньги и переносит машину в «На складе»', async () => {
+    const root = mount();
+    const before = game().money;
+    click($(root, `pay-${id}`));
+    await vi.waitFor(() => expect($(root, `stock-${id}`)).not.toBeNull());
+    expect(game().money).toBe(before - COST);
+    expect($(root, `unpaid-${id}`)).toBeNull();
+    expect($(root, `stock-${id}`)!.textContent).toContain(t('garage.ship.fee', { fee: formatYen(FEE) }));
+  });
+
+  it('не хватает денег — кнопка оплаты заблокирована с пояснением', () => {
+    setup({ money: COST - 1 });
+    const btn = $(mount(), `pay-${id}`) as HTMLButtonElement;
+    expect(btn.disabled).toBe(true);
+    expect(btn.textContent).toBe(t('garage.pay.noFunds'));
+  });
+
+  it('отправка списывает фрахт и убирает машину со склада в «Порт»', async () => {
+    const root = mount();
+    click($(root, `pay-${id}`));
+    await vi.waitFor(() => expect($(root, `ship-${id}`)).not.toBeNull());
+    const before = game().money;
+    click($(root, `ship-${id}`));
+    await vi.waitFor(() => expect(game().garage[0]!.status).toBe('shipping'));
+    expect(game().money).toBe(before - FEE);
+    expect($(root, 'garage-empty')).not.toBeNull(); // со склада уехала
+  });
+
+  it('не хватает денег на отправку — кнопка заблокирована', () => {
+    const car = { id, lot: mkLot(QUIET), price: 1, cost: 2, boughtAtMs: 0, status: 'in_garage' as const, shipment: null };
+    setup({ purchases: [], garage: [car], money: FEE - 1 });
+    const btn = $(mount(), `ship-${id}`) as HTMLButtonElement;
+    expect(btn.disabled).toBe(true);
+    expect(btn.textContent).toBe(t('garage.ship.noFunds'));
+  });
+});
+
+describe('экран «Порт»', () => {
+  const shipping = (arrivesAt: number): Partial<GameState> => ({
+    purchases: [],
+    clock: { gameMs: 0, lastRealMs: T0 },
+    garage: [
+      { id, lot: mkLot(QUIET), price: 1, cost: 2, boughtAtMs: 0, status: 'shipping', shipment: { countryId: 'russia', departedAtMs: 0, arrivesAtMs: arrivesAt, fee: FEE } },
+    ],
+  });
+  beforeEach(() => setup());
+
+  it('пусто — подсказка', () => {
+    setup({ purchases: [] });
+    useGame.setState({ tab: 'shipping' });
+    expect($(mount(), 'port-empty')!.textContent).toBe(t('port.empty'));
+  });
+
+  it('в пути: страна, обратный отсчёт; по таймеру машина «прибывает» без перезагрузки', async () => {
+    setup(shipping(SHIP_MS));
+    useGame.setState({ tab: 'shipping' });
+    const root = mount();
+    expect($(root, `eta-${id}`)!.textContent).toBe(t('port.eta', { time: formatDuration(SHIP_MS) }));
+    nowMs = T0 + SHIP_MS - 60_000; // осталась минута
+    useGame.getState().tick(nowMs);
+    await vi.waitFor(() => expect($(root, `eta-${id}`)!.textContent).toBe(t('port.eta', { time: '1:00' })));
+
+    nowMs = T0 + SHIP_MS + 1000;
+    useGame.getState().tick(nowMs);
+    await vi.waitFor(() => expect($(root, `arrived-${id}`)).not.toBeNull());
+    expect($(root, `arrived-${id}`)!.textContent).toContain(t('port.arrived', { in: t('country.russia.in') }));
+    expect($(root, `transit-${id}`)).toBeNull();
+  });
+
+  it('вернулся после долгого отсутствия: судно уже прибыло', async () => {
+    setup(shipping(SHIP_MS));
+    useGame.setState({ tab: 'shipping' });
+    const root = mount();
+    nowMs = T0 + 6 * 3_600_000; // вернулся через 6 часов; boot() делает tick(now)
+    useGame.getState().tick(nowMs);
+    await vi.waitFor(() => expect($(root, `arrived-${id}`)).not.toBeNull());
+  });
+});

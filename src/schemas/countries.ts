@@ -5,6 +5,9 @@ import { carClassSchema } from './cars';
 export const countrySchema = z.object({
   id: idSchema,
   nameKey: i18nKeySchema,
+  /** «в Россию» — фраза направления (винительный падеж) и «в России» — местонахождения (предложный). */
+  nameToKey: i18nKeySchema,
+  nameInKey: i18nKeySchema,
   /** Код валюты ISO 4217 (формат цен дилеров — Этап 3). */
   currency: z.string().regex(/^[A-Z]{3}$/),
   /** Классы машин, которые страна берёт. */

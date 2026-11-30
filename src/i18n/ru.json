@@ -8,8 +8,6 @@
   "money.label": "Деньги",
   "screen.office.empty": "Здесь будет твой офис",
   "screen.auction.empty": "Здесь появятся лоты",
-  "screen.garage.empty": "Склад пока пуст",
-  "screen.shipping.empty": "Судов в пути нет",
   "screen.dealers.empty": "Дилеры ещё не знают о тебе",
   "car.count": {
     "one": "{count} машина",
@@ -150,5 +148,22 @@
   "negotiation.blocked.rounds": "Предложения закончились",
   "negotiation.blocked.funds": "Не хватает денег с учётом сборов",
   "negotiation.blocked.low": "Ниже стартовой цены или вашей ставки",
-  "negotiation.hint": "Чем ближе к резерву, тем больше шанс на согласие"
+  "negotiation.hint": "Чем ближе к резерву, тем больше шанс на согласие",
+  "garage.unpaid.title": "К оплате",
+  "garage.stock.title": "На складе",
+  "garage.empty": "Машин пока нет. Выиграй лот на аукционе",
+  "garage.pay": "Оплатить {amount}",
+  "garage.pay.noFunds": "Не хватает денег",
+  "garage.price": "Ставка {price}, всего со сборами {cost}",
+  "garage.ship": "Отправить {to}",
+  "garage.ship.fee": "Перегон и фрахт: {fee}",
+  "garage.ship.noFunds": "Не хватает денег на отправку",
+  "port.transit.title": "В пути",
+  "port.arrived.title": "Прибыли",
+  "port.empty": "Судов в пути нет. Отправь машину со склада",
+  "port.eta": "Прибытие через {time}",
+  "port.arrived": "Прибыла {in}. Ждёт дилера",
+  "port.to": "Едет {to}",
+  "country.russia.to": "в Россию",
+  "country.russia.in": "в России"
 }

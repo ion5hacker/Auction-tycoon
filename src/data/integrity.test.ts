@@ -92,3 +92,13 @@ describe('ключи локализации для данных, которые 
     expect(keys.filter((k) => !(k in ru))).toEqual([]);
   });
 });
+
+describe('падежные формы стран', () => {
+  it('«в Россию» и «в России» заданы и различаются с именительным', () => {
+    for (const c of countries) {
+      const [nom, to, inn] = [c.nameKey, c.nameToKey, c.nameInKey].map((k) => dictionaries.ru[k]);
+      expect(typeof to === 'string' && typeof inn === 'string', c.id).toBe(true);
+      expect(new Set([nom, to, inn]).size, c.id).toBe(3);
+    }
+  });
+});

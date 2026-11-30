@@ -17,6 +17,8 @@
     "requires": {
       "rank": 1
     },
-    "freightFee": 80000
+    "freightFee": 80000,
+    "nameToKey": "country.russia.to",
+    "nameInKey": "country.russia.in"
   }
 ]

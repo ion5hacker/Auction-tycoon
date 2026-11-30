@@ -32,9 +32,9 @@ describe('оболочка UI', () => {
 
   it('тап по вкладке переключает экран', async () => {
     const root = mount();
-    (root.querySelectorAll('.nav-btn')[2] as HTMLButtonElement).click();
-    await vi.waitFor(() => expect(root.querySelector('.panel')!.textContent).toBe(t('screen.garage.empty')));
-    expect(root.querySelector('.nav-btn[aria-current=page]')!.textContent).toBe(t('nav.garage'));
+    (root.querySelectorAll('.nav-btn')[4] as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(root.querySelector('.panel')!.textContent).toBe(t('screen.dealers.empty')));
+    expect(root.querySelector('.nav-btn[aria-current=page]')!.textContent).toBe(t('nav.dealers'));
   });
 
   it('вкладка аукциона показывает экран зала', async () => {

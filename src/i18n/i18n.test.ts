@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { dictionaries, t, type Dictionary, type Locale } from './index';
-import { formatYen } from './format';
+import { formatDuration, formatYen } from './format';
 
 describe('t()', () => {
   it('простая строка', () => expect(t('nav.auction')).toBe('Аукцион'));
@@ -106,5 +106,11 @@ describe('использование ключей', () => {
     }
     const missing = [...used].filter((k) => !(k in dictionaries.ru));
     expect(missing).toEqual([]);
+  });
+});
+
+describe('formatDuration', () => {
+  it.each([[0, '0:00'], [999, '0:01'], [1000, '0:01'], [65_000, '1:05'], [3_600_000, '1:00:00'], [3_725_000, '1:02:05'], [-5, '0:00']])('%i мс → %s', (ms, s) => {
+    expect(formatDuration(ms)).toBe(s);
   });
 });
