@@ -1,0 +1,36 @@
+import { balance } from '../data';
+import { createClock, type ClockState } from './clock';
+import { seedToState, type RngState } from './rng';
+
+/** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
+export const STATE_VERSION = 1;
+
+/** Единственный источник правды: сериализуемый объект без функций и классов. */
+export interface GameState {
+  version: number;
+  seed: string;
+  rng: RngState;
+  clock: ClockState;
+  /** Деньги игрока, целые йены. */
+  money: number;
+  /** Уровень игрока и опыт. */
+  level: number;
+  xp: number;
+  /** Ранг компании (1–6), открывает контент. */
+  rank: number;
+  reputation: number;
+}
+
+export function createInitialState(seed: string, nowMs: number): GameState {
+  return {
+    version: STATE_VERSION,
+    seed,
+    rng: seedToState(seed),
+    clock: createClock(nowMs),
+    money: balance.startMoney,
+    level: 1,
+    xp: 0,
+    rank: 1,
+    reputation: 0,
+  };
+}
