@@ -1,0 +1,6 @@
+[
+  { "id": "desk", "level": 1, "nameKey": "office.desk.name", "seats": 2, "furnitureSlots": 1, "rentPerDay": 0, "upgradeCost": 0, "requires": { "rank": 1 } },
+  { "id": "room", "level": 2, "nameKey": "office.room.name", "seats": 4, "furnitureSlots": 3, "rentPerDay": 30000, "upgradeCost": 1500000, "requires": { "rank": 1 } },
+  { "id": "floor", "level": 3, "nameKey": "office.floor.name", "seats": 8, "furnitureSlots": 5, "rentPerDay": 100000, "upgradeCost": 8000000, "requires": { "rank": 1 } },
+  { "id": "building", "level": 4, "nameKey": "office.building.name", "seats": 16, "furnitureSlots": 8, "rentPerDay": 300000, "upgradeCost": 30000000, "requires": { "rank": 5 } }
+]

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { biddingStateSchema, purchaseSchema } from './bidding';
 import { carSchema } from './garage';
+import { officeStateSchema } from './offices';
 import { lotSchema } from './lot';
 import { staffStateSchema } from './staff';
 import { ledgerEntrySchema, salesStateSchema } from './sales';
@@ -22,6 +23,7 @@ export const gameStateSchema = z.object({
   sales: salesStateSchema,
   ledger: z.array(ledgerEntrySchema),
   staff: staffStateSchema,
+  office: officeStateSchema,
   bidder: z.object({
     orders: z.array(z.object({ lot: lotSchema, limit: z.number().int().min(0), placedAtMs: z.number() })),
   }),

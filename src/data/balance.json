@@ -192,7 +192,6 @@
     "ledgerKeepDays": 14
   },
   "staff": {
-    "seats": 2,
     "traitsPerHire": {
       "min": 1,
       "max": 2
@@ -209,5 +208,8 @@
       "min": 0,
       "max": 2
     }
+  },
+  "office": {
+    "refundShare": 0.5
   }
 }

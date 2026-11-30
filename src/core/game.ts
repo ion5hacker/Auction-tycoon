@@ -2,6 +2,7 @@ import { biddingSystem, type BiddingAction } from './systems/bidding';
 import { bidderSystem, type BidderAction } from './systems/bidder';
 import { dueBidderOrder } from './bidder/due';
 import { auctionById, balance } from '../data';
+import { officeSystem, type OfficeAction } from './systems/office';
 import { staffSystem, type StaffAction } from './systems/staff';
 import { dealersSystem, type DealerAction } from './systems/dealers';
 import { financeSystem, type FinanceAction } from './systems/finance';
@@ -10,7 +11,7 @@ import type { GameEvent } from './events';
 import type { GameState } from './state';
 import type { SystemResult } from './systems/types';
 
-export type GameAction = BiddingAction | FinanceAction | LogisticsAction | DealerAction | StaffAction | BidderAction;
+export type GameAction = BiddingAction | FinanceAction | LogisticsAction | DealerAction | StaffAction | BidderAction | OfficeAction;
 
 /** Маршрутизация действия в систему по префиксу типа. Системы друг друга не знают. */
 export function applyAction(state: GameState, action: GameAction): SystemResult {
@@ -20,6 +21,7 @@ export function applyAction(state: GameState, action: GameAction): SystemResult 
   if (type.startsWith('ship.')) return logisticsSystem(state, action as LogisticsAction);
   if (type.startsWith('sale.')) return dealersSystem(state, action as DealerAction);
   if (type.startsWith('bidder.')) return bidderSystem(state, action as BidderAction);
+  if (type.startsWith('office.')) return officeSystem(state, action as OfficeAction);
   if (type.startsWith('staff.')) return staffSystem(state, action as StaffAction);
   return { state, events: [] };
 }
@@ -48,6 +50,6 @@ export function tickAll(state: GameState): SystemResult {
     run({ type: 'bid.tick' });
     run({ type: 'bidder.tick' });
   }
-  for (const type of ['ship.tick', 'sale.tick', 'staff.tick'] as const) run({ type });
+  for (const type of ['ship.tick', 'sale.tick', 'office.tick', 'staff.tick'] as const) run({ type });
   return { state: s, events };
 }

@@ -219,3 +219,12 @@ describe('миграция v7 → v8', () => {
     expect(migrated.money).toBe(s.money);
   });
 });
+
+describe('миграция v8 → v9', () => {
+  it('добавляет офис первого уровня без мебели, остальное не трогает', () => {
+    const { office: _o, ...rest } = fresh();
+    const migrated = migrate({ ...rest, version: 8, money: 99 });
+    expect(migrated).toMatchObject({ version: STATE_VERSION, money: 99, office: { level: 1, furniture: [], paidThroughDay: -1 } });
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+  });
+});

@@ -1,6 +1,7 @@
 import { hireBlock } from '../../core/systems/staff';
 import { payrollPerDay } from '../../core/staff/effects';
-import { balance, staffRoleById, staffRoles, traitById } from '../../data';
+import { officeSeats } from '../../core/office/info';
+import { staffRoleById, staffRoles, traitById } from '../../data';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
@@ -14,7 +15,7 @@ export function StaffPanel() {
   return (
     <div class="panel" data-testid="staff">
       <h2 class="section-title">{t('staff.title')}</h2>
-      <p class="live-note" data-testid="staff-seats">{t('staff.seats', { used: hired.length, total: balance.staff.seats })}</p>
+      <p class="live-note" data-testid="staff-seats">{t('staff.seats', { used: hired.length, total: officeSeats(game) })}</p>
       {hired.length === 0 && <p class="live-note" data-testid="staff-empty">{t('staff.empty')}</p>}
       {hired.map((e) => {
         const role = staffRoleById.get(e.roleId)!;

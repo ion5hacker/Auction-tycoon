@@ -15,10 +15,17 @@ describe('meetsRequires', () => {
     expect(meetsRequires(s, { money: s.money })).toBe(true);
     expect(meetsRequires(s, { money: s.money + 1 })).toBe(false);
   });
-  it('сотрудники и офис пока не выдаются — требование не выполнено', () => {
+  it('сотрудники: нужна нанятая роль', () => {
     expect(meetsRequires(s, { staff: ['lawyer'] })).toBe(false);
+    const hired = { id: 'lawyer-1', roleId: 'lawyer', level: 1, traits: [], hiredAtMs: 0 };
+    const withLawyer = { ...s, staff: { ...s.staff, hired: [hired] } };
+    expect(meetsRequires(withLawyer, { staff: ['lawyer'] })).toBe(true);
+    expect(meetsRequires(withLawyer, { staff: ['lawyer', 'bidder'] })).toBe(false);
+  });
+  it('уровень офиса', () => {
     expect(meetsRequires(s, { officeLevel: 1 })).toBe(true);
     expect(meetsRequires(s, { officeLevel: 2 })).toBe(false);
+    expect(meetsRequires({ ...s, office: { ...s.office, level: 3 } }, { officeLevel: 2 })).toBe(true);
   });
-  it('условия складываются (И)', () => expect(meetsRequires(s, { rank: 1, money: 1, staff: ['x'] })).toBe(false));
+  it('условия складываются (И)', () => expect(meetsRequires(s, { rank: 1, money: 1, officeLevel: 2 })).toBe(false));
 });

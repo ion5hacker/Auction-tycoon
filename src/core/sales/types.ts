@@ -16,7 +16,7 @@ export interface SaleOffer {
 /** Строка книги учёта: деньги, ушедшие или пришедшие по машине. */
 export interface LedgerEntry {
   atMs: number;
-  kind: 'purchase' | 'freight' | 'sale' | 'salary';
+  kind: 'purchase' | 'freight' | 'sale' | 'salary' | 'office';
   /** Со знаком: расход отрицательный. */
   amount: number;
   carId: string;
@@ -52,6 +52,8 @@ export interface DaySummary {
   purchases: number;
   freight: number;
   salaries: number;
+  /** Аренда, апгрейд офиса, мебель. */
+  office: number;
   revenue: number;
   /** Деньги за день: выручка минус расходы. */
   net: number;

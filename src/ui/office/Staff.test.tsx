@@ -4,7 +4,7 @@ import { render } from 'preact';
 import { App } from '../App';
 import { useGame, time } from '../../store/gameStore';
 import { createInitialState, type GameState } from '../../core/state';
-import { balance, staffRoleById } from '../../data';
+import { offices, staffRoleById } from '../../data';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
 
@@ -22,6 +22,7 @@ function mount() {
 const $ = (root: Element, tid: string) => root.querySelector(`[data-testid="${tid}"]`) as HTMLElement | null;
 const click = (el: Element | null) => (el as HTMLButtonElement).click();
 const game = () => useGame.getState().game;
+const SEATS = offices[0]!.seats;
 const bidder = staffRoleById.get('bidder')!;
 
 describe('штат на вкладке «Офис»', () => {
@@ -30,7 +31,7 @@ describe('штат на вкладке «Офис»', () => {
   it('пока никого: подсказка, места, кнопки найма с ценой', () => {
     const root = mount();
     expect($(root, 'staff-empty')!.textContent).toBe(t('staff.empty'));
-    expect($(root, 'staff-seats')!.textContent).toBe(t('staff.seats', { used: 0, total: balance.staff.seats }));
+    expect($(root, 'staff-seats')!.textContent).toBe(t('staff.seats', { used: 0, total: SEATS }));
     expect($(root, 'hire-bidder')!.textContent).toBe(t('staff.hire', { fee: formatYen(bidder.hireFee) }));
   });
 
@@ -40,13 +41,13 @@ describe('штат на вкладке «Офис»', () => {
     await vi.waitFor(() => expect($(root, 'emp-bidder-1')).not.toBeNull());
     expect(game().money).toBe(createInitialState('x', 0).money - bidder.hireFee);
     expect($(root, 'emp-bidder-1')!.textContent).toContain(t('staff.salary', { amount: formatYen(bidder.salaryPerDay) }));
-    expect($(root, 'staff-seats')!.textContent).toBe(t('staff.seats', { used: 1, total: balance.staff.seats }));
+    expect($(root, 'staff-seats')!.textContent).toBe(t('staff.seats', { used: 1, total: SEATS }));
     expect($(root, 'staff-payroll')!.textContent).toBe(t('staff.payroll', { amount: formatYen(bidder.salaryPerDay) }));
   });
 
   it('мест нет — кнопки найма выключены с причиной', async () => {
     const root = mount();
-    for (let i = 0; i < balance.staff.seats; i++) click($(root, 'hire-translator'));
+    for (let i = 0; i < SEATS; i++) click($(root, 'hire-translator'));
     await vi.waitFor(() => expect(($(root, 'hire-bidder') as HTMLButtonElement).disabled).toBe(true));
     expect($(root, 'hire-bidder')!.textContent).toBe(t('staff.blocked.seats'));
   });

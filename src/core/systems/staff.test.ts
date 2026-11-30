@@ -5,6 +5,7 @@ import { statMod } from '../effects';
 import { applyAction, tickAll } from '../game';
 import { hasStaff, payrollPerDay } from '../staff/effects';
 import { createInitialState, type GameState } from '../state';
+import { officeSeats } from '../office/info';
 import { hireBlock } from './staff';
 
 const DAY = balance.dayLengthMinutes * 60_000;
@@ -49,7 +50,7 @@ describe('найм', () => {
   it('нельзя: нет денег, нет мест, неизвестная роль, роль закрыта условием', () => {
     expect(hireBlock(fresh({ money: bidder.hireFee - 1 }), 'bidder')).toBe('funds');
     expect(hireBlock(fresh(), 'cook')).toBe('unknown');
-    const full = Array.from({ length: balance.staff.seats }).reduce<GameState>((s) => hire(s, 'translator').state, fresh());
+    const full = Array.from({ length: officeSeats(fresh()) }).reduce<GameState>((s) => hire(s, 'translator').state, fresh());
     expect(hireBlock(full, 'bidder')).toBe('seats');
     expect(hire(full, 'bidder').state).toBe(full);
     const saved = bidder.requires;

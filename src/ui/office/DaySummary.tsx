@@ -15,6 +15,7 @@ export function DaySummary() {
     ['purchases', -sum.purchases],
     ['freight', -sum.freight],
     ['salaries', -sum.salaries],
+    ['office', -sum.office],
     ['revenue', sum.revenue],
     ['net', sum.net],
   ];

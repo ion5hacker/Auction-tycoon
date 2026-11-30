@@ -49,5 +49,17 @@
     "service_book",
     "smoker",
     "tires_good"
+  ],
+  "offices.json": [
+    "building",
+    "desk",
+    "floor",
+    "room"
+  ],
+  "furniture.json": [
+    "archive_cabinet",
+    "coffee_machine",
+    "phone_line",
+    "second_monitor"
   ]
 }

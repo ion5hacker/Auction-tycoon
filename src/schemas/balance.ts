@@ -113,8 +113,6 @@ export const balanceSchema = z.object({
   }),
   /** Штат и офис. */
   staff: z.object({
-    /** Рабочих мест в стартовом офисе. Потом место определяет уровень офиса. */
-    seats: z.number().int().min(0),
     /** Сколько черт у нового сотрудника. */
     traitsPerHire: range,
   }),
@@ -128,6 +126,11 @@ export const balanceSchema = z.object({
     falseAlarmChance: z.number().min(0).max(1),
     /** Сколько нейтральных замечаний добавляется. */
     noise: z.object({ min: z.number().int().min(0), max: z.number().int().min(0) }),
+  }),
+  /** Офис. */
+  office: z.object({
+    /** Какую долю цены возвращает продажа мебели. */
+    refundShare: z.number().min(0).max(1),
   }),
   /** Биддер: очередь поручений. */
   bidder: z.object({

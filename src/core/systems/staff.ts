@@ -1,6 +1,7 @@
 import { balance, staffRoleById, traits } from '../../data';
 import { dayOf } from '../clock';
 import { addLedger } from '../ledger';
+import { officeSeats } from '../office/info';
 import { meetsRequires } from '../requires';
 import { Rng } from '../rng';
 import type { Employee } from '../../schemas/staff';
@@ -22,7 +23,7 @@ export function hireBlock(state: GameState, roleId: string): HireBlock | null {
   const role = staffRoleById.get(roleId);
   if (!role) return 'unknown';
   if (!meetsRequires(state, role.requires)) return 'locked';
-  if (state.staff.hired.length >= balance.staff.seats) return 'seats';
+  if (state.staff.hired.length >= officeSeats(state)) return 'seats';
   if (state.money < role.hireFee) return 'funds';
   return null;
 }
@@ -86,10 +87,16 @@ export const staffSystem: System<StaffAction> = (state, action) => {
     }
 
     case 'staff.tick': {
-      const today = dayOf(state.clock.gameMs, dayMs());
-      if (state.staff.hired.length === 0 || today <= state.staff.paidThroughDay) return noop(state);
       let s = state;
       const events: GameEvent[] = [];
+      // Офис уменьшился: места сверх лимита освобождаются, последние нанятые уходят первыми.
+      const seats = officeSeats(s);
+      if (s.staff.hired.length > seats) {
+        for (const e of s.staff.hired.slice(seats)) events.push({ type: 'staff.left', employeeId: e.id, reason: 'office' });
+        s = { ...s, staff: { ...s.staff, hired: s.staff.hired.slice(0, seats) } };
+      }
+      const today = dayOf(s.clock.gameMs, dayMs());
+      if (s.staff.hired.length === 0 || today <= s.staff.paidThroughDay) return events.length ? { state: s, events } : noop(state);
       for (let day = state.staff.paidThroughDay + 1; day <= today; day++) {
         const dayStart = day * dayMs();
         for (const emp of s.staff.hired.filter((e) => e.hiredAtMs < dayStart)) {

@@ -40,6 +40,10 @@ export interface GameStore {
   /** Поручение биддеру: торговать лот до лимита / снять поручение. */
   placeOrder(lot: Lot, limit: number): void;
   cancelOrder(lotId: string): void;
+  /** Офис: переезд, покупка и продажа мебели. */
+  upgradeOffice(): void;
+  buyFurniture(furnitureId: string): void;
+  sellFurniture(furnitureId: string): void;
   /** Найм и увольнение сотрудника. */
   hireStaff(roleId: string): void;
   fireStaff(employeeId: string): void;
@@ -76,6 +80,9 @@ export const useGame = create<GameStore>((set) => ({
   acceptOffer: (carId) => dispatch({ type: 'sale.accept', carId }),
   placeOrder: (lot, limit) => dispatch({ type: 'bidder.place', lot, limit }),
   cancelOrder: (lotId) => dispatch({ type: 'bidder.cancel', lotId }),
+  upgradeOffice: () => dispatch({ type: 'office.upgrade' }),
+  buyFurniture: (furnitureId) => dispatch({ type: 'office.buy', furnitureId }),
+  sellFurniture: (furnitureId) => dispatch({ type: 'office.sell', furnitureId }),
   hireStaff: (roleId) => dispatch({ type: 'staff.hire', roleId }),
   fireStaff: (employeeId) => dispatch({ type: 'staff.fire', employeeId }),
   placeBid: () => dispatch({ type: 'bid.place' }),

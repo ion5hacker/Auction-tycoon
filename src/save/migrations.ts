@@ -25,6 +25,8 @@ export const migrations: MigrationMap = {
   6: (d) => ({ ...d, bidder: { orders: [] } }),
   // v7 -> v8: у снимков лотов (торги, покупки, склад, поручения) появляются замечания инспектора.
   7: addRemarksToLots,
+  // v8 -> v9: офис (уровень, мебель, аренда); у всех начальный «стол в апачи».
+  8: (d) => ({ ...d, office: { level: 1, furniture: [], paidThroughDay: -1 } }),
 };
 
 type Rec = Record<string, unknown>;

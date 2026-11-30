@@ -25,7 +25,7 @@ const dealSchema = z.object({
 
 export const ledgerEntrySchema = z.object({
   atMs: z.number(),
-  kind: z.enum(['purchase', 'freight', 'sale', 'salary']),
+  kind: z.enum(['purchase', 'freight', 'sale', 'salary', 'office']),
   amount: z.number().int(),
   carId: z.string(),
 });
