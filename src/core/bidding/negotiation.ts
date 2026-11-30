@@ -1,4 +1,5 @@
 import { balance } from '../../data';
+import { accreditationSuspended } from '../loans/info';
 import { statMod } from '../effects';
 import { Rng } from '../rng';
 import type { GameState } from '../state';
@@ -22,7 +23,7 @@ const roundUp = (v: number, step: number) => Math.ceil(v / step) * step;
 /** Меньше этой суммы предлагать нельзя: не ниже старта и не ниже уже сделанной ставки. */
 export const minOffer = (r: LotResult & { negotiation: Negotiation }): number => Math.max(r.negotiation.lot.startPrice, r.price);
 
-export type OfferBlock = 'none' | 'expired' | 'rounds' | 'step' | 'low' | 'funds';
+export type OfferBlock = 'suspended' | 'none' | 'expired' | 'rounds' | 'step' | 'low' | 'funds';
 export type AcceptBlock = 'none' | 'expired' | 'no_counter' | 'funds';
 
 function open(state: GameState, lotId: string) {
@@ -34,6 +35,7 @@ function open(state: GameState, lotId: string) {
 export function offerBlock(state: GameState, lotId: string, offer: number): OfferBlock | null {
   const r = open(state, lotId);
   if (!r) return 'none';
+  if (accreditationSuspended(state)) return 'suspended';
   const n = r.negotiation;
   if (state.clock.gameMs >= n.expiresAtMs) return 'expired';
   if (n.roundsLeft <= 0) return 'rounds';

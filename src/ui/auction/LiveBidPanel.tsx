@@ -1,5 +1,6 @@
 import { bidStatus, purchaseCost } from '../../core/bidding/cost';
 import type { Lot } from '../../core/lots/types';
+import { accreditationSuspended } from '../../core/loans/info';
 import { auctions } from '../../data';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
@@ -61,6 +62,7 @@ export function LiveBidPanel({ lot }: { lot: Lot }) {
   }
 
   if (session) return <div class="panel" data-testid="busy">{t('bidding.busy')}</div>;
+  if (accreditationSuspended(game)) return <div class="panel" data-testid="suspended">{t('finance.suspended')}</div>;
 
   return (
     <>

@@ -1,5 +1,6 @@
 import auctionsRaw from './auctions.json';
 import balanceRaw from './balance.json';
+import banksRaw from './banks.json';
 import carsRaw from './cars.json';
 import countriesRaw from './countries.json';
 import dealersRaw from './dealers.json';
@@ -12,6 +13,7 @@ import staffRaw from './staff.json';
 import traitsRaw from './traits.json';
 import { auctionsSchema } from '../schemas/auctions';
 import { balanceSchema } from '../schemas/balance';
+import { banksSchema } from '../schemas/banks';
 import { carsSchema } from '../schemas/cars';
 import { countriesSchema } from '../schemas/countries';
 import { dealersSchema } from '../schemas/dealers';
@@ -24,6 +26,7 @@ import { staffSchema, traitsSchema } from '../schemas/staff';
 /** Данные парсятся через zod при загрузке: битый JSON падает сразу и виден в тестах. */
 export const balance = balanceSchema.parse(balanceRaw);
 export const makers = makersSchema.parse(makersRaw);
+export const banks = banksSchema.parse(banksRaw);
 export const cars = carsSchema.parse(carsRaw);
 export const auctions = auctionsSchema.parse(auctionsRaw);
 export const countries = countriesSchema.parse(countriesRaw);
@@ -46,3 +49,4 @@ export const traitById = byId(traits);
 export const remarkById = byId(remarks);
 export const furnitureById = byId(furniture);
 export const perkById = byId(perks);
+export const bankById = byId(banks);

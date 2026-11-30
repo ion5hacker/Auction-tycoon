@@ -220,5 +220,10 @@
     "lotWon": 10,
     "carSold": 30,
     "profitableSale": 20
+  },
+  "loans": {
+    "step": 100000,
+    "overdueMultiplier": 2,
+    "graceDays": 2
   }
 }

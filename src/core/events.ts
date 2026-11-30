@@ -4,6 +4,9 @@ export type GameEvent =
   | { type: 'lot.closed'; lotId: string; status: 'won' | 'lost' | 'unsold' | 'reserve_not_met' }
   | { type: 'ship.arrived'; shipId: string }
   | { type: 'car.sold'; carId: string; price: number; profit: number }
+  | { type: 'loan.taken'; loanId: string; amount: number }
+  | { type: 'loan.repaid'; loanId: string; amount: number; closed: boolean }
+  | { type: 'loan.capitalized'; loanId: string; amount: number }
   | { type: 'level.up'; level: number }
   | { type: 'perk.bought'; perkId: string }
   | { type: 'office.changed'; level: number }

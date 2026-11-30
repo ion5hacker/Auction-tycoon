@@ -38,7 +38,7 @@ export function BidderOrderPanel({ lot }: { lot: Lot }) {
       <button class="bid-btn small" data-testid="order-place" disabled={block !== null} onClick={() => place(lot, value)}>
         {t('bidder.place', { amount: formatYen(value) })}
       </button>
-      {block === 'full' && <p class="live-note">{t('bidder.blocked.full')}</p>}
+      {(block === 'full' || block === 'suspended') && <p class="live-note">{t(`bidder.blocked.${block}`)}</p>}
     </div>
   );
 }

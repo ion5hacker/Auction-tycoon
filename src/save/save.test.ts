@@ -237,3 +237,12 @@ describe('миграция v9 → v10', () => {
     expect(gameStateSchema.safeParse(migrated).success).toBe(true);
   });
 });
+
+describe('миграция v10 → v11', () => {
+  it('добавляет пустые кредиты, остальное не трогает', () => {
+    const { loans: _l, ...rest } = fresh();
+    const migrated = migrate({ ...rest, version: 10, money: 31 });
+    expect(migrated).toMatchObject({ version: STATE_VERSION, money: 31, loans: { items: [], taken: 0, paidThroughDay: -1 } });
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+  });
+});

@@ -4,6 +4,7 @@ import type { BidderOrder } from '../bidder/types';
 import { dayOf } from '../clock';
 import type { GameEvent } from '../events';
 import type { Lot } from '../lots/types';
+import { accreditationSuspended } from '../loans/info';
 import { hasStaff } from '../staff/effects';
 import type { GameState } from '../state';
 import { noop, type System } from './types';
@@ -15,13 +16,14 @@ export type BidderAction =
   | { type: 'bidder.take'; lotId: string }
   | { type: 'bidder.tick' };
 
-export type PlaceBlock = 'no_bidder' | 'full' | 'taken' | 'day' | 'low' | 'step';
+export type PlaceBlock = 'suspended' | 'no_bidder' | 'full' | 'taken' | 'day' | 'low' | 'step';
 
 const dayMs = (): number => balance.dayLengthMinutes * 60_000;
 
 /** Почему поручение нельзя поставить (null — можно). Для UI и системы. */
 export function placeBlock(state: GameState, lot: Lot, limit: number): PlaceBlock | null {
   const hall = auctionById.get(lot.hallId);
+  if (accreditationSuspended(state)) return 'suspended';
   if (!hasStaff(state, 'bidder') || !hall) return 'no_bidder';
   if (state.bidder.orders.length >= balance.bidder.maxOrders) return 'full';
   const busy = state.bidding.session?.lot.id === lot.id;

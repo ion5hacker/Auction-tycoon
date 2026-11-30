@@ -72,5 +72,9 @@
     "quick_hands",
     "sales_instinct",
     "sales_master"
+  ],
+  "banks.json": [
+    "big_bank",
+    "small_bank"
   ]
 }

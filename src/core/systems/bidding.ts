@@ -2,6 +2,7 @@ import { balance } from '../../data';
 import type { AuctionHall } from '../../schemas/auctions';
 import { availableMoney, bidStatus, costParamsFor, maxAffordablePrice, nextBidAmount, purchaseCost } from '../bidding/cost';
 import { isNegotiable, negotiate, type NegotiationAction } from '../bidding/negotiation';
+import { accreditationSuspended } from '../loans/info';
 import { statMod } from '../effects';
 import { createBuyers, rescheduleBuyers } from '../bidding/npc';
 import type { LiveSession, LotResult } from '../bidding/types';
@@ -111,7 +112,7 @@ function tick(state: GameState): SystemResult {
 }
 
 function start(state: GameState, lot: Lot, hall: AuctionHall, limit?: number, atMs?: number): SystemResult {
-  if (state.bidding.session || state.bidding.results[lot.id] || lot.hallId !== hall.id) return { state, events: [] };
+  if (state.bidding.session || state.bidding.results[lot.id] || lot.hallId !== hall.id || accreditationSuspended(state)) return { state, events: [] };
   const now = atMs ?? state.clock.gameMs;
   const rng = new Rng(seedToState(`${state.seed}:${lot.id}:buyers`));
   const costs = costParamsFor(hall, state, balance);

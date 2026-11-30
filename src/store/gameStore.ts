@@ -40,6 +40,9 @@ export interface GameStore {
   /** Поручение биддеру: торговать лот до лимита / снять поручение. */
   placeOrder(lot: Lot, limit: number): void;
   cancelOrder(lotId: string): void;
+  /** Кредиты: взять в банке, вернуть (частично или целиком). */
+  takeLoan(bankId: string, amount: number): void;
+  repayLoan(loanId: string, amount: number): void;
   /** Купить перк за очки. */
   buyPerk(perkId: string): void;
   /** Офис: переезд, покупка и продажа мебели. */
@@ -82,6 +85,8 @@ export const useGame = create<GameStore>((set) => ({
   acceptOffer: (carId) => dispatch({ type: 'sale.accept', carId }),
   placeOrder: (lot, limit) => dispatch({ type: 'bidder.place', lot, limit }),
   cancelOrder: (lotId) => dispatch({ type: 'bidder.cancel', lotId }),
+  takeLoan: (bankId, amount) => dispatch({ type: 'loan.take', bankId, amount }),
+  repayLoan: (loanId, amount) => dispatch({ type: 'loan.repay', loanId, amount }),
   buyPerk: (perkId) => dispatch({ type: 'perk.buy', perkId }),
   upgradeOffice: () => dispatch({ type: 'office.upgrade' }),
   buyFurniture: (furnitureId) => dispatch({ type: 'office.buy', furnitureId }),

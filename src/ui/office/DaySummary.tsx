@@ -16,8 +16,10 @@ export function DaySummary() {
     ['freight', -sum.freight],
     ['salaries', -sum.salaries],
     ['office', -sum.office],
+    ['interest', -sum.interest],
     ['revenue', sum.revenue],
     ['net', sum.net],
+    ['loans', sum.loans],
   ];
   return (
     <section class="garage" data-testid="summary">

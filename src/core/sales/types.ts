@@ -16,7 +16,7 @@ export interface SaleOffer {
 /** Строка книги учёта: деньги, ушедшие или пришедшие по машине. */
 export interface LedgerEntry {
   atMs: number;
-  kind: 'purchase' | 'freight' | 'sale' | 'salary' | 'office';
+  kind: 'purchase' | 'freight' | 'sale' | 'salary' | 'office' | 'interest' | 'loan';
   /** Со знаком: расход отрицательный. */
   amount: number;
   carId: string;
@@ -54,6 +54,10 @@ export interface DaySummary {
   salaries: number;
   /** Аренда, апгрейд офиса, мебель. */
   office: number;
+  /** Проценты по кредитам. */
+  interest: number;
+  /** Кредитные деньги за день: взято минус возвращено. В «итого» не входят: это долг, а не доход. */
+  loans: number;
   revenue: number;
   /** Деньги за день: выручка минус расходы. */
   net: number;

@@ -43,7 +43,7 @@ export function NegotiationPanel({ lotId }: { lotId: string }) {
         {t('negotiation.offer', { amount: formatYen(amount) })}
       </button>
       <p class="live-note" data-testid="neg-note">
-        {block === 'rounds' || block === 'funds' || block === 'low'
+        {block === 'rounds' || block === 'funds' || block === 'low' || block === 'suspended'
           ? t(`negotiation.blocked.${block}`)
           : t('bidding.cost', { amount: formatYen(purchaseCost(amount, neg.costs)) })}
       </p>
