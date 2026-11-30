@@ -21,6 +21,12 @@ export function isAuctionDay(hall: AuctionHall, day: number): boolean {
   return hall.weekdays.includes(weekdayOfDay(day));
 }
 
+/** Сколько дней до ближайших торгов зала (0 — сегодня). */
+export function daysUntilAuction(hall: AuctionHall, day: number): number {
+  for (let i = 0; i < 7; i++) if (isAuctionDay(hall, day + i)) return i;
+  throw new Error('hall has no auction days');
+}
+
 /** Выбор по весам; обход в заданном порядке ключей — результат детерминирован. */
 function weighted(rng: Rng, weights: Record<string, number>, order: readonly string[] = Object.keys(weights)): string {
   const total = order.reduce((s, k) => s + (weights[k] ?? 0), 0);

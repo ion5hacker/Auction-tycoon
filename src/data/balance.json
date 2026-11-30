@@ -152,5 +152,6 @@
       "E": 0.93
     }
   },
-  "intermediaryCommissionRate": 0.05
+  "intermediaryCommissionRate": 0.05,
+  "dayLengthMinutes": 20
 }

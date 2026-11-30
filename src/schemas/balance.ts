@@ -11,6 +11,8 @@ export const balanceSchema = z.object({
   xpCurve: z.array(z.number().int().positive()).min(1),
   /** Автосейв не чаще, чем раз в N мс. */
   autosaveThrottleMs: z.number().int().positive(),
+  /** Длина игрового дня в минутах реального времени (аукционный день). */
+  dayLengthMinutes: z.number().positive(),
   /** Генератор лотов. */
   lots: z.object({
     /** Оценки от лучшей к худшей. Явный порядок: у числовых ключей объекта он не гарантирован. */
