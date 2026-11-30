@@ -6,7 +6,11 @@
     250,
     500,
     900,
-    1500
+    1500,
+    2300,
+    3300,
+    4600,
+    6200
   ],
   "autosaveThrottleMs": 3000,
   "lots": {
@@ -211,5 +215,10 @@
   },
   "office": {
     "refundShare": 0.5
+  },
+  "xpRewards": {
+    "lotWon": 10,
+    "carSold": 30,
+    "profitableSale": 20
   }
 }

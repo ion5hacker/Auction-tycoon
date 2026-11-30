@@ -132,6 +132,13 @@ export const balanceSchema = z.object({
     /** Какую долю цены возвращает продажа мебели. */
     refundShare: z.number().min(0).max(1),
   }),
+  /** Опыт за события. Уровень растёт по `xpCurve`; за каждый уровень — одно очко перков. */
+  xpRewards: z.object({
+    lotWon: z.number().int().min(0),
+    carSold: z.number().int().min(0),
+    /** Добавка за продажу с прибылью. */
+    profitableSale: z.number().int().min(0),
+  }),
   /** Биддер: очередь поручений. */
   bidder: z.object({
     /** Сколько поручений может ждать в очереди. */

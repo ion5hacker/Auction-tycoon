@@ -1,4 +1,5 @@
 import { DaySummary } from './DaySummary';
+import { PerksPanel } from './PerksPanel';
 import { OfficeScene } from './OfficeScene';
 import { OfficePanel } from './OfficePanel';
 import { StaffPanel } from './StaffPanel';
@@ -9,6 +10,7 @@ export function OfficeScreen() {
     <div class="garage">
       <OfficeScene />
       <DaySummary />
+      <PerksPanel />
       <OfficePanel />
       <StaffPanel />
     </div>

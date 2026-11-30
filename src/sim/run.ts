@@ -9,6 +9,8 @@ export interface DayRow {
   netWorth: number;
   deals: number;
   profit: number;
+  /** Уровень игрока (опыт за лоты и продажи). */
+  level: number;
 }
 
 export interface SimResult {
@@ -26,7 +28,7 @@ export function runSim(seed: string, days: number, strategy: Strategy = DEFAULT_
   for (let day = 0; day < days; day++) {
     s = playDay(s, day, strategy);
     const stock = s.garage.reduce((sum, c) => sum + c.cost + (c.shipment?.fee ?? 0), 0) + s.purchases.reduce((sum, p) => sum + p.cost, 0);
-    rows.push({ day: day + 1, money: s.money, netWorth: s.money + stock, deals: s.sales.stats.deals, profit: s.sales.stats.profit });
+    rows.push({ day: day + 1, money: s.money, netWorth: s.money + stock, deals: s.sales.stats.deals, profit: s.sales.stats.profit, level: s.level });
   }
   const journal = s.sales.journal;
   return {

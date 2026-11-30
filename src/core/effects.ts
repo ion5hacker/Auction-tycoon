@@ -1,4 +1,5 @@
 import type { Effect, Stat } from '../schemas/common';
+import { perkEffects } from './perks/info';
 import { furnitureEffects } from './office/info';
 import { staffEffects } from './staff/effects';
 import type { GameState } from './state';
@@ -25,7 +26,7 @@ export type EffectSource = (state: GameState) => readonly Effect[];
  * Реестр источников. Сотрудники, перки и офис (Этап 2) добавляют сюда свой сборщик, читающий
  * свою часть GameState и свои JSON. Пока источников нет — все множители равны 1.
  */
-export const effectSources: EffectSource[] = [staffEffects, furnitureEffects];
+export const effectSources: EffectSource[] = [staffEffects, furnitureEffects, perkEffects];
 
 /** Все действующие сейчас эффекты. */
 export function collectEffects(state: GameState): Effect[] {

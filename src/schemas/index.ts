@@ -6,6 +6,7 @@ import { countriesSchema } from './countries';
 import { dealersSchema } from './dealers';
 import { makersSchema } from './makers';
 import { furnitureListSchema, officesSchema } from './offices';
+import { perksSchema } from './perks';
 import { remarksSchema } from './remarks';
 import { staffSchema, traitsSchema } from './staff';
 
@@ -19,6 +20,7 @@ export const dataSchemas: Record<string, ZodType> = {
   'dealers.json': dealersSchema,
   'offices.json': officesSchema,
   'furniture.json': furnitureListSchema,
+  'perks.json': perksSchema,
   'remarks.json': remarksSchema,
   'staff.json': staffSchema,
   'traits.json': traitsSchema,
@@ -34,3 +36,4 @@ export * from './dealers';
 export * from './staff';
 export * from './remarks';
 export * from './offices';
+export * from './perks';

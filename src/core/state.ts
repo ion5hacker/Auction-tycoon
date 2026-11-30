@@ -2,6 +2,7 @@ import { balance } from '../data';
 import type { BiddingState, Purchase } from './bidding/types';
 import type { Car } from './logistics/types';
 import type { BidderState } from './bidder/types';
+import type { PerksState } from '../schemas/perks';
 import type { OfficeState } from '../schemas/offices';
 import type { StaffState } from '../schemas/staff';
 import type { LedgerEntry, SalesState } from './sales/types';
@@ -9,7 +10,7 @@ import { createClock, type ClockState } from './clock';
 import { seedToState, type RngState } from './rng';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 9;
+export const STATE_VERSION = 10;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -41,6 +42,8 @@ export interface GameState {
   bidder: BidderState;
   /** Офис: уровень, мебель, аренда (v9). */
   office: OfficeState;
+  /** Купленные перки (v10). Очки: уровень − 1 − потрачено. */
+  perks: PerksState;
 }
 
 export function createInitialState(seed: string, nowMs: number): GameState {
@@ -62,5 +65,6 @@ export function createInitialState(seed: string, nowMs: number): GameState {
     staff: { hired: [], hiredTotal: 0, paidThroughDay: -1 },
     bidder: { orders: [] },
     office: { level: 1, furniture: [], paidThroughDay: -1 },
+    perks: { owned: [] },
   };
 }

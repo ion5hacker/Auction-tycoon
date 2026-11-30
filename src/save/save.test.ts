@@ -228,3 +228,12 @@ describe('миграция v8 → v9', () => {
     expect(gameStateSchema.safeParse(migrated).success).toBe(true);
   });
 });
+
+describe('миграция v9 → v10', () => {
+  it('добавляет пустые перки, опыт и уровень не трогает', () => {
+    const { perks: _p, ...rest } = fresh();
+    const migrated = migrate({ ...rest, version: 9, xp: 120, level: 2 });
+    expect(migrated).toMatchObject({ version: STATE_VERSION, xp: 120, level: 2, perks: { owned: [] } });
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+  });
+});

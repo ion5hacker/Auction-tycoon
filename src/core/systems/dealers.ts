@@ -89,7 +89,7 @@ export const dealersSystem: System<DealerAction> = (state, action) => {
       if (!country || !model || dealer.countryId !== country.id) return noop(state);
 
       const rng = new Rng(state.rng);
-      const found = hasHiddenIssues(car.lot) && rng.float() < dealer.nitpick;
+      const found = hasHiddenIssues(car.lot) && rng.float() < dealer.nitpick * statMod(state, 'dealerNitpick');
       const noise = rng.float() * 2 - 1;
       const ceiling = roundStep(dealerCeiling(car.lot, model, country, dealer, found, noise) * statMod(state, 'salePrice'));
       const share = cfg.opening.min + rng.float() * (cfg.opening.max - cfg.opening.min);

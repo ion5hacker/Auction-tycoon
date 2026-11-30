@@ -61,5 +61,16 @@
     "coffee_machine",
     "phone_line",
     "second_monitor"
+  ],
+  "perks.json": [
+    "bulk_freight",
+    "carrier_deal",
+    "charm",
+    "diplomat",
+    "fast_route",
+    "loyal_client",
+    "quick_hands",
+    "sales_instinct",
+    "sales_master"
   ]
 }

@@ -1,0 +1,13 @@
+[
+  { "id": "quick_hands", "branch": "trader", "nameKey": "perk.quick_hands.name", "descKey": "perk.quick_hands.desc", "cost": 1, "after": [], "effects": [{ "stat": "timerSeconds", "mod": 0.2 }], "requires": {} },
+  { "id": "loyal_client", "branch": "trader", "nameKey": "perk.loyal_client.name", "descKey": "perk.loyal_client.desc", "cost": 1, "after": ["quick_hands"], "effects": [{ "stat": "auctionFee", "mod": -0.1 }], "requires": {} },
+  { "id": "diplomat", "branch": "trader", "nameKey": "perk.diplomat.name", "descKey": "perk.diplomat.desc", "cost": 2, "after": ["loyal_client"], "effects": [{ "stat": "negotiationChance", "mod": 0.15 }], "requires": {} },
+
+  { "id": "sales_instinct", "branch": "seller", "nameKey": "perk.sales_instinct.name", "descKey": "perk.sales_instinct.desc", "cost": 1, "after": [], "effects": [{ "stat": "salePrice", "mod": 0.02 }], "requires": {} },
+  { "id": "charm", "branch": "seller", "nameKey": "perk.charm.name", "descKey": "perk.charm.desc", "cost": 1, "after": ["sales_instinct"], "effects": [{ "stat": "dealerNitpick", "mod": -0.25 }], "requires": {} },
+  { "id": "sales_master", "branch": "seller", "nameKey": "perk.sales_master.name", "descKey": "perk.sales_master.desc", "cost": 2, "after": ["charm"], "effects": [{ "stat": "salePrice", "mod": 0.03 }], "requires": {} },
+
+  { "id": "carrier_deal", "branch": "logist", "nameKey": "perk.carrier_deal.name", "descKey": "perk.carrier_deal.desc", "cost": 1, "after": [], "effects": [{ "stat": "freight", "mod": -0.1 }], "requires": {} },
+  { "id": "fast_route", "branch": "logist", "nameKey": "perk.fast_route.name", "descKey": "perk.fast_route.desc", "cost": 1, "after": ["carrier_deal"], "effects": [{ "stat": "shippingTime", "mod": -0.2 }], "requires": {} },
+  { "id": "bulk_freight", "branch": "logist", "nameKey": "perk.bulk_freight.name", "descKey": "perk.bulk_freight.desc", "cost": 2, "after": ["fast_route"], "effects": [{ "stat": "freight", "mod": -0.15 }], "requires": {} }
+]

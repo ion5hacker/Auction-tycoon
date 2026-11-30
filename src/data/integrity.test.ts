@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { auctions, balance, cars, countries, dealers, furniture, makers, offices, remarks, staffRoles, traits } from './index';
+import { auctions, balance, cars, countries, dealers, furniture, makers, offices, perks, remarks, staffRoles, traits } from './index';
 import { dictionaries } from '../i18n';
 
-const lists = { 'makers.json': makers, 'cars.json': cars, 'auctions.json': auctions, 'countries.json': countries, 'dealers.json': dealers, 'staff.json': staffRoles, 'traits.json': traits, 'remarks.json': remarks, 'offices.json': offices, 'furniture.json': furniture };
+const lists = { 'makers.json': makers, 'cars.json': cars, 'auctions.json': auctions, 'countries.json': countries, 'dealers.json': dealers, 'staff.json': staffRoles, 'traits.json': traits, 'remarks.json': remarks, 'offices.json': offices, 'furniture.json': furniture, 'perks.json': perks };
 
 describe('целостность данных', () => {
   it.each(Object.entries(lists))('%s: id уникальны', (_f, list) => {

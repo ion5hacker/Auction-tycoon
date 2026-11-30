@@ -35,7 +35,7 @@ export const logisticsSystem: System<LogisticsAction> = (state, action) => {
         money: state.money - fee,
         garage: state.garage.map((c) =>
           c === car
-            ? { ...c, status: 'shipping', shipment: { countryId: country.id, departedAtMs: now, arrivesAtMs: now + country.baseShippingMinutes * 60_000, fee } }
+            ? { ...c, status: 'shipping', shipment: { countryId: country.id, departedAtMs: now, arrivesAtMs: now + Math.round(country.baseShippingMinutes * 60_000 * statMod(state, 'shippingTime')), fee } }
             : c,
         ),
       }, { atMs: now, kind: 'freight', amount: -fee, carId: car.id }),

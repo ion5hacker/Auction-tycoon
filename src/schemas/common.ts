@@ -21,6 +21,10 @@ export const STATS = [
   'negotiationChance',
   /** Цена продажи дилеру, множитель. */
   'salePrice',
+  /** Время доставки судном, множитель (меньше — быстрее). */
+  'shippingTime',
+  /** Шанс дилера найти скрытое состояние машины, множитель. */
+  'dealerNitpick',
 ] as const;
 export const statSchema = z.enum(STATS);
 export type Stat = z.infer<typeof statSchema>;

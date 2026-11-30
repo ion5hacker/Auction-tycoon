@@ -2,6 +2,8 @@ import { biddingSystem, type BiddingAction } from './systems/bidding';
 import { bidderSystem, type BidderAction } from './systems/bidder';
 import { dueBidderOrder } from './bidder/due';
 import { auctionById, balance } from '../data';
+import { progressionSystem } from './systems/progression';
+import { perksSystem, type PerkAction } from './systems/perks';
 import { officeSystem, type OfficeAction } from './systems/office';
 import { staffSystem, type StaffAction } from './systems/staff';
 import { dealersSystem, type DealerAction } from './systems/dealers';
@@ -11,16 +13,25 @@ import type { GameEvent } from './events';
 import type { GameState } from './state';
 import type { SystemResult } from './systems/types';
 
-export type GameAction = BiddingAction | FinanceAction | LogisticsAction | DealerAction | StaffAction | BidderAction | OfficeAction;
+export type GameAction = BiddingAction | FinanceAction | LogisticsAction | DealerAction | StaffAction | BidderAction | OfficeAction | PerkAction;
 
 /** Маршрутизация действия в систему по префиксу типа. Системы друг друга не знают. */
 export function applyAction(state: GameState, action: GameAction): SystemResult {
+  const r = route(state, action);
+  if (r.events.length === 0) return r;
+  // События систем награждаются опытом: прогрессия общается с остальными только через них.
+  const p = progressionSystem(r.state, { type: 'progress.events', events: r.events });
+  return p.events.length || p.state !== r.state ? { state: p.state, events: [...r.events, ...p.events] } : r;
+}
+
+function route(state: GameState, action: GameAction): SystemResult {
   const type = (action as { type?: string } | null)?.type ?? '';
   if (type.startsWith('bid.') || type.startsWith('neg.')) return biddingSystem(state, action as BiddingAction);
   if (type.startsWith('pay.')) return financeSystem(state, action as FinanceAction);
   if (type.startsWith('ship.')) return logisticsSystem(state, action as LogisticsAction);
   if (type.startsWith('sale.')) return dealersSystem(state, action as DealerAction);
   if (type.startsWith('bidder.')) return bidderSystem(state, action as BidderAction);
+  if (type.startsWith('perk.')) return perksSystem(state, action as PerkAction);
   if (type.startsWith('office.')) return officeSystem(state, action as OfficeAction);
   if (type.startsWith('staff.')) return staffSystem(state, action as StaffAction);
   return { state, events: [] };
