@@ -187,6 +187,8 @@ export const balanceSchema = z.object({
     /** Сколько поручений может ждать в очереди. */
     maxOrders: z.number().int().positive(),
   }),
+  /** Соперники: с какого момента и как часто садятся за торги. */
+  rivals: z.object({ requires: requiresSchema, baseChance: z.number().min(0).max(1), favoriteMult: z.number().min(1) }),
   /** Ежедневные задания: с какого момента и сколько в день. */
   quests: z.object({ requires: requiresSchema, perDay: z.number().int().positive() }),
   /** Мировые события: с какого момента и как часто. */

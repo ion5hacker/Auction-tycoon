@@ -1,11 +1,12 @@
 import { hallClosed } from '../worldEvents/info';
-import { balance } from '../../data';
+import { balance, carById, rivals } from '../../data';
+import { meetsRequires } from '../requires';
 import type { AuctionHall } from '../../schemas/auctions';
 import { availableMoney, bidStatus, costParamsFor, maxAffordablePrice, nextBidAmount, purchaseCost } from '../bidding/cost';
 import { isNegotiable, negotiate, type NegotiationAction } from '../bidding/negotiation';
 import { accreditationSuspended } from '../loans/info';
 import { statMod } from '../effects';
-import { createBuyers, rescheduleBuyers } from '../bidding/npc';
+import { createBuyers, createRivals, rescheduleBuyers } from '../bidding/npc';
 import type { LiveSession, LotResult } from '../bidding/types';
 import type { GameEvent } from '../events';
 import type { Lot } from '../lots/types';
@@ -90,7 +91,7 @@ function finish(state: GameState, s: LiveSession): SystemResult {
       rng: seedToState(`${state.seed}:${lot.id}:negotiation`),
     };
   }
-  const events: GameEvent[] = [{ type: 'lot.closed', lotId: lot.id, status }];
+  const events: GameEvent[] = [{ type: 'lot.closed', lotId: lot.id, status, leader: result.leader, price: result.price }];
   const purchases = [...state.purchases];
   if (status === 'won') {
     purchases.push({ lot, price: s.price, cost: purchaseCost(s.price, s.costs), paid: false, wonAtMs: s.endsAtMs });
@@ -118,6 +119,10 @@ function start(state: GameState, lot: Lot, hall: AuctionHall, limit?: number, at
   const rng = new Rng(seedToState(`${state.seed}:${lot.id}:buyers`));
   const costs = costParamsFor(hall, state, balance);
   const npcs = createBuyers(lot, now, lot.startPrice, rng, cfg);
+  if (meetsRequires(state, balance.rivals.requires)) {
+    const carClass = carById.get(lot.modelId)?.class ?? '';
+    npcs.push(...createRivals(lot, carClass, rivals, now, lot.startPrice, rng, cfg, { base: balance.rivals.baseChance, favoriteMult: balance.rivals.favoriteMult }));
+  }
   const cap = limit === undefined ? 0 : effectiveLimit(state, { costs }, limit);
   const session: LiveSession = {
     lot,

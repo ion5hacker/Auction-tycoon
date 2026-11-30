@@ -2,6 +2,7 @@ import { DaySummary } from './DaySummary';
 import { FinancePanel } from './FinancePanel';
 import { NewsPanel } from '../NewsPanel';
 import { QuestsPanel } from './QuestsPanel';
+import { RivalsPanel } from './RivalsPanel';
 import { RankPanel } from './RankPanel';
 import { PerksPanel } from './PerksPanel';
 import { OfficeScene } from './OfficeScene';
@@ -15,6 +16,7 @@ export function OfficeScreen() {
       <OfficeScene />
       <NewsPanel />
       <QuestsPanel />
+      <RivalsPanel />
       <RankPanel />
       <DaySummary />
       <FinancePanel />

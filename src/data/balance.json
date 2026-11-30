@@ -322,5 +322,12 @@
       "deals": 1
     },
     "perDay": 3
+  },
+  "rivals": {
+    "requires": {
+      "rank": 2
+    },
+    "baseChance": 0.05,
+    "favoriteMult": 3
   }
 }

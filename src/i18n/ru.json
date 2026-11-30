@@ -484,5 +484,14 @@
   "quest.sell_one.name": "Продай машину дилеру",
   "quest.sell_three.name": "Продай 3 машины",
   "quest.profit_two.name": "Продай 2 машины с прибылью",
-  "quest.fill_order.name": "Выполни заказ дилера"
+  "quest.fill_order.name": "Выполни заказ дилера",
+  "bidding.leader.rival": "Соперник: {name}",
+  "rivals.title": "Соперники",
+  "rivals.score": "Увёл у тебя лотов: {wins} на {spent}",
+  "rival.tanaka_trade.name": "Танака Трейд",
+  "rival.tanaka_trade.trait": "Берёт седаны и хэтчбеки, отвечает на ставки мгновенно",
+  "rival.mori_motors.name": "Мори Моторс",
+  "rival.mori_motors.trait": "Любит внедорожники и минивэны, переплачивает",
+  "rival.kobayashi_auto.name": "Кобаяси Авто",
+  "rival.kobayashi_auto.trait": "Охотится за кей-карами, торгуется нервно"
 }

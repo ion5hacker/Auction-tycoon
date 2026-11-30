@@ -132,5 +132,10 @@
     "sell_three",
     "profit_two",
     "fill_order"
+  ],
+  "rivals.json": [
+    "tanaka_trade",
+    "mori_motors",
+    "kobayashi_auto"
   ]
 }

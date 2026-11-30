@@ -9,6 +9,7 @@ import { perksSystem, type PerkAction } from './systems/perks';
 import { officeSystem, type OfficeAction } from './systems/office';
 import { staffSystem, type StaffAction } from './systems/staff';
 import { dealersSystem, type DealerAction } from './systems/dealers';
+import { rivalsSystem } from './systems/rivals';
 import { questsSystem, type QuestAction } from './systems/quests';
 import { eventsSystem, type WorldEventAction } from './systems/events';
 import { auctionSystem, type HallAction } from './systems/auction';
@@ -28,10 +29,11 @@ export function applyAction(state: GameState, action: GameAction): SystemResult 
   // События систем награждаются опытом: прогрессия общается с остальными только через них.
   // Задания видят события систем и сами порождают `quest.done` (опыт и деньги); прогрессия — последняя, она награждает опытом всё.
   const isQuest = (action as { type?: string } | null)?.type?.startsWith('quest.');
-  const q = isQuest ? { state: r.state, events: [] } : questsSystem(r.state, { type: 'quest.events', events: r.events });
+  const rv = rivalsSystem(r.state, { type: 'rival.events', events: r.events });
+  const q = isQuest ? { state: rv.state, events: [] } : questsSystem(rv.state, { type: 'quest.events', events: r.events });
   const all = [...r.events, ...q.events];
   const p = progressionSystem(q.state, { type: 'progress.events', events: all });
-  return p.events.length || p.state !== r.state ? { state: p.state, events: [...all, ...p.events] } : q.events.length ? { state: q.state, events: all } : r;
+  return p.events.length || p.state !== r.state ? { state: p.state, events: [...all, ...p.events] } : q.events.length || q.state !== r.state ? { state: q.state, events: all } : r;
 }
 
 function route(state: GameState, action: GameAction): SystemResult {

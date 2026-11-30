@@ -1,6 +1,7 @@
 import type { Balance } from '../../schemas/balance';
 import type { Rng } from '../rng';
 import type { Lot } from '../lots/types';
+import type { Rival } from '../../schemas/rivals';
 import type { Npc } from './types';
 
 type Cfg = Balance['bidding'];
@@ -20,6 +21,26 @@ export function createBuyers(lot: Lot, startMs: number, firstAmount: number, rng
     const nextBidAt = limit >= firstAmount ? startMs + reactionDelay(aggression, rng, cfg) : null;
     return { id: `npc${i + 1}`, limit, aggression, nextBidAt };
   });
+}
+
+/** Идентификатор покупателя-соперника в торгах. */
+export const rivalSeat = (rivalId: string): string => `rival:${rivalId}`;
+export const rivalIdOf = (seat: string | null): string | null => (seat?.startsWith('rival:') ? seat.slice(6) : null);
+
+/**
+ * Соперники за столом: каждый садится с шансом `baseChance` (на любимых классах — в `favoriteMult` раз чаще).
+ * Лимит — верхняя граница обычных покупателей плюс надбавка соперника. Вызывается после `createBuyers` на том же ГСЧ.
+ */
+export function createRivals(lot: Lot, carClass: string, rivals: readonly Rival[], startMs: number, firstAmount: number, rng: Rng, cfg: Cfg, chance: { base: number; favoriteMult: number }): Npc[] {
+  const seats: Npc[] = [];
+  for (const r of rivals) {
+    const p = Math.min(1, chance.base * (r.favoriteClasses.includes(carClass) ? chance.favoriteMult : 1));
+    if (rng.float() >= p) continue;
+    const limit = Math.round(lot.marketPrice * (cfg.limitShare.max + r.limitBonus));
+    const nextBidAt = limit >= firstAmount ? startMs + reactionDelay(r.aggression, rng, cfg) : null;
+    seats.push({ id: rivalSeat(r.id), limit, aggression: r.aggression, nextBidAt });
+  }
+  return seats;
 }
 
 /** После чьей-то ставки в момент t: все, кроме ставившего, планируют ответ (если лимит позволяет). */

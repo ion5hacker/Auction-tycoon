@@ -67,7 +67,7 @@ describe('исходы лота', () => {
     const { s, events } = play(started(mkLot(QUIET)), 500);
     expect(s.bidding.results[baseLot.id]).toMatchObject({ status: 'unsold', price: 0, leader: null });
     expect(s.purchases).toEqual([]);
-    expect(events).toEqual([{ type: 'lot.closed', lotId: baseLot.id, status: 'unsold' }]);
+    expect(events).toEqual([{ type: 'lot.closed', lotId: baseLot.id, status: 'unsold', leader: null, price: 0 }]);
   });
   it('игрок лидирует, резерва нет — победа, покупка с полной стоимостью, события', () => {
     const { s, events } = play(started(mkLot(QUIET)), 500, (now) => now === 1000);

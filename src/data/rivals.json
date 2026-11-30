@@ -1,0 +1,35 @@
+[
+  {
+    "id": "tanaka_trade",
+    "nameKey": "rival.tanaka_trade.name",
+    "traitKey": "rival.tanaka_trade.trait",
+    "aggression": 0.8,
+    "limitBonus": 0.0,
+    "favoriteClasses": [
+      "sedan",
+      "hatch"
+    ]
+  },
+  {
+    "id": "mori_motors",
+    "nameKey": "rival.mori_motors.name",
+    "traitKey": "rival.mori_motors.trait",
+    "aggression": 0.5,
+    "limitBonus": 0.04,
+    "favoriteClasses": [
+      "suv",
+      "minivan"
+    ]
+  },
+  {
+    "id": "kobayashi_auto",
+    "nameKey": "rival.kobayashi_auto.name",
+    "traitKey": "rival.kobayashi_auto.trait",
+    "aggression": 0.95,
+    "limitBonus": 0.0,
+    "favoriteClasses": [
+      "kei",
+      "hatch"
+    ]
+  }
+]

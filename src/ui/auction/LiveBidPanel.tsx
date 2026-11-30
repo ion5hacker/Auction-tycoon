@@ -1,7 +1,8 @@
 import { bidStatus, purchaseCost } from '../../core/bidding/cost';
 import type { Lot } from '../../core/lots/types';
 import { accreditationSuspended } from '../../core/loans/info';
-import { auctionById } from '../../data';
+import { rivalIdOf } from '../../core/bidding/npc';
+import { auctionById, rivalById } from '../../data';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
@@ -14,6 +15,8 @@ import { useLiveTick } from './useLiveTick';
 function leaderLabel(leader: string | null): string {
   if (leader === null) return t('bidding.leader.none');
   if (leader === 'player') return t('bidding.leader.you');
+  const rid = rivalIdOf(leader);
+  if (rid && rivalById.has(rid)) return t('bidding.leader.rival', { name: t(rivalById.get(rid)!.nameKey) });
   return t('bidding.leader.buyer', { n: leader.replace('npc', '') });
 }
 
