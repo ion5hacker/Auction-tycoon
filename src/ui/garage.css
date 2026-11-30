@@ -15,3 +15,6 @@
 [data-sign='pos'] { color: var(--c-neon); }
 .staff-row { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-top: var(--px) solid var(--c-dusk); }
 .staff-row p, .staff-row span { margin: 0; }
+/* Office scene: logical 160x96, shown at exactly x2 (fits 360-430px screens with 16px gutters). */
+.scene-panel { display: flex; justify-content: center; padding: 8px; }
+.scene { width: 320px; height: 192px; image-rendering: pixelated; touch-action: manipulation; }

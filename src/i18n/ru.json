@@ -281,5 +281,6 @@
   "furniture.title": "Мебель",
   "furniture.buy": "Купить за {cost}",
   "furniture.sell": "Продать за {amount}",
-  "summary.office": "Офис"
+  "summary.office": "Офис",
+  "scene.label": "Твой офис"
 }

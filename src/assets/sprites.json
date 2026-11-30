@@ -1,1 +1,144 @@
-{}
+{
+ "palette": {
+  "k": "ink",
+  "b": "night",
+  "d": "dusk",
+  "s": "slate",
+  "m": "mist",
+  "x": "snow",
+  "w": "white",
+  "g": "gold",
+  "a": "amber",
+  "r": "red",
+  "n": "neon",
+  "e": "green"
+ },
+ "sprites": {
+  "missing": {
+   "rows": [
+    "rrrrrrrr",
+    "rkkkkkkr",
+    "rk....kr",
+    "rk.rr.kr",
+    "rk.rr.kr",
+    "rk....kr",
+    "rkkkkkkr",
+    "rrrrrrrr"
+   ]
+  },
+  "desk": {
+   "rows": [
+    "mmmmmmmmmmmmmmmmmmmmmmmm",
+    "ssssssssssssssssssssssss",
+    "dddddddddddddddddddddddd",
+    "kddddddddddddddddddddddk",
+    "kdddddssssddddddddssssdk",
+    "kddddddddddddddddddddddk",
+    "kkkkkkkkkkkkkkkkkkkkkkkk",
+    "kk....................kk",
+    "kk....................kk",
+    "kk....................kk"
+   ]
+  },
+  "worker_bidder": {
+   "rows": [
+    "..kkkk..",
+    ".kxxxxk.",
+    ".kxkkxk.",
+    "..kxxk..",
+    ".kaaaak.",
+    "kaaaaaak",
+    "kaaaaaak",
+    ".kaaaak.",
+    ".kkkkkk.",
+    "........"
+   ]
+  },
+  "worker_translator": {
+   "rows": [
+    "..kkkk..",
+    ".kxxxxk.",
+    ".kxkkxk.",
+    "..kxxk..",
+    ".knnnnk.",
+    "knnnnnnk",
+    "knnnnnnk",
+    ".knnnnk.",
+    ".kkkkkk.",
+    "........"
+   ]
+  },
+  "furniture_phone_line": {
+   "rows": [
+    "............",
+    "............",
+    "............",
+    "............",
+    "..kkkkkkkk..",
+    ".kmmmmmmmmk.",
+    ".kmkkkkkkmk.",
+    ".kmmmmmmmmk.",
+    ".kmkgkgkgmk.",
+    ".kmmmmmmmmk.",
+    ".kssssssssk.",
+    "..kkkkkkkk..",
+    "............",
+    "............"
+   ]
+  },
+  "furniture_coffee_machine": {
+   "rows": [
+    "............",
+    "..kkkkkkkk..",
+    ".kssssssssk.",
+    ".ksrrssggsk.",
+    ".kssssssssk.",
+    ".kkkkkkkkkk.",
+    ".kmmmmmmmmk.",
+    ".kmkkkkkkmk.",
+    ".kmkaaaakmk.",
+    ".kmkaaaakmk.",
+    ".kmkkkkkkmk.",
+    ".kssssssssk.",
+    "..kkkkkkkk..",
+    "............"
+   ]
+  },
+  "furniture_second_monitor": {
+   "rows": [
+    "............",
+    ".kkkkkkkkkk.",
+    ".knnnnnnnnk.",
+    ".knkkkkkknk.",
+    ".knnnnnnnnk.",
+    ".knkkkknnnk.",
+    ".knnnnnnnnk.",
+    ".kkkkkkkkkk.",
+    "....kssk....",
+    "....kssk....",
+    "..kkkssskk..",
+    ".kssssssssk.",
+    ".kkkkkkkkkk.",
+    "............"
+   ]
+  },
+  "furniture_archive_cabinet": {
+   "rows": [
+    "............",
+    ".kkkkkkkkkk.",
+    ".kssssssssk.",
+    ".ksmmmmmmsk.",
+    ".ksmgggmmsk.",
+    ".kssssssssk.",
+    ".ksmmmmmmsk.",
+    ".ksmgggmmsk.",
+    ".kssssssssk.",
+    ".ksmmmmmmsk.",
+    ".ksmgggmmsk.",
+    ".kssssssssk.",
+    ".kkkkkkkkkk.",
+    "............"
+   ]
+  }
+ }
+}

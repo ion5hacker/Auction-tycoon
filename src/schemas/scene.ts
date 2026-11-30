@@ -1,0 +1,37 @@
+import { z } from 'zod';
+
+/** Палитра игры: имя → hex. Единственный источник цветов канваса; CSS-переменные должны совпадать (тест). */
+export const paletteSchema = z.record(z.string(), z.string().regex(/^#[0-9a-f]{6}$/));
+export type Palette = z.infer<typeof paletteSchema>;
+
+const spriteSchema = z.object({ rows: z.array(z.string().min(1)).min(1) });
+
+/**
+ * Манифест спрайтов (заглушки пиксельными строками; финальный арт заменит запись). `palette` — символ → имя цвета,
+ * '.' — прозрачность. Все строки спрайта одной длины.
+ */
+export const spritesSchema = z
+  .object({
+    palette: z.record(z.string().length(1), z.string()),
+    sprites: z.record(z.string(), spriteSchema),
+  })
+  .superRefine((m, ctx) => {
+    for (const [id, s] of Object.entries(m.sprites)) {
+      const w = s.rows[0]!.length;
+      if (!s.rows.every((r) => r.length === w)) ctx.addIssue({ code: 'custom', message: `sprite ${id}: rows of different width` });
+      for (const c of s.rows.join('')) {
+        if (c !== '.' && !(c in m.palette)) ctx.addIssue({ code: 'custom', message: `sprite ${id}: unknown char "${c}"` });
+      }
+    }
+  });
+export type SpriteManifest = z.infer<typeof spritesSchema>;
+
+const rectSchema = z.object({ x: z.number().int(), y: z.number().int(), w: z.number().int().positive(), h: z.number().int().positive(), color: z.string() });
+export type SceneRect = z.infer<typeof rectSchema>;
+
+/** Сцена офиса: размер и фоны по id уровня офиса (offices.json). */
+export const sceneSchema = z.object({
+  size: z.tuple([z.number().int().positive(), z.number().int().positive()]),
+  backgrounds: z.record(z.string(), z.array(rectSchema).min(1)),
+});
+export type SceneData = z.infer<typeof sceneSchema>;

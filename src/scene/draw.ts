@@ -1,0 +1,33 @@
+import type { Palette, SpriteManifest } from '../schemas/scene';
+import type { SceneItem } from './layout';
+
+/** Минимум от CanvasRenderingContext2D, нужный отрисовке (в тестах подменяется записью вызовов). */
+export interface Painter {
+  fillStyle: string | CanvasGradient | CanvasPattern;
+  fillRect(x: number, y: number, w: number, h: number): void;
+  clearRect(x: number, y: number, w: number, h: number): void;
+}
+
+const color = (palette: Palette, name: string): string => palette[name] ?? palette.ink ?? '#000000';
+
+/** Рисует сцену в логических пикселях (1 пиксель = 1 fillRect); масштаб делает CSS целым числом раз. */
+export function drawScene(ctx: Painter, items: readonly SceneItem[], palette: Palette, manifest: SpriteManifest, size: readonly [number, number]): void {
+  ctx.clearRect(0, 0, size[0], size[1]);
+  for (const it of items) {
+    if (it.kind === 'rect') {
+      ctx.fillStyle = color(palette, it.color);
+      ctx.fillRect(it.x, it.y, it.w, it.h);
+      continue;
+    }
+    const sprite = manifest.sprites[it.id];
+    if (!sprite) continue;
+    sprite.rows.forEach((row, dy) => {
+      for (let dx = 0; dx < row.length; dx++) {
+        const ch = row[dx]!;
+        if (ch === '.') continue;
+        ctx.fillStyle = color(palette, manifest.palette[ch]!);
+        ctx.fillRect(it.x + dx, it.y + dy, 1, 1);
+      }
+    });
+  }
+}
