@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { auctions, balance, cars, countries, makers } from './index';
+import { dictionaries } from '../i18n';
 
 const lists = { 'makers.json': makers, 'cars.json': cars, 'auctions.json': auctions, 'countries.json': countries };
 
@@ -77,5 +78,17 @@ describe('balance.lots', () => {
   });
   it('оценки салона согласованы с множителями', () => {
     expect(Object.keys(balance.lots.interiorWeights).sort()).toEqual(Object.keys(balance.market.interiorMultiplier).sort());
+  });
+});
+
+describe('ключи локализации для данных, которые UI собирает динамически', () => {
+  const ru = dictionaries.ru;
+  it('зоны кузова, типы дефектов и дни недели есть в ru.json', () => {
+    const keys = [
+      ...balance.lots.defects.zones.map((z) => `zone.${z}`),
+      ...Object.keys(balance.lots.defects.typeWeights).map((t) => `defect.${t}`),
+      ...[1, 2, 3, 4, 5, 6, 7].map((d) => `weekday.${d}`),
+    ];
+    expect(keys.filter((k) => !(k in ru))).toEqual([]);
   });
 });

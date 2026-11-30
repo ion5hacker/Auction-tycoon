@@ -1,0 +1,33 @@
+import { balance, carById } from '../../data';
+import { t } from '../../i18n';
+import { formatNumber, formatYen } from '../../i18n/format';
+import type { Lot } from '../../core/lots/types';
+
+/** Badge tier by the grade's position in gradeOrder (best first). */
+export function gradeTier(grade: string): 'high' | 'mid' | 'low' | 'bad' {
+  const i = balance.lots.gradeOrder.indexOf(grade);
+  return i < 3 ? 'high' : i < 5 ? 'mid' : i < 7 ? 'low' : 'bad';
+}
+
+export function GradeBadge({ grade }: { grade: string }) {
+  return <span class={`grade grade-${gradeTier(grade)}`}>{grade}</span>;
+}
+
+export function LotCard({ lot, onOpen }: { lot: Lot; onOpen: (id: string) => void }) {
+  const model = carById.get(lot.modelId)!;
+  return (
+    <button class="lot-card" onClick={() => onOpen(lot.id)} data-lot={lot.id}>
+      <GradeBadge grade={lot.grade} />
+      <span class="lot-main">
+        <span class="lot-title">{t(model.nameKey)}</span>
+        <span class="lot-sub">
+          {lot.year} · {formatNumber(lot.mileageKm)} {t('unit.km')}
+        </span>
+      </span>
+      <span class="lot-price">
+        <span class="lot-no">{t('auction.lot.number', { n: lot.number })}</span>
+        {formatYen(lot.startPrice)}
+      </span>
+    </button>
+  );
+}

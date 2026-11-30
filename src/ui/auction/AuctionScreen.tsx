@@ -1,0 +1,54 @@
+import { useMemo } from 'preact/hooks';
+import { dayOf } from '../../core/clock';
+import { daysUntilAuction, generateLots, isAuctionDay, weekdayOfDay } from '../../core/lots/generate';
+import { filterLots } from '../../core/lots/filter';
+import { auctions, balance } from '../../data';
+import { t } from '../../i18n';
+import { useAuctionUi } from '../../store/auctionUi';
+import { useGame } from '../../store/gameStore';
+import { Filters } from './Filters';
+import { LotCard } from './LotCard';
+import { LotSheet } from './LotSheet';
+
+const DAY_MS = balance.dayLengthMinutes * 60_000;
+const hall = auctions[0]!; // MVP: a single hall; hall picker comes with more halls
+
+export function AuctionScreen() {
+  const day = useGame((s) => dayOf(s.game.clock.gameMs, DAY_MS));
+  const seed = useGame((s) => s.game.seed);
+  const { filter, selectedLotId, select } = useAuctionUi();
+
+  const lots = useMemo(() => generateLots(hall, day, seed), [day, seed]);
+  const shown = useMemo(() => filterLots(lots, filter), [lots, filter]);
+  const selected = lots.find((l) => l.id === selectedLotId);
+
+  if (selected) return <LotSheet lot={selected} onBack={() => select(null)} />;
+
+  return (
+    <section class="auction">
+      <div class="panel hall-head">
+        <h2 class="hall-name">{t(hall.nameKey)}</h2>
+        <p>{t('auction.today', { day: day + 1, weekday: t(`weekday.${weekdayOfDay(day)}`) })}</p>
+      </div>
+      {!isAuctionDay(hall, day) ? (
+        <div class="panel" data-testid="closed">
+          {t('auction.closed', { when: t('auction.in', { count: daysUntilAuction(hall, day) }) })}
+        </div>
+      ) : (
+        <>
+          <Filters />
+          <p class="count" data-testid="count">{t('auction.lots.count', { count: shown.length })}</p>
+          {shown.length === 0 ? (
+            <div class="panel">{t('auction.empty.filtered')}</div>
+          ) : (
+            <div class="lot-list">
+              {shown.map((l) => (
+                <LotCard key={l.id} lot={l} onOpen={select} />
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

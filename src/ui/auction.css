@@ -1,0 +1,80 @@
+/* Auction screen: lot feed, filters, auction sheet. Colors only from palette vars in styles.css. */
+.auction, .sheet { display: flex; flex-direction: column; gap: 12px; }
+.hall-name, .sheet-title { margin: 0 0 8px; font: 12px/1.6 var(--font-head); color: var(--c-gold); }
+.hall-head p { margin: 0; color: var(--c-mist); }
+.count { margin: 0; color: var(--c-mist); font-size: 14px; }
+
+.btn {
+  min-height: var(--tap);
+  padding: 0 16px;
+  border: 0;
+  background: var(--c-dusk);
+  color: var(--c-white);
+  font: 16px var(--font-body);
+  align-self: flex-start;
+  touch-action: manipulation;
+}
+.btn:active { background: var(--c-slate); }
+
+.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.filter { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--c-mist); }
+.select {
+  min-height: var(--tap);
+  width: 100%;
+  padding: 0 8px;
+  border: var(--px) solid var(--c-slate);
+  border-radius: 0;
+  background: var(--c-ink);
+  color: var(--c-snow);
+  font: 16px var(--font-body);
+}
+
+.lot-list { display: flex; flex-direction: column; gap: 8px; }
+.lot-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: var(--px) solid var(--c-slate);
+  border-radius: 0;
+  background: var(--c-ink);
+  color: var(--c-snow);
+  font: 16px var(--font-body);
+  text-align: left;
+  touch-action: manipulation;
+}
+.lot-card:active { background: var(--c-dusk); }
+.lot-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.lot-title { color: var(--c-white); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lot-sub, .lot-no { font-size: 13px; color: var(--c-mist); }
+.lot-price { display: flex; flex-direction: column; align-items: flex-end; color: var(--c-gold); font-size: 15px; }
+
+.grade {
+  display: inline-block;
+  min-width: 36px;
+  padding: 6px 4px;
+  text-align: center;
+  font: 12px/1 var(--font-head);
+  color: var(--c-ink);
+  background: var(--c-snow);
+}
+.grade-high { background: var(--c-green); }
+.grade-mid { background: var(--c-gold); }
+.grade-low { background: var(--c-amber); }
+.grade-bad { background: var(--c-red); color: var(--c-white); }
+
+.sheet-model { margin: 0 0 12px; font-size: 20px; color: var(--c-white); }
+.sheet-grid { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
+.sheet-grid dt { color: var(--c-mist); }
+.sheet-grid dd { margin: 0; text-align: right; color: var(--c-white); }
+
+.body-diagram { display: block; width: 180px; margin: 0 auto 12px; image-rendering: pixelated; }
+.bd-zone { fill: var(--c-dusk); stroke: var(--c-slate); stroke-width: 1; }
+.bd-bad { fill: var(--c-red); }
+.bd-code { fill: var(--c-white); font: 5px var(--font-head); }
+.bd-side { fill: var(--c-mist); font: 5px var(--font-head); }
+.defect-list { margin: 0; padding-left: 20px; }
+.defect-list li { margin: 4px 0; }
+.defect-list b { color: var(--c-amber); }
+.legend { margin: 8px 0 0; font-size: 13px; color: var(--c-mist); }

@@ -32,9 +32,15 @@ describe('оболочка UI', () => {
 
   it('тап по вкладке переключает экран', async () => {
     const root = mount();
+    (root.querySelectorAll('.nav-btn')[2] as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(root.querySelector('.panel')!.textContent).toBe(t('screen.garage.empty')));
+    expect(root.querySelector('.nav-btn[aria-current=page]')!.textContent).toBe(t('nav.garage'));
+  });
+
+  it('вкладка аукциона показывает экран зала', async () => {
+    const root = mount();
     (root.querySelectorAll('.nav-btn')[1] as HTMLButtonElement).click();
-    await vi.waitFor(() => expect(root.querySelector('.panel')!.textContent).toBe(t('screen.auction.empty')));
-    expect(root.querySelector('.nav-btn[aria-current=page]')!.textContent).toBe(t('nav.auction'));
+    await vi.waitFor(() => expect(root.querySelector('.hall-name')).not.toBeNull());
   });
 
   it('при недоступном сейве показывает предупреждение', async () => {
