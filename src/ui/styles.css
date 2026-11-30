@@ -140,3 +140,14 @@ html, body {
   font: 10px/1 var(--font-body);
   text-align: center;
 }
+
+.text-input {
+  width: 100%;
+  min-height: var(--tap);
+  margin-top: 8px;
+  padding: 0 12px;
+  border: var(--px) solid var(--c-slate);
+  background: var(--c-night);
+  color: var(--c-white);
+  font: 16px var(--font-body);
+}

@@ -1,7 +1,30 @@
 import { balance } from './data';
 import { createInitialState } from './core/state';
+import { CloudController, setCloud } from './cloud/controller';
 import { IndexedDbBackend, MemoryBackend, SaveManager, type SaveBackend } from './save';
 import { useGame } from './store/gameStore';
+
+/** Облако: вход, синк при запуске, фоновая отправка. Любая ошибка (нет сети, нет проекта) — игра идёт локально. */
+function startCloud(local: SaveBackend, manager: SaveManager): void {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+  const c = new CloudController(local, {
+    onPulled(state) {
+      useGame.getState().setGame(state);
+      useGame.getState().tick(Date.now());
+    },
+  });
+  setCloud(c);
+  void manager.flush().then(() => c.start());
+  let last = Date.now();
+  const push = () => {
+    last = Date.now();
+    void manager.flush().then(() => c.push());
+  };
+  useGame.subscribe((s, prev) => {
+    if (s.saveEnabled && s.game !== prev.game && Date.now() - last >= balance.cloudPushThrottleMs) push();
+  });
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && push());
+}
 
 function pickBackend(): SaveBackend {
   return typeof indexedDB === 'undefined' ? new MemoryBackend() : new IndexedDbBackend();
@@ -10,7 +33,8 @@ function pickBackend(): SaveBackend {
 /** Загружает сейв (с миграцией), считает офлайн-прогресс, включает автосейв. */
 export async function boot(): Promise<SaveManager> {
   const store = useGame.getState();
-  const manager = new SaveManager(pickBackend(), { throttleMs: balance.autosaveThrottleMs });
+  const local = pickBackend();
+  const manager = new SaveManager(local, { throttleMs: balance.autosaveThrottleMs });
   const now = Date.now();
 
   try {
@@ -36,5 +60,6 @@ export async function boot(): Promise<SaveManager> {
   addEventListener('pagehide', flush);
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && useGame.getState().tick(Date.now()));
 
+  if (useGame.getState().saveEnabled && typeof indexedDB !== 'undefined') startCloud(local, manager);
   return manager;
 }

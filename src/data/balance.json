@@ -329,5 +329,6 @@
     },
     "baseChance": 0.05,
     "favoriteMult": 3
-  }
+  },
+  "cloudPushThrottleMs": 60000
 }
