@@ -14,7 +14,7 @@ beforeEach(() => {
   rects.length = 0;
   HTMLCanvasElement.prototype.getContext = (() => ctx) as never; // в jsdom нет реального canvas
   time.now = () => T0;
-  useGame.setState({ game: { ...createInitialState('scene-ui', T0), money: 50_000_000 }, tab: 'office', saveEnabled: true });
+  useGame.setState({ game: { ...{ ...createInitialState('scene-ui', T0), rank: 3 }, money: 50_000_000 }, tab: 'office', saveEnabled: true });
 });
 function mount() {
   const root = document.createElement('div');

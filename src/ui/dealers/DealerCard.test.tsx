@@ -19,7 +19,7 @@ const toMongolia: Car = { id: lot.id, lot, price: 1, cost: 1_000_000, boughtAtMs
 
 function setup(over: Partial<GameState>, tab: 'dealers' | 'office' = 'dealers') {
   time.now = () => T0;
-  const base = applyAction({ ...createInitialState('dealer-ui', T0), money: 50_000_000 }, { type: 'staff.hire', roleId: 'lawyer' }).state;
+  const base = applyAction({ ...{ ...createInitialState('dealer-ui', T0), rank: 3 }, money: 50_000_000 }, { type: 'staff.hire', roleId: 'lawyer' }).state;
   useGame.setState({ game: { ...base, ...over }, tab, saveEnabled: true });
 }
 function mount() {

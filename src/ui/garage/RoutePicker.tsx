@@ -65,6 +65,7 @@ export function RoutePicker({ car, countryId }: { car: Car; countryId: string })
       <button class="bid-btn small" data-testid={`ship-${id}`} disabled={poor} onClick={() => quote && shipCar(id, countryId, portId, carrierId)}>
         {!quote || game.money < quote.total ? t('garage.ship.noFunds') : t('garage.ship', { to: t(country.nameToKey) })}
       </button>
+      {quote && game.money < quote.total && <p class="live-note" data-testid={`ship-loan-hint-${id}`}>{t('garage.ship.loanHint')}</p>}
     </div>
   );
 }

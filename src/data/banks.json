@@ -1,4 +1,4 @@
 [
   { "id": "small_bank", "nameKey": "bank.small_bank.name", "interestPerDay": 0.02, "termDays": 8, "limitBase": 2000000, "limitPerLevel": 500000, "requires": { "rank": 1 } },
-  { "id": "big_bank", "nameKey": "bank.big_bank.name", "interestPerDay": 0.01, "termDays": 14, "limitBase": 5000000, "limitPerLevel": 1000000, "requires": { "officeLevel": 2 } }
+  { "id": "big_bank", "nameKey": "bank.big_bank.name", "interestPerDay": 0.01, "termDays": 14, "limitBase": 5000000, "limitPerLevel": 1000000, "requires": { "rank": 3, "officeLevel": 2 } }
 ]

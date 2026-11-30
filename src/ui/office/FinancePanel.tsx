@@ -6,6 +6,7 @@ import { balance, bankById, banks, dealerById } from '../../data';
 import { t } from '../../i18n';
 import { formatDuration, formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
+import { requirementText } from '../requirements';
 import { AmountStepper } from '../auction/AmountStepper';
 import { useClockTick } from '../useClockTick';
 
@@ -79,6 +80,7 @@ export function FinancePanel() {
             <button class="bid-btn small" data-testid={`take-${b.id}`} disabled={block !== null} onClick={() => take(b.id, amount)}>
               {block === null ? t('loan.take', { amount: formatYen(amount) }) : t(`loan.blocked.${block === 'unknown' ? 'locked' : block}`)}
             </button>
+            {block === 'locked' && <span class="lot-sub" data-testid={`need-${b.id}`}>{t('requires.need', { need: requirementText(b.requires) })}</span>}
           </div>
         );
       })}

@@ -46,7 +46,7 @@
     "baseShippingMinutes": 9,
     "dutyRate": 0.1,
     "requires": {
-      "rank": 1,
+      "rank": 3,
       "staff": [
         "lawyer"
       ]
@@ -78,7 +78,7 @@
     "baseShippingMinutes": 14,
     "dutyRate": 0.12,
     "requires": {
-      "rank": 1,
+      "rank": 3,
       "staff": [
         "lawyer"
       ]
@@ -111,7 +111,7 @@
     "baseShippingMinutes": 12,
     "dutyRate": 0.2,
     "requires": {
-      "rank": 1,
+      "rank": 3,
       "staff": [
         "lawyer"
       ],

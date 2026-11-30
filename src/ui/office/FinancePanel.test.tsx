@@ -16,7 +16,7 @@ const small = bankById.get('small_bank')!;
 const DAY = balance.dayLengthMinutes * 60_000;
 function setup(over: Partial<GameState> = {}, tab: 'office' | 'auction' = 'office') {
   time.now = () => T0;
-  useGame.setState({ game: { ...createInitialState('fin-ui', T0), ...over }, tab, saveEnabled: true });
+  useGame.setState({ game: { ...{ ...createInitialState('fin-ui', T0), rank: 3 }, ...over }, tab, saveEnabled: true });
 }
 function mount() {
   const root = document.createElement('div');
@@ -81,7 +81,7 @@ describe('финансы на вкладке «Офис»', () => {
   it('просроченный кредит: ставка удвоена в тексте, аккредитация приостановлена, лот не открыть', () => {
     const lateDay = small.termDays + balance.loans.graceDays + 1;
     const loans = { items: [{ id: 'loan-1', bankId: small.id, principal: 1_000_000, takenAtMs: 0, dueDay: small.termDays }], taken: 1, paidThroughDay: lateDay };
-    const g = createInitialState('fin-ui', T0);
+    const g = { ...createInitialState('fin-ui', T0), rank: 3 };
     // день 1-й торгов совпадает с понедельником: ставим клок на понедельник той же недели (день кратен 7)
     const monday = Math.ceil(lateDay / 7) * 7;
     useGame.setState({ game: { ...g, loans: { ...loans, paidThroughDay: monday }, clock: { ...g.clock, gameMs: monday * DAY + 1000 } }, tab: 'office' });

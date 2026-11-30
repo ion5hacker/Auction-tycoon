@@ -23,7 +23,7 @@ const other = lots.find((l) => l.id !== lot.id)!;
 function setup(hired: boolean, busy = true) {
   nowMs = T0;
   time.now = () => nowMs;
-  let g = createInitialState('order-ui', T0);
+  let g = { ...createInitialState('order-ui', T0), rank: 3 };
   if (hired) g = applyAction(g, { type: 'staff.hire', roleId: 'bidder' }).state;
   if (busy) g = applyAction(g, { type: 'bid.start', lot: other, hall }).state;
   useGame.setState({ game: g, tab: 'auction', saveEnabled: true });

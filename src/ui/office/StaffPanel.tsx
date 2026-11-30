@@ -1,3 +1,4 @@
+import { requirementText } from '../requirements';
 import { hireBlock } from '../../core/systems/staff';
 import { payrollPerDay } from '../../core/staff/effects';
 import { officeSeats } from '../../core/office/info';
@@ -40,6 +41,7 @@ export function StaffPanel() {
             <button class="bid-btn small" data-testid={`hire-${role.id}`} disabled={block !== null} onClick={() => hire(role.id)}>
               {block === null || block === 'unknown' ? t('staff.hire', { fee: formatYen(role.hireFee) }) : t(`staff.blocked.${block}`)}
             </button>
+            {block === 'locked' && <span class="lot-sub" data-testid={`need-${role.id}`}>{t('requires.need', { need: requirementText(role.requires) })}</span>}
           </div>
         );
       })}

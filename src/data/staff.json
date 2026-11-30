@@ -7,7 +7,7 @@
     "hireFee": 150000,
     "effects": [],
     "requires": {
-      "rank": 1
+      "rank": 2
     }
   },
   {
@@ -18,7 +18,7 @@
     "hireFee": 120000,
     "effects": [],
     "requires": {
-      "rank": 1
+      "rank": 2
     }
   },
   {
@@ -29,7 +29,7 @@
     "hireFee": 300000,
     "effects": [],
     "requires": {
-      "rank": 1
+      "rank": 3
     }
   }
 ]

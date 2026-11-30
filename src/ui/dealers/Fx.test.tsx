@@ -15,7 +15,7 @@ import { formatPercent, formatRate } from '../../i18n/format';
 const T0 = 5_000_000;
 function setup(over: Partial<GameState>, tab: 'dealers' | 'garage') {
   time.now = () => T0;
-  useGame.setState({ game: { ...createInitialState('fx-ui', T0), money: 50_000_000, ...over }, tab, saveEnabled: true });
+  useGame.setState({ game: { ...{ ...createInitialState('fx-ui', T0), rank: 3 }, money: 50_000_000, ...over }, tab, saveEnabled: true });
 }
 function mount() {
   const root = document.createElement('div');
@@ -25,7 +25,7 @@ function mount() {
 }
 const $ = (root: Element, tid: string) => root.querySelector(`[data-testid="${tid}"]`) as HTMLElement | null;
 const click = (el: Element | null) => (el as HTMLButtonElement).click();
-const withLawyer = (): GameState => applyAction({ ...createInitialState('fx-ui', T0), money: 50_000_000 }, { type: 'staff.hire', roleId: 'lawyer' }).state;
+const withLawyer = (): GameState => applyAction({ ...{ ...createInitialState('fx-ui', T0), rank: 3 }, money: 50_000_000 }, { type: 'staff.hire', roleId: 'lawyer' }).state;
 const stock: Car = { id: baseLot.id, lot: mkLot(QUIET), price: 1, cost: 2, boughtAtMs: 0, damage: 0, status: 'in_garage', shipment: null };
 
 describe('курсы на экране «Дилеры»', () => {
@@ -42,7 +42,7 @@ describe('курсы на экране «Дилеры»', () => {
   });
 
   it('курс выше базового: отклонение и тренд показаны, строка зелёная', () => {
-    const g = createInitialState('fx-ui', T0);
+    const g = { ...createInitialState('fx-ui', T0), rank: 3 };
     const up = baseRateOf('RUB') * 1.1;
     setup({ fx: { rates: { ...g.fx.rates, RUB: up }, prev: { ...g.fx.rates, RUB: baseRateOf('RUB') }, paidThroughDay: 0 } }, 'dealers');
     const row = $(mount(), 'fx-RUB')!;

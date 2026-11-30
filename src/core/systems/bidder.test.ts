@@ -9,13 +9,13 @@ import { at, BUSY, hall, mkLot, QUIET, session } from '../testing/bidKit';
 
 const DAY = balance.dayLengthMinutes * 60_000;
 const lotN = (n: number, o: Partial<Lot> = {}): Lot => mkLot({ ...QUIET, id: `t-0-${n}`, number: n, seconds: 60, ...o });
-const withBidder = (s = createInitialState('bd', 0)) => applyAction(s, { type: 'staff.hire', roleId: 'bidder' }).state;
+const withBidder = (s = { ...createInitialState('bd', 0), rank: 3 }) => applyAction(s, { type: 'staff.hire', roleId: 'bidder' }).state;
 const place = (s: GameState, lot: Lot, limit = 250_000) => applyAction(s, { type: 'bidder.place', lot, limit }).state;
 const ids = (s: GameState) => s.bidder.orders.map((o) => o.lot.id);
 
 describe('постановка поручения', () => {
   it('без биддера нельзя; с биддером — встаёт в очередь', () => {
-    const s0 = createInitialState('bd', 0);
+    const s0 = { ...createInitialState('bd', 0), rank: 3 };
     expect(placeBlock(s0, lotN(1), 250_000)).toBe('no_bidder');
     expect(place(s0, lotN(1))).toBe(s0);
     const s = place(withBidder(), lotN(1));
@@ -93,7 +93,7 @@ describe('исполнение', () => {
     expect(done.bidding.results['t-0-2']!.endedAtMs).toBe(160_000); // 100 с + 60 с лота
   });
   it('нет денег — лимит режется до доступного: торги идут, но покупки нет', () => {
-    const s = place(withBidder({ ...createInitialState('bd', 0), money: 200_000 }), lotN(1));
+    const s = place(withBidder({ ...{ ...createInitialState('bd', 0), rank: 3 }, money: 200_000 }), lotN(1));
     // после найма денег меньше стартовой цены со сборами
     const poor = { ...s, money: 1000 };
     const r = tickAll(at(poor, 120_000)).state;

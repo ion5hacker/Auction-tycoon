@@ -11,7 +11,7 @@ import { formatYen } from '../../i18n/format';
 const T0 = 5_000_000;
 function setup(over: Partial<GameState> = {}) {
   time.now = () => T0;
-  useGame.setState({ game: { ...createInitialState('staff-ui', T0), ...over }, tab: 'office', saveEnabled: true });
+  useGame.setState({ game: { ...{ ...createInitialState('staff-ui', T0), rank: 3 }, ...over }, tab: 'office', saveEnabled: true });
 }
 function mount() {
   const root = document.createElement('div');
@@ -72,5 +72,12 @@ describe('штат на вкладке «Офис»', () => {
     const root = mount();
     click($(root, 'hire-bidder'));
     await vi.waitFor(() => expect($(root, 'summary-salaries')!.textContent).toBe(formatYen(-bidder.hireFee)));
+  });
+
+  it('на ранге 1 найм закрыт, и под кнопкой написано, что нужно', () => {
+    setup({ rank: 1 });
+    const root = mount();
+    expect(($(root, 'hire-bidder') as HTMLButtonElement).disabled).toBe(true);
+    expect($(root, 'need-bidder')!.textContent).toBe(t('requires.need', { need: t('requires.rank', { rank: 2 }) }));
   });
 });

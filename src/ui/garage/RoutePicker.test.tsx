@@ -81,6 +81,7 @@ describe('выбор маршрута на «Складе»', () => {
     return vi.waitFor(() => {
       expect($(root, `ship-${id}`)!.disabled).toBe(true);
       expect($(root, `ship-${id}`)!.textContent).toBe(t('garage.ship.noFunds'));
+      expect($(root, `ship-loan-hint-${id}`)!.textContent).toBe(t('garage.ship.loanHint'));
     });
   });
 });

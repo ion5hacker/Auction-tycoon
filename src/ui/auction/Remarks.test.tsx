@@ -19,7 +19,7 @@ const warnId = withHint.remarks.find((id) => remarkById.get(id)!.signal === 'war
 
 function open(lotId: string, translator: boolean) {
   time.now = () => T0;
-  let g = createInitialState('remarks-ui', T0);
+  let g = { ...createInitialState('remarks-ui', T0), rank: 3 };
   if (translator) g = applyAction(g, { type: 'staff.hire', roleId: 'translator' }).state;
   useGame.setState({ game: g, tab: 'auction', saveEnabled: true });
   useAuctionUi.setState({ filter: NO_FILTER, selectedLotId: lotId });

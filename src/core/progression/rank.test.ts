@@ -21,7 +21,7 @@ describe('ранги из данных', () => {
     expect(meetsRequires(withDeals(fresh(), 4), { deals: 5 })).toBe(false);
     expect(meetsRequires(fresh(), { countries: 1 })).toBe(true); // Россия
     expect(meetsRequires(fresh(), { countries: 2 })).toBe(false);
-    expect(meetsRequires({ ...fresh(), staff: { hired: [lawyer], hiredTotal: 1, paidThroughDay: 0 } }, { countries: 3 })).toBe(true);
+    expect(meetsRequires({ ...fresh({ rank: 3 }), staff: { hired: [lawyer], hiredTotal: 1, paidThroughDay: 0 } }, { countries: 3 })).toBe(true);
   });
   it('5 сделок — ранг 2; ранг 3 ещё и по деньгам', () => {
     const s5 = withDeals(fresh(), 5);

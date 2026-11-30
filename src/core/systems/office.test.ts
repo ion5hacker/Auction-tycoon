@@ -11,7 +11,7 @@ import { hireBlock } from './staff';
 
 const DAY = balance.dayLengthMinutes * 60_000;
 const [desk, room, floor, building] = offices as [(typeof offices)[0], (typeof offices)[0], (typeof offices)[0], (typeof offices)[0]];
-const fresh = (over: Partial<GameState> = {}): GameState => ({ ...createInitialState('office', 0), money: 100_000_000, ...over });
+const fresh = (over: Partial<GameState> = {}): GameState => ({ ...{ ...createInitialState('office', 0), rank: 3, events: { active: [], generatedThroughDay: 100_000 } }, money: 100_000_000, ...over });
 const act = (s: GameState, a: Parameters<typeof applyAction>[1]) => applyAction(s, a);
 const atDay = (s: GameState, day: number): GameState => ({ ...s, clock: { ...s.clock, gameMs: day * DAY } });
 /** Состояние в день N, где курсы уже пересчитаны: пустой тик действительно ничего не меняет. */
