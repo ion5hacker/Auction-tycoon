@@ -17,7 +17,7 @@ import { createClock, type ClockState } from './clock';
 import { seedToState, type RngState } from './rng';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 24;
+export const STATE_VERSION = 25;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -75,6 +75,8 @@ export interface GameState {
   tenders: TendersState;
   /** Свои склады в портах: купленные и день, по который аренда оплачена (v24). */
   warehouses: WarehousesState;
+  /** Свои суда: купленные (id перевозчиков с `own`) и день, по который содержание оплачено (v25). */
+  fleet: WarehousesState;
 }
 
 /** Базовые курсы всех валют: стартовые значения. */
@@ -112,5 +114,6 @@ export function createInitialState(seed: string, nowMs: number): GameState {
     tutorial: { skipped: false },
     tenders: { bids: [] },
     warehouses: { owned: [], paidThroughDay: -1 },
+    fleet: { owned: [], paidThroughDay: -1 },
   };
 }

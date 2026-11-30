@@ -5,6 +5,7 @@ import { useGame } from '../../store/gameStore';
 import { useClockTick } from '../useClockTick';
 import { CarRow } from './CarRow';
 import { PortMap } from './PortMap';
+import { FleetPanel } from './FleetPanel';
 import { WarehousePanel } from './WarehousePanel';
 
 /** Port: cars at sea with a countdown, and cars that have arrived (waiting for a dealer). */
@@ -20,6 +21,7 @@ export function PortScreen() {
         <PortMap />
         <div class="panel" data-testid="port-empty">{t('port.empty')}</div>
         <WarehousePanel />
+        <FleetPanel />
       </section>
     );
   }
@@ -28,6 +30,7 @@ export function PortScreen() {
     <section class="garage">
       <PortMap />
       <WarehousePanel />
+      <FleetPanel />
       {transit.length > 0 && <h2 class="section-title">{t('port.transit.title')}</h2>}
       {transit.map((c) => {
         const sh = c.shipment!;

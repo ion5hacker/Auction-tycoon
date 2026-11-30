@@ -69,7 +69,7 @@ describe('повреждения при перевозке', () => {
 
   it('шанс повреждения близок к риску перевозчика; размер в границах баланса', () => {
     for (const c of carriers) {
-      const { share, sizes } = damageStats(c.id, 600);
+      const { share, sizes } = damageStats(c.id, 600, c.own ? (s) => ({ ...s, fleet: { owned: [c.id], paidThroughDay: 0 } }) : undefined);
       expect(Math.abs(share - c.damageRisk), c.id).toBeLessThan(0.05);
       for (const d of sizes) {
         expect(d).toBeGreaterThanOrEqual(balance.logistics.damage.minShare);

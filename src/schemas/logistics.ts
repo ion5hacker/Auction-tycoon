@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { i18nKeySchema, idSchema } from './common';
+import { i18nKeySchema, idSchema, requiresSchema } from './common';
 
 /** Порт выхода. Позиция — километры от начала карты (для расстояния до залов и для карты). */
 export const portSchema = z.object({
@@ -25,6 +25,18 @@ export const carrierSchema = z.object({
   departEveryMinutes: z.number().positive(),
   /** Шанс повредить машину при перевозке (0–1), до эффектов `damageRisk`. */
   damageRisk: z.number().min(0).max(1),
+  /**
+   * Своё судно игрока: покупается один раз, содержание платится каждый день, везёт не больше `capacity` машин
+   * одновременно и отходит сразу, без ожидания рейса (`departEveryMinutes` игнорируется). Без записи — обычный перевозчик.
+   */
+  own: z
+    .object({
+      buyCost: z.number().int().positive(),
+      upkeepPerDay: z.number().int().min(0),
+      capacity: z.number().int().positive(),
+      requires: requiresSchema,
+    })
+    .optional(),
 });
 export const carriersSchema = z.array(carrierSchema).min(1);
 

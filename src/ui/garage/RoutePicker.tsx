@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { Car } from '../../core/logistics/types';
-import { cheapestRoute, routeOptions, shippingQuote } from '../../core/logistics/quote';
+import { carrierFull, cheapestRoute, routeOptions, shippingQuote } from '../../core/logistics/quote';
 import { carrierById, countryById, portById } from '../../data';
 import { t } from '../../i18n';
 import { formatDuration, formatYen } from '../../i18n/format';
@@ -16,12 +16,13 @@ export function RoutePicker({ car, countryId }: { car: Car; countryId: string })
   const [portId, setPort] = useState(start?.portId ?? '');
   const [carrierPick, setCarrier] = useState(start?.carrierId ?? '');
 
-  const options = routeOptions(countryId);
+  const options = routeOptions(countryId, game);
   const carriersHere = options.filter((o) => o.portId === portId).map((o) => o.carrierId);
   // The chosen carrier may not serve the chosen port: fall back to the first one that does.
   const carrierId = carriersHere.includes(carrierPick) ? carrierPick : (carriersHere[0] ?? '');
   const quote = shippingQuote(game, { hallId, countryId, portId, carrierId });
-  const poor = !quote || game.money < quote.total;
+  const full = carrierFull(game, carrierId);
+  const poor = !quote || game.money < quote.total || full;
   const id = car.id;
 
   return (
@@ -63,9 +64,9 @@ export function RoutePicker({ car, countryId }: { car: Car; countryId: string })
         </>
       )}
       <button class="bid-btn small" data-testid={`ship-${id}`} disabled={poor} onClick={() => quote && shipCar(id, countryId, portId, carrierId)}>
-        {!quote || game.money < quote.total ? t('garage.ship.noFunds') : t('garage.ship', { to: t(country.nameToKey) })}
+        {full ? t('garage.ship.full') : !quote || game.money < quote.total ? t('garage.ship.noFunds') : t('garage.ship', { to: t(country.nameToKey) })}
       </button>
-      {quote && game.money < quote.total && <p class="live-note" data-testid={`ship-loan-hint-${id}`}>{t('garage.ship.loanHint')}</p>}
+      {quote && !full && game.money < quote.total && <p class="live-note" data-testid={`ship-loan-hint-${id}`}>{t('garage.ship.loanHint')}</p>}
     </div>
   );
 }

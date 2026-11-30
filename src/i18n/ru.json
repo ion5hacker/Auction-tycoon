@@ -640,5 +640,21 @@
   "warehouse.niigata.name": "Склад: Ниигата",
   "warehouse.yokohama.name": "Склад: Йокогама",
   "warehouse.nagoya.name": "Склад: Нагоя",
-  "warehouse.osaka.name": "Склад: Осака"
+  "warehouse.osaka.name": "Склад: Осака",
+  "carrier.blue_marlin.name": "Свой сухогруз «Голубой марлин»",
+  "carrier.blue_marlin.desc": "Идёт без расписания и дешевле: фрахт ×0,4, быстрее на 20%, редко бьёт машины. Берёт до 4 машин одновременно",
+  "fleet.title": "Свой флот",
+  "fleet.hint": "Своё судно идёт без расписания и дешевле фрахта, но стоит дорого и ест содержание каждый день. Берёт ограниченное число машин за раз.",
+  "fleet.cost": "Цена {cost}, содержание {upkeep} в день",
+  "fleet.upkeep.total": "Содержание флота: {amount} в день",
+  "fleet.load": "На борту: {n} из {cap}",
+  "fleet.buy": "Купить",
+  "fleet.sell": "Продать (вернётся половина)",
+  "fleet.sell.busy": "В рейсе: продать нельзя",
+  "fleet.blocked.locked": "Пока недоступно",
+  "fleet.blocked.funds": "Не хватает денег",
+  "fleet.blocked.owned": "Куплено",
+  "fleet.blocked.unknown": "Недоступно",
+  "fleet.blocked.busy": "Занято",
+  "garage.ship.full": "Судно загружено: дождись прибытия"
 }

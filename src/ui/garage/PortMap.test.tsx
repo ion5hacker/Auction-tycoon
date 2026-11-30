@@ -35,7 +35,8 @@ describe('карта на вкладке «Порт»', () => {
     expect([canvas.width, canvas.height]).toEqual([MAP_W, MAP_H]);
     expect(canvas.getAttribute('aria-label')).toBe(t('map.label'));
     await vi.waitFor(() => expect(painted.length).toBeGreaterThan(50));
-    for (const c of carriers) expect($(root, `legend-${c.id}`)!.textContent).toBe(t(c.nameKey));
+    for (const c of carriers.filter((x) => !x.own)) expect($(root, `legend-${c.id}`)!.textContent).toBe(t(c.nameKey));
+    for (const c of carriers.filter((x) => x.own)) expect($(root, `legend-${c.id}`), 'свои суда в легенде только после покупки').toBeNull();
     expect($(root, 'port-empty')).not.toBeNull();
   });
 

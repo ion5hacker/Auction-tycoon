@@ -386,3 +386,12 @@ describe('миграция v23 → v24', () => {
     expect(gameStateSchema.safeParse(migrated).success).toBe(true);
   });
 });
+
+describe('миграция v24 → v25', () => {
+  it('добавляет пустой флот, остальное не трогает', () => {
+    const { fleet: _f, ...rest } = fresh();
+    const migrated = migrate({ ...rest, version: 24, money: 25 });
+    expect(migrated).toMatchObject({ version: STATE_VERSION, money: 25, fleet: { owned: [], paidThroughDay: -1 } });
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+  });
+});

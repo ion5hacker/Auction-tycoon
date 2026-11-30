@@ -42,6 +42,8 @@ export const migrations: MigrationMap = {
   // v21 -> v22: обучение; кто уже продавал машины, в нём не нуждается.
   // v22 -> v23: заявки в тендерных залах (нет).
   // v23 -> v24: свои склады в портах (нет).
+  // v24 -> v25: свои суда (нет).
+  24: (d) => ({ ...d, fleet: { owned: [], paidThroughDay: -1 } }),
   23: (d) => ({ ...d, warehouses: { owned: [], paidThroughDay: -1 } }),
   22: (d) => ({ ...d, tenders: { bids: [] } }),
   21: (d) => ({ ...d, tutorial: { skipped: ((d.sales as { stats?: { deals?: number } } | undefined)?.stats?.deals ?? 0) > 0 } }),

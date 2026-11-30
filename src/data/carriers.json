@@ -44,5 +44,30 @@
     ],
     "departEveryMinutes": 5,
     "damageRisk": 0.25
+  },
+  {
+    "id": "blue_marlin",
+    "nameKey": "carrier.blue_marlin.name",
+    "descKey": "carrier.blue_marlin.desc",
+    "freightMult": 0.4,
+    "timeMult": 0.8,
+    "ports": [
+      "toyama",
+      "fushiki",
+      "niigata",
+      "yokohama",
+      "nagoya",
+      "osaka"
+    ],
+    "departEveryMinutes": 1,
+    "damageRisk": 0.03,
+    "own": {
+      "buyCost": 60000000,
+      "upkeepPerDay": 150000,
+      "capacity": 4,
+      "requires": {
+        "rank": 6
+      }
+    }
   }
 ]

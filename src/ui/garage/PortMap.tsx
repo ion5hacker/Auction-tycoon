@@ -23,7 +23,7 @@ export function PortMap() {
       <canvas ref={ref} class="scene map" width={MAP_W} height={MAP_H} role="img" aria-label={t('map.label')} data-testid="map" data-items={items.length} />
       <ul class="legend-row" data-testid="map-legend">
         <li>{t('map.legend')}</li>
-        {carriers.map((c) => (
+        {carriers.filter((c) => !c.own || game.fleet.owned.includes(c.id)).map((c) => (
           <li key={c.id} data-testid={`legend-${c.id}`}>
             <span class="swatch" style={{ background: palette[mapData.carrierColors[c.id] ?? 'snow'] }} />
             {t(c.nameKey)}

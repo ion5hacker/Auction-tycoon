@@ -108,6 +108,7 @@
     "yokohama"
   ],
   "carriers.json": [
+    "blue_marlin",
     "hayate_express",
     "kame_maru",
     "tokai_line"
