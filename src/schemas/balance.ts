@@ -75,6 +75,19 @@ export const balanceSchema = z.object({
     reactionMs: z.object({ min: z.number().positive(), max: z.number().positive() }),
     /** Случайный разброс задержки, доля (±). */
     reactionJitter: z.number().min(0).max(0.9),
+    /** Через сколько мс автоставка (лимит игрока) отвечает на чужую ставку. */
+    autoBidDelayMs: z.number().positive(),
+  }),
+  /** Переговоры с продавцом по лотам, не дошедшим до резерва. */
+  negotiation: z.object({
+    /** Сколько предложений игрок может сделать. */
+    rounds: z.number().int().positive(),
+    /** Сколько минут переговоры открыты после торгов. */
+    validMinutes: z.number().positive(),
+    /** Предложение ниже этой доли резерва не принимается никогда. */
+    lowballShare: z.number().min(0).max(1),
+    /** Встречное предложение: резерв + до этой доли сверху. */
+    counterMargin: z.number().min(0).max(0.5),
   }),
   /** Комиссия посредника на ранге 1 (доля от ставки). */
   intermediaryCommissionRate: z.number().min(0).max(1),

@@ -1,45 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { auctions, balance } from '../../data';
-import { availableMoney, bidStatus, costParamsFor, purchaseCost } from '../bidding/cost';
-import { generateLots } from '../lots/generate';
-import type { Lot } from '../lots/types';
+import { balance } from '../../data';
+import { availableMoney, bidStatus, costParamsFor, maxAffordablePrice, purchaseCost } from '../bidding/cost';
 import { createInitialState, type GameState } from '../state';
 import { gameStateSchema } from '../../schemas/gameState';
-import { biddingSystem as run, type BiddingAction } from './bidding';
-
-const hall = auctions[0]!;
-const baseLot = generateLots(hall, 0, 'bid-world')[0]!;
-/** Лот с управляемой ценой: NPC берут лимиты от marketPrice. */
-const mkLot = (o: Partial<Lot> = {}): Lot => ({ ...baseLot, ...o });
-const QUIET = { marketPrice: 10_000, startPrice: 200_000, reserve: null } as const; // у NPC лимит < старта: молчат
-const BUSY = { marketPrice: 1_000_000, startPrice: 500_000, reserve: null } as const; // NPC торгуются
-
-const act = (s: GameState, a: BiddingAction) => run(s, a);
-const at = (s: GameState, ms: number): GameState => ({ ...s, clock: { ...s.clock, gameMs: ms } });
-const tickTo = (s: GameState, ms: number) => act(at(s, ms), { type: 'bid.tick' });
-const started = (lot: Lot, seed = 'w', money?: number) => {
-  const s = createInitialState(seed, 0);
-  return act(money === undefined ? s : { ...s, money }, { type: 'bid.start', lot, hall }).state;
-};
-const session = (s: GameState) => s.bidding.session!;
-
-/** Играет торги до конца с шагом dt; player(now, state) → true, если игрок ставит. */
-function play(s0: GameState, dt: number, player: (now: number, s: GameState) => boolean = () => false) {
-  let s = s0;
-  const events: ReturnType<typeof run>['events'] = [];
-  for (let now = 0; s.bidding.session && now < 200_000; now += dt) {
-    s = at(s, now);
-    if (player(now, s)) {
-      const r = act(s, { type: 'bid.place' });
-      s = r.state;
-      events.push(...r.events);
-    }
-    const r = act(s, { type: 'bid.tick' });
-    s = r.state;
-    events.push(...r.events);
-  }
-  return { s, events };
-}
+import { act, at, baseLot, BUSY, hall, mkLot, play, QUIET, session, started, tickTo } from '../testing/bidKit';
+import { biddingSystem as run } from './bidding';
 
 describe('старт торгов', () => {
   it('создаёт сессию: цена = старт, лидера нет, дедлайн по таймеру лота, 3–5 NPC', () => {
@@ -213,5 +178,16 @@ describe('деньги', () => {
   it('неоплаченные покупки уменьшают доступные деньги', () => {
     const won = play(started(mkLot(QUIET)), 500, (now) => now === 1000).s;
     expect(availableMoney(won)).toBe(won.money - won.purchases[0]!.cost);
+  });
+});
+
+describe('maxAffordablePrice', () => {
+  it('наибольшая ставка, полная стоимость которой помещается в бюджет', () => {
+    const c = costParamsFor(hall, 1);
+    for (const avail of [0, 50_000, 300_000, 1_234_567, 3_000_000]) {
+      const p = maxAffordablePrice(avail, c);
+      if (p > 0) expect(purchaseCost(p, c)).toBeLessThanOrEqual(avail);
+      expect(purchaseCost(p + 1, c)).toBeGreaterThan(avail);
+    }
   });
 });

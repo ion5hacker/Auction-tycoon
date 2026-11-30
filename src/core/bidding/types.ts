@@ -19,6 +19,13 @@ export interface CostParams {
   commission: number;
 }
 
+/** Автоставка игрока: торги идут без него до этого максимума. */
+export interface AutoBid {
+  /** Уже ограничен тем, что игрок может позволить себе со сборами. */
+  limit: number;
+  nextBidAt: number | null;
+}
+
 /** Идущие торги по одному лоту. Самодостаточны: хранят снимок лота и свой ГСЧ. */
 export interface LiveSession {
   lot: Lot;
@@ -34,16 +41,30 @@ export interface LiveSession {
   startedAtMs: number;
   endsAtMs: number;
   npcs: Npc[];
+  autoBid: AutoBid | null;
   rng: number;
 }
 
 export type LotStatus = 'won' | 'lost' | 'unsold' | 'reserve_not_met';
+
+/** Переговоры с продавцом по лоту, не дошедшему до резерва. Есть, пока сделка возможна. */
+export interface Negotiation {
+  lot: Lot;
+  bidStep: number;
+  costs: CostParams;
+  roundsLeft: number;
+  /** Встречное предложение продавца (≥ резерва); его можно принять в любой момент до истечения. */
+  counter: number | null;
+  expiresAtMs: number;
+  rng: number;
+}
 
 export interface LotResult {
   status: LotStatus;
   price: number;
   leader: string | null;
   endedAtMs: number;
+  negotiation?: Negotiation;
 }
 
 /** Выигранная машина. Оплата, склад и доставка — следующие задачи Этапа 1. */

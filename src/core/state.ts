@@ -4,7 +4,7 @@ import { createClock, type ClockState } from './clock';
 import { seedToState, type RngState } from './rng';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 2;
+export const STATE_VERSION = 3;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -20,7 +20,7 @@ export interface GameState {
   /** Ранг компании (1–6), открывает контент. */
   rank: number;
   reputation: number;
-  /** Идущие торги и итоги лотов (v2). */
+  /** Идущие торги, итоги лотов и переговоры (v2, автоставка и переговоры — v3). */
   bidding: BiddingState;
   /** Выигранные машины; оплата и склад — следующая задача (v2). */
   purchases: Purchase[];

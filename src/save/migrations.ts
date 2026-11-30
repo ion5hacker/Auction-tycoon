@@ -10,6 +10,11 @@ export type MigrationMap = Record<number, Migration>;
 export const migrations: MigrationMap = {
   // v1 -> v2: живые торги и покупки.
   1: (d) => ({ ...d, bidding: { session: null, results: {} }, purchases: [] }),
+  // v2 -> v3: у идущей сессии появляется автоставка (по умолчанию выключена).
+  2: (d) => {
+    const bidding = d.bidding as { session: Record<string, unknown> | null };
+    return { ...d, bidding: { ...bidding, session: bidding.session && { ...bidding.session, autoBid: null } } };
+  },
 };
 
 export class SaveVersionError extends Error {}

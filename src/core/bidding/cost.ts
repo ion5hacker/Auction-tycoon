@@ -41,3 +41,11 @@ export function bidStatus(state: GameState): { amount: number; blocked: BidBlock
   if (purchaseCost(amount, s.costs) > availableMoney(state)) return { amount, blocked: 'funds' };
   return { amount, blocked: null };
 }
+
+/** Наибольшая ставка, полная стоимость которой не превышает `available`. 0 — не по карману ничего. */
+export function maxAffordablePrice(available: number, c: CostParams): number {
+  let p = Math.floor((available - c.flat - c.recycle) / (1 + c.rate + c.commission));
+  while (p > 0 && purchaseCost(p, c) > available) p--; // поправка на округления: вниз…
+  while (purchaseCost(p + 1, c) <= available) p++; // …и вверх
+  return Math.max(0, p);
+}

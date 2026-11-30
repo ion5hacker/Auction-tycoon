@@ -167,6 +167,13 @@
       "min": 1200,
       "max": 6000
     },
-    "reactionJitter": 0.3
+    "reactionJitter": 0.3,
+    "autoBidDelayMs": 600
+  },
+  "negotiation": {
+    "rounds": 3,
+    "validMinutes": 20,
+    "lowballShare": 0.85,
+    "counterMargin": 0.03
   }
 }
