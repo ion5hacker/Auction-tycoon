@@ -17,6 +17,7 @@ export function GradeBadge({ grade }: { grade: string }) {
 export function LotCard({ lot, onOpen }: { lot: Lot; onOpen: (id: string) => void }) {
   const model = carById.get(lot.modelId)!;
   const status = useGame((s) => s.game.bidding.results[lot.id]?.status);
+  const ordered = useGame((s) => s.game.bidder.orders.some((o) => o.lot.id === lot.id));
   return (
     <button class="lot-card" onClick={() => onOpen(lot.id)} data-lot={lot.id}>
       <GradeBadge grade={lot.grade} />
@@ -25,6 +26,7 @@ export function LotCard({ lot, onOpen }: { lot: Lot; onOpen: (id: string) => voi
         <span class="lot-sub">
           {lot.year} · {formatNumber(lot.mileageKm)} {t('unit.km')}
         </span>
+        {!status && ordered && <span class="lot-status status-ordered" data-testid={`ordered-${lot.id}`}>{t('bidder.card')}</span>}
         {status && <span class={`lot-status status-${status}`}>{t(`bidding.status.${status}`)}</span>}
       </span>
       <span class="lot-price">

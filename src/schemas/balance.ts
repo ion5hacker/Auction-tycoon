@@ -118,6 +118,11 @@ export const balanceSchema = z.object({
     /** Сколько черт у нового сотрудника. */
     traitsPerHire: range,
   }),
+  /** Биддер: очередь поручений. */
+  bidder: z.object({
+    /** Сколько поручений может ждать в очереди. */
+    maxOrders: z.number().int().positive(),
+  }),
   /** Комиссия посредника на ранге 1 (доля от ставки). */
   intermediaryCommissionRate: z.number().min(0).max(1),
 });

@@ -5,6 +5,7 @@ import type { Lot } from '../../core/lots/types';
 import { BodyDiagram } from './BodyDiagram';
 import { GradeBadge } from './LotCard';
 import { LiveBidPanel } from './LiveBidPanel';
+import { BidderOrderPanel } from './BidderOrderPanel';
 
 /** Auction sheet. The reserve and the true condition (lot.hidden) are intentionally never shown here. */
 export function LotSheet({ lot, onBack }: { lot: Lot; onBack: () => void }) {
@@ -15,6 +16,7 @@ export function LotSheet({ lot, onBack }: { lot: Lot; onBack: () => void }) {
         {t('auction.back')}
       </button>
       <LiveBidPanel lot={lot} />
+      <BidderOrderPanel lot={lot} />
       <div class="panel">
         <h2 class="sheet-title">{t('auction.sheet.title')}</h2>
         <p class="sheet-model">

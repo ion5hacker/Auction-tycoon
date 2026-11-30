@@ -180,3 +180,12 @@ describe('миграция v5 → v6', () => {
     expect(gameStateSchema.safeParse(migrated).success).toBe(true);
   });
 });
+
+describe('миграция v6 → v7', () => {
+  it('добавляет пустую очередь биддера, остальное не трогает', () => {
+    const { bidder: _b, ...rest } = fresh();
+    const migrated = migrate({ ...rest, version: 6, money: 77 });
+    expect(migrated).toMatchObject({ version: STATE_VERSION, money: 77, bidder: { orders: [] } });
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+  });
+});

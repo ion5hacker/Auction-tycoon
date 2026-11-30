@@ -215,5 +215,13 @@
   "staff.blocked.locked": "Пока недоступно",
   "staff.blocked.seats": "Нет свободных мест",
   "staff.blocked.funds": "Не хватает денег",
-  "summary.salaries": "Штат"
+  "summary.salaries": "Штат",
+  "bidder.title": "Поручение биддеру",
+  "bidder.hint": "Биддер сам торгует этот лот до лимита, даже когда тебя нет. Поручения идут по очереди",
+  "bidder.place": "Поручить: лимит {amount}",
+  "bidder.queued": "Поручено биддеру: лимит {amount}",
+  "bidder.cancel": "Отменить поручение",
+  "bidder.hire": "Нанять биддера можно во вкладке «Офис»: он будет торговать вместо тебя",
+  "bidder.blocked.full": "Очередь поручений заполнена",
+  "bidder.card": "Поручено биддеру"
 }

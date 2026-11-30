@@ -12,7 +12,8 @@ import type { GameState } from '../state';
 import { noop, type System, type SystemResult } from './types';
 
 export type BiddingAction =
-  | { type: 'bid.start'; lot: Lot; hall: AuctionHall; limit?: number }
+  /** `atMs` — начать торги в прошлом (поручение биддера, исполняемое задним числом); по умолчанию «сейчас». */
+  | { type: 'bid.start'; lot: Lot; hall: AuctionHall; limit?: number; atMs?: number }
   | { type: 'bid.place' }
   | { type: 'bid.limit'; limit: number | null }
   | { type: 'bid.tick' }
@@ -109,9 +110,9 @@ function tick(state: GameState): SystemResult {
   return { state: { ...state, bidding: { ...state.bidding, session: advanced } }, events: [] };
 }
 
-function start(state: GameState, lot: Lot, hall: AuctionHall, limit?: number): SystemResult {
+function start(state: GameState, lot: Lot, hall: AuctionHall, limit?: number, atMs?: number): SystemResult {
   if (state.bidding.session || state.bidding.results[lot.id] || lot.hallId !== hall.id) return { state, events: [] };
-  const now = state.clock.gameMs;
+  const now = atMs ?? state.clock.gameMs;
   const rng = new Rng(seedToState(`${state.seed}:${lot.id}:buyers`));
   const costs = costParamsFor(hall, state, balance);
   const npcs = createBuyers(lot, now, lot.startPrice, rng, cfg);
@@ -164,7 +165,7 @@ function place(state: GameState): SystemResult {
 export const biddingSystem: System<BiddingAction> = (state, action) => {
   switch (action?.type) {
     case 'bid.start':
-      return start(state, action.lot, action.hall, action.limit);
+      return start(state, action.lot, action.hall, action.limit, action.atMs);
     case 'bid.place':
       return place(state);
     case 'bid.limit':

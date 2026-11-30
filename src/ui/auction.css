@@ -111,6 +111,7 @@
 .status-won { color: var(--c-green); }
 .status-lost, .status-reserve_not_met { color: var(--c-amber); }
 .status-unsold { color: var(--c-mist); }
+.status-ordered { color: var(--c-neon); }
 .live-banner { align-self: stretch; background: var(--c-red); }
 
 /* Limit and negotiation */

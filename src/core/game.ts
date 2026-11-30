@@ -1,4 +1,7 @@
 import { biddingSystem, type BiddingAction } from './systems/bidding';
+import { bidderSystem, type BidderAction } from './systems/bidder';
+import { dueBidderOrder } from './bidder/due';
+import { auctionById, balance } from '../data';
 import { staffSystem, type StaffAction } from './systems/staff';
 import { dealersSystem, type DealerAction } from './systems/dealers';
 import { financeSystem, type FinanceAction } from './systems/finance';
@@ -7,7 +10,7 @@ import type { GameEvent } from './events';
 import type { GameState } from './state';
 import type { SystemResult } from './systems/types';
 
-export type GameAction = BiddingAction | FinanceAction | LogisticsAction | DealerAction | StaffAction;
+export type GameAction = BiddingAction | FinanceAction | LogisticsAction | DealerAction | StaffAction | BidderAction;
 
 /** Маршрутизация действия в систему по префиксу типа. Системы друг друга не знают. */
 export function applyAction(state: GameState, action: GameAction): SystemResult {
@@ -16,18 +19,35 @@ export function applyAction(state: GameState, action: GameAction): SystemResult 
   if (type.startsWith('pay.')) return financeSystem(state, action as FinanceAction);
   if (type.startsWith('ship.')) return logisticsSystem(state, action as LogisticsAction);
   if (type.startsWith('sale.')) return dealersSystem(state, action as DealerAction);
+  if (type.startsWith('bidder.')) return bidderSystem(state, action as BidderAction);
   if (type.startsWith('staff.')) return staffSystem(state, action as StaffAction);
   return { state, events: [] };
 }
 
-/** Один шаг игрового времени: торги и доставка догоняют `state.clock.gameMs`. */
+/**
+ * Один шаг игрового времени: торги, поручения биддера, доставка и зарплаты догоняют `state.clock.gameMs`.
+ * Поручения исполняются по очереди (одно окно торгов): каждое начинается, когда закончилось предыдущее,
+ * поэтому при долгом отсутствии игрока все они доигрываются задним числом в правильном порядке.
+ */
 export function tickAll(state: GameState): SystemResult {
   const events: GameEvent[] = [];
   let s = state;
-  for (const action of [{ type: 'bid.tick' }, { type: 'ship.tick' }, { type: 'sale.tick' }, { type: 'staff.tick' }] as GameAction[]) {
+  const run = (action: GameAction) => {
     const r = applyAction(s, action);
     s = r.state;
     events.push(...r.events);
+  };
+  run({ type: 'bid.tick' });
+  run({ type: 'bidder.tick' });
+  for (let i = 0; i <= balance.bidder.maxOrders; i++) {
+    const due = dueBidderOrder(s);
+    if (!due) break;
+    const { lot, limit } = due.order;
+    run({ type: 'bid.start', lot, hall: auctionById.get(lot.hallId)!, limit, atMs: due.atMs });
+    run({ type: 'bidder.take', lotId: lot.id });
+    run({ type: 'bid.tick' });
+    run({ type: 'bidder.tick' });
   }
+  for (const type of ['ship.tick', 'sale.tick', 'staff.tick'] as const) run({ type });
   return { state: s, events };
 }

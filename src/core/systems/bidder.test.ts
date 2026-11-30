@@ -1,0 +1,134 @@
+import { describe, expect, it } from 'vitest';
+import { balance } from '../../data';
+import { dayEndMs } from '../bidder/due';
+import { applyAction, tickAll } from '../game';
+import type { Lot } from '../lots/types';
+import { createInitialState, type GameState } from '../state';
+import { placeBlock } from './bidder';
+import { at, BUSY, hall, mkLot, QUIET, session } from '../testing/bidKit';
+
+const DAY = balance.dayLengthMinutes * 60_000;
+const lotN = (n: number, o: Partial<Lot> = {}): Lot => mkLot({ ...QUIET, id: `t-0-${n}`, number: n, seconds: 60, ...o });
+const withBidder = (s = createInitialState('bd', 0)) => applyAction(s, { type: 'staff.hire', roleId: 'bidder' }).state;
+const place = (s: GameState, lot: Lot, limit = 250_000) => applyAction(s, { type: 'bidder.place', lot, limit }).state;
+const ids = (s: GameState) => s.bidder.orders.map((o) => o.lot.id);
+
+describe('постановка поручения', () => {
+  it('без биддера нельзя; с биддером — встаёт в очередь', () => {
+    const s0 = createInitialState('bd', 0);
+    expect(placeBlock(s0, lotN(1), 250_000)).toBe('no_bidder');
+    expect(place(s0, lotN(1))).toBe(s0);
+    const s = place(withBidder(), lotN(1));
+    expect(ids(s)).toEqual(['t-0-1']);
+    expect(s.bidder.orders[0]).toMatchObject({ limit: 250_000 });
+  });
+  it('проверки: дубль, шаг, ниже старта, чужой день, переполнение, лот уже торгуется', () => {
+    const s = place(withBidder(), lotN(1));
+    expect(placeBlock(s, lotN(1), 250_000)).toBe('taken');
+    expect(placeBlock(s, lotN(2), 250_001)).toBe('step');
+    expect(placeBlock(s, lotN(2), 25_000)).toBe('low');
+    expect(placeBlock(s, lotN(2, { day: 1 }), 250_000)).toBe('day');
+    const live = applyAction(s, { type: 'bid.start', lot: lotN(2), hall }).state;
+    expect(placeBlock(live, lotN(2), 250_000)).toBe('taken');
+    let full = withBidder();
+    for (let i = 1; i <= balance.bidder.maxOrders; i++) full = place(full, lotN(i));
+    expect(placeBlock(full, lotN(99), 250_000)).toBe('full');
+  });
+  it('отмена снимает поручение; неизвестный лот — ничего', () => {
+    const s = place(withBidder(), lotN(1));
+    expect(applyAction(s, { type: 'bidder.cancel', lotId: 'zzz' }).state).toBe(s);
+    expect(ids(applyAction(s, { type: 'bidder.cancel', lotId: 't-0-1' }).state)).toEqual([]);
+  });
+});
+
+describe('исполнение', () => {
+  it('биддер сам торгует и покупает лот, оплата остаётся игроку', () => {
+    const s0 = place(withBidder(), lotN(1));
+    const r = tickAll(at(s0, 120_000));
+    expect(r.state.bidder.orders).toEqual([]);
+    expect(r.state.bidding.results['t-0-1']).toMatchObject({ status: 'won', leader: 'player', price: 200_000 });
+    expect(r.state.purchases.map((p) => p.lot.id)).toEqual(['t-0-1']);
+    expect(r.events).toContainEqual({ type: 'lot.won', lotId: 't-0-1', price: 200_000 });
+  });
+  it('результат такой же, как у ручной автоставки с тем же лимитом в то же время', () => {
+    const lot = mkLot({ ...BUSY, id: 't-0-1', number: 1 });
+    const viaBidder = tickAll(at(place(withBidder(), lot, 900_000), DAY)).state.bidding.results[lot.id]!;
+    let m = applyAction(withBidder(), { type: 'bid.start', lot, hall, limit: 900_000 }).state;
+    m = tickAll(at(m, DAY)).state;
+    const manual = m.bidding.results[lot.id]!;
+    expect(viaBidder).toEqual(manual);
+  });
+  it('очередь: по номеру лота, каждый следующий начинается, когда закончился предыдущий', () => {
+    let s = withBidder();
+    for (const n of [3, 1, 2]) s = place(s, lotN(n, { seconds: 90 }));
+    const r = tickAll(at(s, DAY)).state.bidding.results;
+    expect(r['t-0-1']!.endedAtMs).toBe(90_000);
+    expect(r['t-0-2']!.endedAtMs).toBe(180_000);
+    expect(r['t-0-3']!.endedAtMs).toBe(270_000);
+  });
+  it('офлайн: часы прыгнули на дни вперёд, поручения доиграны задним числом внутри своего дня', () => {
+    let s = withBidder();
+    for (const n of [1, 2]) s = place(s, lotN(n));
+    const r = tickAll(at(s, DAY * 3 + 5)).state;
+    expect(r.bidding.session).toBeNull();
+    for (const n of [1, 2]) expect(r.bidding.results[`t-0-${n}`]!.endedAtMs).toBeLessThan(dayEndMs(0));
+    expect(r.bidder.orders).toEqual([]);
+  });
+  it('не помещается в день — лишние поручения снимаются с событием', () => {
+    let s = withBidder();
+    for (let n = 1; n <= 5; n++) s = place(s, lotN(n, { seconds: 300 })); // 4 × 300 с = целый день (20 мин)
+    const r = tickAll(at(s, DAY * 2));
+    expect(Object.keys(r.state.bidding.results).sort()).toEqual(['t-0-1', 't-0-2', 't-0-3', 't-0-4']);
+    expect(r.events).toContainEqual({ type: 'bidder.dropped', lotId: 't-0-5', reason: 'day_over' });
+    expect(r.state.bidder.orders).toEqual([]);
+  });
+  it('окно занято игроком: поручение ждёт и стартует, когда торги игрока закончились', () => {
+    let s = place(withBidder(), lotN(2));
+    s = applyAction(s, { type: 'bid.start', lot: lotN(1, { seconds: 100 }), hall }).state;
+    const mid = tickAll(at(s, 50_000)).state;
+    expect(session(mid).lot.id).toBe('t-0-1');
+    expect(ids(mid)).toEqual(['t-0-2']);
+    const done = tickAll(at(mid, 400_000)).state;
+    expect(done.bidding.results['t-0-1']!.endedAtMs).toBe(100_000);
+    expect(done.bidding.results['t-0-2']!.endedAtMs).toBe(160_000); // 100 с + 60 с лота
+  });
+  it('нет денег — лимит режется до доступного: торги идут, но покупки нет', () => {
+    const s = place(withBidder({ ...createInitialState('bd', 0), money: 200_000 }), lotN(1));
+    // после найма денег меньше стартовой цены со сборами
+    const poor = { ...s, money: 1000 };
+    const r = tickAll(at(poor, 120_000)).state;
+    expect(r.bidding.results['t-0-1']!.status).toBe('unsold');
+    expect(r.purchases).toEqual([]);
+  });
+});
+
+describe('биддер уволен', () => {
+  it('без биддера очередь стоит, но в конце дня снимается', () => {
+    let s = place(withBidder(), lotN(1));
+    s = applyAction(s, { type: 'staff.fire', employeeId: s.staff.hired[0]!.id }).state;
+    const mid = tickAll(at(s, DAY / 2)).state;
+    expect(ids(mid)).toEqual(['t-0-1']);
+    expect(mid.bidding.results['t-0-1']).toBeUndefined();
+    const end = tickAll(at(mid, DAY + 1));
+    expect(end.state.bidder.orders).toEqual([]);
+    expect(end.events).toContainEqual({ type: 'bidder.dropped', lotId: 't-0-1', reason: 'day_over' });
+  });
+  it('нанят снова в тот же день — поручение исполняется', () => {
+    let s = place(withBidder(), lotN(1));
+    s = applyAction(s, { type: 'staff.fire', employeeId: s.staff.hired[0]!.id }).state;
+    s = tickAll(at(s, 1000)).state;
+    s = applyAction(s, { type: 'staff.hire', roleId: 'bidder' }).state;
+    expect(tickAll(at(s, 300_000)).state.bidding.results['t-0-1']).toBeDefined();
+  });
+});
+
+describe('детерминизм и сейв', () => {
+  it('те же действия — то же состояние', () => {
+    const play = () => {
+      let s = withBidder();
+      for (const n of [2, 1]) s = place(s, mkLot({ ...BUSY, id: `t-0-${n}`, number: n }), 800_000);
+      return tickAll(at(s, DAY)).state;
+    };
+    expect(play()).toEqual(play());
+  });
+});
