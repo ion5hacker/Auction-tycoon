@@ -1,0 +1,53 @@
+import { balance, dealerById } from '../../data';
+import { payDelayMs, trustAfterSale, trustOf } from '../dealers/trust';
+import { rateOf, toYen, baseRateOf } from '../fx/rates';
+import { addLedger } from '../ledger';
+import type { GameState } from '../state';
+import type { SystemResult } from '../systems/types';
+import type { Deal } from './types';
+
+/**
+ * Закрывает сделку: машина уходит дилеру, деньги — игроку (сразу или после задержки оплаты),
+ * запись в журнал и книгу учёта. `local` — цена в валюте торга; в йены она переводится по курсу на момент продажи.
+ * Общая для обычной продажи с торгом и для выполнения заказа. Не система: событий других систем не слушает.
+ */
+export function closeDeal(state: GameState, carId: string, dealerId: string, currency: string, local: number): SystemResult {
+  const car = state.garage.find((c) => c.id === carId)!;
+  const freight = car.shipment?.fee ?? 0;
+  const price = toYen(state, currency, local);
+  const deal: Deal = {
+    carId: car.id,
+    modelId: car.lot.modelId,
+    dealerId,
+    countryId: car.shipment!.countryId,
+    soldAtMs: state.clock.gameMs,
+    salePrice: price,
+    currency,
+    local,
+    rate: rateOf(state, currency),
+    fxEffect: price - Math.round(local * baseRateOf(currency)),
+    cost: car.cost,
+    freight,
+    profit: price - car.cost - freight,
+  };
+  const { [carId]: _closed, ...offers } = state.sales.offers;
+  const delay = payDelayMs(state, dealerId, dealerById.get(dealerId)?.payDelayMinutes ?? 0);
+  // Опыт, журнал и доверие — при продаже; деньги — сразу или когда дилер заплатит (задержка оплаты — его характер).
+  const sold: GameState = {
+    ...state,
+    garage: state.garage.filter((c) => c !== car),
+    trust: { ...state.trust, [dealerId]: trustAfterSale(trustOf(state, dealerId)) },
+    sales: {
+      offers,
+      journal: [deal, ...state.sales.journal].slice(0, balance.sales.journalLimit),
+      stats: { deals: state.sales.stats.deals + 1, profit: state.sales.stats.profit + deal.profit },
+    },
+  };
+  const sale = { type: 'car.sold' as const, carId: car.id, price, profit: deal.profit };
+  if (delay > 0) {
+    const receivable = { carId: car.id, dealerId, amount: price, dueAtMs: deal.soldAtMs + delay };
+    return { state: { ...sold, receivables: [...sold.receivables, receivable] }, events: [sale] };
+  }
+  const next = addLedger({ ...sold, money: sold.money + price }, { atMs: deal.soldAtMs, kind: 'sale', amount: price, carId: car.id });
+  return { state: next, events: [{ type: 'money.changed', delta: price }, sale] };
+}

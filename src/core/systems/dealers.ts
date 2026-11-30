@@ -1,11 +1,12 @@
 import { balance, carById, countryById, dealerById } from '../../data';
 import { statMod } from '../effects';
 import { addLedger } from '../ledger';
+import { closeDeal } from '../sales/deal';
 import { Rng } from '../rng';
-import { payDelayMs, trustAfterSale, trustLevel, trustOf } from '../dealers/trust';
-import { askStepOf, baseRateOf, toYen, rateOf } from '../fx/rates';
+import { trustLevel } from '../dealers/trust';
+import { askStepOf, baseRateOf } from '../fx/rates';
 import { dealerCeiling, hasHiddenIssues, roundTo } from '../sales/pricing';
-import type { Deal, SaleOffer } from '../sales/types';
+import type { SaleOffer } from '../sales/types';
 import type { GameState } from '../state';
 import { noop, type System, type SystemResult } from './types';
 
@@ -17,53 +18,10 @@ export type DealerAction =
 
 const cfg = balance.sales;
 
-const withOffer = (s: GameState, o: SaleOffer): GameState => ({ ...s, sales: { ...s.sales, offers: { ...s.sales.offers, [o.carId]: o } } });
+/** Продажа по предложению дилера: сделка в валюте торга. */
+const sell = (state: GameState, o: SaleOffer, local: number): SystemResult => closeDeal(state, o.carId, o.dealerId, o.currency, local);
 
-/**
- * Закрывает сделку: машина уходит дилеру, деньги — игроку, запись в журнал и книгу учёта.
- * `local` — цена в валюте торга; в йены она переводится по курсу на момент продажи (курс не фиксируется).
- */
-function sell(state: GameState, o: SaleOffer, local: number): SystemResult {
-  const car = state.garage.find((c) => c.id === o.carId)!;
-  const freight = car.shipment?.fee ?? 0;
-  const price = toYen(state, o.currency, local);
-  const deal: Deal = {
-    carId: car.id,
-    modelId: car.lot.modelId,
-    dealerId: o.dealerId,
-    countryId: car.shipment!.countryId,
-    soldAtMs: state.clock.gameMs,
-    salePrice: price,
-    currency: o.currency,
-    local,
-    rate: rateOf(state, o.currency),
-    fxEffect: price - Math.round(local * baseRateOf(o.currency)),
-    cost: car.cost,
-    freight,
-    profit: price - car.cost - freight,
-  };
-  const { [o.carId]: _closed, ...offers } = state.sales.offers;
-  const dealer = dealerById.get(o.dealerId);
-  const delay = payDelayMs(state, o.dealerId, dealer?.payDelayMinutes ?? 0);
-  // Опыт, журнал и доверие — при продаже; деньги — сразу или когда дилер заплатит (задержка оплаты — его характер).
-  const sold: GameState = {
-    ...state,
-    garage: state.garage.filter((c) => c !== car),
-    trust: { ...state.trust, [o.dealerId]: trustAfterSale(trustOf(state, o.dealerId)) },
-    sales: {
-      offers,
-      journal: [deal, ...state.sales.journal].slice(0, cfg.journalLimit),
-      stats: { deals: state.sales.stats.deals + 1, profit: state.sales.stats.profit + deal.profit },
-    },
-  };
-  const sale = { type: 'car.sold' as const, carId: car.id, price, profit: deal.profit };
-  if (delay > 0) {
-    const receivable = { carId: car.id, dealerId: o.dealerId, amount: price, dueAtMs: deal.soldAtMs + delay };
-    return { state: { ...sold, receivables: [...sold.receivables, receivable] }, events: [sale] };
-  }
-  const next = addLedger({ ...sold, money: sold.money + price }, { atMs: deal.soldAtMs, kind: 'sale', amount: price, carId: car.id });
-  return { state: next, events: [{ type: 'money.changed', delta: price }, sale] };
-}
+const withOffer = (s: GameState, o: SaleOffer): GameState => ({ ...s, sales: { ...s.sales, offers: { ...s.sales.offers, [o.carId]: o } } });
 
 export type AskBlock = 'none' | 'expired' | 'rounds' | 'step' | 'low';
 

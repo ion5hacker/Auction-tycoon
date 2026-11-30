@@ -272,5 +272,24 @@
         "payDelayMult": 0.25
       }
     ]
+  },
+  "orders": {
+    "minTrust": 3,
+    "maxOpenPerDealer": 1,
+    "maxOpen": 4,
+    "chancePerDay": 0.6,
+    "deadlineDays": {
+      "min": 2,
+      "max": 4
+    },
+    "grades": [
+      "4.5",
+      "4",
+      "3.5"
+    ],
+    "priceFactor": 0.62,
+    "trustGain": 4,
+    "trustLossExpired": 5,
+    "trustLossWrong": 10
   }
 }

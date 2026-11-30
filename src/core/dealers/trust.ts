@@ -25,3 +25,6 @@ export const trustAfterSale = (trust: number): number => Math.min(cfg.max, trust
 /** Через сколько игровых минут дилер заплатит: его задержка × множитель уровня доверия. */
 export const payDelayMs = (state: GameState, dealerId: string, baseMinutes: number): number =>
   Math.round(baseMinutes * trustLevel(state, dealerId).payDelayMult * 60_000);
+
+/** Доверие после штрафа (не ниже нуля). */
+export const trustAfterPenalty = (trust: number, loss: number): number => Math.max(0, trust - loss);

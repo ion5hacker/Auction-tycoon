@@ -6,6 +6,7 @@ import { CarRow } from '../garage/CarRow';
 import { requirementText } from '../requirements';
 import { DealerCard } from './DealerCard';
 import { FxPanel } from './FxPanel';
+import { OrdersPanel } from './OrdersPanel';
 import { SalePanel } from './SalePanel';
 
 /** Dealers: exchange rates, the dealer of each open country, and the cars that have arrived with the haggling. */
@@ -22,6 +23,7 @@ export function DealersScreen() {
       {shown.map((dealer) => (
         <DealerCard key={dealer.id} dealer={dealer} testId={shown[0] === dealer ? 'dealer-card' : `dealer-${dealer.id}`} />
       ))}
+      <OrdersPanel />
       {countries.filter((c) => !meetsRequires(game, c.requires)).map((c) => (
         <p key={c.id} class="live-note" data-testid={`closed-${c.id}`}>{t('dealers.closed', { country: t(c.nameKey), need: requirementText(c.requires) })}</p>
       ))}

@@ -33,6 +33,8 @@ export const migrations: MigrationMap = {
   // v13 -> v14: курсы валют; открытые предложения дилеров (были в иенах) сбрасываются, старые сделки — в иенах по курсу 1.
   // v14 -> v15: доверие дилеров (ни у кого нет) и ожидаемые оплаты (нет).
   14: (d) => ({ ...d, trust: {}, receivables: [] }),
+  // v15 -> v16: заказы дилеров (открытых нет; генерация начнётся с ближайшего дня).
+  15: (d) => ({ ...d, orders: { open: [], nextId: 1, generatedThroughDay: -1 } }),
   13: (d) => {
     const rates = { JPY: 1, RUB: 1.6, MNT: 0.045, KGS: 1.7, NZD: 90 };
     const sales = d.sales as { offers: unknown; journal: Record<string, unknown>[] };

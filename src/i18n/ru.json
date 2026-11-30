@@ -414,5 +414,19 @@
   "dealer.trust": "Доверие: {trust} из {max}, уровень {level}",
   "sale.delay": "Дилер заплатит через {time} после сделки",
   "finance.receivables.title": "Ждём оплату",
-  "finance.receivable": "{amount} от {dealer}, через {time}"
+  "finance.receivable": "{amount} от {dealer}, через {time}",
+  "orders.title": "Заказы дилеров",
+  "orders.want": "Нужен: {cls}, оценка {grade} и выше",
+  "orders.price": "Фиксированная цена: {amount}",
+  "orders.left": "Осталось: {time}",
+  "orders.risk": "Просрочка или «не то» снижают доверие дилера",
+  "orders.noCar": "Нет подходящей прибывшей машины",
+  "orders.fulfill": "Отдать за {amount}",
+  "car.class.kei": "кей-кар",
+  "car.class.hatch": "хэтчбек",
+  "car.class.sedan": "седан",
+  "car.class.minivan": "минивэн",
+  "car.class.suv": "внедорожник",
+  "car.class.sport": "спорткар",
+  "car.class.truck": "грузовик"
 }

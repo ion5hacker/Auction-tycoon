@@ -303,3 +303,12 @@ describe('миграция v14 → v15', () => {
     expect(gameStateSchema.safeParse(migrated).success).toBe(true);
   });
 });
+
+describe('миграция v15 → v16', () => {
+  it('добавляет пустые заказы дилеров, остальное не трогает', () => {
+    const { orders: _o, ...rest } = fresh();
+    const migrated = migrate({ ...rest, version: 15, money: 16 });
+    expect(migrated).toMatchObject({ version: STATE_VERSION, money: 16, orders: { open: [], nextId: 1, generatedThroughDay: -1 } });
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+  });
+});

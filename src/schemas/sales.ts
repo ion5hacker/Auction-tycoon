@@ -45,3 +45,20 @@ export const salesStateSchema = z.object({
   journal: z.array(dealSchema),
   stats: z.object({ deals: z.number().int().min(0), profit: z.number().int() }),
 });
+
+export const orderSchema = z.object({
+  id: z.string(),
+  dealerId: z.string(),
+  carClass: z.string(),
+  /** Минимальная оценка (по заявленной в листе). */
+  minGrade: z.string(),
+  /** Фиксированная цена в иенах: без торга и без курса. */
+  price: z.number().int().positive(),
+  createdAtMs: z.number(),
+  deadlineMs: z.number(),
+});
+export const ordersStateSchema = z.object({
+  open: z.array(orderSchema),
+  nextId: z.number().int().min(1),
+  generatedThroughDay: z.number().int(),
+});

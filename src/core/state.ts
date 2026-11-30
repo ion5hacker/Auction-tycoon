@@ -7,12 +7,12 @@ import type { LoansState } from '../schemas/banks';
 import type { PerksState } from '../schemas/perks';
 import type { OfficeState } from '../schemas/offices';
 import type { StaffState } from '../schemas/staff';
-import type { LedgerEntry, Receivable, SalesState } from './sales/types';
+import type { LedgerEntry, OrdersState, Receivable, SalesState } from './sales/types';
 import { createClock, type ClockState } from './clock';
 import { seedToState, type RngState } from './rng';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 15;
+export const STATE_VERSION = 16;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -54,6 +54,8 @@ export interface GameState {
   trust: Record<string, number>;
   /** Деньги за проданные машины, которые дилер ещё не заплатил (v15). */
   receivables: Receivable[];
+  /** Заказы дилеров по описанию (v16). */
+  orders: OrdersState;
 }
 
 /** Базовые курсы всех валют: стартовые значения. */
@@ -83,5 +85,6 @@ export function createInitialState(seed: string, nowMs: number): GameState {
     fx: { rates: baseRates(), prev: baseRates(), paidThroughDay: 0 },
     trust: {},
     receivables: [],
+    orders: { open: [], nextId: 1, generatedThroughDay: -1 },
   };
 }

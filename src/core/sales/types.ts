@@ -81,3 +81,21 @@ export interface DaySummary {
   /** Деньги за день: выручка минус расходы. */
   net: number;
 }
+
+/** Заказ дилера по описанию: «класс, оценка от N, фиксированная цена, до срока». */
+export interface Order {
+  id: string;
+  dealerId: string;
+  carClass: string;
+  minGrade: string;
+  price: number;
+  createdAtMs: number;
+  deadlineMs: number;
+}
+
+export interface OrdersState {
+  open: Order[];
+  nextId: number;
+  /** Последний игровой день, на который заказы уже генерировались. */
+  generatedThroughDay: number;
+}

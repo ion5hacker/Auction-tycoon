@@ -5,6 +5,8 @@ export type GameEvent =
   | { type: 'ship.arrived'; shipId: string }
   | { type: 'ship.damaged'; shipId: string; damage: number }
   | { type: 'car.sold'; carId: string; price: number; profit: number }
+  | { type: 'order.done'; orderId: string; carId: string; price: number }
+  | { type: 'order.failed'; orderId: string; reason: 'expired' | 'wrong' }
   | { type: 'loan.taken'; loanId: string; amount: number }
   | { type: 'loan.repaid'; loanId: string; amount: number; closed: boolean }
   | { type: 'loan.capitalized'; loanId: string; amount: number }

@@ -186,6 +186,23 @@ export const balanceSchema = z.object({
     /** Сколько поручений может ждать в очереди. */
     maxOrders: z.number().int().positive(),
   }),
+  /** Заказы дилеров по описанию. */
+  orders: z.object({
+    /** Дилеры с доверием ниже этого заказов не дают. */
+    minTrust: z.number().int().min(0),
+    maxOpenPerDealer: z.number().int().positive(),
+    maxOpen: z.number().int().positive(),
+    /** Шанс нового заказа от подходящего дилера в игровой день. */
+    chancePerDay: z.number().min(0).max(1),
+    deadlineDays: z.object({ min: z.number().int().positive(), max: z.number().int().positive() }),
+    /** Какие минимальные оценки дилер может потребовать. */
+    grades: z.array(z.string()).min(1),
+    /** Цена заказа = средняя базовая цена класса × множитель оценки × это число. */
+    priceFactor: z.number().positive(),
+    trustGain: z.number().int().min(0),
+    trustLossExpired: z.number().int().min(0),
+    trustLossWrong: z.number().int().min(0),
+  }),
   /** Комиссия посредника на ранге 1 (доля от ставки). */
   intermediaryCommissionRate: z.number().min(0).max(1),
 });
