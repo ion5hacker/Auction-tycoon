@@ -2,15 +2,19 @@ import { balance as defaultBalance, cars as defaultCars } from '../../data';
 import type { AuctionHall } from '../../schemas/auctions';
 import type { Balance } from '../../schemas/balance';
 import type { CarModel } from '../../schemas/cars';
+import { remarks as defaultRemarks } from '../../data';
+import type { Remark } from '../../schemas/remarks';
 import { Rng } from '../rng';
+import { makeRemarks } from './remarks';
 import { marketPrice } from './pricing';
 import type { Defect, Lot } from './types';
 
 export interface LotsContext {
   cars: readonly CarModel[];
   balance: Balance;
+  remarks: readonly Remark[];
 }
-const defaults: LotsContext = { cars: defaultCars, balance: defaultBalance };
+const defaults: LotsContext = { cars: defaultCars, balance: defaultBalance, remarks: defaultRemarks };
 
 /** День 0 — понедельник. Возвращает ISO-день недели 1–7. */
 export function weekdayOfDay(day: number): number {
@@ -56,7 +60,7 @@ const roundUp = (v: number, step: number) => Math.ceil(v / step) * step;
  */
 export function generateLots(hall: AuctionHall, day: number, worldSeed: string, ctx: LotsContext = defaults): Lot[] {
   if (!isAuctionDay(hall, day)) return [];
-  const { cars, balance: b } = ctx;
+  const { cars, balance: b, remarks } = ctx;
   const rng = Rng.from(`${worldSeed}:${hall.id}:${day}`);
   const order = b.lots.gradeOrder;
 
@@ -107,8 +111,10 @@ export function generateLots(hall: AuctionHall, day: number, worldSeed: string, 
       ? Math.max(startPrice, roundUp(price * (rs.min + rng.float() * (rs.max - rs.min)), hall.bidStep))
       : null;
 
+    const id = `${hall.id}-${day}-${n}`;
+    const hidden = { trueGrade, hiddenDefects };
     lots.push({
-      id: `${hall.id}-${day}-${n}`,
+      id,
       hallId: hall.id,
       day,
       number: n,
@@ -122,7 +128,8 @@ export function generateLots(hall: AuctionHall, day: number, worldSeed: string, 
       startPrice,
       reserve,
       marketPrice: market,
-      hidden: { trueGrade, hiddenDefects },
+      hidden,
+      remarks: makeRemarks(Rng.from(`${worldSeed}:${id}:remarks`), { grade, hidden }, remarks, b),
     });
   }
   return lots;

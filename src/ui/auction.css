@@ -74,8 +74,8 @@
 .bd-bad { fill: var(--c-red); }
 .bd-code { fill: var(--c-white); font: 5px var(--font-head); }
 .bd-side { fill: var(--c-mist); font: 5px var(--font-head); }
-.defect-list { margin: 0; padding-left: 20px; }
-.defect-list li { margin: 4px 0; }
+.defect-list, .remark-list { margin: 0; padding-left: 20px; }
+.defect-list li, .remark-list li { margin: 4px 0; }
 .defect-list b { color: var(--c-amber); }
 .legend { margin: 8px 0 0; font-size: 13px; color: var(--c-mist); }
 
@@ -123,3 +123,5 @@
 .stepper-row .btn { padding: 0 2px; font-size: 13px; align-self: stretch; }
 .stepper-value { text-align: center; font: 14px/1.4 var(--font-head); color: var(--c-gold); }
 .bid-btn.small { min-height: 56px; font-size: 12px; }
+[data-signal='warning'] { color: var(--c-amber); }
+[data-signal='good'] { color: var(--c-green); }

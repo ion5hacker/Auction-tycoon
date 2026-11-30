@@ -23,7 +23,32 @@ export const migrations: MigrationMap = {
   5: (d) => ({ ...d, staff: { hired: [], hiredTotal: 0, paidThroughDay: -1 } }),
   // v6 -> v7: очередь поручений биддеру.
   6: (d) => ({ ...d, bidder: { orders: [] } }),
+  // v7 -> v8: у снимков лотов (торги, покупки, склад, поручения) появляются замечания инспектора.
+  7: addRemarksToLots,
 };
+
+type Rec = Record<string, unknown>;
+const withRemarks = (lot: unknown): unknown => (lot && typeof lot === 'object' ? { remarks: [], ...(lot as Rec) } : lot);
+
+/** v7 → v8: во всех сохранённых снимках лотов — пустой список замечаний (старые лоты замечаний не имели). */
+function addRemarksToLots(d: Rec): Rec {
+  const bidding = d.bidding as { session: Rec | null; results: Record<string, Rec> };
+  const session = bidding.session && { ...bidding.session, lot: withRemarks(bidding.session.lot) };
+  const results = Object.fromEntries(
+    Object.entries(bidding.results).map(([id, r]) => [
+      id,
+      r.negotiation ? { ...r, negotiation: { ...(r.negotiation as Rec), lot: withRemarks((r.negotiation as Rec).lot) } } : r,
+    ]),
+  );
+  const withLot = (list: unknown) => ((list as Rec[]) ?? []).map((x) => ({ ...x, lot: withRemarks(x.lot) }));
+  return {
+    ...d,
+    bidding: { ...bidding, session, results },
+    purchases: withLot(d.purchases),
+    garage: withLot(d.garage),
+    bidder: { ...(d.bidder as Rec), orders: withLot((d.bidder as Rec).orders) },
+  };
+}
 
 export class SaveVersionError extends Error {}
 

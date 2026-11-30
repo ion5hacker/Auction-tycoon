@@ -19,4 +19,5 @@ export const lotSchema = z.object({
   reserve: z.number().int().nullable(),
   marketPrice: z.number().int(),
   hidden: z.object({ trueGrade: z.string(), hiddenDefects: z.array(defectSchema) }),
+  remarks: z.array(z.string()),
 });

@@ -34,5 +34,20 @@
     "negotiator",
     "plain",
     "thrifty"
+  ],
+  "remarks.json": [
+    "aftermarket_navi",
+    "frame_trace",
+    "mileage_unsure",
+    "no_spare_key",
+    "non_smoker",
+    "oil_leak",
+    "one_owner",
+    "repair_suspect",
+    "rust_under",
+    "seat_wear",
+    "service_book",
+    "smoker",
+    "tires_good"
   ]
 }

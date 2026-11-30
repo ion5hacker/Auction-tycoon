@@ -189,3 +189,33 @@ describe('миграция v6 → v7', () => {
     expect(gameStateSchema.safeParse(migrated).success).toBe(true);
   });
 });
+
+describe('миграция v7 → v8', () => {
+  it('во всех вложенных снимках лотов появляется пустой список замечаний', () => {
+    const lot = generateLots(auctions[0]!, 0, 'mig8')[0]!;
+    const costs = { flat: 1, rate: 0, recycle: 0, commission: 0 };
+    const base = act(fresh(), { type: 'bid.start', lot, hall: auctions[0]! }).state;
+    const car = { id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, status: 'in_garage' as const, shipment: null };
+    const s: GameState = {
+      ...base,
+      bidding: {
+        ...base.bidding,
+        results: { x: { status: 'unsold', price: 0, leader: null, endedAtMs: 1, negotiation: { lot, bidStep: 1000, costs, roundsLeft: 3, counter: null, expiresAtMs: 5, rng: 1 } } },
+      },
+      purchases: [{ lot, price: 1, cost: 1, paid: false, wonAtMs: 0 }],
+      garage: [car],
+      bidder: { orders: [{ lot, limit: 100_000, placedAtMs: 0 }] },
+    };
+    const v7 = JSON.parse(JSON.stringify({ ...s, version: 7 }, (k, v) => (k === 'remarks' ? undefined : v)));
+    expect(JSON.stringify(v7)).not.toContain('"remarks"');
+    const migrated = migrate(v7) as unknown as GameState;
+    expect(migrated.version).toBe(STATE_VERSION);
+    expect(migrated.bidding.session!.lot.remarks).toEqual([]);
+    expect(migrated.bidding.results.x!.negotiation!.lot.remarks).toEqual([]);
+    expect(migrated.purchases[0]!.lot.remarks).toEqual([]);
+    expect(migrated.garage[0]!.lot.remarks).toEqual([]);
+    expect(migrated.bidder.orders[0]!.lot.remarks).toEqual([]);
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+    expect(migrated.money).toBe(s.money);
+  });
+});

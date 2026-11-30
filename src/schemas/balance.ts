@@ -118,6 +118,17 @@ export const balanceSchema = z.object({
     /** Сколько черт у нового сотрудника. */
     traitsPerHire: range,
   }),
+  /** Замечания инспектора в листе лота. */
+  remarks: z.object({
+    /** Шанс подсказки, если машина хуже оценки. */
+    hintChance: z.number().min(0).max(1),
+    /** Шанс подсказки «всё хорошо», если машина лучше оценки. */
+    goodHintChance: z.number().min(0).max(1),
+    /** Шанс ложной тревоги у машины без скрытых проблем. */
+    falseAlarmChance: z.number().min(0).max(1),
+    /** Сколько нейтральных замечаний добавляется. */
+    noise: z.object({ min: z.number().int().min(0), max: z.number().int().min(0) }),
+  }),
   /** Биддер: очередь поручений. */
   bidder: z.object({
     /** Сколько поручений может ждать в очереди. */

@@ -200,5 +200,14 @@
   },
   "bidder": {
     "maxOrders": 8
+  },
+  "remarks": {
+    "hintChance": 0.7,
+    "goodHintChance": 0.5,
+    "falseAlarmChance": 0.08,
+    "noise": {
+      "min": 0,
+      "max": 2
+    }
   }
 }

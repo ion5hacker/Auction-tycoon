@@ -29,4 +29,6 @@ export interface Lot {
   marketPrice: number;
   /** Истинное состояние: оценка отражает его не всегда. */
   hidden: { trueGrade: string; hiddenDefects: Defect[] };
+  /** Замечания инспектора (id из remarks.json); без переводчика игрок видит их по-японски. */
+  remarks: string[];
 }

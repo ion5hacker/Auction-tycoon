@@ -5,6 +5,7 @@ import type { Lot } from '../../core/lots/types';
 import { BodyDiagram } from './BodyDiagram';
 import { GradeBadge } from './LotCard';
 import { LiveBidPanel } from './LiveBidPanel';
+import { RemarksPanel } from './RemarksPanel';
 import { BidderOrderPanel } from './BidderOrderPanel';
 
 /** Auction sheet. The reserve and the true condition (lot.hidden) are intentionally never shown here. */
@@ -39,6 +40,7 @@ export function LotSheet({ lot, onBack }: { lot: Lot; onBack: () => void }) {
           <dd>{lot.interiorGrade}</dd>
         </dl>
       </div>
+      <RemarksPanel lot={lot} />
       <div class="panel">
         <BodyDiagram defects={lot.defects} />
         {lot.defects.length === 0 ? (
