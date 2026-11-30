@@ -36,11 +36,11 @@ export function advance(s: GameState, dt: number): GameState {
 }
 
 /** Предельная ставка бота: лимит, при котором сделка всё ещё даёт `margin`. 0 — лот не интересен. */
-export function botLimit(lot: Lot, st: Strategy): number {
+export function botLimit(state: GameState, lot: Lot, st: Strategy): number {
   const model = carById.get(lot.modelId)!;
   const expected = localValue(lot, model, country, lot.grade) * st.resaleShare;
-  const budget = expected * (1 - st.margin) - (shippingFee(hall.id, country.id) ?? 0);
-  const price = maxAffordablePrice(budget, costParamsFor(hall, 1));
+  const budget = expected * (1 - st.margin) - (shippingFee(state, hall.id, country.id) ?? 0);
+  const price = maxAffordablePrice(budget, costParamsFor(hall, state));
   const limit = Math.floor(price / hall.bidStep) * hall.bidStep;
   return limit >= lot.startPrice ? limit : 0;
 }
@@ -48,7 +48,7 @@ export function botLimit(lot: Lot, st: Strategy): number {
 /** Деньги на отправку: все машины, которые уже куплены или стоят на складе, плюс будущая покупка. */
 function shipReserve(s: GameState): number {
   const waiting = s.purchases.length + s.garage.filter((c) => c.status === 'in_garage').length;
-  return (shippingFee(hall.id, country.id) ?? 0) * (waiting + 1);
+  return (shippingFee(s, hall.id, country.id) ?? 0) * (waiting + 1);
 }
 
 /** Торгует один лот до конца: автоставка до лимита, время идёт секунда за секундой. */
@@ -62,14 +62,14 @@ function tradeLot(s0: GameState, lot: Lot, limit: number): GameState {
 function buyDay(s0: GameState, day: number, st: Strategy): GameState {
   let s = s0;
   const picks = generateLots(hall, day, s.seed)
-    .map((lot) => ({ lot, limit: botLimit(lot, st) }))
+    .map((lot) => ({ lot, limit: botLimit(s, lot, st) }))
     .filter((c) => c.limit > 0)
     .sort((a, b) => b.limit / b.lot.startPrice - a.limit / a.lot.startPrice)
     .slice(0, st.maxLotsPerDay);
   for (const { lot, limit } of picks) {
     if (dayOf(s.clock.gameMs, dayMs) !== day) break;
     // Не тратим деньги, которых потом не хватит отправить машину: иначе она стоит на складе без выручки.
-    const cap = Math.floor(maxAffordablePrice(availableMoney(s) - shipReserve(s), costParamsFor(hall, 1)) / hall.bidStep) * hall.bidStep;
+    const cap = Math.floor(maxAffordablePrice(availableMoney(s) - shipReserve(s), costParamsFor(hall, s)) / hall.bidStep) * hall.bidStep;
     const capped = Math.min(limit, cap);
     if (capped < lot.startPrice) continue;
     s = tradeLot(s, lot, capped);

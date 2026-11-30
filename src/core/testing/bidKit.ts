@@ -1,4 +1,5 @@
 import { auctions } from '../../data';
+import { costParamsFor } from '../bidding/cost';
 import { generateLots } from '../lots/generate';
 import type { Lot } from '../lots/types';
 import { createInitialState, type GameState } from '../state';
@@ -42,3 +43,6 @@ export function play(s0: GameState, dt: number, player: (now: number, s: GameSta
   }
   return { s, events };
 }
+
+/** Cost parameters of the test hall for a player of the given rank. */
+export const costsAt = (rank = 1) => costParamsFor(hall, { ...createInitialState('costs', 0), rank });

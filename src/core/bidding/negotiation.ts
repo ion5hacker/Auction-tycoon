@@ -1,4 +1,5 @@
 import { balance } from '../../data';
+import { statMod } from '../effects';
 import { Rng } from '../rng';
 import type { GameState } from '../state';
 import type { SystemResult } from '../systems/types';
@@ -68,8 +69,8 @@ function deal(state: GameState, r: LotResult & { negotiation: Negotiation }, pri
 }
 
 /** Шанс согласия растёт линейно от lowballShare·резерв (0%) до резерва (100%). */
-export function acceptChance(offer: number, reserve: number): number {
-  return Math.min(1, Math.max(0, (offer / reserve - cfg.lowballShare) / (1 - cfg.lowballShare)));
+export function acceptChance(offer: number, reserve: number, mod = 1): number {
+  return Math.min(1, Math.max(0, ((offer / reserve - cfg.lowballShare) / (1 - cfg.lowballShare)) * mod));
 }
 
 export function negotiate(state: GameState, action: NegotiationAction): SystemResult {
@@ -85,7 +86,7 @@ export function negotiate(state: GameState, action: NegotiationAction): SystemRe
   if (action.offer >= reserve) return deal(state, r, action.offer);
 
   const rng = new Rng(n.rng);
-  if (rng.float() < acceptChance(action.offer, reserve)) return deal(state, r, action.offer);
+  if (rng.float() < acceptChance(action.offer, reserve, statMod(state, 'negotiationChance'))) return deal(state, r, action.offer);
 
   // Отказ: раунд потрачен, продавец называет встречную цену (не ниже резерва и не выше прежней встречной).
   const fresh = roundUp(reserve * (1 + rng.float() * cfg.counterMargin), n.bidStep);

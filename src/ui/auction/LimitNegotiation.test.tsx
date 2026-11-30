@@ -7,8 +7,8 @@ import { useAuctionUi } from '../../store/auctionUi';
 import { createInitialState, type GameState } from '../../core/state';
 import { NO_FILTER } from '../../core/lots/filter';
 import { generateLots } from '../../core/lots/generate';
-import { costParamsFor, purchaseCost } from '../../core/bidding/cost';
-import { play, started } from '../../core/testing/bidKit';
+import { purchaseCost } from '../../core/bidding/cost';
+import { costsAt, play, started } from '../../core/testing/bidKit';
 import { auctions } from '../../data';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
@@ -94,7 +94,7 @@ describe('лимит в интерфейсе', () => {
   });
 
   it('лимит ограничен бюджетом и это видно игроку', async () => {
-    const cost = purchaseCost(Math.round(lot.startPrice * 1.1), costParamsFor(hall, 1));
+    const cost = purchaseCost(Math.round(lot.startPrice * 1.1), costsAt(1));
     setup(cost); // хватает на ставку чуть выше старта, но не на лимит ×1.3
     const root = mount();
     await vi.waitFor(() => expect($(root, 'limit-capped')).not.toBeNull());

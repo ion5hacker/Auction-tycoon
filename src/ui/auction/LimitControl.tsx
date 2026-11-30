@@ -20,7 +20,7 @@ export function LimitControl({ lot, mode }: { lot: Lot; mode: 'enter' | 'live' }
   const current = game.bidding.session?.autoBid?.limit ?? null;
   const [value, setValue] = useState(() => Math.ceil((current ?? lot.startPrice * 1.3) / hall.bidStep) * hall.bidStep);
 
-  const cap = maxAffordablePrice(availableMoney(game), costParamsFor(hall, game.rank));
+  const cap = maxAffordablePrice(availableMoney(game), costParamsFor(hall, game));
   const effective = Math.min(value, cap);
   const affordable = cap >= lot.startPrice;
 

@@ -2,6 +2,7 @@ import { balance } from '../../data';
 import type { AuctionHall } from '../../schemas/auctions';
 import { availableMoney, bidStatus, costParamsFor, maxAffordablePrice, nextBidAmount, purchaseCost } from '../bidding/cost';
 import { isNegotiable, negotiate, type NegotiationAction } from '../bidding/negotiation';
+import { statMod } from '../effects';
 import { createBuyers, rescheduleBuyers } from '../bidding/npc';
 import type { LiveSession, LotResult } from '../bidding/types';
 import type { GameEvent } from '../events';
@@ -112,13 +113,13 @@ function start(state: GameState, lot: Lot, hall: AuctionHall, limit?: number): S
   if (state.bidding.session || state.bidding.results[lot.id] || lot.hallId !== hall.id) return { state, events: [] };
   const now = state.clock.gameMs;
   const rng = new Rng(seedToState(`${state.seed}:${lot.id}:buyers`));
-  const costs = costParamsFor(hall, state.rank, balance);
+  const costs = costParamsFor(hall, state, balance);
   const npcs = createBuyers(lot, now, lot.startPrice, rng, cfg);
   const cap = limit === undefined ? 0 : effectiveLimit(state, { costs }, limit);
   const session: LiveSession = {
     lot,
     bidStep: hall.bidStep,
-    resetMs: hall.timerResetSeconds * 1000,
+    resetMs: Math.round(hall.timerResetSeconds * 1000 * statMod(state, 'timerSeconds')),
     costs,
     price: lot.startPrice,
     leader: null,

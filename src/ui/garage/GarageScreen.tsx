@@ -31,7 +31,7 @@ export function GarageScreen() {
       ))}
       {stock.length > 0 && <h2 class="section-title">{t('garage.stock.title')}</h2>}
       {stock.map((c) => {
-        const fee = shippingFee(c.lot.hallId, country.id) ?? 0;
+        const fee = shippingFee(game, c.lot.hallId, country.id) ?? 0;
         const poor = game.money < fee;
         return (
           <CarRow key={c.id} lot={c.lot} testId={`stock-${c.id}`}>

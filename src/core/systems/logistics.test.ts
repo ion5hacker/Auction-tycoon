@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { auctionById, countryById } from '../../data';
 import { gameStateSchema } from '../../schemas/gameState';
-import type { GameState } from '../state';
+import { createInitialState, type GameState } from '../state';
 import { at, baseLot } from '../testing/bidKit';
 import { financeSystem } from './finance';
 import { logisticsSystem as ship, shippingFee } from './logistics';
@@ -18,9 +18,9 @@ const tick = (s: GameState, ms: number) => ship(at(s, ms), { type: 'ship.tick' }
 
 describe('отправка', () => {
   it('стоимость = перегон зала + фрахт страны', () => {
-    expect(shippingFee(baseLot.hallId, 'russia')).toBe(FEE);
-    expect(shippingFee('zzz', 'russia')).toBeNull();
-    expect(shippingFee(baseLot.hallId, 'zzz')).toBeNull();
+    expect(shippingFee(createInitialState('fee', 0), baseLot.hallId, 'russia')).toBe(FEE);
+    expect(shippingFee(createInitialState('fee', 0), 'zzz', 'russia')).toBeNull();
+    expect(shippingFee(createInitialState('fee', 0), baseLot.hallId, 'zzz')).toBeNull();
   });
 
   it('списывает плату, ставит таймер на время в пути', () => {

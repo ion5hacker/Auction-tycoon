@@ -1,16 +1,18 @@
 import { balance as defaultBalance } from '../../data';
 import type { AuctionHall } from '../../schemas/auctions';
 import type { Balance } from '../../schemas/balance';
+import { statMod } from '../effects';
 import type { GameState } from '../state';
 import type { CostParams, LiveSession } from './types';
 
 /** Посредник нужен, пока нет собственной аккредитации (ранг 3 по PLAN). */
-export function costParamsFor(hall: AuctionHall, rank: number, b: Balance = defaultBalance): CostParams {
+export function costParamsFor(hall: AuctionHall, state: GameState, b: Balance = defaultBalance): CostParams {
+  const fee = statMod(state, 'auctionFee');
   return {
-    flat: hall.buyerFeeFlat,
-    rate: hall.buyerFeeRate,
+    flat: Math.round(hall.buyerFeeFlat * fee),
+    rate: hall.buyerFeeRate * fee,
     recycle: hall.recycleFee,
-    commission: rank < 3 ? b.intermediaryCommissionRate : 0,
+    commission: state.rank < 3 ? b.intermediaryCommissionRate : 0,
   };
 }
 

@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { balance } from '../../data';
-import { availableMoney, bidStatus, costParamsFor, maxAffordablePrice, purchaseCost } from '../bidding/cost';
+import { availableMoney, bidStatus, maxAffordablePrice, purchaseCost } from '../bidding/cost';
 import { createInitialState, type GameState } from '../state';
 import { gameStateSchema } from '../../schemas/gameState';
-import { act, at, baseLot, BUSY, hall, mkLot, play, QUIET, session, started, tickTo } from '../testing/bidKit';
+import { act, at, baseLot, BUSY, costsAt, hall, mkLot, play, QUIET, session, started, tickTo } from '../testing/bidKit';
 import { biddingSystem as run } from './bidding';
 
 describe('старт торгов', () => {
@@ -73,7 +73,7 @@ describe('исходы лота', () => {
     const { s, events } = play(started(mkLot(QUIET)), 500, (now) => now === 1000);
     expect(s.bidding.results[baseLot.id]).toMatchObject({ status: 'won', price: 200_000, leader: 'player' });
     expect(s.purchases).toHaveLength(1);
-    expect(s.purchases[0]).toMatchObject({ price: 200_000, paid: false, cost: purchaseCost(200_000, costParamsFor(hall, 1)) });
+    expect(s.purchases[0]).toMatchObject({ price: 200_000, paid: false, cost: purchaseCost(200_000, costsAt(1)) });
     expect(events.map((e) => e.type)).toEqual(['lot.closed', 'lot.won']);
     expect(s.money).toBe(createInitialState('w', 0).money); // списание — задача оплаты
   });
@@ -167,8 +167,8 @@ describe('воспроизводимость и сохранение', () => {
 describe('деньги', () => {
   it('purchaseCost: ставка + сбор + рисайкл + комиссия посредника (ранг < 3)', () => {
     // 1 000 000 + 30 000 + 1% (10 000) + 10 000 + 5% (50 000)
-    expect(purchaseCost(1_000_000, costParamsFor(hall, 1))).toBe(1_100_000);
-    expect(purchaseCost(1_000_000, costParamsFor(hall, 3))).toBe(1_050_000); // своя аккредитация
+    expect(purchaseCost(1_000_000, costsAt(1))).toBe(1_100_000);
+    expect(purchaseCost(1_000_000, costsAt(3))).toBe(1_050_000); // своя аккредитация
   });
   it('ставка блокируется, если с полным сбором не хватает денег', () => {
     const s = started(mkLot(QUIET), 'w', 250_000); // старт 200k, с комиссиями > 250k
@@ -183,7 +183,7 @@ describe('деньги', () => {
 
 describe('maxAffordablePrice', () => {
   it('наибольшая ставка, полная стоимость которой помещается в бюджет', () => {
-    const c = costParamsFor(hall, 1);
+    const c = costsAt(1);
     for (const avail of [0, 50_000, 300_000, 1_234_567, 3_000_000]) {
       const p = maxAffordablePrice(avail, c);
       if (p > 0) expect(purchaseCost(p, c)).toBeLessThanOrEqual(avail);

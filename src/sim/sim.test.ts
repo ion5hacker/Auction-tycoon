@@ -3,6 +3,7 @@ import { DEFAULT_STRATEGY, botLimit } from './bot';
 import { formatReport } from './report';
 import { runSim } from './run';
 import { auctions } from '../data';
+import { createInitialState } from '../core/state';
 import { generateLots } from '../core/lots/generate';
 
 const DAYS = 100;
@@ -43,7 +44,7 @@ describe('симуляция баланса', () => {
 
   it('предельная ставка бота всегда не ниже стартовой цены или равна нулю', () => {
     for (const lot of generateLots(auctions[0]!, 0, 'limit')) {
-      const l = botLimit(lot, DEFAULT_STRATEGY);
+      const l = botLimit(createInitialState('limit', 0), lot, DEFAULT_STRATEGY);
       expect(l === 0 || l >= lot.startPrice).toBe(true);
     }
   });

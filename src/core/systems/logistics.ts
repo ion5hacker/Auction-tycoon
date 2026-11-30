@@ -1,4 +1,6 @@
 import { auctionById, countryById } from '../../data';
+import { statMod } from '../effects';
+import type { GameState } from '../state';
 import { addLedger } from '../ledger';
 import type { GameEvent } from '../events';
 import { meetsRequires } from '../requires';
@@ -9,10 +11,10 @@ export type LogisticsAction =
   | { type: 'ship.tick' };
 
 /** Перегон от зала + фрахт до страны. Платится при отправке. */
-export function shippingFee(hallId: string, countryId: string): number | null {
+export function shippingFee(state: GameState, hallId: string, countryId: string): number | null {
   const hall = auctionById.get(hallId);
   const country = countryById.get(countryId);
-  return hall && country ? hall.transferFee + country.freightFee : null;
+  return hall && country ? hall.transferFee + Math.round(country.freightFee * statMod(state, 'freight')) : null;
 }
 
 /**
@@ -24,7 +26,7 @@ export const logisticsSystem: System<LogisticsAction> = (state, action) => {
     const car = state.garage.find((c) => c.id === action.carId);
     const country = countryById.get(action.countryId);
     if (!car || car.status !== 'in_garage' || !country || !meetsRequires(state, country.requires)) return noop(state);
-    const fee = shippingFee(car.lot.hallId, country.id);
+    const fee = shippingFee(state, car.lot.hallId, country.id);
     if (fee === null || state.money < fee) return noop(state);
     const now = state.clock.gameMs;
     return {

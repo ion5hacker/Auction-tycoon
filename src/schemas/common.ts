@@ -6,9 +6,28 @@ export const idSchema = z.string().regex(/^[a-z][a-z0-9_]*$/, 'id: snake_case, �
 /** Ключ локализации, например "staff.bidder.name". */
 export const i18nKeySchema = z.string().regex(/^[a-z][a-zA-Z0-9_]*(\.[a-zA-Z0-9_]+)+$/);
 
+/**
+ * Все статы, на которые могут влиять эффекты. Новый стат: добавь сюда, подключи точку в core
+ * (через `statMod` из core/effects.ts) и опиши в docs/DECISIONS.md. Опечатка в JSON — ошибка схемы.
+ */
+export const STATS = [
+  /** Аукционный сбор зала (ставка-доля и фикс), множитель. */
+  'auctionFee',
+  /** Фрахт до страны (без перегона от зала), множитель. */
+  'freight',
+  /** Время, на которое каждая ставка продлевает таймер лота, множитель. */
+  'timerSeconds',
+  /** Шанс согласия продавца в переговорах, множитель (результат не выше 100%). */
+  'negotiationChance',
+  /** Цена продажи дилеру, множитель. */
+  'salePrice',
+] as const;
+export const statSchema = z.enum(STATS);
+export type Stat = z.infer<typeof statSchema>;
+
 /** Эффект: { stat: "auctionFee", mod: -0.1 }. Считается только в core/effects.ts. */
 export const effectSchema = z.object({
-  stat: z.string().min(1),
+  stat: statSchema,
   mod: z.number(),
 });
 
