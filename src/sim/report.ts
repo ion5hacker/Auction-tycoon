@@ -4,10 +4,10 @@ const fmt = (n: number) => Math.round(n).toLocaleString('en-US').padStart(12);
 
 /** Таблица каждые `every` дней и ASCII-кривая чистого капитала. */
 export function formatReport(title: string, r: SimResult, every = 10): string {
-  const lines = [`== ${title}`, `${'day'.padStart(4)}${'money'.padStart(13)}${'netWorth'.padStart(13)}${'deals'.padStart(7)}${'profit'.padStart(13)}${'lvl'.padStart(5)}${'rank'.padStart(5)}`];
+  const lines = [`== ${title}`, `${'day'.padStart(4)}${'money'.padStart(13)}${'netWorth'.padStart(13)}${'deals'.padStart(7)}${'profit'.padStart(13)}${'lvl'.padStart(5)}${'rank'.padStart(5)}${'debt'.padStart(11)}${'ctry'.padStart(5)}`];
   for (const row of r.rows) {
     if (row.day % every === 0 || row.day === r.rows.length) {
-      lines.push(`${String(row.day).padStart(4)}${fmt(row.money)}${fmt(row.netWorth)}${String(row.deals).padStart(7)}${fmt(row.profit)}${String(row.level).padStart(5)}${String(row.rank).padStart(5)}`);
+      lines.push(`${String(row.day).padStart(4)}${fmt(row.money)}${fmt(row.netWorth)}${String(row.deals).padStart(7)}${fmt(row.profit)}${String(row.level).padStart(5)}${String(row.rank).padStart(5)}${fmt(row.debt).slice(1)}${String(row.countries).padStart(5)}`);
     }
   }
   const max = Math.max(...r.rows.map((x) => x.netWorth), 1);

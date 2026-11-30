@@ -1,0 +1,197 @@
+import { auctions, balance, banks, offices, carById, countries, countryById, dealers, staffRoleById } from '../data';
+import { availableMoney, costParamsFor, maxAffordablePrice } from '../core/bidding/cost';
+import { applyAction, type GameAction } from '../core/game';
+import { generateLots, isAuctionDay } from '../core/lots/generate';
+import { localValue } from '../core/sales/pricing';
+import { askStepOf } from '../core/fx/rates';
+import { cheapestRoute, type Quote, type Route } from '../core/logistics/quote';
+import { countryAccepts } from '../core/market/age';
+import { meetsRequires } from '../core/requires';
+import { bankRoom, totalDebt } from '../core/loans/info';
+import { dayOf } from '../core/clock';
+import { advance, type Strategy } from './bot';
+import type { Lot } from '../core/lots/types';
+import type { GameState } from '../core/state';
+import type { Country } from '../schemas/countries';
+import type { AuctionHall } from '../schemas/auctions';
+
+/** «Умный» бот: к базовой стратегии добавляет решения следующих этапов игры (всё включается флагами — для сравнения). */
+export interface SmartStrategy extends Strategy {
+  /** Нанимать юриста и открывать страны; продавать туда, где выгоднее. */
+  expand: boolean;
+  /** Вступать в новые залы и торговать в них. */
+  halls: boolean;
+  /** Переезжать в офис получше, когда денег с запасом (даёт ранг 5, новые страны). */
+  office: boolean;
+  /** Брать кредиты под покупки и гасить, когда деньги есть. */
+  borrow: boolean;
+  /** Сколько наличных бот хочет иметь перед закупкой (его цель для кредита). */
+  cashTarget: number;
+}
+
+export const SMART_STRATEGY: SmartStrategy = { margin: 0.1, maxLotsPerDay: 6, askMarkup: 1.05, resaleShare: 0.93, expand: true, halls: true, office: true, borrow: true, cashTarget: 3_000_000 };
+
+const STEP_MS = 1000;
+const dayMs = balance.dayLengthMinutes * 60_000;
+const apply = (s: GameState, a: GameAction): GameState => applyAction(s, a).state;
+
+// ---------- мир: куда возить и сколько заплатят ----------
+
+const openCountries = (s: GameState, st: SmartStrategy): Country[] =>
+  st.expand ? countries.filter((c) => meetsRequires(s, c.requires)) : [countryById.get('russia')!];
+
+/** Потолок цены в стране: самый богатый дилер (бюджет — максимум за одну машину). */
+const topBudget = (countryId: string): number => Math.max(...dealers.filter((d) => d.countryId === countryId).map((d) => d.budget), 0);
+
+export interface Destination {
+  country: Country;
+  route: Route;
+  quote: Quote;
+  /** Ожидаемая выручка по заявленной оценке (с запасом `resaleShare`), не выше бюджета дилеров. */
+  value: number;
+}
+
+/** Лучшая страна для лота: максимум (ожидаемая выручка − доставка) среди открытых и подходящих по возрасту. */
+export function bestDestination(s: GameState, lot: Lot, st: SmartStrategy): Destination | null {
+  const model = carById.get(lot.modelId)!;
+  let best: Destination | null = null;
+  for (const country of openCountries(s, st)) {
+    if (!countryAccepts(country, lot.year)) continue;
+    const r = cheapestRoute(s, lot.hallId, country.id);
+    if (!r) continue;
+    const value = Math.min(localValue(lot, model, country, lot.grade) * st.resaleShare, topBudget(country.id));
+    if (value <= 0) continue;
+    if (!best || value - r.quote.total > best.value - best.quote.total) best = { country, route: r.route, quote: r.quote, value };
+  }
+  return best;
+}
+
+export function smartLimit(s: GameState, hall: AuctionHall, lot: Lot, st: SmartStrategy): number {
+  const d = bestDestination(s, lot, st);
+  if (!d) return 0;
+  const price = maxAffordablePrice(d.value * (1 - st.margin) - d.quote.total, costParamsFor(hall, s));
+  const limit = Math.floor(price / hall.bidStep) * hall.bidStep;
+  return limit >= lot.startPrice ? limit : 0;
+}
+
+// ---------- развитие: штат, залы, кредиты ----------
+
+function hireLawyer(s: GameState, st: SmartStrategy): GameState {
+  const role = staffRoleById.get('lawyer')!;
+  const closed = countries.some((c) => !meetsRequires(s, c.requires) && c.requires.staff?.includes('lawyer'));
+  if (!st.expand || !closed || s.staff.hired.some((e) => e.roleId === 'lawyer')) return s;
+  if (!meetsRequires(s, role.requires) || s.money < role.hireFee + 10 * role.salaryPerDay + st.cashTarget) return s;
+  return apply(s, { type: 'staff.hire', roleId: 'lawyer' });
+}
+
+/** Вступает в зал, когда взнос — малая доля денег: окупается шире выбором лотов. */
+function joinHalls(s0: GameState, st: SmartStrategy): GameState {
+  let s = s0;
+  if (!st.halls) return s;
+  for (const h of auctions) {
+    if (s.halls.joined.includes(h.id) || h.mode === 'tender' || !meetsRequires(s, h.requires)) continue;
+    if (s.money >= h.membershipFee * 3 + st.cashTarget) s = apply(s, { type: 'hall.join', hallId: h.id });
+  }
+  return s;
+}
+
+/** Переезд, когда после него остаётся запас: втрое дороже цены переезда (здание за ¥30M окупается только в эндгейме). */
+function upgradeOffice(s: GameState, st: SmartStrategy): GameState {
+  const next = offices.find((o) => o.level === s.office.level + 1);
+  if (!st.office || !next || !meetsRequires(s, next.requires)) return s;
+  return s.money >= next.upgradeCost * 3 + st.cashTarget ? apply(s, { type: 'office.upgrade' }) : s;
+}
+
+const step = balance.loans.step;
+
+/** Кредит: докупает наличные до цели (сначала дешёвый банк); погашает, когда денег больше цели. */
+function manageLoans(s0: GameState, st: SmartStrategy, buyingToday: boolean): GameState {
+  if (!st.borrow) return s0;
+  let s = s0;
+  for (const loan of [...s.loans.items].sort((a, b) => a.dueDay - b.dueDay)) {
+    const spare = s.money - st.cashTarget;
+    const amount = spare >= loan.principal ? loan.principal : Math.floor(spare / step) * step;
+    if (amount > 0) s = apply(s, { type: 'loan.repay', loanId: loan.id, amount });
+  }
+  if (!buyingToday) return s;
+  for (const bank of [...banks].sort((a, b) => a.interestPerDay - b.interestPerDay)) {
+    const want = Math.floor((st.cashTarget - availableMoney(s)) / step) * step;
+    const amount = Math.min(want, Math.floor(bankRoom(bank, s) / step) * step);
+    if (amount > 0 && meetsRequires(s, bank.requires)) s = apply(s, { type: 'loan.take', bankId: bank.id, amount });
+  }
+  return s;
+}
+
+// ---------- торги, отправка, продажа ----------
+
+/** Деньги на отправку: каждая машина в ожидании + будущая покупка, по самому дорогому открытому маршруту. */
+function shipReserve(s: GameState, st: SmartStrategy, hallId: string): number {
+  const waiting = s.purchases.length + s.garage.filter((c) => c.status === 'in_garage').length;
+  const worst = Math.max(...openCountries(s, st).map((c) => cheapestRoute(s, hallId, c.id)?.quote.total ?? 0));
+  return worst * (waiting + 1);
+}
+
+function tradeLot(s0: GameState, lot: Lot, hall: AuctionHall, limit: number): GameState {
+  let s = apply(s0, { type: 'bid.start', lot, hall, limit });
+  for (let i = 0; s.bidding.session && i < 10_000; i++) s = advance(s, STEP_MS);
+  return s;
+}
+
+function buyDay(s0: GameState, day: number, st: SmartStrategy): GameState {
+  let s = s0;
+  const halls = auctions.filter((h) => h.mode !== 'tender' && s.halls.joined.includes(h.id) && isAuctionDay(h, day));
+  const picks = halls
+    .flatMap((hall) => generateLots(hall, day, s.seed).map((lot) => ({ hall, lot, limit: smartLimit(s, hall, lot, st) })))
+    .filter((c) => c.limit > 0)
+    .sort((a, b) => b.limit / b.lot.startPrice - a.limit / a.lot.startPrice)
+    .slice(0, st.maxLotsPerDay);
+  for (const { hall, lot, limit } of picks) {
+    if (dayOf(s.clock.gameMs, dayMs) !== day) break;
+    const cap = Math.floor(maxAffordablePrice(availableMoney(s) - shipReserve(s, st, hall.id), costParamsFor(hall, s)) / hall.bidStep) * hall.bidStep;
+    const capped = Math.min(limit, cap);
+    if (capped >= lot.startPrice) s = tradeLot(s, lot, hall, capped);
+  }
+  return s;
+}
+
+function sellCar(s0: GameState, carId: string, countryId: string, st: SmartStrategy): GameState {
+  let s = s0;
+  const dealer = dealers.filter((d) => d.countryId === countryId).sort((a, b) => b.budget - a.budget)[0];
+  if (!dealer) return s;
+  s = apply(s, { type: 'sale.open', carId, dealerId: dealer.id });
+  for (let r = 0; r < balance.sales.rounds && s.sales.offers[carId]; r++) {
+    const o = s.sales.offers[carId]!;
+    const stepAsk = askStepOf(o.currency);
+    s = apply(s, { type: 'sale.ask', carId, price: Math.ceil((o.offer * st.askMarkup) / stepAsk) * stepAsk });
+  }
+  return s.sales.offers[carId] ? apply(s, { type: 'sale.accept', carId }) : s;
+}
+
+export function manageSmart(s0: GameState, st: SmartStrategy): GameState {
+  let s = s0;
+  for (const p of s.purchases) s = apply(s, { type: 'pay.purchase', lotId: p.lot.id });
+  for (const c of s.garage) {
+    if (c.status !== 'in_garage') continue;
+    const d = bestDestination(s, c.lot, st);
+    if (d) s = apply(s, { type: 'ship.dispatch', carId: c.id, countryId: d.country.id, portId: d.route.portId, carrierId: d.route.carrierId });
+  }
+  for (const c of s.garage) if (c.status === 'arrived' && c.shipment) s = sellCar(s, c.id, c.shipment.countryId, st);
+  return s;
+}
+
+/** Один игровой день умного бота. */
+export function playSmartDay(s0: GameState, day: number, st: SmartStrategy): GameState {
+  let s = manageSmart(s0, st);
+  s = upgradeOffice(hireLawyer(joinHalls(s, st), st), st);
+  const buying = auctions.some((h) => h.mode !== 'tender' && s.halls.joined.includes(h.id) && isAuctionDay(h, day));
+  s = manageLoans(s, st, buying);
+  if (buying) s = buyDay(s, day, st);
+  const end = (day + 1) * dayMs;
+  while (s.clock.gameMs < end) {
+    s = manageSmart(s, st);
+    s = advance(s, Math.min(30_000, end - s.clock.gameMs));
+  }
+  return manageLoans(s, st, false);
+}
+
+export { totalDebt };

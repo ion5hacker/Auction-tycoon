@@ -1,6 +1,7 @@
 import { DEFAULT_STRATEGY, type Strategy } from './bot';
 import { formatReport } from './report';
 import { runSim } from './run';
+import { playSmartDay, SMART_STRATEGY } from './smart';
 
 /** `npm run sim -- [days] [seed]`: прогон трёх стратегий (осторожная, базовая, жадная). */
 export function main(args: string[]): void {
@@ -11,5 +12,16 @@ export function main(args: string[]): void {
     ['default (margin 10%)', DEFAULT_STRATEGY],
     ['greedy (margin 0%)', { ...DEFAULT_STRATEGY, margin: 0 }],
   ];
+  if (args[2] === 'smart') {
+    const v: [string, typeof SMART_STRATEGY][] = [
+      ['smart (all)', SMART_STRATEGY],
+      ['smart: no office', { ...SMART_STRATEGY, office: false }],
+      ['smart: no loans', { ...SMART_STRATEGY, borrow: false }],
+      ['smart: no new halls', { ...SMART_STRATEGY, halls: false }],
+      ['smart: Russia only', { ...SMART_STRATEGY, expand: false }],
+    ];
+    for (const [name, st] of v) console.log(formatReport(`${name}, ${days} days, seed "${seed}"`, runSim(seed, days, st, playSmartDay)) + '\n');
+    return;
+  }
   for (const [name, st] of variants) console.log(formatReport(`${name}, ${days} days, seed "${seed}"`, runSim(seed, days, st)) + '\n');
 }
