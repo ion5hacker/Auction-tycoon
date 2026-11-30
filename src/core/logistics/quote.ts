@@ -21,6 +21,17 @@ export interface Quote {
   total: number;
   /** Время в пути, мс: страна × перевозчик × эффекты (`shippingTime`). */
   travelMs: number;
+  /** Ближайший рейс перевозчика (не раньше «сейчас») и сколько до него ждать. */
+  departsAtMs: number;
+  waitMs: number;
+  /** Когда машина прибудет, если отправить сейчас. */
+  arrivesAtMs: number;
+}
+
+/** Ближайший слот отправления: каждые `departEveryMinutes` игровых минут от начала игры. */
+export function nextDeparture(departEveryMinutes: number, nowMs: number): number {
+  const every = departEveryMinutes * 60_000;
+  return Math.ceil(nowMs / every) * every;
 }
 
 /** Допустимые пары «порт, перевозчик» для страны: порт обслуживает страну, перевозчик ходит из порта. */
@@ -42,7 +53,9 @@ export function shippingQuote(state: GameState, r: Route): Quote | null {
   const transfer = Math.round(hall.transferBase + distanceKm * balance.logistics.transferPerKm);
   const freight = Math.round(country.freightFee * carrier.freightMult * statMod(state, 'freight'));
   const travelMs = Math.round(country.baseShippingMinutes * 60_000 * carrier.timeMult * statMod(state, 'shippingTime'));
-  return { distanceKm, transfer, portFee: port.portFee, freight, total: transfer + port.portFee + freight, travelMs };
+  const now = state.clock.gameMs;
+  const departsAtMs = nextDeparture(carrier.departEveryMinutes, now);
+  return { distanceKm, transfer, portFee: port.portFee, freight, total: transfer + port.portFee + freight, travelMs, departsAtMs, waitMs: departsAtMs - now, arrivesAtMs: departsAtMs + travelMs };
 }
 
 /** Самый дешёвый допустимый маршрут (при равенстве — быстрее). null — в страну возить нельзя. */

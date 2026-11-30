@@ -1,5 +1,48 @@
 [
-  { "id": "tokai_line", "nameKey": "carrier.tokai_line.name", "descKey": "carrier.tokai_line.desc", "freightMult": 1.0, "timeMult": 1.0, "ports": ["toyama", "fushiki", "niigata", "yokohama", "nagoya", "osaka"] },
-  { "id": "hayate_express", "nameKey": "carrier.hayate_express.name", "descKey": "carrier.hayate_express.desc", "freightMult": 1.4, "timeMult": 0.6, "ports": ["toyama", "niigata", "yokohama"] },
-  { "id": "kame_maru", "nameKey": "carrier.kame_maru.name", "descKey": "carrier.kame_maru.desc", "freightMult": 0.75, "timeMult": 1.5, "ports": ["toyama", "fushiki", "niigata", "nagoya"] }
+  {
+    "id": "tokai_line",
+    "nameKey": "carrier.tokai_line.name",
+    "descKey": "carrier.tokai_line.desc",
+    "freightMult": 1.0,
+    "timeMult": 1.0,
+    "ports": [
+      "toyama",
+      "fushiki",
+      "niigata",
+      "yokohama",
+      "nagoya",
+      "osaka"
+    ],
+    "departEveryMinutes": 10,
+    "damageRisk": 0.1
+  },
+  {
+    "id": "hayate_express",
+    "nameKey": "carrier.hayate_express.name",
+    "descKey": "carrier.hayate_express.desc",
+    "freightMult": 1.4,
+    "timeMult": 0.6,
+    "ports": [
+      "toyama",
+      "niigata",
+      "yokohama"
+    ],
+    "departEveryMinutes": 20,
+    "damageRisk": 0.05
+  },
+  {
+    "id": "kame_maru",
+    "nameKey": "carrier.kame_maru.name",
+    "descKey": "carrier.kame_maru.desc",
+    "freightMult": 0.75,
+    "timeMult": 1.5,
+    "ports": [
+      "toyama",
+      "fushiki",
+      "niigata",
+      "nagoya"
+    ],
+    "departEveryMinutes": 5,
+    "damageRisk": 0.25
+  }
 ]

@@ -152,6 +152,8 @@ export const balanceSchema = z.object({
   logistics: z.object({
     /** Стоимость перегона от зала до порта, йены за километр. */
     transferPerKm: z.number().min(0),
+    /** Размер повреждения при перевозке: доля цены, которую теряет машина при продаже. */
+    damage: z.object({ minShare: z.number().min(0).max(1), maxShare: z.number().min(0).max(1) }),
   }),
   /** Биддер: очередь поручений. */
   bidder: z.object({

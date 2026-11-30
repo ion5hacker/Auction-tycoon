@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { auctionById, countryById } from '../../data';
+import { auctionById, carrierById, countryById } from '../../data';
 import { gameStateSchema } from '../../schemas/gameState';
 import { balance, portById } from '../../data';
 import { createInitialState, type GameState } from '../state';
 import { at, baseLot } from '../testing/bidKit';
 import { financeSystem } from './finance';
 import { logisticsSystem as ship } from './logistics';
-import { cheapestRoute, routeOptions, shippingQuote } from '../logistics/quote';
+import { cheapestRoute, nextDeparture, routeOptions, shippingQuote } from '../logistics/quote';
 import { withPurchase } from './finance.test';
 
 const id = baseLot.id;
@@ -69,9 +69,11 @@ describe('отправка', () => {
     const s = at(inGarage(), 7_000);
     const r = dispatch(s);
     expect(r.state.money).toBe(s.money - FEE);
+    const departs = nextDeparture(carrierById.get('tokai_line')!.departEveryMinutes, 7_000); // ближайший рейс
+    expect(departs).toBeGreaterThan(7_000);
     expect(r.state.garage[0]).toMatchObject({
       status: 'shipping',
-      shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 7_000, arrivesAtMs: 7_000 + SHIP_MS, fee: FEE },
+      shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: departs, arrivesAtMs: departs + SHIP_MS, fee: FEE },
     });
     expect(r.events).toEqual([{ type: 'money.changed', delta: -FEE }]);
   });
@@ -97,7 +99,7 @@ describe('отправка', () => {
 
 describe('доставка по таймеру', () => {
   const sent = () => dispatch(at(inGarage(), 1_000)).state;
-  const arrival = 1_000 + SHIP_MS;
+  const arrival = nextDeparture(carrierById.get('tokai_line')!.departEveryMinutes, 1_000) + SHIP_MS;
 
   it('до прибытия ничего не меняется (то же состояние)', () => {
     const s = at(sent(), arrival - 1);
@@ -108,7 +110,7 @@ describe('доставка по таймеру', () => {
     const r = tick(sent(), arrival);
     expect(r.state.garage[0]!.status).toBe('arrived');
     expect(r.state.garage[0]!.shipment!.countryId).toBe('russia');
-    expect(r.events).toEqual([{ type: 'ship.arrived', shipId: id }]);
+    expect(r.events.filter((e) => e.type === 'ship.arrived')).toEqual([{ type: 'ship.arrived', shipId: id }]);
     expect(tick(r.state, arrival + 10).events).toEqual([]); // событие один раз
   });
 

@@ -29,6 +29,8 @@ export const migrations: MigrationMap = {
   // v9 -> v10: перки (ни одного куплено; опыт и уровень уже были в состоянии).
   // v10 -> v11: кредиты (долгов нет).
   // v11 -> v12: у рейсов появились порт и перевозчик (старым — Тояма и стандартный перевозчик).
+  // v12 -> v13: у машин появилось повреждение при перевозке (старые — целые).
+  12: (d) => ({ ...d, garage: ((d.garage as Record<string, unknown>[]) ?? []).map((c) => ({ damage: 0, ...c })) }),
   11: (d) => ({
     ...d,
     garage: ((d.garage as Record<string, unknown>[]) ?? []).map((c) => (c.shipment ? { ...c, shipment: { portId: 'toyama', carrierId: 'tokai_line', ...(c.shipment as object) } } : c)),

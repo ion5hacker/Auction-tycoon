@@ -22,6 +22,8 @@ export interface Car {
   price: number;
   cost: number;
   boughtAtMs: number;
+  /** Повреждение при перевозке: доля цены продажи, которую машина теряет (0 — целая). */
+  damage: number;
   status: CarStatus;
   shipment: Shipment | null;
 }

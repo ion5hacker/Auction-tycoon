@@ -64,6 +64,7 @@
   ],
   "perks.json": [
     "bulk_freight",
+    "careful_loading",
     "carrier_deal",
     "charm",
     "diplomat",

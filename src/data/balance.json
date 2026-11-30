@@ -227,6 +227,10 @@
     "graceDays": 2
   },
   "logistics": {
-    "transferPerKm": 120
+    "transferPerKm": 120,
+    "damage": {
+      "minShare": 0.03,
+      "maxShare": 0.12
+    }
   }
 }

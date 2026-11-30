@@ -1,6 +1,6 @@
 import { carrierById, countryById, portById } from '../../data';
 import { t } from '../../i18n';
-import { formatDuration } from '../../i18n/format';
+import { formatDuration, formatPercent } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 import { useClockTick } from '../useClockTick';
 import { CarRow } from './CarRow';
@@ -30,6 +30,9 @@ export function PortScreen() {
             <div class="progress" role="progressbar" aria-valuenow={Math.round(done * 100)} aria-valuemin={0} aria-valuemax={100}>
               <div class="progress-bar" data-testid={`bar-${c.id}`} style={{ width: `${Math.floor(done * 20) * 5}%` }} />
             </div>
+            {game.clock.gameMs < sh.departedAtMs && (
+              <p class="live-note" data-testid={`depart-${c.id}`}>{t('port.waiting', { time: formatDuration(sh.departedAtMs - game.clock.gameMs) })}</p>
+            )}
             <p class="eta" data-testid={`eta-${c.id}`}>{t('port.eta', { time: formatDuration(sh.arrivesAtMs - game.clock.gameMs) })}</p>
           </CarRow>
         );
@@ -38,6 +41,7 @@ export function PortScreen() {
       {arrived.map((c) => (
         <CarRow key={c.id} lot={c.lot} testId={`arrived-${c.id}`}>
           <p class="live-leader" data-leader="player">{t('port.arrived', { in: t(countryById.get(c.shipment!.countryId)!.nameInKey) })}</p>
+          {c.damage > 0 && <p class="live-note" data-sign="neg" data-testid={`damaged-${c.id}`}>{t('port.damaged', { pct: formatPercent(c.damage) })}</p>}
         </CarRow>
       ))}
     </section>

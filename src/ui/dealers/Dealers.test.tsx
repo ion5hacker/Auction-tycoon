@@ -13,7 +13,7 @@ import { formatYen } from '../../i18n/format';
 const T0 = 5_000_000;
 const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 1_000_000, hidden: { trueGrade: '4', hiddenDefects: [] } });
 const car: Car = {
-  id: lot.id, lot, price: 800_000, cost: 900_000, boughtAtMs: 0, status: 'arrived',
+  id: lot.id, lot, price: 800_000, cost: 900_000, boughtAtMs: 0, damage: 0, status: 'arrived',
   shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 120_000 },
 };
 

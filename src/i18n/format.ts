@@ -9,6 +9,11 @@ export function formatYen(amount: number): string {
   }).format(amount);
 }
 
+/** Доля → проценты целым числом: 0.07 → «7%». */
+export function formatPercent(share: number): string {
+  return new Intl.NumberFormat(currentLocale(), { style: 'percent', maximumFractionDigits: 0 }).format(share);
+}
+
 export function formatNumber(n: number): string {
   return new Intl.NumberFormat(currentLocale()).format(n);
 }

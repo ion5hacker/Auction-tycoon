@@ -356,6 +356,13 @@
   "garage.route.port": "Порт выхода",
   "garage.route.carrier": "Перевозчик",
   "garage.quote": "Перегон {transfer} ({km} км), портовый сбор {port}, фрахт {freight}",
-  "garage.quote.total": "Итого {total}, в пути {time}",
-  "port.via": "Через {port}, {carrier}"
+  "garage.quote.total": "Итого {total}, прибытие через {time}",
+  "port.via": "Через {port}, {carrier}",
+  "perk.careful_loading.name": "Бережная погрузка",
+  "perk.careful_loading.desc": "Машины реже повреждаются при перевозке",
+  "garage.quote.wait": "Ближайший рейс через {wait}, в пути {travel}",
+  "garage.quote.now": "Рейс уходит сейчас, в пути {travel}",
+  "port.waiting": "Ждёт рейс: отправление через {time}",
+  "port.damaged": "Повреждена при перевозке: цена ниже на {pct}",
+  "sale.damaged": "Повреждение при перевозке: дилер платит на {pct} меньше"
 }

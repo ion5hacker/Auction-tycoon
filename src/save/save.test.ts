@@ -195,7 +195,7 @@ describe('миграция v7 → v8', () => {
     const lot = generateLots(auctions[0]!, 0, 'mig8')[0]!;
     const costs = { flat: 1, rate: 0, recycle: 0, commission: 0 };
     const base = act(fresh(), { type: 'bid.start', lot, hall: auctions[0]! }).state;
-    const car = { id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, status: 'in_garage' as const, shipment: null };
+    const car = { id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, damage: 0, status: 'in_garage' as const, shipment: null };
     const s: GameState = {
       ...base,
       bidding: {
@@ -251,7 +251,7 @@ describe('миграция v11 → v12', () => {
   it('рейсам в пути добавляются порт и перевозчик, остальное не трогается', () => {
     const lot = generateLots(auctions[0]!, 0, 'mig12')[0]!;
     const shipment = { countryId: 'russia', departedAtMs: 0, arrivesAtMs: 5, fee: 100 };
-    const stock = { id: 'a', lot, price: 1, cost: 1, boughtAtMs: 0, status: 'in_garage', shipment: null };
+    const stock = { id: 'a', lot, price: 1, cost: 1, boughtAtMs: 0, damage: 0, status: 'in_garage', shipment: null };
     const sea = { ...stock, id: 'b', status: 'shipping', shipment };
     const v11 = { ...fresh(), version: 11, money: 12, garage: [stock, sea] };
     const migrated = migrate(v11) as unknown as GameState;
@@ -259,6 +259,19 @@ describe('миграция v11 → v12', () => {
     expect(migrated.garage[0]!.shipment).toBeNull();
     expect(migrated.garage[1]!.shipment).toEqual({ ...shipment, portId: 'toyama', carrierId: 'tokai_line' });
     expect(migrated.money).toBe(12);
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+  });
+});
+
+describe('миграция v12 → v13', () => {
+  it('у всех машин на складе появляется damage 0, остальное не трогается', () => {
+    const lot = generateLots(auctions[0]!, 0, 'mig13')[0]!;
+    const car = { id: 'a', lot, price: 1, cost: 1, boughtAtMs: 0, status: 'in_garage', shipment: null };
+    const v12 = { ...fresh(), version: 12, money: 8, garage: [car, { ...car, id: 'b' }] };
+    const migrated = migrate(v12) as unknown as GameState;
+    expect(migrated.version).toBe(STATE_VERSION);
+    expect(migrated.garage.map((c) => c.damage)).toEqual([0, 0]);
+    expect(migrated.money).toBe(8);
     expect(gameStateSchema.safeParse(migrated).success).toBe(true);
   });
 });

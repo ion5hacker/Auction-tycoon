@@ -54,8 +54,11 @@ export function RoutePicker({ car, countryId }: { car: Car; countryId: string })
           <p class="live-note" data-testid={`quote-${id}`}>
             {t('garage.quote', { transfer: formatYen(quote.transfer), km: quote.distanceKm, port: formatYen(quote.portFee), freight: formatYen(quote.freight) })}
           </p>
+          <p class="live-note" data-testid={`quote-wait-${id}`}>
+            {quote.waitMs > 0 ? t('garage.quote.wait', { wait: formatDuration(quote.waitMs), travel: formatDuration(quote.travelMs) }) : t('garage.quote.now', { travel: formatDuration(quote.travelMs) })}
+          </p>
           <p class="live-leader" data-leader="player" data-testid={`quote-total-${id}`}>
-            {t('garage.quote.total', { total: formatYen(quote.total), time: formatDuration(quote.travelMs) })}
+            {t('garage.quote.total', { total: formatYen(quote.total), time: formatDuration(quote.waitMs + quote.travelMs) })}
           </p>
         </>
       )}

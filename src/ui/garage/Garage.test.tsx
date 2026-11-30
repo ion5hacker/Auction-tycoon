@@ -81,7 +81,7 @@ describe('экран «Склад»', () => {
   });
 
   it('не хватает денег на отправку — кнопка заблокирована', () => {
-    const car = { id, lot: mkLot(QUIET), price: 1, cost: 2, boughtAtMs: 0, status: 'in_garage' as const, shipment: null };
+    const car = { id, lot: mkLot(QUIET), price: 1, cost: 2, boughtAtMs: 0, damage: 0, status: 'in_garage' as const, shipment: null };
     setup({ purchases: [], garage: [car], money: FEE - 1 });
     const btn = $(mount(), `ship-${id}`) as HTMLButtonElement;
     expect(btn.disabled).toBe(true);
@@ -94,7 +94,7 @@ describe('экран «Порт»', () => {
     purchases: [],
     clock: { gameMs: 0, lastRealMs: T0 },
     garage: [
-      { id, lot: mkLot(QUIET), price: 1, cost: 2, boughtAtMs: 0, status: 'shipping', shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: arrivesAt, fee: FEE } },
+      { id, lot: mkLot(QUIET), price: 1, cost: 2, boughtAtMs: 0, damage: 0, status: 'shipping', shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: arrivesAt, fee: FEE } },
     ],
   });
   beforeEach(() => setup());

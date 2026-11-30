@@ -19,7 +19,7 @@ const lotOf = (o: Parameters<typeof mkLot>[0] = {}) =>
 
 function arrivedCar(lot = lotOf(), cost = 900_000, fee = 120_000): Car {
   return {
-    id: lot.id, lot, price: 800_000, cost, boughtAtMs: 0, status: 'arrived',
+    id: lot.id, lot, price: 800_000, cost, boughtAtMs: 0, damage: 0, status: 'arrived',
     shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee },
   };
 }

@@ -61,7 +61,7 @@ describe('freight', () => {
     expect(q.freight).toBe(russia.freightFee / 2);
     expect(q.transfer).toBe(base.transfer); // перегон эффект не режет
     expect(fee).toBe(base.transfer + base.portFee + russia.freightFee / 2);
-    const car: Car = { id: baseLot.id, lot: baseLot, price: 1, cost: 1, boughtAtMs: 0, status: 'in_garage', shipment: null };
+    const car: Car = { id: baseLot.id, lot: baseLot, price: 1, cost: 1, boughtAtMs: 0, damage: 0, status: 'in_garage', shipment: null };
     const s = applyAction({ ...fresh(), garage: [car] }, { type: 'ship.dispatch', carId: car.id, countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line' }).state;
     expect(s.money).toBe(fresh().money - fee);
     expect(s.garage[0]!.shipment!.fee).toBe(fee);
@@ -101,7 +101,7 @@ describe('salePrice', () => {
     const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 1_000_000, hidden: { trueGrade: '4', hiddenDefects: [] } });
     expect(carById.get(lot.modelId)).toBeDefined();
     const car: Car = {
-      id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, status: 'arrived',
+      id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, damage: 0, status: 'arrived',
       shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 1 },
     };
     const ceiling = () =>

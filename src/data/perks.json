@@ -9,5 +9,6 @@
 
   { "id": "carrier_deal", "branch": "logist", "nameKey": "perk.carrier_deal.name", "descKey": "perk.carrier_deal.desc", "cost": 1, "after": [], "effects": [{ "stat": "freight", "mod": -0.1 }], "requires": {} },
   { "id": "fast_route", "branch": "logist", "nameKey": "perk.fast_route.name", "descKey": "perk.fast_route.desc", "cost": 1, "after": ["carrier_deal"], "effects": [{ "stat": "shippingTime", "mod": -0.2 }], "requires": {} },
+  { "id": "careful_loading", "branch": "logist", "nameKey": "perk.careful_loading.name", "descKey": "perk.careful_loading.desc", "cost": 1, "after": ["carrier_deal"], "effects": [{ "stat": "damageRisk", "mod": -0.4 }], "requires": {} },
   { "id": "bulk_freight", "branch": "logist", "nameKey": "perk.bulk_freight.name", "descKey": "perk.bulk_freight.desc", "cost": 2, "after": ["fast_route"], "effects": [{ "stat": "freight", "mod": -0.15 }], "requires": {} }
 ]

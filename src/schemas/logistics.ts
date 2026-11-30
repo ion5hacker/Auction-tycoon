@@ -21,6 +21,10 @@ export const carrierSchema = z.object({
   /** Множитель времени в пути. */
   timeMult: z.number().positive(),
   ports: z.array(idSchema).min(1),
+  /** Рейсы идут по слотам игровых часов: каждые N минут (0, N, 2N…). Машина ждёт ближайший. */
+  departEveryMinutes: z.number().positive(),
+  /** Шанс повредить машину при перевозке (0–1), до эффектов `damageRisk`. */
+  damageRisk: z.number().min(0).max(1),
 });
 export const carriersSchema = z.array(carrierSchema).min(1);
 

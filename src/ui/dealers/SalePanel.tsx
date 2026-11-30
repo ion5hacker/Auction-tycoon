@@ -4,7 +4,7 @@ import { SALE_STEP } from '../../core/sales/pricing';
 import type { Car } from '../../core/logistics/types';
 import { dealerById } from '../../data';
 import { t } from '../../i18n';
-import { formatYen } from '../../i18n/format';
+import { formatPercent, formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 import { AmountStepper } from '../auction/AmountStepper';
 import { useClockTick } from '../useClockTick';
@@ -27,6 +27,7 @@ export function SalePanel({ car }: { car: Car }) {
       <p class="live-leader" data-leader="player" data-testid={`sale-offer-${car.id}`}>
         {t('sale.offer', { amount: formatYen(o.offer) })}
       </p>
+      {car.damage > 0 && <p class="live-note" data-sign="neg" data-testid={`sale-damaged-${car.id}`}>{t('sale.damaged', { pct: formatPercent(car.damage) })}</p>}
       {o.found && <p class="live-note" data-testid={`sale-found-${car.id}`}>{t('sale.found')}</p>}
       <p class="live-note">{t('sale.profit', { amount: formatYen(profit(o.offer)) })}</p>
       <button class="bid-btn small" data-testid={`sale-accept-${car.id}`} onClick={() => accept(car.id)}>

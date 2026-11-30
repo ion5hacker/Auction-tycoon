@@ -16,6 +16,7 @@ export const carSchema = z.object({
   price: z.number().int().min(0),
   cost: z.number().int().min(0),
   boughtAtMs: z.number(),
+  damage: z.number().min(0).max(1),
   status: z.enum(['in_garage', 'shipping', 'arrived']),
   shipment: shipmentSchema.nullable(),
 });

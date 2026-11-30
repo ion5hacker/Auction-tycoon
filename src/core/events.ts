@@ -3,6 +3,7 @@ export type GameEvent =
   | { type: 'lot.won'; lotId: string; price: number }
   | { type: 'lot.closed'; lotId: string; status: 'won' | 'lost' | 'unsold' | 'reserve_not_met' }
   | { type: 'ship.arrived'; shipId: string }
+  | { type: 'ship.damaged'; shipId: string; damage: number }
   | { type: 'car.sold'; carId: string; price: number; profit: number }
   | { type: 'loan.taken'; loanId: string; amount: number }
   | { type: 'loan.repaid'; loanId: string; amount: number; closed: boolean }

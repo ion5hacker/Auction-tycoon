@@ -39,18 +39,18 @@ describe('сквозной путь: торги → оплата → склад 
 
     // 3. отправка в Россию
     const t0 = 100_000;
-    const quote = shippingQuote(paid, { hallId: hall.id, countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line' })!;
+    const quote = shippingQuote(at(paid, t0), { hallId: hall.id, countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line' })!;
     const fee = quote.total;
     const sent = applyAction(at(paid, t0), { type: 'ship.dispatch', carId: lot.id, countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line' }).state;
     expect(sent.money).toBe(paid.money - fee);
     expect(sent.garage[0]!.status).toBe('shipping');
 
     // 4. ждём и прибываем; события доходят
-    const early = tickAll(at(sent, t0 + 60_000));
+    const early = tickAll(at(sent, quote.arrivesAtMs - 1));
     expect(early.state.garage[0]!.status).toBe('shipping');
-    const late = tickAll(at(sent, t0 + quote.travelMs));
+    const late = tickAll(at(sent, quote.arrivesAtMs));
     expect(late.state.garage[0]!.status).toBe('arrived');
-    expect(late.events).toEqual([{ type: 'ship.arrived', shipId: lot.id }]);
+    expect(late.events.filter((e) => e.type === 'ship.arrived')).toEqual([{ type: 'ship.arrived', shipId: lot.id }]);
     // итого потрачено: полная стоимость покупки + доставка
     expect(late.state.money).toBe(createInitialState('e2e', 0).money - cost - fee);
   });
