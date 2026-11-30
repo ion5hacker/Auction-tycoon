@@ -1,0 +1,29 @@
+import { afterEach } from 'vitest';
+
+/**
+ * UI-тесты монтируют компоненты и уходят, а интервалы `useClockTick` живут дальше. Если такой интервал
+ * срабатывает после остановки окружения jsdom, Preact планирует эффект через уже несуществующий
+ * `requestAnimationFrame` — и вся прогонка заканчивается «unhandled error», хотя тесты зелёные.
+ * Поэтому после каждого теста гасим все интервалы, созданные в нём, и даём отрисовке доиграть, пока окружение живо.
+ */
+const live = new Set<Parameters<typeof clearInterval>[0]>();
+if (typeof document !== 'undefined') {
+  const set = globalThis.setInterval;
+  const clear = globalThis.clearInterval;
+  globalThis.setInterval = ((...args: Parameters<typeof setInterval>) => {
+    const id = set(...args);
+    live.add(id);
+    return id;
+  }) as typeof setInterval;
+  globalThis.clearInterval = ((id?: Parameters<typeof clearInterval>[0]) => {
+    if (id !== undefined) live.delete(id);
+    clear(id);
+  }) as typeof clearInterval;
+  afterEach(async () => {
+    for (const id of live) clear(id);
+    live.clear();
+    // Дать Preact дорисовать то, что запланировал последний setState теста, пока окружение живо.
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
+  });
+}
