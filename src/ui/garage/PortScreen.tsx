@@ -27,7 +27,7 @@ export function PortScreen() {
           <CarRow key={c.id} lot={c.lot} testId={`transit-${c.id}`}>
             <p class="live-note">{t('port.to', { to: t(countryById.get(sh.countryId)!.nameToKey) })}</p>
             <div class="progress" role="progressbar" aria-valuenow={Math.round(done * 100)} aria-valuemin={0} aria-valuemax={100}>
-              <div class="progress-bar" style={{ width: `${Math.round(done * 10) * 10}%` }} />
+              <div class="progress-bar" data-testid={`bar-${c.id}`} style={{ width: `${Math.floor(done * 20) * 5}%` }} />
             </div>
             <p class="eta" data-testid={`eta-${c.id}`}>{t('port.eta', { time: formatDuration(sh.arrivesAtMs - game.clock.gameMs) })}</p>
           </CarRow>
