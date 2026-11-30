@@ -272,12 +272,12 @@ docs/            PLAN.md, PROGRESS.md, DECISIONS.md
 
 ### Этап 0 · Фундамент
 
-- [ ] Проект: Vite + TS + Preact + Zustand + Vitest + zod, CLAUDE.md, docs/
-- [ ] i18n: ru.json, t() с плюралами, тест полноты ключей
-- [ ] GameState, сидируемый RNG, игровые часы
-- [ ] Сохранение в IndexedDB + миграции + экспорт/импорт
-- [ ] Пиксельная оболочка: палитра, шрифт, рамки, нижняя навигация
-- [ ] PWA-манифест, иконки, деплой на GitHub Pages через Actions
+- [x] Проект: Vite + TS + Preact + Zustand + Vitest + zod, CLAUDE.md, docs/
+- [x] i18n: ru.json, t() с плюралами, тест полноты ключей
+- [x] GameState, сидируемый RNG, игровые часы
+- [x] Сохранение в IndexedDB + миграции + экспорт/импорт
+- [x] Пиксельная оболочка: палитра, шрифт, рамки, нижняя навигация
+- [x] PWA-манифест, иконки, деплой на GitHub Pages через Actions
 
 ### Этап 1 · Первый аукцион (MVP)
 

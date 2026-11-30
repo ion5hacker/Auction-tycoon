@@ -1,9 +1,9 @@
 # Прогресс
 
 ## Сейчас в работе
-Этап 0 — Фундамент.
+Этап 0 — Фундамент: **завершён** (локально зелёные: typecheck, 84 теста, check:i18n-ui, build).
 
-## Сделано
+## Сделано (Этап 0)
 - [x] Шаг 1: CLAUDE.md, docs/PROGRESS.md, docs/DECISIONS.md, .gitignore
 - [x] Шаг 2: Vite + TS strict + Preact + Zustand + vite-plugin-pwa + Vitest + zod; build/test/typecheck зелёные
 - [x] Шаг 3: структура папок; core: rng, clock, state (v1), events, effects; 12 заготовок систем; balance.json + схемы; тесты чистоты core/ и валидности data/
@@ -11,9 +11,13 @@
 - [x] Шаг 5: save/ — интерфейс SaveBackend, IndexedDbBackend + MemoryBackend, migrate() с цепочкой vN→vN+1, zod-валидация после миграции, SaveManager (троттлинг + flush), экспорт/импорт строкой `AT1.…`; тесты на fake-indexeddb
 - [x] Шаг 6: UI-оболочка — zustand-стор, MoneyBar (formatYen), BottomNav (5 вкладок, 8×8 пиксельные иконки-заглушки), панель 9-slice через border-image, шрифты Pixelify Sans + Press Start 2P (локально, OFL), safe-area, подсказка в landscape, PWA-иконки (scripts/gen-icons.mjs), boot() с загрузкой сейва/автосейвом/flush на visibilitychange; проверено в Chromium 390×844 @3x
 - [x] Шаг 7: .github/workflows/ci.yml — test (`npm run check`) на push/PR; build с `VITE_BASE=/<имя репо>/` и deploy на Pages только из main; проверено локальной сборкой с разными base
+- [x] Шаг 8: PROGRESS.md/DECISIONS.md вычитаны, чекбоксы Этапа 0 в PLAN.md отмечены
 
 ## Следующий шаг
-Шаг 8: финальная вычитка docs, чекбоксы Этапа 0 в PLAN.md.
+Этап 1 · Первый аукцион (MVP), первая задача: «Данные: 3 марки, 10 моделей, 1 зал, Россия, balance.json».
+Сначала владельцу репозитория:
+1. Settings → Pages → Source: **GitHub Actions** (иначе job `deploy` упадёт).
+2. Смержить ветку в `main` — деплой идёт только оттуда. Живой деплой ещё НЕ проверен.
 
 ## Известные баги / вопросы
 - Кириллица в Pixelify Sans на мелких размерах читается плохо (ь/д/я стилизованы). Для длинных текстов в Этапе 1 проверить альтернативу или поднять размер; решить до Этапа 4 (финальный арт).
