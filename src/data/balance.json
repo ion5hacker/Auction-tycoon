@@ -315,6 +315,6 @@
     "requires": {
       "rank": 2
     },
-    "chancePerDay": 0.4
+    "chancePerDay": 0.25
   }
 }

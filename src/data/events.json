@@ -10,7 +10,7 @@
     },
     "fxShock": {
       "currency": "RUB",
-      "mult": 0.88
+      "mult": 0.94
     }
   },
   {
@@ -24,7 +24,7 @@
     },
     "fxShock": {
       "currency": "RUB",
-      "mult": 1.1
+      "mult": 1.06
     }
   },
   {
@@ -38,7 +38,7 @@
     },
     "fxShock": {
       "currency": "MNT",
-      "mult": 0.9
+      "mult": 0.95
     }
   },
   {
@@ -53,7 +53,7 @@
     "effects": [
       {
         "stat": "salePrice",
-        "mod": -0.08
+        "mod": -0.04
       }
     ]
   },
@@ -69,7 +69,7 @@
     "effects": [
       {
         "stat": "salePrice",
-        "mod": 0.06
+        "mod": 0.04
       }
     ]
   },
@@ -85,11 +85,11 @@
     "effects": [
       {
         "stat": "shippingTime",
-        "mod": 0.3
+        "mod": 0.2
       },
       {
         "stat": "damageRisk",
-        "mod": 0.5
+        "mod": 0.3
       }
     ]
   },
@@ -132,7 +132,7 @@
     "effects": [
       {
         "stat": "dealerNitpick",
-        "mod": 0.3
+        "mod": 0.2
       }
     ]
   }
