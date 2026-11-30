@@ -11,6 +11,7 @@ TypeScript (strict) · Vite + vite-plugin-pwa · Preact + Zustand · zod · Vite
 - `npm test` — Vitest (однократный прогон)
 - `npm run typecheck` — `tsc --noEmit`
 - `npm run check` — typecheck + тесты + проверка кириллицы в `ui/`
+- `npm run sim -- [дни] [сид]` — симуляция баланса: бот играет N дней, печатает кривую денег
 - `npm run build` — продакшн-сборка (base path берётся из `VITE_BASE`, по умолчанию `/Auction-tycoon/`)
 
 ## Жёсткие правила

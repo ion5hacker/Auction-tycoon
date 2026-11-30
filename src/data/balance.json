@@ -177,7 +177,7 @@
     "counterMargin": 0.03
   },
   "sales": {
-    "exportPremium": 1.85,
+    "exportPremium": 1.4,
     "wrongClassFactor": 0.75,
     "agePenaltyPerYear": 0.05,
     "ageFloor": 0.7,

@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "sim": "node scripts/sim.mjs",
     "check:i18n-ui": "node scripts/check-ui-cyrillic.mjs",
     "check": "npm run typecheck && npm test && npm run check:i18n-ui"
   },

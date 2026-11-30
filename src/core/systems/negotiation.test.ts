@@ -46,12 +46,12 @@ describe('когда доступны переговоры', () => {
 
 describe('предложение цены', () => {
   it('не ниже резерва — сделка сразу по предложенной цене', () => {
-    const r = offer(reserveNotMet(), R + 20_000);
-    expect(r.state.bidding.results[id]).toMatchObject({ status: 'won', price: R + 20_000, leader: 'player' });
+    const r = offer(reserveNotMet(), R + hall.bidStep);
+    expect(r.state.bidding.results[id]).toMatchObject({ status: 'won', price: R + hall.bidStep, leader: 'player' });
     expect(neg(r.state)).toBeUndefined();
     expect(r.state.purchases).toHaveLength(1);
-    expect(r.state.purchases[0]).toMatchObject({ price: R + 20_000, paid: false });
-    expect(r.events).toEqual([{ type: 'lot.won', lotId: id, price: R + 20_000 }]);
+    expect(r.state.purchases[0]).toMatchObject({ price: R + hall.bidStep, paid: false });
+    expect(r.events).toEqual([{ type: 'lot.won', lotId: id, price: R + hall.bidStep }]);
     expect(availableMoney(r.state)).toBeLessThan(availableMoney(reserveNotMet()));
   });
 
@@ -68,7 +68,7 @@ describe('предложение цены', () => {
   });
 
   it('шанс согласия растёт с ценой: частота ≈ расчётной вероятности', () => {
-    const o = 380_000;
+    const o = 375_000;
     const p = acceptChance(o, R);
     expect(p).toBeGreaterThan(0.5);
     expect(p).toBeLessThan(0.9);
@@ -77,7 +77,7 @@ describe('предложение цены', () => {
     for (let i = 0; i < N; i++) if (offer(reserveNotMet(`mid-${i}`), o).state.bidding.results[id]!.status === 'won') deals++;
     expect(Math.abs(deals / N - p)).toBeLessThan(0.1);
     // и монотонность
-    expect(acceptChance(360_000, R)).toBeLessThan(acceptChance(380_000, R));
+    expect(acceptChance(350_000, R)).toBeLessThan(acceptChance(375_000, R));
     expect(acceptChance(R, R)).toBe(1);
     expect(acceptChance(R * balance.negotiation.lowballShare, R)).toBe(0);
   });
@@ -129,7 +129,7 @@ describe('предложение цены', () => {
     const s = reserveNotMet();
     expect(offerBlock(s, id, 305_500)).toBe('step');
     expect(offerBlock(s, id, 100_000)).toBe('low'); // ниже ставки/старта
-    expect(offerBlock(s, id, 380_000)).toBeNull();
+    expect(offerBlock(s, id, 375_000)).toBeNull();
     expect(offerBlock(reserveNotMet('poor', 300_000), id, R)).toBe('funds');
     expect(offerBlock(s, 'zzz', R)).toBe('none');
     expect(acceptBlock(s, id)).toBe('no_counter');
@@ -152,9 +152,9 @@ describe('предложение цены', () => {
   it('вход не мутируется, повторяемость при том же сиде', () => {
     const s = reserveNotMet('pure');
     const snap = structuredClone(s);
-    const a = offer(s, 330_000).state;
+    const a = offer(s, 325_000).state;
     expect(s).toEqual(snap);
-    expect(offer(reserveNotMet('pure'), 330_000).state).toEqual(a);
+    expect(offer(reserveNotMet('pure'), 325_000).state).toEqual(a);
     expect(createInitialState('x', 0).bidding.results).toEqual({});
   });
 });

@@ -1,0 +1,21 @@
+import type { SimResult } from './run';
+
+const fmt = (n: number) => Math.round(n).toLocaleString('en-US').padStart(12);
+
+/** Таблица каждые `every` дней и ASCII-кривая чистого капитала. */
+export function formatReport(title: string, r: SimResult, every = 10): string {
+  const lines = [`== ${title}`, `${'day'.padStart(4)}${'money'.padStart(13)}${'netWorth'.padStart(13)}${'deals'.padStart(7)}${'profit'.padStart(13)}`];
+  for (const row of r.rows) {
+    if (row.day % every === 0 || row.day === r.rows.length) {
+      lines.push(`${String(row.day).padStart(4)}${fmt(row.money)}${fmt(row.netWorth)}${String(row.deals).padStart(7)}${fmt(row.profit)}`);
+    }
+  }
+  const max = Math.max(...r.rows.map((x) => x.netWorth), 1);
+  lines.push('netWorth:');
+  for (const row of r.rows.filter((x) => x.day % every === 0)) {
+    lines.push(`${String(row.day).padStart(4)} ${'#'.repeat(Math.max(0, Math.round((row.netWorth / max) * 40)))}`);
+  }
+  const days = r.rows.length || 1;
+  lines.push(`deals ${r.deals} (${(r.deals / days).toFixed(2)}/day), profit ${Math.round(r.profit).toLocaleString('en-US')}, loss-making ${(r.lossShare * 100).toFixed(0)}%`);
+  return lines.join('\n');
+}
