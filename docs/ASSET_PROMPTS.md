@@ -174,9 +174,53 @@ pixel art, 16-bit style, limited palette of 12 colors (dark navy ink #181425, ni
 
 ---
 
+## 11. Сюжетные персонажи (см. docs/STORY.md)
+
+Два размера: **портрет для диалога 64×64** (показывается ×2 в окне диалога) и **мини-портрет 32×32** (баннер обучения, открытки, список). Для главного героя — 5 эмоций, для остальных — 2–3. Эмоции рисуй **на одной основе** (тот же ракурс, одежда, фон — меняется только лицо и руки): генерируй сначала `neutral`, потом проси вариации «same character, same pose, only expression changed».
+
+Постфикс для портретов: `front-facing bust portrait, head and shoulders, plain dark night-blue background, expressive face readable at small size, consistent character design`
+
+### Дед Гэн (Хаями Гэндзо), главный персонаж
+
+**Описание (вставлять во все его промпты):** `78-year-old Japanese man, former car mechanic and auction trader, short white crew-cut hair, thick white eyebrows, deep smile wrinkles, small white mustache, a toothpick in the corner of his mouth, faded navy hanten work jacket over a white undershirt, old rag in breast pocket, grease-stained fingers, warm stubborn eyes`
+
+| Файл | Размер | Эмоция / промпт (после префикса и описания) |
+| --- | --- | --- |
+| `portrait_gen_neutral` | 64×64 и 32×32 | calm, slightly grumpy, appraising look |
+| `portrait_gen_happy` | 64×64 и 32×32 | wide toothy laugh, eyes squeezed shut, toothpick raised |
+| `portrait_gen_stern` | 64×64 и 32×32 | frowning, one eyebrow raised, pointing finger at viewer |
+| `portrait_gen_sad` | 64×64 и 32×32 | quiet, looking down, small nostalgic smile, eyes glistening |
+| `portrait_gen_surprised` | 64×64 и 32×32 | eyebrows up, toothpick falling from mouth |
+| `sprite_gen_stand` | 16×24 | full body, standing with hands behind back, side view facing right, for office scene |
+| `sprite_gen_sit` | 16×24 | full body sitting on an overturned crate, holding a tea thermos, side view |
+
+### Остальные
+
+| Файл | Размер | Кто | Промпт (после префикса) |
+| --- | --- | --- | --- |
+| `portrait_misaki_neutral` / `_happy` | 64×64, 32×32 | Ито Мисаки, диспетчер порта | 31-year-old Japanese woman, port dispatcher, orange high-visibility vest over navy uniform, headset with microphone, short practical bob haircut, clipboard; cranes and container stacks behind; neutral: focused, quick glance / happy: teasing grin |
+| `portrait_oda_neutral` | 64×64, 32×32 | Инспектор Ода | Japanese man in his 50s, car auction inspector, gray work cap, thin rectangular glasses, white inspection coat, pen behind ear, expressionless face, faint dry smirk |
+| `portrait_kawashima_neutral` / `_bow` | 64×64, 32×32 | Кавасима, банк «Сакура» | slim Japanese bank manager, perfect suit, slicked hair, polite closed-eye smile that feels slightly scary; bow: same character bowing politely, top of head visible |
+| `portrait_kumagai_neutral` / `_happy` | 64×64, 32×32 | Кумагаи Тэцу, Хоккайдо | 75-year-old big bearded Japanese man, thick wool hat with earflaps, padded winter jacket, snow on shoulders, booming laugh; neutral: arms crossed, mock-offended |
+| `portrait_tanaka_neutral` / `_respect` | 64×64, 32×32 | Танака Рё (соперник, тот же, что `portrait_rival_tanaka_trade`) | Japanese auction trader in his 30s, slick hair, bright tie, sharp lopsided grin; respect: same man, serious, head slightly bowed, no grin |
+| `portrait_customs_nishida` | 64×64, 32×32 | Таможенник Нисида (позже) | bored middle-aged customs officer, peaked cap, rubber stamp in hand, stack of papers |
+
+### Сюжетные иллюстрации (по желанию, 160×96, как сцена офиса)
+
+| Файл | Промпт (после общего префикса) |
+| --- | --- |
+| `story_garage_prologue` | old small garage at night in the rain, single hanging lamp, tools on the wall, a car shape under a dusty tarp in the center, open garage door, wet street with neon reflections |
+| `story_card_handover` | close-up of an old worn auction membership card and a key on a wooden table, warm lamp light (no readable text) |
+| `story_supro_reveal` | the same garage, tarp pulled off revealing a 1989 Japanese sports coupe with pop-up headlights, old man silhouette beside it |
+| `story_postcard_hokkaido` | postcard-style view: frozen lake with two old men ice fishing, snowy mountains, small hut (no readable text) |
+
+Окно диалога (UI): `9-slice dialog box frame, pixel art, dark panel with gold 1px inner border and small corner ornaments, 24x24 tile for border-image` → файл `ui/dialog_9slice.png`.
+
+---
+
 ## Что присылать и как называть
 
 Файлы в `public/art/` (PNG, прозрачный фон, nearest neighbor):
-`portraits/portrait_dealer_vadim.png`, `cars/car_sedan.png`, `office/office_desk.png`, `ui/panel_9slice.png`, `icons/nav_orders.png`, `map/map_japan.png`, `halls/hall_tokyo_central.png`, `anim/coin_4f.png`, `sfx/bid.ogg` и т. д. Имена сохраняйте как в таблицах: по ним я привяжу ассеты к `sprites.json` и данным.
+`portraits/portrait_dealer_vadim.png`, `portraits/portrait_gen_happy_64.png` (у персонажей с двумя размерами — суффикс `_64`/`_32`), `cars/car_sedan.png`, `office/office_desk.png`, `ui/panel_9slice.png`, `icons/nav_orders.png`, `map/map_japan.png`, `halls/hall_tokyo_central.png`, `anim/coin_4f.png`, `sfx/bid.ogg` и т. д. Имена сохраняйте как в таблицах: по ним я привяжу ассеты к `sprites.json` и данным.
 
 **Лицензии:** проверь условия генератора на коммерческое использование результата; для звуков и музыки — тоже. Если ассеты берутся из готовых паков (itch.io), нужны лицензии CC0 / CC-BY (с указанием авторства в игре).
