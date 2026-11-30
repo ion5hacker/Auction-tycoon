@@ -8,7 +8,8 @@ export type Migration = (data: Record<string, unknown>) => Record<string, unknow
 export type MigrationMap = Record<number, Migration>;
 
 export const migrations: MigrationMap = {
-  // 1: (d) => ({ ...d, newField: 0, version: 2 }),
+  // v1 -> v2: живые торги и покупки.
+  1: (d) => ({ ...d, bidding: { session: null, results: {} }, purchases: [] }),
 };
 
 export class SaveVersionError extends Error {}

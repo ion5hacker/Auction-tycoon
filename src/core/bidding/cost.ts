@@ -1,0 +1,43 @@
+import { balance as defaultBalance } from '../../data';
+import type { AuctionHall } from '../../schemas/auctions';
+import type { Balance } from '../../schemas/balance';
+import type { GameState } from '../state';
+import type { CostParams, LiveSession } from './types';
+
+/** Посредник нужен, пока нет собственной аккредитации (ранг 3 по PLAN). */
+export function costParamsFor(hall: AuctionHall, rank: number, b: Balance = defaultBalance): CostParams {
+  return {
+    flat: hall.buyerFeeFlat,
+    rate: hall.buyerFeeRate,
+    recycle: hall.recycleFee,
+    commission: rank < 3 ? b.intermediaryCommissionRate : 0,
+  };
+}
+
+/** Полная стоимость покупки: ставка + аукционный сбор + рисайкл + комиссия посредника. */
+export function purchaseCost(price: number, c: CostParams): number {
+  return price + c.flat + Math.round(price * c.rate) + c.recycle + Math.round(price * c.commission);
+}
+
+/** Деньги, не занятые неоплаченными покупками. */
+export function availableMoney(state: GameState): number {
+  return state.money - state.purchases.filter((p) => !p.paid).reduce((s, p) => s + p.cost, 0);
+}
+
+/** Сумма следующей ставки: старт, если ставок нет, иначе цена + шаг. */
+export function nextBidAmount(s: Pick<LiveSession, 'leader' | 'price' | 'bidStep' | 'lot'>): number {
+  return s.leader === null ? s.lot.startPrice : s.price + s.bidStep;
+}
+
+export type BidBlock = 'no_session' | 'ended' | 'leading' | 'funds';
+
+/** Может ли игрок поставить сейчас: сумма ставки и причина отказа (для UI и для системы). */
+export function bidStatus(state: GameState): { amount: number; blocked: BidBlock | null } {
+  const s = state.bidding.session;
+  if (!s) return { amount: 0, blocked: 'no_session' };
+  const amount = nextBidAmount(s);
+  if (state.clock.gameMs >= s.endsAtMs) return { amount, blocked: 'ended' };
+  if (s.leader === 'player') return { amount, blocked: 'leading' };
+  if (purchaseCost(amount, s.costs) > availableMoney(state)) return { amount, blocked: 'funds' };
+  return { amount, blocked: null };
+}

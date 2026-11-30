@@ -102,3 +102,21 @@ describe('экспорт/импорт', () => {
     expect(() => importSave('AT1.@@@')).toThrow();
   });
 });
+
+describe('миграция v1 → v2', () => {
+  it('добавляет торги и покупки, сохраняя остальное', () => {
+    const { bidding: _b, purchases: _p, ...rest } = fresh();
+    const v1 = { ...rest, version: 1, money: 777 };
+    const migrated = migrate(v1);
+    expect(migrated).toMatchObject({ version: 2, money: 777, bidding: { session: null, results: {} }, purchases: [] });
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+  });
+  it('v1-сейв из хранилища загружается менеджером как v2', async () => {
+    const { bidding: _b, purchases: _p, ...rest } = fresh();
+    const b = new MemoryBackend();
+    await b.save({ slot: 'main', version: 1, data: { ...rest, version: 1 }, updatedAt: 0 });
+    const loaded = await new SaveManager(b, { throttleMs: 1 }).load();
+    expect(loaded?.version).toBe(2);
+    expect(loaded?.purchases).toEqual([]);
+  });
+});

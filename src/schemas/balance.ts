@@ -66,6 +66,16 @@ export const balanceSchema = z.object({
     /** Разброс цены продажи вокруг рыночной, доля (± значение). */
     priceNoise: z.number().min(0).max(0.5),
   }),
+  /** Живые торги: NPC-покупатели. */
+  bidding: z.object({
+    npcCount: z.object({ min: z.number().int().min(0), max: z.number().int().min(0) }),
+    /** Лимит NPC как доля реальной рыночной цены лота. */
+    limitShare: range,
+    /** Задержка реакции NPC на чужую ставку, мс: агрессивные быстрее (min), осторожные медленнее (max). */
+    reactionMs: z.object({ min: z.number().positive(), max: z.number().positive() }),
+    /** Случайный разброс задержки, доля (±). */
+    reactionJitter: z.number().min(0).max(0.9),
+  }),
   /** Комиссия посредника на ранге 1 (доля от ставки). */
   intermediaryCommissionRate: z.number().min(0).max(1),
 });

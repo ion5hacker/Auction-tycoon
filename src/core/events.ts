@@ -1,6 +1,7 @@
 /** События — единственный способ общения систем друг с другом. */
 export type GameEvent =
-  | { type: 'lot.won'; lotId: string }
+  | { type: 'lot.won'; lotId: string; price: number }
+  | { type: 'lot.closed'; lotId: string; status: 'won' | 'lost' | 'unsold' | 'reserve_not_met' }
   | { type: 'ship.arrived'; shipId: string }
   | { type: 'money.changed'; delta: number };
 

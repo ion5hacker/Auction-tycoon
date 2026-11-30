@@ -153,5 +153,20 @@
     }
   },
   "intermediaryCommissionRate": 0.05,
-  "dayLengthMinutes": 20
+  "dayLengthMinutes": 20,
+  "bidding": {
+    "npcCount": {
+      "min": 3,
+      "max": 5
+    },
+    "limitShare": {
+      "min": 0.8,
+      "max": 1.08
+    },
+    "reactionMs": {
+      "min": 1200,
+      "max": 6000
+    },
+    "reactionJitter": 0.3
+  }
 }

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { biddingStateSchema, purchaseSchema } from './bidding';
 
 /** Форма GameState текущей версии. Проверяется после миграции, до попадания в игру. */
 export const gameStateSchema = z.object({
@@ -11,4 +12,6 @@ export const gameStateSchema = z.object({
   xp: z.number().min(0),
   rank: z.number().int().min(1).max(6),
   reputation: z.number(),
+  bidding: biddingStateSchema,
+  purchases: z.array(purchaseSchema),
 });
