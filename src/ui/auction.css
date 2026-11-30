@@ -112,3 +112,13 @@
 .status-lost, .status-reserve_not_met { color: var(--c-amber); }
 .status-unsold { color: var(--c-mist); }
 .live-banner { align-self: stretch; background: var(--c-red); }
+
+/* Limit and negotiation */
+.limit-title { margin: 0 0 8px; font: 11px/1.6 var(--font-head); color: var(--c-gold); }
+.limit, .negotiation { display: flex; flex-direction: column; gap: 8px; }
+.limit p, .negotiation p { margin: 0; }
+.stepper { display: flex; flex-direction: column; gap: 6px; }
+.stepper-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.stepper-row .btn { padding: 0 2px; font-size: 13px; align-self: stretch; }
+.stepper-value { text-align: center; font: 14px/1.4 var(--font-head); color: var(--c-gold); }
+.bid-btn.small { min-height: 56px; font-size: 12px; }

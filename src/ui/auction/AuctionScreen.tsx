@@ -18,10 +18,16 @@ export function AuctionScreen() {
   const seed = useGame((s) => s.game.seed);
   const { filter, selectedLotId, select } = useAuctionUi();
   const live = useGame((s) => s.game.bidding.session?.lot);
+  const kept = useGame((s) => {
+    // A lot from a previous day stays reachable while its auction or negotiation is still open.
+    const b = s.game.bidding;
+    if (b.session?.lot.id === selectedLotId) return b.session.lot;
+    return selectedLotId ? b.results[selectedLotId]?.negotiation?.lot : undefined;
+  });
 
   const lots = useMemo(() => generateLots(hall, day, seed), [day, seed]);
   const shown = useMemo(() => filterLots(lots, filter), [lots, filter]);
-  const selected = lots.find((l) => l.id === selectedLotId);
+  const selected = lots.find((l) => l.id === selectedLotId) ?? kept;
 
   if (selected) return <LotSheet lot={selected} onBack={() => select(null)} />;
 

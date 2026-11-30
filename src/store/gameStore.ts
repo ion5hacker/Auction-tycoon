@@ -3,7 +3,7 @@ import { balance } from '../data';
 import { advanceClock, hoursToMs } from '../core/clock';
 import { createInitialState, type GameState } from '../core/state';
 import type { Lot } from '../core/lots/types';
-import { biddingSystem } from '../core/systems/bidding';
+import { biddingSystem, type BiddingAction } from '../core/systems/bidding';
 import type { AuctionHall } from '../schemas/auctions';
 
 export type Tab = 'office' | 'auction' | 'garage' | 'shipping' | 'dealers';
@@ -22,10 +22,21 @@ export interface GameStore {
   /** Двигает игровые часы до `nowMs` (с лимитом офлайн-прогресса из balance.json). */
   tick(nowMs: number): void;
   setSaveEnabled(on: boolean): void;
-  /** Входит в живые торги по лоту. */
-  startBid(lot: Lot, hall: AuctionHall): void;
+  /** Входит в живые торги по лоту; с `limit` торги идут сами до этой суммы. */
+  startBid(lot: Lot, hall: AuctionHall, limit?: number): void;
+  /** Меняет или снимает лимит в идущих торгах. */
+  setLimit(limit: number | null): void;
+  /** Предложение продавцу по непроданному лоту / принятие встречной цены. */
+  offer(lotId: string, offer: number): void;
+  acceptCounter(lotId: string): void;
   /** Ставка игрока: сначала догоняем время, потом ставим. */
   placeBid(): void;
+}
+
+/** Сначала догоняем реальное время, потом применяем действие. */
+function dispatch(action: BiddingAction): void {
+  useGame.getState().tick(time.now());
+  useGame.setState((s) => ({ game: biddingSystem(s.game, action).state }));
 }
 
 export const useGame = create<GameStore>((set) => ({
@@ -40,12 +51,9 @@ export const useGame = create<GameStore>((set) => ({
       return { game: biddingSystem({ ...s.game, clock }, { type: 'bid.tick' }).state };
     }),
   setSaveEnabled: (saveEnabled) => set({ saveEnabled }),
-  startBid: (lot, hall) => {
-    useGame.getState().tick(time.now());
-    set((s) => ({ game: biddingSystem(s.game, { type: 'bid.start', lot, hall }).state }));
-  },
-  placeBid: () => {
-    useGame.getState().tick(time.now());
-    set((s) => ({ game: biddingSystem(s.game, { type: 'bid.place' }).state }));
-  },
+  startBid: (lot, hall, limit) => dispatch({ type: 'bid.start', lot, hall, limit }),
+  setLimit: (limit) => dispatch({ type: 'bid.limit', limit }),
+  offer: (lotId, offer) => dispatch({ type: 'neg.offer', lotId, offer }),
+  acceptCounter: (lotId) => dispatch({ type: 'neg.accept', lotId }),
+  placeBid: () => dispatch({ type: 'bid.place' }),
 }));

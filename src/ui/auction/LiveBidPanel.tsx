@@ -4,6 +4,8 @@ import { auctions } from '../../data';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
+import { LimitControl } from './LimitControl';
+import { NegotiationPanel } from './NegotiationPanel';
 import { useLiveTick } from './useLiveTick';
 
 const hall = auctions[0]!;
@@ -27,6 +29,7 @@ export function LiveBidPanel({ lot }: { lot: Lot }) {
     const { amount, blocked } = bidStatus(game);
     const left = Math.max(0, Math.ceil((session.endsAtMs - game.clock.gameMs) / 1000));
     return (
+      <>
       <div class="panel live" data-testid="live">
         <p class="live-label">{session.leader === null ? t('bidding.start') : t('bidding.price')}</p>
         <p class="live-price" data-testid="price">{formatYen(session.price)}</p>
@@ -41,22 +44,30 @@ export function LiveBidPanel({ lot }: { lot: Lot }) {
           {blocked && blocked !== 'no_session' ? t(`bidding.blocked.${blocked}`) : t('bidding.cost', { amount: formatYen(purchaseCost(amount, session.costs)) })}
         </p>
       </div>
+      <LimitControl lot={lot} mode="live" />
+      </>
     );
   }
 
   if (result) {
     return (
-      <div class={`panel result result-${result.status}`} data-testid="result">
-        {t(`bidding.result.${result.status}`, { price: formatYen(result.price) })}
-      </div>
+      <>
+        <div class={`panel result result-${result.status}`} data-testid="result">
+          {t(`bidding.result.${result.status}`, { price: formatYen(result.price) })}
+        </div>
+        <NegotiationPanel lotId={lot.id} />
+      </>
     );
   }
 
   if (session) return <div class="panel" data-testid="busy">{t('bidding.busy')}</div>;
 
   return (
-    <button class="bid-btn" onClick={() => startBid(lot, hall)} data-testid="enter">
-      {t('bidding.enter')}
-    </button>
+    <>
+      <button class="bid-btn" onClick={() => startBid(lot, hall)} data-testid="enter">
+        {t('bidding.enter')}
+      </button>
+      <LimitControl lot={lot} mode="enter" />
+    </>
   );
 }

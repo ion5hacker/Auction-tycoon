@@ -127,5 +127,28 @@
   "bidding.result.won": "Лот твой за {price}. Оплата — на складе",
   "bidding.result.lost": "Лот ушёл другому покупателю за {price}",
   "bidding.result.unsold": "Ставок не было, лот не продан",
-  "bidding.result.reserve_not_met": "Цена {price} не дошла до резерва продавца"
+  "bidding.result.reserve_not_met": "Цена {price} не дошла до резерва продавца",
+  "limit.title": "Лимит (автоставка)",
+  "limit.hint": "Торги пойдут без тебя до этой суммы, даже если закроешь игру",
+  "limit.set": "Поставить лимит {amount}",
+  "limit.change": "Изменить лимит на {amount}",
+  "limit.clear": "Снять лимит",
+  "limit.active": "Лимит: {amount}",
+  "limit.capped": "Ограничен бюджетом: {amount}",
+  "limit.noFunds": "Не хватает денег даже на стартовую цену",
+  "negotiation.title": "Переговоры с продавцом",
+  "negotiation.rounds": {
+    "one": "Осталось {count} предложение",
+    "few": "Осталось {count} предложения",
+    "many": "Осталось {count} предложений",
+    "other": "Осталось {count} предложения"
+  },
+  "negotiation.offer": "Предложить {amount}",
+  "negotiation.counter": "Продавец согласен на {amount}",
+  "negotiation.accept": "Принять {amount}",
+  "negotiation.expired": "Продавец уже продал машину другому",
+  "negotiation.blocked.rounds": "Предложения закончились",
+  "negotiation.blocked.funds": "Не хватает денег с учётом сборов",
+  "negotiation.blocked.low": "Ниже стартовой цены или вашей ставки",
+  "negotiation.hint": "Чем ближе к резерву, тем больше шанс на согласие"
 }
