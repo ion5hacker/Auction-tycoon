@@ -27,6 +27,8 @@ export const auctionHallSchema = z.object({
   classWeights: z.record(z.string(), z.number().positive()).optional(),
   /** Возраст машин в лотах зала, лет; нет — обычный диапазон (от нового до `lots.maxAgeYears`). Классические залы — 25+. */
   ageYears: z.object({ min: z.number().int().min(0), max: z.number().int().min(0) }).optional(),
+  /** 'live' — живые торги со ставками; 'tender' — закрытые заявки, итоги в конце дня. */
+  mode: z.enum(['live', 'tender']).default('live'),
   membershipFee: z.number().int().min(0),
   requires: requiresSchema,
 });

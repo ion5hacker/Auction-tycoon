@@ -40,6 +40,8 @@ export const migrations: MigrationMap = {
   // v19 -> v20: ежедневные задания (набор появится в ближайший день).
   // v20 -> v21: соперники (счёт 0:0).
   // v21 -> v22: обучение; кто уже продавал машины, в нём не нуждается.
+  // v22 -> v23: заявки в тендерных залах (нет).
+  22: (d) => ({ ...d, tenders: { bids: [] } }),
   21: (d) => ({ ...d, tutorial: { skipped: ((d.sales as { stats?: { deals?: number } } | undefined)?.stats?.deals ?? 0) > 0 } }),
   20: (d) => ({ ...d, rivals: {} }),
   19: (d) => ({ ...d, quests: { day: -1, active: [] } }),

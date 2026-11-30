@@ -607,5 +607,21 @@
   "car.nisun_cedrick.name": "Nisun Cedrick",
   "car.hondai_civik_ek.name": "Hondai Civik EK",
   "car.nisun_pickup_d21.name": "Nisun Pickup D21",
-  "garage.country.tooYoung": "{country} берёт только машины старше {years} лет: эту сюда не отправить"
+  "garage.country.tooYoung": "{country} берёт только машины старше {years} лет: эту сюда не отправить",
+  "auction.tender_osaka.name": "Тендерный зал, Осака",
+  "bidder.blocked.tender": "В тендерных залах биддер не работает",
+  "tender.title": "Закрытая заявка",
+  "tender.hint": "Одна цена на лот. Заявки видны только организатору: выигрывает наивысшая, платишь свою цену. Итоги — в конце дня торгов.",
+  "tender.mine": "Твоя заявка: {amount} (под неё отложено {cost})",
+  "tender.place": "Подать заявку {amount}",
+  "tender.replace": "Заменить заявку на {amount}",
+  "tender.cancel": "Отозвать заявку",
+  "tender.blocked.no_hall": "Это не тендерный зал",
+  "tender.blocked.not_joined": "Сначала вступи в зал",
+  "tender.blocked.closed": "Зал закрыт из-за события",
+  "tender.blocked.suspended": "Аккредитация приостановлена из-за просроченного кредита",
+  "tender.blocked.day": "Заявки принимаются только в день торгов",
+  "tender.blocked.taken": "Итоги по лоту уже подведены",
+  "tender.blocked.full": "Слишком много заявок: отзови одну",
+  "tender.blocked.funds": "Не хватает денег под заявку"
 }

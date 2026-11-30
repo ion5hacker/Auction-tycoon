@@ -6,6 +6,7 @@ import { auctionById, rivalById } from '../../data';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
+import { TenderPanel } from './TenderPanel';
 import { LimitControl } from './LimitControl';
 import { NegotiationPanel } from './NegotiationPanel';
 import { useLiveTick } from './useLiveTick';
@@ -65,6 +66,7 @@ export function LiveBidPanel({ lot }: { lot: Lot }) {
     );
   }
 
+  if (hall.mode === 'tender') return <TenderPanel lot={lot} />;
   if (session) return <div class="panel" data-testid="busy">{t('bidding.busy')}</div>;
   if (accreditationSuspended(game)) return <div class="panel" data-testid="suspended">{t('finance.suspended')}</div>;
 

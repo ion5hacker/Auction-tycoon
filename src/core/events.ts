@@ -10,6 +10,7 @@ export type GameEvent =
   | { type: 'loan.taken'; loanId: string; amount: number }
   | { type: 'loan.repaid'; loanId: string; amount: number; closed: boolean }
   | { type: 'loan.capitalized'; loanId: string; amount: number }
+  | { type: 'tender.placed'; lotId: string; amount: number }
   | { type: 'quest.done'; questId: string; money: number; xp: number }
   | { type: 'world.started'; eventId: string }
   | { type: 'world.ended'; eventId: string }

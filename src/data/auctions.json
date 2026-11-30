@@ -94,5 +94,33 @@
       "min": 25,
       "max": 35
     }
+  },
+  {
+    "id": "tender_osaka",
+    "nameKey": "auction.tender_osaka.name",
+    "weekdays": [
+      2,
+      5
+    ],
+    "lotsPerDay": 15,
+    "lotSeconds": {
+      "min": 10,
+      "max": 30
+    },
+    "timerResetSeconds": 5,
+    "bidStep": 25000,
+    "buyerFeeFlat": 25000,
+    "buyerFeeRate": 0.01,
+    "recycleFee": 10000,
+    "mode": "tender",
+    "membershipFee": 3000000,
+    "requires": {
+      "rank": 4
+    },
+    "transferBase": 18000,
+    "pos": {
+      "x": -400,
+      "y": -130
+    }
   }
 ]

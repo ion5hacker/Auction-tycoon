@@ -26,7 +26,7 @@ export function BidderOrderPanel({ lot }: { lot: Lot }) {
       </div>
     );
   }
-  if (game.bidding.results[lot.id] || game.bidding.session?.lot.id === lot.id) return null;
+  if (game.bidding.results[lot.id] || game.bidding.session?.lot.id === lot.id || hall.mode === 'tender') return null;
   if (!hasStaff(game, 'bidder')) return <div class="panel" data-testid="order-hire"><p class="live-note">{t('bidder.hire')}</p></div>;
 
   const block = placeBlock(game, lot, value);

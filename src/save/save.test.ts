@@ -368,3 +368,12 @@ describe('миграция v21 → v22', () => {
     expect(gameStateSchema.safeParse(rookie).success).toBe(true);
   });
 });
+
+describe('миграция v22 → v23', () => {
+  it('добавляет пустые заявки тендера, остальное не трогает', () => {
+    const { tenders: _t, ...rest } = fresh();
+    const migrated = migrate({ ...rest, version: 22, money: 23 });
+    expect(migrated).toMatchObject({ version: STATE_VERSION, money: 23, tenders: { bids: [] } });
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+  });
+});

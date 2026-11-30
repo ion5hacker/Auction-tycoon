@@ -26,7 +26,8 @@
   "auctions.json": [
     "classic_yokohama",
     "hokkaido_regional",
-    "tokyo_central"
+    "tokyo_central",
+    "tender_osaka"
   ],
   "countries.json": [
     "kyrgyzstan",

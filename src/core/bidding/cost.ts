@@ -21,9 +21,11 @@ export function purchaseCost(price: number, c: CostParams): number {
   return price + c.flat + Math.round(price * c.rate) + c.recycle + Math.round(price * c.commission);
 }
 
-/** Деньги, не занятые неоплаченными покупками. */
+/** Деньги, не занятые неоплаченными покупками и заявками тендера. */
 export function availableMoney(state: GameState): number {
-  return state.money - state.purchases.filter((p) => !p.paid).reduce((s, p) => s + p.cost, 0);
+  const unpaid = state.purchases.filter((p) => !p.paid).reduce((s, p) => s + p.cost, 0);
+  const tendered = state.tenders.bids.reduce((s, b) => s + b.cost, 0); // заявки тендера держат деньги до итогов
+  return state.money - unpaid - tendered;
 }
 
 /** Сумма следующей ставки: старт, если ставок нет, иначе цена + шаг. */

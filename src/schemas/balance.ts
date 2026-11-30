@@ -199,6 +199,8 @@ export const balanceSchema = z.object({
   cloudPushThrottleMs: z.number().int().positive(),
   /** Мировые события: с какого момента и как часто. */
   events: z.object({ requires: requiresSchema, chancePerDay: z.number().min(0).max(1) }),
+  /** Тендерные залы: конкуренты подают закрытые заявки, занижая свой лимит; сколько заявок можно держать. */
+  tender: z.object({ shade: range, maxBids: z.number().int().positive() }),
   /** Заказы дилеров по описанию. */
   orders: z.object({
     /** Дилеры с доверием ниже этого заказов не дают. */

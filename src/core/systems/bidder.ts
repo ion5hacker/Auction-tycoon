@@ -16,13 +16,14 @@ export type BidderAction =
   | { type: 'bidder.take'; lotId: string }
   | { type: 'bidder.tick' };
 
-export type PlaceBlock = 'suspended' | 'no_bidder' | 'full' | 'taken' | 'day' | 'low' | 'step';
+export type PlaceBlock = 'tender' | 'suspended' | 'no_bidder' | 'full' | 'taken' | 'day' | 'low' | 'step';
 
 const dayMs = (): number => balance.dayLengthMinutes * 60_000;
 
 /** Почему поручение нельзя поставить (null — можно). Для UI и системы. */
 export function placeBlock(state: GameState, lot: Lot, limit: number): PlaceBlock | null {
   const hall = auctionById.get(lot.hallId);
+  if (hall?.mode === 'tender') return 'tender';
   if (accreditationSuspended(state)) return 'suspended';
   if (!hasStaff(state, 'bidder') || !hall) return 'no_bidder';
   if (state.bidder.orders.length >= balance.bidder.maxOrders) return 'full';
