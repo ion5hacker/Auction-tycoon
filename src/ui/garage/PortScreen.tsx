@@ -4,6 +4,7 @@ import { formatDuration, formatPercent } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 import { useClockTick } from '../useClockTick';
 import { CarRow } from './CarRow';
+import { PortMap } from './PortMap';
 
 /** Port: cars at sea with a countdown, and cars that have arrived (waiting for a dealer). */
 export function PortScreen() {
@@ -13,11 +14,17 @@ export function PortScreen() {
   useClockTick(transit.length > 0);
 
   if (transit.length === 0 && arrived.length === 0) {
-    return <div class="panel" data-testid="port-empty">{t('port.empty')}</div>;
+    return (
+      <section class="garage">
+        <PortMap />
+        <div class="panel" data-testid="port-empty">{t('port.empty')}</div>
+      </section>
+    );
   }
 
   return (
     <section class="garage">
+      <PortMap />
       {transit.length > 0 && <h2 class="section-title">{t('port.transit.title')}</h2>}
       {transit.map((c) => {
         const sh = c.shipment!;

@@ -35,3 +35,18 @@ export const sceneSchema = z.object({
   backgrounds: z.record(z.string(), z.array(rectSchema).min(1)),
 });
 export type SceneData = z.infer<typeof sceneSchema>;
+
+const pointSchema = z.tuple([z.number(), z.number()]);
+
+/**
+ * Карта портов: размер холста, «мир» в километрах (та же система координат, что у залов, портов и стран),
+ * контуры суши многоугольниками, цвета (имена палитры) и цвет судов каждого перевозчика.
+ */
+export const mapSchema = z.object({
+  size: z.tuple([z.number().int().positive(), z.number().int().positive()]),
+  world: z.object({ minX: z.number(), maxX: z.number(), minY: z.number(), maxY: z.number() }),
+  colors: z.object({ sea: z.string(), land: z.string(), coast: z.string(), route: z.string(), port: z.string(), hall: z.string(), country: z.string() }),
+  carrierColors: z.record(z.string(), z.string()),
+  land: z.array(z.array(pointSchema).min(3)).min(1),
+});
+export type MapData = z.infer<typeof mapSchema>;

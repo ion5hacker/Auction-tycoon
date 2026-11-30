@@ -24,6 +24,10 @@
       "toyama",
       "fushiki",
       "niigata"
-    ]
+    ],
+    "mapPos": {
+      "x": -440,
+      "y": 235
+    }
   }
 ]

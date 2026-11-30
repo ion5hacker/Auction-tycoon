@@ -11,7 +11,8 @@
   "a": "amber",
   "r": "red",
   "n": "neon",
-  "e": "green"
+  "e": "green",
+  "h": "snow"
  },
  "sprites": {
   "missing": {
@@ -138,6 +139,14 @@
     ".kssssssssk.",
     ".kkkkkkkkkk.",
     "............"
+   ]
+  },
+  "ship": {
+   "rows": [
+    "...k...",
+    "hhhhhhh",
+    ".hhhhh.",
+    "..kkk.."
    ]
   }
  }

@@ -16,6 +16,8 @@ export const countrySchema = z.object({
   preferredAgeYears: z.object({ min: z.number().min(0), max: z.number().min(0) }),
   /** Базовое время доставки, минуты реального времени. */
   baseShippingMinutes: z.number().positive(),
+  /** Куда на карте плывут суда: условная точка в море в направлении страны, км (система координат портов). */
+  mapPos: z.object({ x: z.number(), y: z.number() }),
   /** Порты, из которых возят в эту страну. */
   ports: z.array(idSchema).min(1),
   /** Фрахт до страны на стандартном перевозчике, йены (перегон до порта — отдельно, см. `core/logistics/quote.ts`). */
