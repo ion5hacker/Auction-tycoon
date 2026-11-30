@@ -5,6 +5,8 @@ import { generateLots, isAuctionDay } from '../core/lots/generate';
 import { localValue } from '../core/sales/pricing';
 import { askStepOf } from '../core/fx/rates';
 import { cheapestRoute, type Quote, type Route } from '../core/logistics/quote';
+import { cheapestFree } from './smartRoutes';
+import { invest } from './smartInvest';
 import { countryAccepts } from '../core/market/age';
 import { meetsRequires } from '../core/requires';
 import { bankRoom, totalDebt } from '../core/loans/info';
@@ -23,13 +25,17 @@ export interface SmartStrategy extends Strategy {
   halls: boolean;
   /** Переезжать в офис получше, когда денег с запасом (даёт ранг 5, новые страны). */
   office: boolean;
+  /** Участвовать в тендерном зале (закрытые заявки по пределу бота). */
+  tenders: boolean;
+  /** Склады, своё судно, филиалы — по расчёту окупаемости. */
+  invest: boolean;
   /** Брать кредиты под покупки и гасить, когда деньги есть. */
   borrow: boolean;
   /** Сколько наличных бот хочет иметь перед закупкой (его цель для кредита). */
   cashTarget: number;
 }
 
-export const SMART_STRATEGY: SmartStrategy = { margin: 0.1, maxLotsPerDay: 6, askMarkup: 1.05, resaleShare: 0.93, expand: true, halls: true, office: true, borrow: true, cashTarget: 3_000_000 };
+export const SMART_STRATEGY: SmartStrategy = { margin: 0.1, maxLotsPerDay: 6, askMarkup: 1.05, resaleShare: 0.93, expand: true, halls: true, office: true, tenders: true, invest: true, borrow: true, cashTarget: 3_000_000 };
 
 const STEP_MS = 1000;
 const dayMs = balance.dayLengthMinutes * 60_000;
@@ -57,7 +63,7 @@ export function bestDestination(s: GameState, lot: Lot, st: SmartStrategy): Dest
   let best: Destination | null = null;
   for (const country of openCountries(s, st)) {
     if (!countryAccepts(country, lot.year)) continue;
-    const r = cheapestRoute(s, lot.hallId, country.id);
+    const r = cheapestFree(s, lot.hallId, country.id);
     if (!r) continue;
     const value = Math.min(localValue(lot, model, country, lot.grade) * st.resaleShare, topBudget(country.id));
     if (value <= 0) continue;
@@ -89,7 +95,7 @@ function joinHalls(s0: GameState, st: SmartStrategy): GameState {
   let s = s0;
   if (!st.halls) return s;
   for (const h of auctions) {
-    if (s.halls.joined.includes(h.id) || h.mode === 'tender' || !meetsRequires(s, h.requires)) continue;
+    if (s.halls.joined.includes(h.id) || (h.mode === 'tender' && !st.tenders) || !meetsRequires(s, h.requires)) continue;
     if (s.money >= h.membershipFee * 3 + st.cashTarget) s = apply(s, { type: 'hall.join', hallId: h.id });
   }
   return s;
@@ -140,6 +146,7 @@ function tradeLot(s0: GameState, lot: Lot, hall: AuctionHall, limit: number): Ga
 function buyDay(s0: GameState, day: number, st: SmartStrategy): GameState {
   let s = s0;
   const halls = auctions.filter((h) => h.mode !== 'tender' && s.halls.joined.includes(h.id) && isAuctionDay(h, day));
+  const tenderHalls = auctions.filter((h) => h.mode === 'tender' && st.tenders && s.halls.joined.includes(h.id) && isAuctionDay(h, day));
   const picks = halls
     .flatMap((hall) => generateLots(hall, day, s.seed).map((lot) => ({ hall, lot, limit: smartLimit(s, hall, lot, st) })))
     .filter((c) => c.limit > 0)
@@ -150,6 +157,22 @@ function buyDay(s0: GameState, day: number, st: SmartStrategy): GameState {
     const cap = Math.floor(maxAffordablePrice(availableMoney(s) - shipReserve(s, st, hall.id), costParamsFor(hall, s)) / hall.bidStep) * hall.bidStep;
     const capped = Math.min(limit, cap);
     if (capped >= lot.startPrice) s = tradeLot(s, lot, hall, capped);
+  }
+  return placeTenders(s, tenderHalls, st);
+}
+
+/** Закрытые заявки: цена = предел бота (платится своя цена, итог в конце дня; деньги под заявку резервируются). */
+function placeTenders(s0: GameState, halls: AuctionHall[], st: SmartStrategy): GameState {
+  let s = s0;
+  const picks = halls
+    .flatMap((hall) => generateLots(hall, dayOf(s0.clock.gameMs, dayMs), s0.seed).map((lot) => ({ hall, lot, limit: smartLimit(s0, hall, lot, st) })))
+    .filter((c) => c.limit > 0)
+    .sort((a, b) => b.limit / b.lot.startPrice - a.limit / a.lot.startPrice)
+    .slice(0, balance.tender.maxBids);
+  for (const { hall, lot, limit } of picks) {
+    const cap = Math.floor(maxAffordablePrice(availableMoney(s) - shipReserve(s, st, hall.id), costParamsFor(hall, s)) / hall.bidStep) * hall.bidStep;
+    const amount = Math.min(limit, cap);
+    if (amount >= lot.startPrice) s = apply(s, { type: 'tender.bid', lot, hall, amount });
   }
   return s;
 }
@@ -182,8 +205,8 @@ export function manageSmart(s0: GameState, st: SmartStrategy): GameState {
 /** Один игровой день умного бота. */
 export function playSmartDay(s0: GameState, day: number, st: SmartStrategy): GameState {
   let s = manageSmart(s0, st);
-  s = upgradeOffice(hireLawyer(joinHalls(s, st), st), st);
-  const buying = auctions.some((h) => h.mode !== 'tender' && s.halls.joined.includes(h.id) && isAuctionDay(h, day));
+  s = invest(upgradeOffice(hireLawyer(joinHalls(s, st), st), st), st);
+  const buying = auctions.some((h) => s.halls.joined.includes(h.id) && (h.mode !== 'tender' || st.tenders) && isAuctionDay(h, day));
   s = manageLoans(s, st, buying);
   if (buying) s = buyDay(s, day, st);
   const end = (day + 1) * dayMs;

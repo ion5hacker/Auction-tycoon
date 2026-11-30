@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { runSim } from './run';
 import { playSmartDay, SMART_STRATEGY, bestDestination, smartLimit } from './smart';
 import { auctions } from '../data';
+import { freightSaving } from './smartInvest';
 import { createInitialState } from '../core/state';
 import { generateLots } from '../core/lots/generate';
 
@@ -34,6 +35,21 @@ describe('умный бот симуляции', () => {
     const russia = run({ expand: false });
     expect(russia.rows.at(-1)!.countries).toBe(1);
     expect(russia.rows.at(-1)!.rank).toBeLessThanOrEqual(3);
+  });
+
+  it('тендерный зал: заявки дают больше сделок в день', () => {
+    const noTender = run({ tenders: false });
+    expect(smart.deals).toBeGreaterThan(noTender.deals * 1.1);
+  });
+
+  it('инвестиции только по расчёту: склады и судно по текущим ценам не покупаются, деньги не уходят в минус', () => {
+    expect(smart.owned.filter((id) => id.startsWith('warehouse_') || id === 'blue_marlin')).toEqual([]);
+    for (const r of run({ invest: false }).rows) expect(r.money).toBeGreaterThanOrEqual(0);
+  });
+
+  it('экономия склада/судна считается как неотрицательная величина', () => {
+    const s = createInitialState('inv', 0);
+    expect(freightSaving(s, { ...s, warehouses: { owned: ['warehouse_toyama'], paidThroughDay: 0 } })).toBeGreaterThanOrEqual(0);
   });
 
   it('предел ставки — 0 или не ниже стартовой цены; страна выбирается из открытых', () => {

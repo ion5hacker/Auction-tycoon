@@ -15,6 +15,8 @@ export function main(args: string[]): void {
   if (args[2] === 'smart') {
     const v: [string, typeof SMART_STRATEGY][] = [
       ['smart (all)', SMART_STRATEGY],
+      ['smart: no tenders', { ...SMART_STRATEGY, tenders: false }],
+      ['smart: no invest', { ...SMART_STRATEGY, invest: false }],
       ['smart: no office', { ...SMART_STRATEGY, office: false }],
       ['smart: no loans', { ...SMART_STRATEGY, borrow: false }],
       ['smart: no new halls', { ...SMART_STRATEGY, halls: false }],
