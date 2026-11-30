@@ -23,6 +23,8 @@ export const auctionHallSchema = z.object({
   /** Позиция зала на карте, км (из той же системы координат, что и у портов). */
   pos: z.object({ x: z.number(), y: z.number() }),
   /** Членский взнос за открытие зала. */
+  /** Во сколько раз чаще модели этого класса попадают в лоты зала (нет записи — 1). Характер зала. */
+  classWeights: z.record(z.string(), z.number().positive()).optional(),
   membershipFee: z.number().int().min(0),
   requires: requiresSchema,
 });

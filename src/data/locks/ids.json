@@ -17,7 +17,8 @@
     "tomowa_ravo"
   ],
   "auctions.json": [
-    "tokyo_central"
+    "tokyo_central",
+    "hokkaido_regional"
   ],
   "countries.json": [
     "kyrgyzstan",

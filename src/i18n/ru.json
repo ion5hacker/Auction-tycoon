@@ -449,5 +449,11 @@
   "rank.6.name": "Империя",
   "rank.title": "Ранг {rank}: {name}",
   "rank.next": "Следующий ранг {rank} ({name}): {need}",
-  "rank.max": "Максимальный ранг"
+  "rank.max": "Максимальный ранг",
+  "auction.hokkaido_regional.name": "Региональный зал, Хоккайдо",
+  "hall.locked": "(закрыт)",
+  "hall.fee": "Членский взнос: {amount}",
+  "hall.need": "Закрыт: {need}",
+  "hall.join": "Вступить",
+  "hall.noMoney": "Не хватает денег на взнос"
 }

@@ -16,6 +16,7 @@ export function OrdersPanel() {
   const accept = useGame((s) => s.acceptOrder);
   const setTab = useGame((s) => s.setTab);
   const select = useAuctionUi((s) => s.select);
+  const selectHall = useAuctionUi((s) => s.selectHall);
   const open = game.orders.open;
   useClockTick(open.length > 0);
   if (open.length === 0) return <div class="panel" data-testid="orders-empty">{t('orders.empty')}</div>;
@@ -32,7 +33,7 @@ export function OrdersPanel() {
                 <p class="live-note">{t(dealer.nameKey)}</p>
                 <p class="live-leader" data-leader="player" data-testid={`order-budget-${o.id}`}>{t('orders.budget', { amount: formatYen(o.budget), pct: formatPercent(o.commission) })}</p>
                 {game.clock.gameMs < o.buyByMs && (
-                  <button class="btn small" data-testid={`order-openlot-${o.id}`} onClick={() => { select(o.lot!.id); setTab('auction'); }}>{t('orders.openLot')}</button>
+                  <button class="btn small" data-testid={`order-openlot-${o.id}`} onClick={() => { selectHall(o.lot!.hallId); select(o.lot!.id); setTab('auction'); }}>{t('orders.openLot')}</button>
                 )}
                 {!o.accepted && (
                   <>

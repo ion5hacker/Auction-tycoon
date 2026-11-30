@@ -321,3 +321,12 @@ describe('миграция v16 → v17', () => {
     expect(gameStateSchema.safeParse(migrated).success).toBe(true);
   });
 });
+
+describe('миграция v17 → v18', () => {
+  it('открывает всем первый зал, остальное не трогает', () => {
+    const { halls: _h, ...rest } = fresh();
+    const migrated = migrate({ ...rest, version: 17, money: 18 });
+    expect(migrated).toMatchObject({ version: STATE_VERSION, money: 18, halls: { joined: ['tokyo_central'] } });
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+  });
+});

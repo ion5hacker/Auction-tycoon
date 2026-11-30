@@ -28,5 +28,40 @@
       "x": 0,
       "y": 0
     }
+  },
+  {
+    "id": "hokkaido_regional",
+    "nameKey": "auction.hokkaido_regional.name",
+    "weekdays": [
+      6,
+      7
+    ],
+    "lotsPerDay": 12,
+    "lotSeconds": {
+      "min": 15,
+      "max": 35
+    },
+    "timerResetSeconds": 5,
+    "bidStep": 10000,
+    "buyerFeeFlat": 20000,
+    "buyerFeeRate": 0.01,
+    "recycleFee": 10000,
+    "membershipFee": 2000000,
+    "requires": {
+      "rank": 3
+    },
+    "transferBase": 25000,
+    "pos": {
+      "x": -50,
+      "y": 245
+    },
+    "classWeights": {
+      "suv": 4,
+      "kei": 3,
+      "truck": 3,
+      "minivan": 1,
+      "hatch": 0.5,
+      "sedan": 0.3
+    }
   }
 ]

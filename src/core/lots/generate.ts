@@ -68,7 +68,7 @@ export function generateLots(hall: AuctionHall, day: number, worldSeed: string, 
   const ref = b.market.referenceYear;
   const pool = cars.filter((c) => c.yearFrom <= ref && c.yearTo >= ref - b.lots.maxAgeYears);
   if (pool.length === 0) throw new Error('no car models fit the allowed lot age range');
-  const rarity = Object.fromEntries(pool.map((c) => [c.id, c.rarity]));
+  const rarity = Object.fromEntries(pool.map((c) => [c.id, c.rarity * (hall.classWeights?.[c.class] ?? 1)]));
   const poolIds = pool.map((c) => c.id);
 
   const lots: Lot[] = [];

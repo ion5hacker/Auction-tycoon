@@ -12,7 +12,7 @@ import { createClock, type ClockState } from './clock';
 import { seedToState, type RngState } from './rng';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 17;
+export const STATE_VERSION = 18;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -56,6 +56,8 @@ export interface GameState {
   receivables: Receivable[];
   /** Заказы дилеров по описанию (v16). */
   orders: OrdersState;
+  /** Залы, в которые игрок вступил (v18): взнос платится один раз. */
+  halls: { joined: string[] };
 }
 
 /** Базовые курсы всех валют: стартовые значения. */
@@ -86,5 +88,6 @@ export function createInitialState(seed: string, nowMs: number): GameState {
     trust: {},
     receivables: [],
     orders: { open: [], nextId: 1, generatedThroughDay: -1 },
+    halls: { joined: ['tokyo_central'] },
   };
 }

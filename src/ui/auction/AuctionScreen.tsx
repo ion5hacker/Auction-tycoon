@@ -2,21 +2,25 @@ import { useMemo } from 'preact/hooks';
 import { dayOf } from '../../core/clock';
 import { daysUntilAuction, generateLots, isAuctionDay, weekdayOfDay } from '../../core/lots/generate';
 import { filterLots } from '../../core/lots/filter';
-import { auctions, balance } from '../../data';
+import { auctionById, auctions, balance } from '../../data';
 import { t } from '../../i18n';
 import { useAuctionUi } from '../../store/auctionUi';
 import { useGame } from '../../store/gameStore';
+import { JoinHall } from './JoinHall';
+import { HallPicker } from './HallPicker';
 import { Filters } from './Filters';
 import { LotCard } from './LotCard';
 import { LotSheet } from './LotSheet';
 
 const DAY_MS = balance.dayLengthMinutes * 60_000;
-const hall = auctions[0]!; // MVP: a single hall; hall picker comes with more halls
 
 export function AuctionScreen() {
   const day = useGame((s) => dayOf(s.game.clock.gameMs, DAY_MS));
   const seed = useGame((s) => s.game.seed);
-  const { filter, selectedLotId, select } = useAuctionUi();
+  const { filter, selectedLotId, select, hallId } = useAuctionUi();
+  const game = useGame((s) => s.game);
+  const hall = auctionById.get(hallId) ?? auctions[0]!;
+  const joined = game.halls.joined.includes(hall.id);
   const live = useGame((s) => s.game.bidding.session?.lot);
   const kept = useGame((s) => {
     // A lot from a previous day stays reachable while its auction or negotiation is still open.
@@ -25,7 +29,7 @@ export function AuctionScreen() {
     return selectedLotId ? b.results[selectedLotId]?.negotiation?.lot : undefined;
   });
 
-  const lots = useMemo(() => generateLots(hall, day, seed), [day, seed]);
+  const lots = useMemo(() => generateLots(hall, day, seed), [hall, day, seed]);
   const shown = useMemo(() => filterLots(lots, filter), [lots, filter]);
   const selected = lots.find((l) => l.id === selectedLotId) ?? kept;
 
@@ -33,6 +37,7 @@ export function AuctionScreen() {
 
   return (
     <section class="auction">
+      <HallPicker />
       <div class="panel hall-head">
         <h2 class="hall-name">{t(hall.nameKey)}</h2>
         <p>{t('auction.today', { day: day + 1, weekday: t(`weekday.${weekdayOfDay(day)}`) })}</p>
@@ -42,7 +47,9 @@ export function AuctionScreen() {
           {t('bidding.banner', { n: live.number })}
         </button>
       )}
-      {!isAuctionDay(hall, day) ? (
+      {!joined ? (
+        <JoinHall hallId={hall.id} />
+      ) : !isAuctionDay(hall, day) ? (
         <div class="panel" data-testid="closed">
           {t('auction.closed', { when: t('auction.in', { count: daysUntilAuction(hall, day) }) })}
         </div>

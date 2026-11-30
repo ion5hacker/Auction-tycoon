@@ -125,3 +125,6 @@
 .bid-btn.small { min-height: 56px; font-size: 12px; }
 [data-signal='warning'] { color: var(--c-amber); }
 [data-signal='good'] { color: var(--c-green); }
+
+.hall-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.hall-tabs .btn[aria-selected='true'] { color: var(--c-gold); }

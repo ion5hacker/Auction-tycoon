@@ -1,19 +1,20 @@
 import { useState } from 'preact/hooks';
 import { availableMoney, costParamsFor, maxAffordablePrice } from '../../core/bidding/cost';
 import type { Lot } from '../../core/lots/types';
-import { auctions } from '../../data';
+import { auctionById } from '../../data';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 import { AmountStepper } from './AmountStepper';
 
-const hall = auctions[0]!;
+
 
 /**
  * Pre-bid limit: the auction runs without the player up to this amount.
  * mode "enter" starts the session with the limit; mode "live" edits it in a running session.
  */
 export function LimitControl({ lot, mode }: { lot: Lot; mode: 'enter' | 'live' }) {
+  const hall = auctionById.get(lot.hallId)!;
   const game = useGame((s) => s.game);
   const startBid = useGame((s) => s.startBid);
   const setLimit = useGame((s) => s.setLimit);

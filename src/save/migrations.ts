@@ -35,6 +35,8 @@ export const migrations: MigrationMap = {
   14: (d) => ({ ...d, trust: {}, receivables: [] }),
   // v15 -> v16: заказы дилеров (открытых нет; генерация начнётся с ближайшего дня).
   // v16 -> v17: у заказов появились вид, лот, бюджет, комиссия, аванс; старые — «по описанию», принятые.
+  // v17 -> v18: залы (вступление за взнос); у всех открыт первый зал.
+  17: (d) => ({ ...d, halls: { joined: ['tokyo_central'] } }),
   16: (d) => {
     const orders = d.orders as { open: Rec[] };
     return { ...d, orders: { ...orders, open: orders.open.map((o) => ({ kind: 'desc', lot: null, budget: 0, commission: 0, accepted: true, advance: 0, buyByMs: o.deadlineMs, ...o })) } };

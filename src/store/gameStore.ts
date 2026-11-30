@@ -41,6 +41,8 @@ export interface GameStore {
   fulfillOrder(orderId: string, carId: string): void;
   /** Принять заказ по лоту (получить аванс, если дилер платит вперёд). */
   acceptOrder(orderId: string): void;
+  /** Вступить в зал (платится членский взнос). */
+  joinHall(hallId: string): void;
   /** Поручение биддеру: торговать лот до лимита / снять поручение. */
   placeOrder(lot: Lot, limit: number): void;
   cancelOrder(lotId: string): void;
@@ -88,6 +90,7 @@ export const useGame = create<GameStore>((set) => ({
   askPrice: (carId, price) => dispatch({ type: 'sale.ask', carId, price }),
   acceptOffer: (carId) => dispatch({ type: 'sale.accept', carId }),
   fulfillOrder: (orderId, carId) => dispatch({ type: 'order.fulfill', orderId, carId }),
+  joinHall: (hallId) => dispatch({ type: 'hall.join', hallId }),
   acceptOrder: (orderId) => dispatch({ type: 'order.accept', orderId }),
   placeOrder: (lot, limit) => dispatch({ type: 'bidder.place', lot, limit }),
   cancelOrder: (lotId) => dispatch({ type: 'bidder.cancel', lotId }),

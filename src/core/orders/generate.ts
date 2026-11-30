@@ -92,7 +92,7 @@ function newLotOrder(state: GameState, dealer: Dealer, day: number, n: number): 
   const rng = Rng.from(`${state.seed}:orders:lot:${day}:${dealer.id}`);
   if (rng.float() >= c.chancePerDay) return null;
   const pool = auctions
-    .filter((h) => meetsRequires(state, h.requires))
+    .filter((h) => state.halls.joined.includes(h.id))
     .flatMap((h) => generateLots(h, day, state.seed))
     .filter((l) => {
       const m = carById.get(l.modelId);
