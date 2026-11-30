@@ -137,5 +137,13 @@
     "tanaka_trade",
     "mori_motors",
     "kobayashi_auto"
+  ],
+  "tutorial.json": [
+    "first_bid",
+    "win_lot",
+    "pay_lot",
+    "ship_car",
+    "wait_ship",
+    "sell_car"
   ]
 }

@@ -512,5 +512,77 @@
   "cloud.keepLocal": "Оставить этот",
   "cloud.keepCloud": "Взять облачный",
   "cloud.summary": "{money}, уровень {level}, ранг {rank}, день {day}, сделок {deals}",
-  "cloud.unreadable": "Сейв не читается"
+  "cloud.unreadable": "Сейв не читается",
+  "away.title": "Пока тебя не было",
+  "away.time": "Прошло: {time}",
+  "away.timeCapped": "Прошло больше, чем мы считаем: учтено {time}",
+  "away.money": "Деньги: {delta}",
+  "away.quiet": "Ничего не случилось. Всё тихо.",
+  "away.close": "Продолжить",
+  "away.lotsWon": {
+    "one": "Выиграно лотов: {count}",
+    "few": "Выиграно лотов: {count}",
+    "many": "Выиграно лотов: {count}",
+    "other": "Выиграно лотов: {count}"
+  },
+  "away.carsSold": {
+    "one": "Продана машина: {count}, прибыль {profit}",
+    "few": "Продано машин: {count}, прибыль {profit}",
+    "many": "Продано машин: {count}, прибыль {profit}",
+    "other": "Продано машин: {count}, прибыль {profit}"
+  },
+  "away.shipsArrived": {
+    "one": "Прибыла машина: {count}",
+    "few": "Прибыло машин: {count}",
+    "many": "Прибыло машин: {count}",
+    "other": "Прибыло машин: {count}"
+  },
+  "away.shipsDamaged": {
+    "one": "Повреждена в пути: {count}",
+    "few": "Повреждено в пути: {count}",
+    "many": "Повреждено в пути: {count}",
+    "other": "Повреждено в пути: {count}"
+  },
+  "away.ordersDone": {
+    "one": "Выполнен заказ: {count}",
+    "few": "Выполнено заказов: {count}",
+    "many": "Выполнено заказов: {count}",
+    "other": "Выполнено заказов: {count}"
+  },
+  "away.ordersFailed": {
+    "one": "Провален заказ: {count}",
+    "few": "Провалено заказов: {count}",
+    "many": "Провалено заказов: {count}",
+    "other": "Провалено заказов: {count}"
+  },
+  "away.questsDone": {
+    "one": "Выполнено задание: {count}",
+    "few": "Выполнено заданий: {count}",
+    "many": "Выполнено заданий: {count}",
+    "other": "Выполнено заданий: {count}"
+  },
+  "away.staffLeft": {
+    "one": "Ушёл сотрудник: {count}",
+    "few": "Ушло сотрудников: {count}",
+    "many": "Ушло сотрудников: {count}",
+    "other": "Ушло сотрудников: {count}"
+  },
+  "away.biddersDropped": {
+    "one": "Поручение биддеру сорвалось: {count}",
+    "few": "Поручений биддеру сорвалось: {count}",
+    "many": "Поручений биддеру сорвалось: {count}",
+    "other": "Поручений биддеру сорвалось: {count}"
+  },
+  "away.rankUp": "Новый ранг: {rank}",
+  "away.levelUp": "Новый уровень: {level}",
+  "away.worldEvent": "Событие: {name}",
+  "away.waiting": "Ждут тебя: прибыло машин {arrived}, неоплаченных лотов {unpaid}, открытых заказов {orders}",
+  "tutorial.progress": "Шаг {n} из {total}.",
+  "tutorial.skip": "Пропустить",
+  "tutorial.first_bid.text": "Открой «Аукцион», выбери лот и войди в торги.",
+  "tutorial.win_lot.text": "Перебивай соперников, но не выходи за свой бюджет. Выиграй лот.",
+  "tutorial.pay_lot.text": "Лот твой. Оплати его на «Складе».",
+  "tutorial.ship_car.text": "Отправь машину на «Складе»: выбери страну, порт и перевозчика.",
+  "tutorial.wait_ship.text": "Судно в пути. Следи за ним в «Порту» и дождись прибытия.",
+  "tutorial.sell_car.text": "Машина прибыла. Покажи её дилеру на экране «Дилеры» и продай."
 }

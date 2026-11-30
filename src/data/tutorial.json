@@ -1,0 +1,38 @@
+[
+  {
+    "id": "first_bid",
+    "textKey": "tutorial.first_bid.text",
+    "tab": "auction",
+    "done": "bidStarted"
+  },
+  {
+    "id": "win_lot",
+    "textKey": "tutorial.win_lot.text",
+    "tab": "auction",
+    "done": "lotWon"
+  },
+  {
+    "id": "pay_lot",
+    "textKey": "tutorial.pay_lot.text",
+    "tab": "garage",
+    "done": "paid"
+  },
+  {
+    "id": "ship_car",
+    "textKey": "tutorial.ship_car.text",
+    "tab": "garage",
+    "done": "shipped"
+  },
+  {
+    "id": "wait_ship",
+    "textKey": "tutorial.wait_ship.text",
+    "tab": "shipping",
+    "done": "arrived"
+  },
+  {
+    "id": "sell_car",
+    "textKey": "tutorial.sell_car.text",
+    "tab": "dealers",
+    "done": "sold"
+  }
+]

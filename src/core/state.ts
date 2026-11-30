@@ -15,7 +15,7 @@ import { createClock, type ClockState } from './clock';
 import { seedToState, type RngState } from './rng';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 21;
+export const STATE_VERSION = 22;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -67,6 +67,8 @@ export interface GameState {
   quests: QuestsState;
   /** Соперники: сколько лотов у вас увели и на какую сумму, по id (v21). */
   rivals: Record<string, RivalStat>;
+  /** Обучение: игрок отказался или уже умеет (v22). Прогресс шагов считается по состоянию. */
+  tutorial: { skipped: boolean };
 }
 
 /** Базовые курсы всех валют: стартовые значения. */
@@ -101,5 +103,6 @@ export function createInitialState(seed: string, nowMs: number): GameState {
     events: { active: [], generatedThroughDay: -1 },
     quests: { day: -1, active: [] },
     rivals: {},
+    tutorial: { skipped: false },
   };
 }

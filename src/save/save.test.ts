@@ -357,3 +357,14 @@ describe('миграция v20 → v21', () => {
     expect(gameStateSchema.safeParse(migrated).success).toBe(true);
   });
 });
+
+describe('миграция v21 → v22', () => {
+  it('новичку обучение включено, тому, кто уже продавал, — пропущено; остальное не трогает', () => {
+    const { tutorial: _t, ...rest } = fresh();
+    const rookie = migrate({ ...rest, version: 21, money: 22 });
+    expect(rookie).toMatchObject({ version: STATE_VERSION, money: 22, tutorial: { skipped: false } });
+    const veteran = migrate({ ...rest, version: 21, sales: { offers: {}, journal: [], stats: { deals: 3, profit: 1 } } });
+    expect(veteran).toMatchObject({ tutorial: { skipped: true } });
+    expect(gameStateSchema.safeParse(rookie).success).toBe(true);
+  });
+});

@@ -10,7 +10,7 @@ function startCloud(local: SaveBackend, manager: SaveManager): void {
   const c = new CloudController(local, {
     onPulled(state) {
       useGame.getState().setGame(state);
-      useGame.getState().tick(Date.now());
+      useGame.getState().catchUp(Date.now());
     },
   });
   setCloud(c);
@@ -40,7 +40,7 @@ export async function boot(): Promise<SaveManager> {
   try {
     const loaded = await manager.load();
     store.setGame(loaded ?? createInitialState(`run-${now}`, now));
-    store.tick(now);
+    store.catchUp(now);
   } catch (err) {
     console.error('save load failed', err);
     store.setGame(createInitialState(`run-${now}`, now));
@@ -58,7 +58,7 @@ export async function boot(): Promise<SaveManager> {
   };
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush());
   addEventListener('pagehide', flush);
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && useGame.getState().tick(Date.now()));
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && useGame.getState().catchUp(Date.now()));
 
   if (useGame.getState().saveEnabled && typeof indexedDB !== 'undefined') startCloud(local, manager);
   return manager;

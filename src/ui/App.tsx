@@ -1,5 +1,7 @@
 import { t } from '../i18n';
 import { useGame } from '../store/gameStore';
+import { TutorialBanner } from './TutorialBanner';
+import { AwayReport } from './AwayReport';
 import { BottomNav } from './BottomNav';
 import { MoneyBar } from './MoneyBar';
 import { AuctionScreen } from './auction/AuctionScreen';
@@ -14,6 +16,7 @@ export function App() {
   return (
     <div class="shell">
       <MoneyBar />
+      <TutorialBanner />
       <main class="screen" data-tab={tab}>
         {tab === 'auction' ? (
           <AuctionScreen />
@@ -34,6 +37,7 @@ export function App() {
         )}
       </main>
       <BottomNav />
+      <AwayReport />
       <div class="rotate-hint" role="alert">
         {t('orientation.rotate')}
       </div>

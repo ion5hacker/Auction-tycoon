@@ -4,6 +4,7 @@ import { advanceClock, hoursToMs } from '../core/clock';
 import { createInitialState, type GameState } from '../core/state';
 import type { Lot } from '../core/lots/types';
 import { applyAction, tickAll, type GameAction } from '../core/game';
+import { buildReport, type OfflineReport } from '../core/offline/report';
 import type { AuctionHall } from '../schemas/auctions';
 
 export type Tab = 'office' | 'auction' | 'garage' | 'shipping' | 'dealers' | 'orders';
@@ -18,6 +19,11 @@ export interface GameStore {
   /** false — сейв не удалось прочитать; автосейв отключён, чтобы не затереть его. */
   saveEnabled: boolean;
   setTab(tab: Tab): void;
+  /** Сводка «пока тебя не было» (null — нечего показывать или уже закрыта). */
+  report: OfflineReport | null;
+  dismissReport(): void;
+  /** Как `tick`, но если игрока не было достаточно долго — собирает сводку из событий догона. */
+  catchUp(nowMs: number): void;
   setGame(game: GameState): void;
   /** Двигает игровые часы до `nowMs` (с лимитом офлайн-прогресса из balance.json). */
   tick(nowMs: number): void;
@@ -60,6 +66,8 @@ export interface GameStore {
   fireStaff(employeeId: string): void;
   /** Ставка игрока: сначала догоняем время, потом ставим. */
   placeBid(): void;
+  /** Отказаться от обучения. */
+  skipTutorial(): void;
 }
 
 /** Сначала догоняем реальное время, потом применяем действие. */
@@ -73,6 +81,16 @@ export const useGame = create<GameStore>((set) => ({
   tab: 'office',
   saveEnabled: true,
   setTab: (tab) => set({ tab }),
+  report: null,
+  dismissReport: () => set({ report: null }),
+  catchUp: (nowMs) =>
+    set((s) => {
+      const adv = advanceClock(s.game.clock, nowMs, hoursToMs(balance.maxOfflineHours));
+      const before = s.game;
+      const r = tickAll({ ...s.game, clock: adv.clock });
+      const away = adv.elapsedMs >= balance.offlineReport.minAwayMinutes * 60_000;
+      return { game: r.state, report: away ? buildReport(before, r.state, r.events, adv.elapsedMs, adv.capped) : s.report };
+    }),
   setGame: (game) => set({ game }),
   tick: (nowMs) =>
     set((s) => {
@@ -103,4 +121,5 @@ export const useGame = create<GameStore>((set) => ({
   hireStaff: (roleId) => dispatch({ type: 'staff.hire', roleId }),
   fireStaff: (employeeId) => dispatch({ type: 'staff.fire', employeeId }),
   placeBid: () => dispatch({ type: 'bid.place' }),
+  skipTutorial: () => dispatch({ type: 'tutorial.skip' }),
 }));

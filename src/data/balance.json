@@ -330,5 +330,8 @@
     "baseChance": 0.05,
     "favoriteMult": 3
   },
-  "cloudPushThrottleMs": 60000
+  "cloudPushThrottleMs": 60000,
+  "offlineReport": {
+    "minAwayMinutes": 5
+  }
 }

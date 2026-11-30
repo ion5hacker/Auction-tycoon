@@ -9,6 +9,7 @@ import { perksSystem, type PerkAction } from './systems/perks';
 import { officeSystem, type OfficeAction } from './systems/office';
 import { staffSystem, type StaffAction } from './systems/staff';
 import { dealersSystem, type DealerAction } from './systems/dealers';
+import { tutorialSystem, type TutorialAction } from './systems/tutorial';
 import { rivalsSystem } from './systems/rivals';
 import { questsSystem, type QuestAction } from './systems/quests';
 import { eventsSystem, type WorldEventAction } from './systems/events';
@@ -20,7 +21,7 @@ import type { GameEvent } from './events';
 import type { GameState } from './state';
 import type { SystemResult } from './systems/types';
 
-export type GameAction = BiddingAction | FinanceAction | LogisticsAction | DealerAction | StaffAction | BidderAction | OfficeAction | PerkAction | LoanAction | FxAction | OrderAction | HallAction | WorldEventAction | QuestAction;
+export type GameAction = BiddingAction | FinanceAction | LogisticsAction | DealerAction | StaffAction | BidderAction | OfficeAction | PerkAction | LoanAction | FxAction | OrderAction | HallAction | WorldEventAction | QuestAction | TutorialAction;
 
 /** Маршрутизация действия в систему по префиксу типа. Системы друг друга не знают. */
 export function applyAction(state: GameState, action: GameAction): SystemResult {
@@ -42,6 +43,7 @@ function route(state: GameState, action: GameAction): SystemResult {
   if (type.startsWith('pay.')) return financeSystem(state, action as FinanceAction);
   if (type.startsWith('ship.')) return logisticsSystem(state, action as LogisticsAction);
   if (type.startsWith('sale.')) return dealersSystem(state, action as DealerAction);
+  if (type.startsWith('tutorial.')) return tutorialSystem(state, action as TutorialAction);
   if (type.startsWith('quest.')) return questsSystem(state, action as QuestAction);
   if (type.startsWith('event.')) return eventsSystem(state, action as WorldEventAction);
   if (type.startsWith('hall.')) return auctionSystem(state, action as HallAction);
