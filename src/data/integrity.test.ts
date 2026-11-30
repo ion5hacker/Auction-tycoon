@@ -67,3 +67,15 @@ describe('ID не переименовываются (замок)', () => {
     }
   });
 });
+
+describe('balance.lots', () => {
+  it('порядок оценок покрывает все веса, множители и таблицу дефектов', () => {
+    const order = [...balance.lots.gradeOrder].sort();
+    expect(Object.keys(balance.lots.gradeWeights).sort()).toEqual(order);
+    expect(Object.keys(balance.lots.defects.countByGrade).sort()).toEqual(order);
+    expect(Object.keys(balance.market.gradeMultiplier).sort()).toEqual(order);
+  });
+  it('оценки салона согласованы с множителями', () => {
+    expect(Object.keys(balance.lots.interiorWeights).sort()).toEqual(Object.keys(balance.market.interiorMultiplier).sort());
+  });
+});

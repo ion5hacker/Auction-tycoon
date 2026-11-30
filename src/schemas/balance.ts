@@ -13,12 +13,33 @@ export const balanceSchema = z.object({
   autosaveThrottleMs: z.number().int().positive(),
   /** Генератор лотов. */
   lots: z.object({
+    /** Оценки от лучшей к худшей. Явный порядок: у числовых ключей объекта он не гарантирован. */
+    gradeOrder: z.array(z.string()).min(2),
     /** Вес выпадения оценки лота (S, 6, 5, 4.5, 4, 3.5, 3, 2, R). */
     gradeWeights: weights,
     /** Вес выпадения оценки салона (A–E). */
     interiorWeights: weights,
     /** Пробег за год эксплуатации, км. */
     mileagePerYear: range,
+    /** Максимальный возраст машины на аукционе, лет. */
+    maxAgeYears: z.number().int().positive(),
+    /** Дефекты на схеме кузова: код = тип + степень (A2, U1, W3, C1), X — замена детали. */
+    defects: z.object({
+      zones: z.array(z.string()).min(1),
+      typeWeights: weights,
+      severityWeights: weights,
+      /** Сколько дефектов у лота данной оценки. */
+      countByGrade: z.record(z.string(), range),
+    }),
+    /** Скрытое состояние: оценка иногда не отражает правду. */
+    hidden: z.object({
+      /** Шанс, что реальная оценка отличается от заявленной на шаг. */
+      mismatchChance: z.number().min(0).max(1),
+      /** При расхождении: доля случаев, когда машина хуже оценки. */
+      worseShare: z.number().min(0).max(1),
+      /** Сколько дефектов скрыто от схемы, если машина хуже оценки. */
+      hiddenDefects: range,
+    }),
     /** Шанс скрытого резерва у лота. */
     reserveChance: z.number().min(0).max(1),
     /** Резерв как доля рыночной цены. */
@@ -28,6 +49,10 @@ export const balanceSchema = z.object({
   }),
   /** Модель рыночной цены. */
   market: z.object({
+    /** Год игрового мира: от него считается возраст машин. */
+    referenceYear: z.number().int(),
+    /** Множитель цены по оценке салона. */
+    interiorMultiplier: z.record(z.string(), z.number().positive()),
     /** Потеря цены за год возраста, доля. */
     depreciationPerYear: z.number().min(0).max(0.5),
     /** Минимальная доля цены после амортизации. */
