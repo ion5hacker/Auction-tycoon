@@ -140,3 +140,20 @@ describe('миграция v2 → v3', () => {
     expect(migrated.bidding.session!.lot.id).toBe(lot.id);
   });
 });
+
+describe('миграция v3 → v4', () => {
+  it('добавляет пустой склад, остальное не трогает', () => {
+    const { garage: _g, ...rest } = fresh();
+    const migrated = migrate({ ...rest, version: 3, money: 123 });
+    expect(migrated).toMatchObject({ version: STATE_VERSION, money: 123, garage: [] });
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+  });
+  it('сейв v3 с покупкой и результатом торгов переживает всю цепочку', () => {
+    const { garage: _g, ...rest } = fresh();
+    const lot = generateLots(auctions[0]!, 0, 'mig4')[0]!;
+    const purchases = [{ lot, price: 1, cost: 2, paid: false, wonAtMs: 0 }];
+    const m = migrate({ ...rest, version: 3, purchases }) as unknown as GameState;
+    expect(m.purchases).toEqual(purchases);
+    expect(m.garage).toEqual([]);
+  });
+});

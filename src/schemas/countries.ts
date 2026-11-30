@@ -13,6 +13,8 @@ export const countrySchema = z.object({
   preferredAgeYears: z.object({ min: z.number().min(0), max: z.number().min(0) }),
   /** Базовое время доставки, минуты реального времени. */
   baseShippingMinutes: z.number().positive(),
+  /** Фрахт до страны, йены (перегон до порта платится залом: `transferFee`). */
+  freightFee: z.number().int().min(0),
   /** Ввозная пошлина, доля от цены. */
   dutyRate: z.number().min(0).max(1),
   requires: requiresSchema,

@@ -1,0 +1,25 @@
+import type { Lot } from '../lots/types';
+
+export interface Shipment {
+  countryId: string;
+  departedAtMs: number;
+  arrivesAtMs: number;
+  /** Перегон + фрахт, уплачено при отправке. */
+  fee: number;
+}
+
+export type CarStatus = 'in_garage' | 'shipping' | 'arrived';
+
+/** Оплаченная машина: склад → судно → страна клиента. */
+export interface Car {
+  /** Совпадает с lot.id. */
+  id: string;
+  /** Снимок лота, включая истинное состояние (оно нужно продаже). */
+  lot: Lot;
+  /** Ставка и полная стоимость покупки (со сборами). */
+  price: number;
+  cost: number;
+  boughtAtMs: number;
+  status: CarStatus;
+  shipment: Shipment | null;
+}

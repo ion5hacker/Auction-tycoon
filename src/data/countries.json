@@ -3,10 +3,20 @@
     "id": "russia",
     "nameKey": "country.russia.name",
     "currency": "RUB",
-    "wantedClasses": ["hatch", "suv", "minivan"],
-    "preferredAgeYears": { "min": 3, "max": 5 },
+    "wantedClasses": [
+      "hatch",
+      "suv",
+      "minivan"
+    ],
+    "preferredAgeYears": {
+      "min": 3,
+      "max": 5
+    },
     "baseShippingMinutes": 5,
     "dutyRate": 0.15,
-    "requires": { "rank": 1 }
+    "requires": {
+      "rank": 1
+    },
+    "freightFee": 80000
   }
 ]

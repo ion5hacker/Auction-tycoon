@@ -15,6 +15,8 @@ export const migrations: MigrationMap = {
     const bidding = d.bidding as { session: Record<string, unknown> | null };
     return { ...d, bidding: { ...bidding, session: bidding.session && { ...bidding.session, autoBid: null } } };
   },
+  // v3 -> v4: склад (оплаченные машины и их отправки).
+  3: (d) => ({ ...d, garage: [] }),
 };
 
 export class SaveVersionError extends Error {}

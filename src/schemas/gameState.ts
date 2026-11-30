@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { biddingStateSchema, purchaseSchema } from './bidding';
+import { carSchema } from './garage';
 
 /** Форма GameState текущей версии. Проверяется после миграции, до попадания в игру. */
 export const gameStateSchema = z.object({
@@ -14,4 +15,5 @@ export const gameStateSchema = z.object({
   reputation: z.number(),
   bidding: biddingStateSchema,
   purchases: z.array(purchaseSchema),
+  garage: z.array(carSchema),
 });
