@@ -26,5 +26,20 @@
   "save.error": "Не удалось сохранить игру",
   "save.loaded": "Игра загружена",
   "orientation.rotate": "Поверни телефон вертикально",
-  "save.corrupt": "Сохранение повреждено или новее игры. Автосохранение отключено"
+  "save.corrupt": "Сохранение повреждено или новее игры. Автосохранение отключено",
+  "maker.tomowa.name": "Tomowa",
+  "maker.nisun.name": "Nisun",
+  "maker.hondai.name": "Hondai",
+  "car.tomowa_corolo.name": "Tomowa Corolo",
+  "car.tomowa_hybria.name": "Tomowa Hybria",
+  "car.tomowa_ravo.name": "Tomowa Ravo",
+  "car.tomowa_alfardo.name": "Tomowa Alfardo",
+  "car.nisun_notey.name": "Nisun Notey",
+  "car.nisun_sirena.name": "Nisun Sirena",
+  "car.nisun_xtrek.name": "Nisun X-Trek",
+  "car.nisun_moko.name": "Nisun Moko",
+  "car.hondai_fitto.name": "Hondai Fitto",
+  "car.hondai_freedo.name": "Hondai Freedo",
+  "country.russia.name": "Россия",
+  "auction.tokyo_central.name": "Токио Централ"
 }

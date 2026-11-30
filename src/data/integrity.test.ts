@@ -1,0 +1,69 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { auctions, balance, cars, countries, makers } from './index';
+
+const lists = { 'makers.json': makers, 'cars.json': cars, 'auctions.json': auctions, 'countries.json': countries };
+
+describe('целостность данных', () => {
+  it.each(Object.entries(lists))('%s: id уникальны', (_f, list) => {
+    const ids = list.map((x) => x.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('у каждой модели есть марка', () => {
+    const ids = new Set(makers.map((m) => m.id));
+    for (const c of cars) expect(ids, c.id).toContain(c.makerId);
+  });
+
+  it('спрос в cars ссылается на существующие страны', () => {
+    const ids = new Set(countries.map((c) => c.id));
+    for (const c of cars) for (const k of Object.keys(c.demand)) expect(ids, `${c.id}.demand.${k}`).toContain(k);
+  });
+
+  it('стартовый набор: 3 марки, 10 моделей, 1 зал, Россия', () => {
+    expect([makers.length, cars.length, auctions.length]).toEqual([3, 10, 1]);
+    expect(countries.map((c) => c.id)).toContain('russia');
+  });
+
+  it('у каждой марки есть модели', () => {
+    for (const m of makers) expect(cars.some((c) => c.makerId === m.id), m.id).toBe(true);
+  });
+
+  it('все классы, которые берёт Россия, представлены моделями', () => {
+    const russia = countries.find((c) => c.id === 'russia')!;
+    for (const cls of russia.wantedClasses) expect(cars.some((c) => c.class === cls), cls).toBe(true);
+  });
+
+  it('balance: оценки лотов и множители цен согласованы', () => {
+    expect(Object.keys(balance.lots.gradeWeights).sort()).toEqual(Object.keys(balance.market.gradeMultiplier).sort());
+  });
+
+  it('стартовых денег хватает хотя бы на одну машину вместе со сборами', () => {
+    const cheapest = Math.min(...cars.map((c) => c.basePrice));
+    const hall = auctions[0]!;
+    expect(balance.startMoney).toBeGreaterThan(cheapest * 1.1 + hall.buyerFeeFlat + hall.recycleFee + hall.transferFee);
+  });
+});
+
+describe('ID не переименовываются (замок)', () => {
+  const lockPath = join(__dirname, 'locks', 'ids.json');
+  const current: Record<string, string[]> = Object.fromEntries(
+    Object.entries(lists).map(([f, l]) => [f, l.map((x) => x.id).sort()]),
+  );
+
+  it('все id из замка по-прежнему на месте (новые — можно, исчезнувшие — нет)', () => {
+    const lock = JSON.parse(readFileSync(lockPath, 'utf8')) as Record<string, string[]>;
+    for (const [file, ids] of Object.entries(lock)) {
+      const missing = ids.filter((id) => !current[file]?.includes(id));
+      expect(missing, `${file}: id удалены или переименованы — сейвы на них ссылаются`).toEqual([]);
+    }
+  });
+
+  it('замок содержит все текущие id (обнови locks/ids.json при добавлении)', () => {
+    const lock = JSON.parse(readFileSync(lockPath, 'utf8')) as Record<string, string[]>;
+    for (const [file, ids] of Object.entries(current)) {
+      expect(ids.filter((id) => !lock[file]?.includes(id)), `${file}: добавь id в locks/ids.json`).toEqual([]);
+    }
+  });
+});

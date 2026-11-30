@@ -1,10 +1,22 @@
 import type { ZodType } from 'zod';
+import { auctionsSchema } from './auctions';
 import { balanceSchema } from './balance';
+import { carsSchema } from './cars';
+import { countriesSchema } from './countries';
+import { makersSchema } from './makers';
 
 /** Реестр: имя файла в src/data → схема. Тест проверяет, что все файлы валидны. */
 export const dataSchemas: Record<string, ZodType> = {
   'balance.json': balanceSchema,
+  'makers.json': makersSchema,
+  'cars.json': carsSchema,
+  'auctions.json': auctionsSchema,
+  'countries.json': countriesSchema,
 };
 
 export * from './common';
 export * from './balance';
+export * from './makers';
+export * from './cars';
+export * from './auctions';
+export * from './countries';
