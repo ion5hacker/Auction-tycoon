@@ -6,6 +6,16 @@ import { afterEach } from 'vitest';
  * `requestAnimationFrame` — и вся прогонка заканчивается «unhandled error», хотя тесты зелёные.
  * Поэтому после каждого теста гасим все интервалы, созданные в нём, и даём отрисовке доиграть, пока окружение живо.
  */
+/*
+ * Корень проблемы: хуки Preact планируют эффекты через `requestAnimationFrame` с запасным таймером на 100 мс.
+ * Таймер срабатывает уже после остановки jsdom и зовёт `cancelAnimationFrame`, которого больше нет.
+ * Preact проверяет наличие rAF один раз при загрузке: в тестах его не показываем, и он обходится `setTimeout`.
+ */
+if (typeof document !== 'undefined') {
+  Object.defineProperty(globalThis, 'requestAnimationFrame', { value: undefined, configurable: true, writable: true });
+  Object.defineProperty(globalThis, 'cancelAnimationFrame', { value: undefined, configurable: true, writable: true });
+}
+
 const live = new Set<Parameters<typeof clearInterval>[0]>();
 if (typeof document !== 'undefined') {
   const set = globalThis.setInterval;
