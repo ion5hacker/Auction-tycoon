@@ -1,0 +1,55 @@
+[
+  {
+    "id": "rank_novice",
+    "rank": 1,
+    "nameKey": "rank.1.name",
+    "requires": {}
+  },
+  {
+    "id": "rank_entrepreneur",
+    "rank": 2,
+    "nameKey": "rank.2.name",
+    "requires": {
+      "deals": 5
+    }
+  },
+  {
+    "id": "rank_company",
+    "rank": 3,
+    "nameKey": "rank.3.name",
+    "requires": {
+      "deals": 15,
+      "money": 3000000
+    }
+  },
+  {
+    "id": "rank_exporter",
+    "rank": 4,
+    "nameKey": "rank.4.name",
+    "requires": {
+      "countries": 3,
+      "staff": [
+        "lawyer"
+      ],
+      "deals": 40
+    }
+  },
+  {
+    "id": "rank_major",
+    "rank": 5,
+    "nameKey": "rank.5.name",
+    "requires": {
+      "officeLevel": 3,
+      "deals": 100
+    }
+  },
+  {
+    "id": "rank_empire",
+    "rank": 6,
+    "nameKey": "rank.6.name",
+    "requires": {
+      "deals": 300,
+      "money": 100000000
+    }
+  }
+]

@@ -10,6 +10,7 @@ import { carriersSchema, portsSchema } from './logistics';
 import { makersSchema } from './makers';
 import { furnitureListSchema, officesSchema } from './offices';
 import { perksSchema } from './perks';
+import { ranksSchema } from './ranks';
 import { remarksSchema } from './remarks';
 import { staffSchema, traitsSchema } from './staff';
 
@@ -28,6 +29,7 @@ export const dataSchemas: Record<string, ZodType> = {
   'offices.json': officesSchema,
   'furniture.json': furnitureListSchema,
   'perks.json': perksSchema,
+  'ranks.json': ranksSchema,
   'remarks.json': remarksSchema,
   'staff.json': staffSchema,
   'traits.json': traitsSchema,

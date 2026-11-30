@@ -43,6 +43,10 @@ export const requiresSchema = z.object({
   money: z.number().int().min(0).optional(),
   staff: z.array(idSchema).optional(),
   officeLevel: z.number().int().min(1).optional(),
+  /** Сколько сделок закрыто за всё время. */
+  deals: z.number().int().min(0).optional(),
+  /** Сколько стран уже открыто (их собственные условия выполнены). */
+  countries: z.number().int().min(1).optional(),
 });
 
 export type Effect = z.infer<typeof effectSchema>;

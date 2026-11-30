@@ -1,5 +1,6 @@
 import type { GameEvent } from '../events';
 import { levelForXp, xpFor } from '../progression/xp';
+import { rankFor } from '../progression/rank';
 import { noop, type System } from './types';
 
 /** Роутер передаёт сюда события других систем: прогрессия начисляет опыт и повышает уровень. */
@@ -12,10 +13,13 @@ export type ProgressionAction = { type: 'progress.events'; events: readonly Game
 export const progressionSystem: System<ProgressionAction> = (state, action) => {
   if (action?.type !== 'progress.events') return noop(state);
   const gained = action.events.reduce((sum, e) => sum + xpFor(e), 0);
-  if (gained === 0) return noop(state);
   const xp = state.xp + gained;
-  const level = levelForXp(xp);
+  const level = Math.max(state.level, levelForXp(xp));
   const events: GameEvent[] = [];
   for (let l = state.level + 1; l <= level; l++) events.push({ type: 'level.up', level: l });
-  return { state: { ...state, xp, level: Math.max(state.level, level) }, events };
+  // Ранг растёт по условиям из данных и никогда не падает: любое событие — повод проверить следующий ранг.
+  const rank = rankFor(state);
+  for (let r = state.rank + 1; r <= rank; r++) events.push({ type: 'rank.up', rank: r });
+  if (gained === 0 && rank === state.rank) return noop(state);
+  return { state: { ...state, xp, level, rank }, events };
 };

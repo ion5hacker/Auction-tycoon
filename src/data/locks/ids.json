@@ -104,5 +104,13 @@
     "MNT",
     "NZD",
     "RUB"
+  ],
+  "ranks.json": [
+    "rank_novice",
+    "rank_entrepreneur",
+    "rank_company",
+    "rank_exporter",
+    "rank_major",
+    "rank_empire"
   ]
 }

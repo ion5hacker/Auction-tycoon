@@ -438,5 +438,16 @@
   "orders.riskLot": "Затраты сверх бюджета не возмещаются; просрочка вернёт аванс и снизит доверие",
   "nav.orders": "Заказы",
   "orders.empty": "Заказов нет. Дилеры присылают их, когда доверяют тебе",
-  "orders.openLot": "Открыть лот"
+  "orders.openLot": "Открыть лот",
+  "requires.deals": "сделок: {count}",
+  "requires.countries": "открытых стран: {count}",
+  "rank.1.name": "Новичок",
+  "rank.2.name": "Индивидуальный предприниматель",
+  "rank.3.name": "Компания",
+  "rank.4.name": "Экспортёр",
+  "rank.5.name": "Крупный игрок",
+  "rank.6.name": "Империя",
+  "rank.title": "Ранг {rank}: {name}",
+  "rank.next": "Следующий ранг {rank} ({name}): {need}",
+  "rank.max": "Максимальный ранг"
 }
