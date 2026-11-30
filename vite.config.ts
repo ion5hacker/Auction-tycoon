@@ -33,8 +33,11 @@ export default defineConfig({
       workbox: { globPatterns: ['**/*.{js,css,html,png,svg,woff2,json}'] },
     }),
   ],
+  // zustand импортирует react: в сборке его подменяет preact-preset, в тестах — алиас.
+  resolve: { alias: { react: 'preact/compat', 'react-dom': 'preact/compat' } },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+    server: { deps: { inline: ['zustand'] } },
   },
 });
