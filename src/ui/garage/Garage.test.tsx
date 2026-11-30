@@ -119,6 +119,17 @@ describe('экран «Порт»', () => {
     expect($(root, `transit-${id}`)).toBeNull();
   });
 
+  it('шкала не показывает 100%, пока судно не прибыло (за 12 с до конца — не полная)', () => {
+    setup(shipping(SHIP_MS));
+    useGame.setState({ tab: 'shipping' });
+    const root = mount();
+    const width = () => ($(root, `bar-${id}`) as HTMLElement).style.width;
+    expect(width()).toBe('0%');
+    nowMs = T0 + SHIP_MS - 12_000; // осталось 12 из 300 с
+    useGame.getState().tick(nowMs);
+    return vi.waitFor(() => expect(width()).toBe('95%'));
+  });
+
   it('вернулся после долгого отсутствия: судно уже прибыло', async () => {
     setup(shipping(SHIP_MS));
     useGame.setState({ tab: 'shipping' });

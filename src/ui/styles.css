@@ -35,6 +35,7 @@ html, body {
   line-height: 1.3;
   image-rendering: pixelated;
   touch-action: manipulation; /* no tap delay, no double-tap zoom */
+  -webkit-text-size-adjust: 100%;
   overscroll-behavior: none;
   -webkit-user-select: none;
   user-select: none;
