@@ -1,0 +1,33 @@
+import { STATE_VERSION } from '../core/state';
+
+/**
+ * Миграции сейвов. Ключ — версия, ИЗ которой мигрируем: migrations[1] делает v1 → v2.
+ * Изменил GameState → подними STATE_VERSION, добавь миграцию и тест. Старые функции не трогай.
+ */
+export type Migration = (data: Record<string, unknown>) => Record<string, unknown>;
+export type MigrationMap = Record<number, Migration>;
+
+export const migrations: MigrationMap = {
+  // 1: (d) => ({ ...d, newField: 0, version: 2 }),
+};
+
+export class SaveVersionError extends Error {}
+
+export function migrate(
+  data: unknown,
+  target: number = STATE_VERSION,
+  map: MigrationMap = migrations,
+): Record<string, unknown> {
+  if (typeof data !== 'object' || data === null) throw new SaveVersionError('save is not an object');
+  let cur = data as Record<string, unknown>;
+  let v = cur.version;
+  if (typeof v !== 'number' || !Number.isInteger(v) || v < 1) throw new SaveVersionError('save has no valid version');
+  if (v > target) throw new SaveVersionError(`save v${v} is newer than game v${target}`);
+  while (v < target) {
+    const step = map[v];
+    if (!step) throw new SaveVersionError(`no migration from v${v}`);
+    cur = { ...step(cur), version: v + 1 };
+    v += 1;
+  }
+  return cur;
+}

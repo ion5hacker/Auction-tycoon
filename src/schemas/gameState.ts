@@ -1,0 +1,14 @@
+import { z } from 'zod';
+
+/** Форма GameState текущей версии. Проверяется после миграции, до попадания в игру. */
+export const gameStateSchema = z.object({
+  version: z.number().int().min(1),
+  seed: z.string(),
+  rng: z.number().int().min(0),
+  clock: z.object({ gameMs: z.number().min(0), lastRealMs: z.number().min(0) }),
+  money: z.number().int(),
+  level: z.number().int().min(1),
+  xp: z.number().min(0),
+  rank: z.number().int().min(1).max(6),
+  reputation: z.number(),
+});
