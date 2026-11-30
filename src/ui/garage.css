@@ -13,3 +13,5 @@
 .summary-row dt, .summary-row dd { margin: 0; }
 [data-sign='neg'] { color: var(--c-red, #e0575b); }
 [data-sign='pos'] { color: var(--c-neon); }
+.staff-row { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-top: var(--px) solid var(--c-dusk); }
+.staff-row p, .staff-row span { margin: 0; }

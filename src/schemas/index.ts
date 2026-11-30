@@ -5,6 +5,7 @@ import { carsSchema } from './cars';
 import { countriesSchema } from './countries';
 import { dealersSchema } from './dealers';
 import { makersSchema } from './makers';
+import { staffSchema, traitsSchema } from './staff';
 
 /** Реестр: имя файла в src/data → схема. Тест проверяет, что все файлы валидны. */
 export const dataSchemas: Record<string, ZodType> = {
@@ -14,6 +15,8 @@ export const dataSchemas: Record<string, ZodType> = {
   'auctions.json': auctionsSchema,
   'countries.json': countriesSchema,
   'dealers.json': dealersSchema,
+  'staff.json': staffSchema,
+  'traits.json': traitsSchema,
 };
 
 export * from './common';
@@ -23,3 +26,4 @@ export * from './cars';
 export * from './auctions';
 export * from './countries';
 export * from './dealers';
+export * from './staff';

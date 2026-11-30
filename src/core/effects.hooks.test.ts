@@ -10,8 +10,9 @@ import { shippingFee } from './systems/logistics';
 import { act, baseLot, costsAt, hall, mkLot, play, QUIET, session, started } from './testing/bidKit';
 
 /** Подключает временный источник эффектов; afterEach его снимает. */
+const builtin = [...effectSources];
 const give = (...effects: Effect[]) => effectSources.push(() => effects);
-afterEach(() => void (effectSources.length = 0));
+afterEach(() => void effectSources.splice(0, effectSources.length, ...builtin));
 
 const fresh = (): GameState => createInitialState('fx', 0);
 const russia = countryById.get('russia')!;

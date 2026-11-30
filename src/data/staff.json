@@ -1,0 +1,20 @@
+[
+  {
+    "id": "bidder",
+    "nameKey": "staff.bidder.name",
+    "descKey": "staff.bidder.desc",
+    "salaryPerDay": 60000,
+    "hireFee": 150000,
+    "effects": [],
+    "requires": { "rank": 1 }
+  },
+  {
+    "id": "translator",
+    "nameKey": "staff.translator.name",
+    "descKey": "staff.translator.desc",
+    "salaryPerDay": 50000,
+    "hireFee": 120000,
+    "effects": [],
+    "requires": { "rank": 1 }
+  }
+]

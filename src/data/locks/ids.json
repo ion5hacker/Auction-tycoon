@@ -24,5 +24,15 @@
   ],
   "dealers.json": [
     "dealer_vadim"
+  ],
+  "staff.json": [
+    "bidder",
+    "translator"
+  ],
+  "traits.json": [
+    "greedy",
+    "negotiator",
+    "plain",
+    "thrifty"
   ]
 }

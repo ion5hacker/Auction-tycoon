@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { biddingStateSchema, purchaseSchema } from './bidding';
 import { carSchema } from './garage';
+import { staffStateSchema } from './staff';
 import { ledgerEntrySchema, salesStateSchema } from './sales';
 
 /** Форма GameState текущей версии. Проверяется после миграции, до попадания в игру. */
@@ -19,4 +20,5 @@ export const gameStateSchema = z.object({
   garage: z.array(carSchema),
   sales: salesStateSchema,
   ledger: z.array(ledgerEntrySchema),
+  staff: staffStateSchema,
 });

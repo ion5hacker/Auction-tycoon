@@ -1,0 +1,75 @@
+// @vitest-environment jsdom
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { render } from 'preact';
+import { App } from '../App';
+import { useGame, time } from '../../store/gameStore';
+import { createInitialState, type GameState } from '../../core/state';
+import { balance, staffRoleById } from '../../data';
+import { t } from '../../i18n';
+import { formatYen } from '../../i18n/format';
+
+const T0 = 5_000_000;
+function setup(over: Partial<GameState> = {}) {
+  time.now = () => T0;
+  useGame.setState({ game: { ...createInitialState('staff-ui', T0), ...over }, tab: 'office', saveEnabled: true });
+}
+function mount() {
+  const root = document.createElement('div');
+  document.body.replaceChildren(root);
+  render(<App />, root);
+  return root;
+}
+const $ = (root: Element, tid: string) => root.querySelector(`[data-testid="${tid}"]`) as HTMLElement | null;
+const click = (el: Element | null) => (el as HTMLButtonElement).click();
+const game = () => useGame.getState().game;
+const bidder = staffRoleById.get('bidder')!;
+
+describe('штат на вкладке «Офис»', () => {
+  beforeEach(() => setup());
+
+  it('пока никого: подсказка, места, кнопки найма с ценой', () => {
+    const root = mount();
+    expect($(root, 'staff-empty')!.textContent).toBe(t('staff.empty'));
+    expect($(root, 'staff-seats')!.textContent).toBe(t('staff.seats', { used: 0, total: balance.staff.seats }));
+    expect($(root, 'hire-bidder')!.textContent).toBe(t('staff.hire', { fee: formatYen(bidder.hireFee) }));
+  });
+
+  it('найм: деньги списаны, сотрудник в списке с зарплатой, места заняты', async () => {
+    const root = mount();
+    click($(root, 'hire-bidder'));
+    await vi.waitFor(() => expect($(root, 'emp-bidder-1')).not.toBeNull());
+    expect(game().money).toBe(createInitialState('x', 0).money - bidder.hireFee);
+    expect($(root, 'emp-bidder-1')!.textContent).toContain(t('staff.salary', { amount: formatYen(bidder.salaryPerDay) }));
+    expect($(root, 'staff-seats')!.textContent).toBe(t('staff.seats', { used: 1, total: balance.staff.seats }));
+    expect($(root, 'staff-payroll')!.textContent).toBe(t('staff.payroll', { amount: formatYen(bidder.salaryPerDay) }));
+  });
+
+  it('мест нет — кнопки найма выключены с причиной', async () => {
+    const root = mount();
+    for (let i = 0; i < balance.staff.seats; i++) click($(root, 'hire-translator'));
+    await vi.waitFor(() => expect(($(root, 'hire-bidder') as HTMLButtonElement).disabled).toBe(true));
+    expect($(root, 'hire-bidder')!.textContent).toBe(t('staff.blocked.seats'));
+  });
+
+  it('не хватает денег — кнопка выключена с причиной', () => {
+    setup({ money: bidder.hireFee - 1 });
+    const btn = $(mount(), 'hire-bidder') as HTMLButtonElement;
+    expect(btn.disabled).toBe(true);
+    expect(btn.textContent).toBe(t('staff.blocked.funds'));
+  });
+
+  it('увольнение убирает сотрудника и освобождает место', async () => {
+    const root = mount();
+    click($(root, 'hire-bidder'));
+    await vi.waitFor(() => expect($(root, 'fire-bidder-1')).not.toBeNull());
+    click($(root, 'fire-bidder-1'));
+    await vi.waitFor(() => expect($(root, 'emp-bidder-1')).toBeNull());
+    expect(game().staff.hired).toEqual([]);
+  });
+
+  it('сводка дня показывает строку «Штат» с платой за найм', async () => {
+    const root = mount();
+    click($(root, 'hire-bidder'));
+    await vi.waitFor(() => expect($(root, 'summary-salaries')!.textContent).toBe(formatYen(-bidder.hireFee)));
+  });
+});

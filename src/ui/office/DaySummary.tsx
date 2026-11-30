@@ -14,6 +14,7 @@ export function DaySummary() {
   const rows: [string, number][] = [
     ['purchases', -sum.purchases],
     ['freight', -sum.freight],
+    ['salaries', -sum.salaries],
     ['revenue', sum.revenue],
     ['net', sum.net],
   ];

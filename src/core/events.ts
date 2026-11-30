@@ -4,6 +4,8 @@ export type GameEvent =
   | { type: 'lot.closed'; lotId: string; status: 'won' | 'lost' | 'unsold' | 'reserve_not_met' }
   | { type: 'ship.arrived'; shipId: string }
   | { type: 'car.sold'; carId: string; price: number; profit: number }
+  | { type: 'staff.hired'; employeeId: string }
+  | { type: 'staff.left'; employeeId: string; reason: 'fired' | 'unpaid' }
   | { type: 'money.changed'; delta: number };
 
 export type GameEventType = GameEvent['type'];

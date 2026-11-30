@@ -1,0 +1,26 @@
+[
+  {
+    "id": "negotiator",
+    "nameKey": "trait.negotiator.name",
+    "weight": 3,
+    "effects": [{ "stat": "negotiationChance", "mod": 0.1 }]
+  },
+  {
+    "id": "thrifty",
+    "nameKey": "trait.thrifty.name",
+    "weight": 3,
+    "effects": [{ "stat": "freight", "mod": -0.05 }]
+  },
+  {
+    "id": "greedy",
+    "nameKey": "trait.greedy.name",
+    "weight": 2,
+    "effects": [{ "stat": "auctionFee", "mod": 0.05 }, { "stat": "salePrice", "mod": 0.03 }]
+  },
+  {
+    "id": "plain",
+    "nameKey": "trait.plain.name",
+    "weight": 4,
+    "effects": []
+  }
+]

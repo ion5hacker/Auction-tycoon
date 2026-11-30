@@ -37,6 +37,9 @@ export interface GameStore {
   openSale(carId: string, dealerId: string): void;
   askPrice(carId: string, price: number): void;
   acceptOffer(carId: string): void;
+  /** Найм и увольнение сотрудника. */
+  hireStaff(roleId: string): void;
+  fireStaff(employeeId: string): void;
   /** Ставка игрока: сначала догоняем время, потом ставим. */
   placeBid(): void;
 }
@@ -68,5 +71,7 @@ export const useGame = create<GameStore>((set) => ({
   openSale: (carId, dealerId) => dispatch({ type: 'sale.open', carId, dealerId }),
   askPrice: (carId, price) => dispatch({ type: 'sale.ask', carId, price }),
   acceptOffer: (carId) => dispatch({ type: 'sale.accept', carId }),
+  hireStaff: (roleId) => dispatch({ type: 'staff.hire', roleId }),
+  fireStaff: (employeeId) => dispatch({ type: 'staff.fire', employeeId }),
   placeBid: () => dispatch({ type: 'bid.place' }),
 }));

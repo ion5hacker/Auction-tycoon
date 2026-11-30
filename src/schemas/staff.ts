@@ -1,0 +1,49 @@
+import { z } from 'zod';
+import { effectSchema, i18nKeySchema, idSchema, requiresSchema } from './common';
+
+/** Роль сотрудника. Способности роли (биддер ставит по лимитам, переводчик открывает замечания) читают её системы по id. */
+export const staffRoleSchema = z.object({
+  id: idSchema,
+  nameKey: i18nKeySchema,
+  descKey: i18nKeySchema,
+  /** Зарплата за игровой день, йены. */
+  salaryPerDay: z.number().int().positive(),
+  /** Разовая плата при найме, йены. */
+  hireFee: z.number().int().min(0),
+  /** Постоянные бонусы роли (проходят через core/effects.ts). */
+  effects: z.array(effectSchema),
+  requires: requiresSchema,
+});
+export const staffSchema = z.array(staffRoleSchema).min(1);
+
+/** Черта характера: у сотрудника 1–2 случайные, влияют эффектами. */
+export const traitSchema = z.object({
+  id: idSchema,
+  nameKey: i18nKeySchema,
+  /** Вес при выпадении. */
+  weight: z.number().positive(),
+  effects: z.array(effectSchema),
+});
+export const traitsSchema = z.array(traitSchema).min(1);
+
+export type StaffRole = z.infer<typeof staffRoleSchema>;
+export type Trait = z.infer<typeof traitSchema>;
+
+/** Нанятый сотрудник (в GameState). */
+export const employeeSchema = z.object({
+  /** `${roleId}-${номер найма}`; уникален. */
+  id: z.string(),
+  roleId: idSchema,
+  level: z.number().int().min(1),
+  traits: z.array(idSchema),
+  hiredAtMs: z.number(),
+});
+export const staffStateSchema = z.object({
+  hired: z.array(employeeSchema),
+  /** Сколько сотрудников нанято за всю игру (для уникальных id). */
+  hiredTotal: z.number().int().min(0),
+  /** Последний игровой день, за который выплачена зарплата. */
+  paidThroughDay: z.number().int().min(-1),
+});
+export type Employee = z.infer<typeof employeeSchema>;
+export type StaffState = z.infer<typeof staffStateSchema>;

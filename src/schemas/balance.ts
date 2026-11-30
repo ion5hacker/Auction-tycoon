@@ -111,6 +111,13 @@ export const balanceSchema = z.object({
     /** Сколько игровых дней хранить записи книги учёта (для сводок). */
     ledgerKeepDays: z.number().int().positive(),
   }),
+  /** Штат и офис. */
+  staff: z.object({
+    /** Рабочих мест в стартовом офисе. Потом место определяет уровень офиса. */
+    seats: z.number().int().min(0),
+    /** Сколько черт у нового сотрудника. */
+    traitsPerHire: range,
+  }),
   /** Комиссия посредника на ранге 1 (доля от ставки). */
   intermediaryCommissionRate: z.number().min(0).max(1),
 });

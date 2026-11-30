@@ -1,0 +1,47 @@
+import { hireBlock } from '../../core/systems/staff';
+import { payrollPerDay } from '../../core/staff/effects';
+import { balance, staffRoleById, staffRoles, traitById } from '../../data';
+import { t } from '../../i18n';
+import { formatYen } from '../../i18n/format';
+import { useGame } from '../../store/gameStore';
+
+/** Office staff: seats, current employees with traits and salary, and who can be hired. */
+export function StaffPanel() {
+  const game = useGame((s) => s.game);
+  const hire = useGame((s) => s.hireStaff);
+  const fire = useGame((s) => s.fireStaff);
+  const { hired } = game.staff;
+  return (
+    <div class="panel" data-testid="staff">
+      <h2 class="section-title">{t('staff.title')}</h2>
+      <p class="live-note" data-testid="staff-seats">{t('staff.seats', { used: hired.length, total: balance.staff.seats })}</p>
+      {hired.length === 0 && <p class="live-note" data-testid="staff-empty">{t('staff.empty')}</p>}
+      {hired.map((e) => {
+        const role = staffRoleById.get(e.roleId)!;
+        return (
+          <div key={e.id} class="staff-row" data-testid={`emp-${e.id}`}>
+            <span class="lot-title">{t(role.nameKey)}</span>
+            <span class="lot-sub">{e.traits.map((id) => t(traitById.get(id)!.nameKey)).join(', ')}</span>
+            <span class="lot-sub">{t('staff.salary', { amount: formatYen(role.salaryPerDay) })}</span>
+            <button class="btn" data-testid={`fire-${e.id}`} onClick={() => fire(e.id)}>{t('staff.fire')}</button>
+          </div>
+        );
+      })}
+      {hired.length > 0 && <p class="live-note" data-testid="staff-payroll">{t('staff.payroll', { amount: formatYen(payrollPerDay(game)) })}</p>}
+      <h2 class="section-title">{t('staff.hire.title')}</h2>
+      {staffRoles.map((role) => {
+        const block = hireBlock(game, role.id);
+        return (
+          <div key={role.id} class="staff-row" data-testid={`role-${role.id}`}>
+            <span class="lot-title">{t(role.nameKey)}</span>
+            <span class="lot-sub">{t(role.descKey)}</span>
+            <span class="lot-sub">{t('staff.salary', { amount: formatYen(role.salaryPerDay) })}</span>
+            <button class="bid-btn small" data-testid={`hire-${role.id}`} disabled={block !== null} onClick={() => hire(role.id)}>
+              {block === null || block === 'unknown' ? t('staff.hire', { fee: formatYen(role.hireFee) }) : t(`staff.blocked.${block}`)}
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

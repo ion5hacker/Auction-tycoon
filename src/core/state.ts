@@ -1,12 +1,13 @@
 import { balance } from '../data';
 import type { BiddingState, Purchase } from './bidding/types';
 import type { Car } from './logistics/types';
+import type { StaffState } from '../schemas/staff';
 import type { LedgerEntry, SalesState } from './sales/types';
 import { createClock, type ClockState } from './clock';
 import { seedToState, type RngState } from './rng';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 5;
+export const STATE_VERSION = 6;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -32,6 +33,8 @@ export interface GameState {
   sales: SalesState;
   /** Книга учёта денег по машинам, для сводки дня (v5). */
   ledger: LedgerEntry[];
+  /** Нанятые сотрудники и учёт зарплаты (v6). */
+  staff: StaffState;
 }
 
 export function createInitialState(seed: string, nowMs: number): GameState {
@@ -50,5 +53,6 @@ export function createInitialState(seed: string, nowMs: number): GameState {
     garage: [],
     sales: { offers: {}, journal: [], stats: { deals: 0, profit: 0 } },
     ledger: [],
+    staff: { hired: [], hiredTotal: 0, paidThroughDay: -1 },
   };
 }

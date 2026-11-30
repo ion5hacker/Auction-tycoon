@@ -190,5 +190,12 @@
     "validMinutes": 20,
     "journalLimit": 100,
     "ledgerKeepDays": 14
+  },
+  "staff": {
+    "seats": 2,
+    "traitsPerHire": {
+      "min": 1,
+      "max": 2
+    }
   }
 }

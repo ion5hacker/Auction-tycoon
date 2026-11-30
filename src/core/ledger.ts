@@ -14,11 +14,12 @@ export function addLedger(state: GameState, entry: LedgerEntry): GameState {
 
 /** Сводка игрового дня: что потрачено на покупки и фрахт, что выручено. */
 export function daySummary(ledger: readonly LedgerEntry[], day: number): DaySummary {
-  const s: DaySummary = { day, purchases: 0, freight: 0, revenue: 0, net: 0 };
+  const s: DaySummary = { day, purchases: 0, freight: 0, salaries: 0, revenue: 0, net: 0 };
   for (const e of ledger) {
     if (dayOf(e.atMs, dayMs()) !== day) continue;
     if (e.kind === 'purchase') s.purchases += -e.amount;
     else if (e.kind === 'freight') s.freight += -e.amount;
+    else if (e.kind === 'salary') s.salaries += -e.amount;
     else s.revenue += e.amount;
     s.net += e.amount;
   }

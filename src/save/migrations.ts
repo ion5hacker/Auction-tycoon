@@ -19,6 +19,8 @@ export const migrations: MigrationMap = {
   3: (d) => ({ ...d, garage: [] }),
   // v4 -> v5: продажи дилерам, журнал сделок и книга учёта.
   4: (d) => ({ ...d, sales: { offers: {}, journal: [], stats: { deals: 0, profit: 0 } }, ledger: [] }),
+  // v5 -> v6: штат (сотрудники, зарплата).
+  5: (d) => ({ ...d, staff: { hired: [], hiredTotal: 0, paidThroughDay: -1 } }),
 };
 
 export class SaveVersionError extends Error {}
