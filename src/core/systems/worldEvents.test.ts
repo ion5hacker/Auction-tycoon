@@ -69,21 +69,24 @@ describe('розыгрыш событий', () => {
 describe('действие событий', () => {
   it('эффекты идут через effects.ts: шторм удлиняет доставку и повышает риск; после конца — множитель 1', () => {
     const s = withActive(fresh(), 'storm');
-    expect(statMod(s, 'shippingTime')).toBeCloseTo(1.3);
-    expect(statMod(s, 'damageRisk')).toBeCloseTo(1.5);
+    const fx = worldEvents.find((e) => e.id === 'storm')!.effects!;
+    expect(statMod(s, 'shippingTime')).toBeCloseTo(1 + fx.find((e) => e.stat === 'shippingTime')!.mod);
+    expect(statMod(s, 'damageRisk')).toBeCloseTo(1 + fx.find((e) => e.stat === 'damageRisk')!.mod);
     expect(statMod(at(s, 11 * DAY), 'shippingTime')).toBe(1);
   });
-  it('скачок курса применяется в день начала и не выходит за максимальное отклонение', () => {
+  it('скачок курса применяется в день начала: курс = курс без события × множитель, в пределах максимального отклонения', () => {
     const base = currencyById.get('RUB')!.baseRate;
+    const mult = worldEvents.find((e) => e.id === 'rub_crash')!.fxShock!.mult;
     let found = false;
     for (let day = 0; day < 400 && !found; day++) {
-      const s = tickAll(at(fresh({ seed: `fx${day}` }), day * DAY)).state;
-      const a = s.events.active.find((x) => x.id === 'rub_crash');
-      if (!a) continue;
+      const seed = `fx${day}`;
+      const s = tickAll(at(fresh({ seed }), day * DAY)).state;
+      if (!s.events.active.some((x) => x.id === 'rub_crash')) continue;
       found = true;
-      const rate = s.fx.rates.RUB!;
-      expect(rate).toBeLessThan(base);
-      expect(rate).toBeGreaterThanOrEqual(base * (1 - balance.fx.maxDeviation) - 1e-9);
+      const calm = tickAll(at(fresh({ seed, rank: 1 }), day * DAY)).state.fx.rates.RUB!; // тот же день без событий
+      const lo = base * (1 - balance.fx.maxDeviation);
+      expect(s.fx.rates.RUB!).toBeCloseTo(Math.max(lo, calm * mult), 9);
+      expect(s.fx.rates.RUB!).toBeGreaterThanOrEqual(lo - 1e-9);
     }
     expect(found).toBe(true);
   });
