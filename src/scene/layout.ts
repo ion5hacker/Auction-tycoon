@@ -10,9 +10,9 @@ export const SCENE_H = sceneData.size[1];
 
 const COLS = 4;
 const COL_STEP = 38;
-const ROW_STEP = 12;
+const ROW_STEP = 11;
 const SEATS_X = 8;
-const SEATS_Y = 44;
+const SEATS_Y = 42;
 const FURNITURE_X = 8;
 const FURNITURE_STEP = 18;
 const FURNITURE_Y = 26;
