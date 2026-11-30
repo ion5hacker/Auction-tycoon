@@ -1,0 +1,28 @@
+{
+  "app.title": "Аукцион Тайкун",
+  "nav.office": "Офис",
+  "nav.auction": "Аукцион",
+  "nav.garage": "Склад",
+  "nav.shipping": "Порт",
+  "nav.dealers": "Дилеры",
+  "money.label": "Деньги",
+  "screen.office.empty": "Здесь будет твой офис",
+  "screen.auction.empty": "Здесь появятся лоты",
+  "screen.garage.empty": "Склад пока пуст",
+  "screen.shipping.empty": "Судов в пути нет",
+  "screen.dealers.empty": "Дилеры ещё не знают о тебе",
+  "car.count": {
+    "one": "{count} машина",
+    "few": "{count} машины",
+    "many": "{count} машин",
+    "other": "{count} машины"
+  },
+  "day.count": {
+    "one": "{count} день",
+    "few": "{count} дня",
+    "many": "{count} дней",
+    "other": "{count} дня"
+  },
+  "save.error": "Не удалось сохранить игру",
+  "save.loaded": "Игра загружена"
+}

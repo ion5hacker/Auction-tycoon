@@ -1,0 +1,43 @@
+import ru from './ru.json';
+
+export type Locale = 'ru';
+export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
+export type Entry = string | PluralForms;
+export type Dictionary = Record<string, Entry>;
+export type Params = Record<string, string | number>;
+
+/** Новые языки (en.json…) добавляются сюда; тест полноты сверит их с ru. */
+export const dictionaries: Record<Locale, Dictionary> = { ru: ru as Dictionary };
+
+let locale: Locale = 'ru';
+
+export const currentLocale = (): Locale => locale;
+export function setLocale(l: Locale): void {
+  locale = l;
+}
+
+const pluralRulesCache = new Map<string, Intl.PluralRules>();
+function rules(l: string): Intl.PluralRules {
+  let r = pluralRulesCache.get(l);
+  if (!r) pluralRulesCache.set(l, (r = new Intl.PluralRules(l)));
+  return r;
+}
+
+function interpolate(text: string, params?: Params): string {
+  if (!params) return text;
+  return text.replace(/\{(\w+)\}/g, (m, name: string) => (name in params ? String(params[name]) : m));
+}
+
+/**
+ * t('auction.bid') — простая строка.
+ * t('car.count', { count: 5 }) — плюрал: форма выбирается через Intl.PluralRules.
+ * Нет ключа → возвращаем сам ключ (виден в UI и ловится тестом).
+ */
+export function t(key: string, params?: Params, l: Locale = locale): string {
+  const entry = dictionaries[l][key];
+  if (entry === undefined) return key;
+  if (typeof entry === 'string') return interpolate(entry, params);
+  const count = typeof params?.count === 'number' ? params.count : Number(params?.count ?? 0);
+  const form = entry[rules(l).select(count)] ?? entry.other;
+  return interpolate(form, params);
+}
