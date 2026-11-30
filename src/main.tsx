@@ -7,11 +7,11 @@ import './ui/auction.css';
 import './ui/garage.css';
 import { render } from 'preact';
 import { boot } from './boot';
-import { t } from './i18n';
+import { initLocale } from './i18n/locale';
 import { App } from './ui/App';
 import { blockZoomGestures } from './ui/noZoom';
 
-document.title = t('app.title');
+initLocale();
 blockZoomGestures(document);
 
 void boot().finally(() => {

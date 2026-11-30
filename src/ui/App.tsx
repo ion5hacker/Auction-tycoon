@@ -10,11 +10,14 @@ import { DealersScreen } from './dealers/DealersScreen';
 import { OfficeScreen } from './office/OfficeScreen';
 import { OrdersScreen } from './dealers/OrdersScreen';
 import { PortScreen } from './garage/PortScreen';
+import { useLocale } from './useLocale';
 
 export function App() {
   const tab = useGame((s) => s.tab);
+  const locale = useLocale();
   return (
-    <div class="shell">
+    // key: the tree is rebuilt on a language change, so every t() is re-evaluated
+    <div class="shell" key={locale}>
       <MoneyBar />
       <TutorialBanner />
       <main class="screen" data-tab={tab}>

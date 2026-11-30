@@ -673,5 +673,8 @@
   "branch.kyrgyzstan.name": "Филиал в Киргизии",
   "branch.new_zealand.name": "Филиал в Новой Зеландии",
   "branch.usa.name": "Филиал в США",
-  "branch.uk.name": "Филиал в Великобритании"
+  "branch.uk.name": "Филиал в Великобритании",
+  "lang.title": "Язык",
+  "lang.ru": "Русский",
+  "lang.en": "English"
 }

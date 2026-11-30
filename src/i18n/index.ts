@@ -1,19 +1,29 @@
 import ru from './ru.json';
+import en from './en.json';
 
-export type Locale = 'ru';
+export const LOCALES = ['ru', 'en'] as const;
+export type Locale = (typeof LOCALES)[number];
 export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
 export type Entry = string | PluralForms;
 export type Dictionary = Record<string, Entry>;
 export type Params = Record<string, string | number>;
 
 /** Новые языки (en.json…) добавляются сюда; тест полноты сверит их с ru. */
-export const dictionaries: Record<Locale, Dictionary> = { ru: ru as Dictionary };
+export const dictionaries: Record<Locale, Dictionary> = { ru: ru as Dictionary, en: en as Dictionary };
 
 let locale: Locale = 'ru';
 
 export const currentLocale = (): Locale => locale;
+const listeners = new Set<(l: Locale) => void>();
 export function setLocale(l: Locale): void {
+  if (l === locale) return;
   locale = l;
+  for (const fn of listeners) fn(l);
+}
+/** Подписка на смену языка (для перерисовки UI). Возвращает отписку. */
+export function onLocaleChange(fn: (l: Locale) => void): () => void {
+  listeners.add(fn);
+  return () => void listeners.delete(fn);
 }
 
 const pluralRulesCache = new Map<string, Intl.PluralRules>();
