@@ -6,6 +6,7 @@ import type { EventsState } from '../schemas/events';
 import type { QuestsState } from '../schemas/quests';
 import type { RivalStat } from '../schemas/rivals';
 import type { TendersState } from '../schemas/tenders';
+import type { WarehousesState } from '../schemas/warehouses';
 import type { FxState } from '../schemas/currencies';
 import type { LoansState } from '../schemas/banks';
 import type { PerksState } from '../schemas/perks';
@@ -16,7 +17,7 @@ import { createClock, type ClockState } from './clock';
 import { seedToState, type RngState } from './rng';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 23;
+export const STATE_VERSION = 24;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -72,6 +73,8 @@ export interface GameState {
   tutorial: { skipped: boolean };
   /** Заявки игрока в тендерных залах (v23). */
   tenders: TendersState;
+  /** Свои склады в портах: купленные и день, по который аренда оплачена (v24). */
+  warehouses: WarehousesState;
 }
 
 /** Базовые курсы всех валют: стартовые значения. */
@@ -108,5 +111,6 @@ export function createInitialState(seed: string, nowMs: number): GameState {
     rivals: {},
     tutorial: { skipped: false },
     tenders: { bids: [] },
+    warehouses: { owned: [], paidThroughDay: -1 },
   };
 }

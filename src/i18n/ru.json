@@ -623,5 +623,22 @@
   "tender.blocked.day": "Заявки принимаются только в день торгов",
   "tender.blocked.taken": "Итоги по лоту уже подведены",
   "tender.blocked.full": "Слишком много заявок: отзови одну",
-  "tender.blocked.funds": "Не хватает денег под заявку"
+  "tender.blocked.funds": "Не хватает денег под заявку",
+  "warehouse.title": "Свои склады в портах",
+  "warehouse.hint": "Свой терминал в порту: ни портового сбора, дешевле перегон и фрахт именно через этот порт. Аренда списывается каждый день.",
+  "warehouse.desc": "В этом порту: портовый сбор отменён, перегон до порта −30%, фрахт −8%",
+  "warehouse.cost": "Цена {cost}, аренда {rent} в день",
+  "warehouse.rent.total": "Аренда складов: {amount} в день",
+  "warehouse.buy": "Купить",
+  "warehouse.sell": "Продать (вернётся половина)",
+  "warehouse.blocked.locked": "Пока недоступно",
+  "warehouse.blocked.funds": "Не хватает денег",
+  "warehouse.blocked.owned": "Куплено",
+  "warehouse.blocked.unknown": "Недоступно",
+  "warehouse.toyama.name": "Склад: Тояма",
+  "warehouse.fushiki.name": "Склад: Фусики",
+  "warehouse.niigata.name": "Склад: Ниигата",
+  "warehouse.yokohama.name": "Склад: Йокогама",
+  "warehouse.nagoya.name": "Склад: Нагоя",
+  "warehouse.osaka.name": "Склад: Осака"
 }

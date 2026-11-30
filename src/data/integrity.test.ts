@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { routeOptions } from '../core/logistics/quote';
-import { auctions, balance, banks, carriers, cars, currencies, countries, dealers, furniture, ports, makers, offices, perks, quests, tutorial, rivals, ranks, worldEvents, remarks, staffRoles, traits } from './index';
+import { auctions, balance, banks, carriers, cars, currencies, countries, dealers, furniture, ports, makers, offices, perks, quests, warehouses, tutorial, rivals, ranks, worldEvents, remarks, staffRoles, traits } from './index';
 import { dictionaries } from '../i18n';
 
-const lists = { 'makers.json': makers, 'cars.json': cars, 'auctions.json': auctions, 'countries.json': countries, 'dealers.json': dealers, 'staff.json': staffRoles, 'traits.json': traits, 'remarks.json': remarks, 'offices.json': offices, 'furniture.json': furniture, 'perks.json': perks, 'ranks.json': ranks, 'quests.json': quests, 'tutorial.json': tutorial, 'rivals.json': rivals, 'events.json': worldEvents, 'banks.json': banks, 'currencies.json': currencies, 'ports.json': ports, 'carriers.json': carriers };
+const lists = { 'makers.json': makers, 'cars.json': cars, 'auctions.json': auctions, 'countries.json': countries, 'dealers.json': dealers, 'staff.json': staffRoles, 'traits.json': traits, 'remarks.json': remarks, 'offices.json': offices, 'furniture.json': furniture, 'perks.json': perks, 'ranks.json': ranks, 'quests.json': quests, 'warehouses.json': warehouses, 'tutorial.json': tutorial, 'rivals.json': rivals, 'events.json': worldEvents, 'banks.json': banks, 'currencies.json': currencies, 'ports.json': ports, 'carriers.json': carriers };
 
 describe('целостность данных', () => {
   it.each(Object.entries(lists))('%s: id уникальны', (_f, list) => {

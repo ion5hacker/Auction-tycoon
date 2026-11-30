@@ -9,6 +9,7 @@ import { eventsStateSchema } from './events';
 import { questsStateSchema } from './quests';
 import { rivalsStateSchema } from './rivals';
 import { tendersStateSchema } from './tenders';
+import { warehousesStateSchema } from './warehouses';
 import { lotSchema } from './lot';
 import { staffStateSchema } from './staff';
 import { ledgerEntrySchema, ordersStateSchema, receivableSchema, salesStateSchema } from './sales';
@@ -42,6 +43,7 @@ export const gameStateSchema = z.object({
   rivals: rivalsStateSchema,
   tutorial: z.object({ skipped: z.boolean() }),
   tenders: tendersStateSchema,
+  warehouses: warehousesStateSchema,
   halls: z.object({ joined: z.array(z.string()) }),
   bidder: z.object({
     orders: z.array(z.object({ lot: lotSchema, limit: z.number().int().min(0), placedAtMs: z.number() })),

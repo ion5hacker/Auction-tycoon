@@ -50,12 +50,13 @@ export function shippingQuote(state: GameState, r: Route): Quote | null {
   if (!hall || !country || !port || !carrier) return null;
   if (!country.ports.includes(port.id) || !carrier.ports.includes(port.id)) return null;
   const distanceKm = Math.round(Math.hypot(hall.pos.x - port.pos.x, hall.pos.y - port.pos.y));
-  const transfer = Math.round(hall.transferBase + distanceKm * balance.logistics.transferPerKm);
-  const freight = Math.round(country.freightFee * carrier.freightMult * statMod(state, 'freight'));
+  const transfer = Math.round((hall.transferBase + distanceKm * balance.logistics.transferPerKm) * statMod(state, 'transfer', port.id));
+  const freight = Math.round(country.freightFee * carrier.freightMult * statMod(state, 'freight', port.id));
   const travelMs = Math.round(country.baseShippingMinutes * 60_000 * carrier.timeMult * statMod(state, 'shippingTime'));
   const now = state.clock.gameMs;
   const departsAtMs = nextDeparture(carrier.departEveryMinutes, now);
-  return { distanceKm, transfer, portFee: port.portFee, freight, total: transfer + port.portFee + freight, travelMs, departsAtMs, waitMs: departsAtMs - now, arrivesAtMs: departsAtMs + travelMs };
+  const portFee = Math.round(port.portFee * statMod(state, 'portFee', port.id));
+  return { distanceKm, transfer, portFee, freight, total: transfer + portFee + freight, travelMs, departsAtMs, waitMs: departsAtMs - now, arrivesAtMs: departsAtMs + travelMs };
 }
 
 /** Самый дешёвый допустимый маршрут (при равенстве — быстрее). null — в страну возить нельзя. */

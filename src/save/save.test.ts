@@ -377,3 +377,12 @@ describe('миграция v22 → v23', () => {
     expect(gameStateSchema.safeParse(migrated).success).toBe(true);
   });
 });
+
+describe('миграция v23 → v24', () => {
+  it('добавляет пустые склады, остальное не трогает', () => {
+    const { warehouses: _w, ...rest } = fresh();
+    const migrated = migrate({ ...rest, version: 23, money: 24 });
+    expect(migrated).toMatchObject({ version: STATE_VERSION, money: 24, warehouses: { owned: [], paidThroughDay: -1 } });
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+  });
+});

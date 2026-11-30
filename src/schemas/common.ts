@@ -27,6 +27,10 @@ export const STATS = [
   'damageRisk',
   /** Шанс дилера найти скрытое состояние машины, множитель. */
   'dealerNitpick',
+  /** Портовый сбор (в порту, где действует эффект), множитель. */
+  'portFee',
+  /** Перегон от зала до порта (в порту, где действует эффект), множитель. */
+  'transfer',
 ] as const;
 export const statSchema = z.enum(STATS);
 export type Stat = z.infer<typeof statSchema>;
@@ -35,6 +39,8 @@ export type Stat = z.infer<typeof statSchema>;
 export const effectSchema = z.object({
   stat: statSchema,
   mod: z.number(),
+  /** Эффект действует только в этом порту (свой склад); без поля — везде. */
+  port: idSchema.optional(),
 });
 
 /** Условие разблокировки: { requires: { rank: 3, staff: ["lawyer"] } }. */

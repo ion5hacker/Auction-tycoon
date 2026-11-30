@@ -66,6 +66,9 @@ export interface GameStore {
   fireStaff(employeeId: string): void;
   /** Ставка игрока: сначала догоняем время, потом ставим. */
   placeBid(): void;
+  /** Свой склад в порту: купить / продать. */
+  buyWarehouse(id: string): void;
+  sellWarehouse(id: string): void;
   /** Тендерный зал: подать закрытую заявку на лот / отозвать её. */
   placeTender(lot: Lot, hall: AuctionHall, amount: number): void;
   cancelTender(lotId: string): void;
@@ -124,6 +127,8 @@ export const useGame = create<GameStore>((set) => ({
   hireStaff: (roleId) => dispatch({ type: 'staff.hire', roleId }),
   fireStaff: (employeeId) => dispatch({ type: 'staff.fire', employeeId }),
   placeBid: () => dispatch({ type: 'bid.place' }),
+  buyWarehouse: (warehouseId) => dispatch({ type: 'warehouse.buy', warehouseId }),
+  sellWarehouse: (warehouseId) => dispatch({ type: 'warehouse.sell', warehouseId }),
   placeTender: (lot, hall, amount) => dispatch({ type: 'tender.bid', lot, hall, amount }),
   cancelTender: (lotId) => dispatch({ type: 'tender.cancel', lotId }),
   skipTutorial: () => dispatch({ type: 'tutorial.skip' }),

@@ -1,0 +1,152 @@
+[
+  {
+    "id": "warehouse_toyama",
+    "portId": "toyama",
+    "nameKey": "warehouse.toyama.name",
+    "descKey": "warehouse.desc",
+    "buyCost": 6000000,
+    "rentPerDay": 40000,
+    "effects": [
+      {
+        "stat": "portFee",
+        "mod": -1
+      },
+      {
+        "stat": "transfer",
+        "mod": -0.3
+      },
+      {
+        "stat": "freight",
+        "mod": -0.08
+      }
+    ],
+    "requires": {
+      "rank": 5
+    }
+  },
+  {
+    "id": "warehouse_fushiki",
+    "portId": "fushiki",
+    "nameKey": "warehouse.fushiki.name",
+    "descKey": "warehouse.desc",
+    "buyCost": 5000000,
+    "rentPerDay": 35000,
+    "effects": [
+      {
+        "stat": "portFee",
+        "mod": -1
+      },
+      {
+        "stat": "transfer",
+        "mod": -0.3
+      },
+      {
+        "stat": "freight",
+        "mod": -0.08
+      }
+    ],
+    "requires": {
+      "rank": 5
+    }
+  },
+  {
+    "id": "warehouse_niigata",
+    "portId": "niigata",
+    "nameKey": "warehouse.niigata.name",
+    "descKey": "warehouse.desc",
+    "buyCost": 8000000,
+    "rentPerDay": 50000,
+    "effects": [
+      {
+        "stat": "portFee",
+        "mod": -1
+      },
+      {
+        "stat": "transfer",
+        "mod": -0.3
+      },
+      {
+        "stat": "freight",
+        "mod": -0.08
+      }
+    ],
+    "requires": {
+      "rank": 5
+    }
+  },
+  {
+    "id": "warehouse_yokohama",
+    "portId": "yokohama",
+    "nameKey": "warehouse.yokohama.name",
+    "descKey": "warehouse.desc",
+    "buyCost": 12000000,
+    "rentPerDay": 80000,
+    "effects": [
+      {
+        "stat": "portFee",
+        "mod": -1
+      },
+      {
+        "stat": "transfer",
+        "mod": -0.3
+      },
+      {
+        "stat": "freight",
+        "mod": -0.08
+      }
+    ],
+    "requires": {
+      "rank": 5
+    }
+  },
+  {
+    "id": "warehouse_nagoya",
+    "portId": "nagoya",
+    "nameKey": "warehouse.nagoya.name",
+    "descKey": "warehouse.desc",
+    "buyCost": 9000000,
+    "rentPerDay": 60000,
+    "effects": [
+      {
+        "stat": "portFee",
+        "mod": -1
+      },
+      {
+        "stat": "transfer",
+        "mod": -0.3
+      },
+      {
+        "stat": "freight",
+        "mod": -0.08
+      }
+    ],
+    "requires": {
+      "rank": 5
+    }
+  },
+  {
+    "id": "warehouse_osaka",
+    "portId": "osaka",
+    "nameKey": "warehouse.osaka.name",
+    "descKey": "warehouse.desc",
+    "buyCost": 9000000,
+    "rentPerDay": 60000,
+    "effects": [
+      {
+        "stat": "portFee",
+        "mod": -1
+      },
+      {
+        "stat": "transfer",
+        "mod": -0.3
+      },
+      {
+        "stat": "freight",
+        "mod": -0.08
+      }
+    ],
+    "requires": {
+      "rank": 5
+    }
+  }
+]
