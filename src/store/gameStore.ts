@@ -66,6 +66,9 @@ export interface GameStore {
   fireStaff(employeeId: string): void;
   /** Ставка игрока: сначала догоняем время, потом ставим. */
   placeBid(): void;
+  /** Филиал в стране дилера: открыть / закрыть. */
+  openBranch(branchId: string): void;
+  closeBranch(branchId: string): void;
   /** Своё судно: купить / продать. */
   buyShip(carrierId: string): void;
   sellShip(carrierId: string): void;
@@ -130,6 +133,8 @@ export const useGame = create<GameStore>((set) => ({
   hireStaff: (roleId) => dispatch({ type: 'staff.hire', roleId }),
   fireStaff: (employeeId) => dispatch({ type: 'staff.fire', employeeId }),
   placeBid: () => dispatch({ type: 'bid.place' }),
+  openBranch: (branchId) => dispatch({ type: 'branch.buy', branchId }),
+  closeBranch: (branchId) => dispatch({ type: 'branch.sell', branchId }),
   buyShip: (carrierId) => dispatch({ type: 'fleet.buy', carrierId }),
   sellShip: (carrierId) => dispatch({ type: 'fleet.sell', carrierId }),
   buyWarehouse: (warehouseId) => dispatch({ type: 'warehouse.buy', warehouseId }),

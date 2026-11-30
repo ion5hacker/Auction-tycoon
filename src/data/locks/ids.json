@@ -169,5 +169,13 @@
     "warehouse_yokohama",
     "warehouse_nagoya",
     "warehouse_osaka"
+  ],
+  "branches.json": [
+    "branch_russia",
+    "branch_mongolia",
+    "branch_kyrgyzstan",
+    "branch_new_zealand",
+    "branch_usa",
+    "branch_uk"
   ]
 }

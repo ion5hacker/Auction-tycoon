@@ -1,4 +1,4 @@
-import { payDelayMs, trustLevelIndex, trustOf } from '../../core/dealers/trust';
+import { dealerPayDelayMs, trustLevelIndex, trustOf } from '../../core/dealers/trust';
 import { balance, countryById } from '../../data';
 import type { Dealer } from '../../schemas/dealers';
 import { t } from '../../i18n';
@@ -14,7 +14,7 @@ export function DealerCard({ dealer, testId }: { dealer: Dealer; testId: string 
   const country = countryById.get(dealer.countryId)!;
   const trust = trustOf(game, dealer.id);
   const level = trustLevelIndex(trust);
-  const delay = payDelayMs(game, dealer.id, dealer.payDelayMinutes);
+  const delay = dealerPayDelayMs(game, dealer);
   return (
     <div class="panel dealer-card" data-testid={testId}>
       <div class="car-head">

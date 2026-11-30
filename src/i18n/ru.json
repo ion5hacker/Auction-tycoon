@@ -656,5 +656,22 @@
   "fleet.blocked.owned": "Куплено",
   "fleet.blocked.unknown": "Недоступно",
   "fleet.blocked.busy": "Занято",
-  "garage.ship.full": "Судно загружено: дождись прибытия"
+  "garage.ship.full": "Судно загружено: дождись прибытия",
+  "branch.title": "Филиалы",
+  "branch.hint": "Свой офис в стране дилеров: они охотнее платят, быстрее переводят деньги и доверяют тебе быстрее. Аренда списывается каждый день.",
+  "branch.desc": "Дилеры этой страны: цена +3%, доверие растёт на 50% быстрее, оплата на 30% быстрее, реже придираются",
+  "branch.cost": "Цена {cost}, аренда {rent} в день",
+  "branch.rent.total": "Аренда филиалов: {amount} в день",
+  "branch.open": "Открыть",
+  "branch.close": "Закрыть (вернётся половина)",
+  "branch.blocked.locked": "Пока недоступно",
+  "branch.blocked.funds": "Не хватает денег",
+  "branch.blocked.owned": "Открыт",
+  "branch.blocked.unknown": "Недоступно",
+  "branch.russia.name": "Филиал в России",
+  "branch.mongolia.name": "Филиал в Монголии",
+  "branch.kyrgyzstan.name": "Филиал в Киргизии",
+  "branch.new_zealand.name": "Филиал в Новой Зеландии",
+  "branch.usa.name": "Филиал в США",
+  "branch.uk.name": "Филиал в Великобритании"
 }

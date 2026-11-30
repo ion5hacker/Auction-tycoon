@@ -1,5 +1,6 @@
 import { balance, dealerById } from '../../data';
-import { payDelayMs, trustAfterSale, trustOf } from '../dealers/trust';
+import { statMod } from '../effects';
+import { dealerPayDelayMs, trustAfterSale, trustOf } from '../dealers/trust';
 import { rateOf, toYen, baseRateOf } from '../fx/rates';
 import { addLedger } from '../ledger';
 import type { GameState } from '../state';
@@ -32,12 +33,14 @@ export function closeDeal(state: GameState, carId: string, dealerId: string, cur
     profit: price - car.cost - freight,
   };
   const { [carId]: _closed, ...offers } = state.sales.offers;
-  const delay = payDelayMs(state, dealerId, dealerById.get(dealerId)?.payDelayMinutes ?? 0);
+  const scope = { country: car.shipment!.countryId }; // свой филиал в стране дилера
+  const dealer = dealerById.get(dealerId);
+  const delay = dealer ? dealerPayDelayMs(state, dealer) : 0;
   // Опыт, журнал и доверие — при продаже; деньги — сразу или когда дилер заплатит (задержка оплаты — его характер).
   const sold: GameState = {
     ...state,
     garage: state.garage.filter((c) => c !== car),
-    trust: { ...state.trust, [dealerId]: trustAfterSale(trustOf(state, dealerId)) },
+    trust: { ...state.trust, [dealerId]: trustAfterSale(trustOf(state, dealerId), statMod(state, 'trustGain', scope)) },
     sales: {
       offers,
       journal: [deal, ...state.sales.journal].slice(0, balance.sales.journalLimit),

@@ -31,6 +31,10 @@ export const STATS = [
   'portFee',
   /** Перегон от зала до порта (в порту, где действует эффект), множитель. */
   'transfer',
+  /** Рост доверия дилера за сделку (в стране филиала), множитель. */
+  'trustGain',
+  /** Задержка оплаты дилера (в стране филиала), множитель. */
+  'payDelay',
 ] as const;
 export const statSchema = z.enum(STATS);
 export type Stat = z.infer<typeof statSchema>;
@@ -41,6 +45,8 @@ export const effectSchema = z.object({
   mod: z.number(),
   /** Эффект действует только в этом порту (свой склад); без поля — везде. */
   port: idSchema.optional(),
+  /** Эффект действует только для дилеров этой страны (свой филиал); без поля — везде. */
+  country: idSchema.optional(),
 });
 
 /** Условие разблокировки: { requires: { rank: 3, staff: ["lawyer"] } }. */

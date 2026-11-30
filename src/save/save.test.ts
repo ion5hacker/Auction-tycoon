@@ -395,3 +395,12 @@ describe('миграция v24 → v25', () => {
     expect(gameStateSchema.safeParse(migrated).success).toBe(true);
   });
 });
+
+describe('миграция v25 → v26', () => {
+  it('добавляет пустые филиалы, остальное не трогает', () => {
+    const { branches: _b, ...rest } = fresh();
+    const migrated = migrate({ ...rest, version: 25, money: 26 });
+    expect(migrated).toMatchObject({ version: STATE_VERSION, money: 26, branches: { owned: [], paidThroughDay: -1 } });
+    expect(gameStateSchema.safeParse(migrated).success).toBe(true);
+  });
+});

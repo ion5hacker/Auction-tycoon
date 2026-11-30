@@ -4,6 +4,7 @@ import { t } from '../../i18n';
 import { useGame } from '../../store/gameStore';
 import { CarRow } from '../garage/CarRow';
 import { requirementText } from '../requirements';
+import { BranchPanel } from './BranchPanel';
 import { DealerCard } from './DealerCard';
 import { FxPanel } from './FxPanel';
 import { SalePanel } from './SalePanel';
@@ -22,6 +23,7 @@ export function DealersScreen() {
       {shown.map((dealer) => (
         <DealerCard key={dealer.id} dealer={dealer} testId={shown[0] === dealer ? 'dealer-card' : `dealer-${dealer.id}`} />
       ))}
+      <BranchPanel />
       {countries.filter((c) => !meetsRequires(game, c.requires)).map((c) => (
         <p key={c.id} class="live-note" data-testid={`closed-${c.id}`}>{t('dealers.closed', { country: t(c.nameKey), need: requirementText(c.requires) })}</p>
       ))}

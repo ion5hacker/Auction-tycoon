@@ -52,12 +52,12 @@ export function shippingQuote(state: GameState, r: Route): Quote | null {
   if (carrier.own && !state.fleet.owned.includes(carrier.id)) return null;
   if (!country.ports.includes(port.id) || !carrier.ports.includes(port.id)) return null;
   const distanceKm = Math.round(Math.hypot(hall.pos.x - port.pos.x, hall.pos.y - port.pos.y));
-  const transfer = Math.round((hall.transferBase + distanceKm * balance.logistics.transferPerKm) * statMod(state, 'transfer', port.id));
-  const freight = Math.round(country.freightFee * carrier.freightMult * statMod(state, 'freight', port.id));
+  const transfer = Math.round((hall.transferBase + distanceKm * balance.logistics.transferPerKm) * statMod(state, 'transfer', { port: port.id }));
+  const freight = Math.round(country.freightFee * carrier.freightMult * statMod(state, 'freight', { port: port.id }));
   const travelMs = Math.round(country.baseShippingMinutes * 60_000 * carrier.timeMult * statMod(state, 'shippingTime'));
   const now = state.clock.gameMs;
   const departsAtMs = carrier.own ? now : nextDeparture(carrier.departEveryMinutes, now); // своё судно ждёт только погрузки
-  const portFee = Math.round(port.portFee * statMod(state, 'portFee', port.id));
+  const portFee = Math.round(port.portFee * statMod(state, 'portFee', { port: port.id }));
   return { distanceKm, transfer, portFee, freight, total: transfer + portFee + freight, travelMs, departsAtMs, waitMs: departsAtMs - now, arrivesAtMs: departsAtMs + travelMs };
 }
 

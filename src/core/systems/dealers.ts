@@ -58,13 +58,13 @@ export const dealersSystem: System<DealerAction> = (state, action) => {
       if (!country || !model || dealer.countryId !== country.id || !countryAccepts(country, car.lot.year)) return noop(state);
 
       const rng = new Rng(state.rng);
-      const found = hasHiddenIssues(car.lot) && rng.float() < dealer.nitpick * statMod(state, 'dealerNitpick');
+      const found = hasHiddenIssues(car.lot) && rng.float() < dealer.nitpick * statMod(state, 'dealerNitpick', { country: country.id });
       const noise = rng.float() * 2 - 1;
       // Потолок считается в иенах по базовому курсу и переводится в валюту страны: дилер платит местными деньгами.
       const step = askStepOf(country.currency);
       const lvl = trustLevel(state, dealer.id);
       const trusted = { ...dealer, budget: Math.round(dealer.budget * lvl.budgetMult) }; // доверие повышает бюджет дилера
-      const ceilingYen = dealerCeiling(car.lot, model, country, trusted, found, noise) * statMod(state, 'salePrice') * (1 - car.damage);
+      const ceilingYen = dealerCeiling(car.lot, model, country, trusted, found, noise) * statMod(state, 'salePrice', { country: country.id }) * (1 - car.damage);
       const ceiling = roundTo(ceilingYen / baseRateOf(country.currency), step);
       const share = Math.min(0.99, cfg.opening.min + rng.float() * (cfg.opening.max - cfg.opening.min) + lvl.openingBonus);
       const offer = Math.min(ceiling, roundTo(ceiling * share, step));

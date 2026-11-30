@@ -9,6 +9,7 @@ import { perksSystem, type PerkAction } from './systems/perks';
 import { officeSystem, type OfficeAction } from './systems/office';
 import { staffSystem, type StaffAction } from './systems/staff';
 import { dealersSystem, type DealerAction } from './systems/dealers';
+import { branchesSystem, type BranchAction } from './systems/branches';
 import { fleetSystem, type FleetAction } from './systems/fleet';
 import { warehousesSystem, type WarehouseAction } from './systems/warehouses';
 import { tenderSystem, type TenderAction } from './systems/tender';
@@ -24,7 +25,7 @@ import type { GameEvent } from './events';
 import type { GameState } from './state';
 import type { SystemResult } from './systems/types';
 
-export type GameAction = BiddingAction | FinanceAction | LogisticsAction | DealerAction | StaffAction | BidderAction | OfficeAction | PerkAction | LoanAction | FxAction | OrderAction | HallAction | WorldEventAction | QuestAction | TutorialAction | TenderAction | WarehouseAction | FleetAction;
+export type GameAction = BiddingAction | FinanceAction | LogisticsAction | DealerAction | StaffAction | BidderAction | OfficeAction | PerkAction | LoanAction | FxAction | OrderAction | HallAction | WorldEventAction | QuestAction | TutorialAction | TenderAction | WarehouseAction | FleetAction | BranchAction;
 
 /** Маршрутизация действия в систему по префиксу типа. Системы друг друга не знают. */
 export function applyAction(state: GameState, action: GameAction): SystemResult {
@@ -46,6 +47,7 @@ function route(state: GameState, action: GameAction): SystemResult {
   if (type.startsWith('pay.')) return financeSystem(state, action as FinanceAction);
   if (type.startsWith('ship.')) return logisticsSystem(state, action as LogisticsAction);
   if (type.startsWith('sale.')) return dealersSystem(state, action as DealerAction);
+  if (type.startsWith('branch.')) return branchesSystem(state, action as BranchAction);
   if (type.startsWith('fleet.')) return fleetSystem(state, action as FleetAction);
   if (type.startsWith('warehouse.')) return warehousesSystem(state, action as WarehouseAction);
   if (type.startsWith('tender.')) return tenderSystem(state, action as TenderAction);
@@ -88,6 +90,6 @@ export function tickAll(state: GameState): SystemResult {
     run({ type: 'bid.tick' });
     run({ type: 'bidder.tick' });
   }
-  for (const type of ['ship.tick', 'fx.tick', 'event.tick', 'quest.tick', 'sale.tick', 'order.tick', 'office.tick', 'warehouse.tick', 'fleet.tick', 'loan.tick', 'staff.tick'] as const) run({ type });
+  for (const type of ['ship.tick', 'fx.tick', 'event.tick', 'quest.tick', 'sale.tick', 'order.tick', 'office.tick', 'warehouse.tick', 'fleet.tick', 'branch.tick', 'loan.tick', 'staff.tick'] as const) run({ type });
   return { state: s, events };
 }

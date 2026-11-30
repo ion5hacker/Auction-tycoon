@@ -89,7 +89,7 @@ describe('скидки действуют только в своём порту'
   });
   it('другой порт — цена как без склада', () => {
     expect(shippingQuote(sOwn, route('toyama'))).toEqual(shippingQuote(sBare, route('toyama')));
-    expect(statMod(sOwn, 'portFee', 'toyama')).toBe(1);
-    expect(statMod(sOwn, 'portFee', 'yokohama')).toBe(0);
+    expect(statMod(sOwn, 'portFee', { port: 'toyama' })).toBe(1);
+    expect(statMod(sOwn, 'portFee', { port: 'yokohama' })).toBe(0);
   });
 });

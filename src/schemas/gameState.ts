@@ -45,6 +45,7 @@ export const gameStateSchema = z.object({
   tenders: tendersStateSchema,
   warehouses: warehousesStateSchema,
   fleet: warehousesStateSchema,
+  branches: warehousesStateSchema,
   halls: z.object({ joined: z.array(z.string()) }),
   bidder: z.object({
     orders: z.array(z.object({ lot: lotSchema, limit: z.number().int().min(0), placedAtMs: z.number() })),

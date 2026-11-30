@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { askBlock } from '../../core/systems/dealers';
-import { payDelayMs } from '../../core/dealers/trust';
+import { dealerPayDelayMs } from '../../core/dealers/trust';
 import { askStepOf, rateOf, toYen } from '../../core/fx/rates';
 import type { Car } from '../../core/logistics/types';
 import { dealerById } from '../../data';
@@ -20,7 +20,7 @@ export function SalePanel({ car }: { car: Car }) {
   useClockTick(!!o);
   if (!o) return null;
 
-  const delayMs = payDelayMs(game, o.dealerId, dealerById.get(o.dealerId)!.payDelayMinutes);
+  const delayMs = dealerPayDelayMs(game, dealerById.get(o.dealerId)!);
   const step = askStepOf(o.currency);
   const money = (v: number) => formatCurrency(v, o.currency);
   const amount = Math.max(value ?? o.offer + step * 10, o.offer + step);
