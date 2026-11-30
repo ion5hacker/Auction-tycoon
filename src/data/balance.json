@@ -175,5 +175,20 @@
     "validMinutes": 20,
     "lowballShare": 0.85,
     "counterMargin": 0.03
+  },
+  "sales": {
+    "exportPremium": 1.4,
+    "wrongClassFactor": 0.75,
+    "agePenaltyPerYear": 0.05,
+    "ageFloor": 0.7,
+    "opening": {
+      "min": 0.8,
+      "max": 0.9
+    },
+    "raiseShare": 0.4,
+    "rounds": 3,
+    "validMinutes": 20,
+    "journalLimit": 100,
+    "ledgerKeepDays": 14
   }
 }

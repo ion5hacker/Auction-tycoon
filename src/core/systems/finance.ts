@@ -1,3 +1,4 @@
+import { addLedger } from '../ledger';
 import type { GameEvent } from '../events';
 import { noop, type System } from './types';
 
@@ -13,16 +14,17 @@ export const financeSystem: System<FinanceAction> = (state, action) => {
   const p = state.purchases.find((x) => !x.paid && x.lot.id === action.lotId);
   if (!p || state.money < p.cost) return noop(state);
   const events: GameEvent[] = [{ type: 'money.changed', delta: -p.cost }];
+  const now = state.clock.gameMs;
   return {
-    state: {
+    state: addLedger({
       ...state,
       money: state.money - p.cost,
       purchases: state.purchases.filter((x) => x !== p),
       garage: [
         ...state.garage,
-        { id: p.lot.id, lot: p.lot, price: p.price, cost: p.cost, boughtAtMs: state.clock.gameMs, status: 'in_garage', shipment: null },
+        { id: p.lot.id, lot: p.lot, price: p.price, cost: p.cost, boughtAtMs: now, status: 'in_garage', shipment: null },
       ],
-    },
+    }, { atMs: now, kind: 'purchase', amount: -p.cost, carId: p.lot.id }),
     events,
   };
 };

@@ -1,0 +1,57 @@
+import { describe, it, expect } from 'vitest';
+import { DEFAULT_STRATEGY, botLimit } from './bot';
+import { formatReport } from './report';
+import { runSim } from './run';
+import { auctions } from '../data';
+import { generateLots } from '../core/lots/generate';
+
+const DAYS = 100;
+const base = runSim('sim', DAYS);
+
+describe('симуляция баланса', () => {
+  it('детерминирована: тот же сид и стратегия — те же цифры', () => {
+    expect(runSim('sim', 30)).toEqual(runSim('sim', 30));
+    expect(runSim('other', 30)).not.toEqual(runSim('sim', 30));
+  });
+
+  it('деньги никогда не уходят в минус, а сделки сходятся с прибылью', () => {
+    for (const r of base.rows) expect(r.money).toBeGreaterThanOrEqual(0);
+    expect(base.rows).toHaveLength(DAYS);
+    expect(base.rows.at(-1)!.profit).toBe(base.profit);
+  });
+
+  it('бот не застревает: после отправки есть выручка, и она не прекращается', () => {
+    const half = base.rows[DAYS / 2 - 1]!;
+    expect(half.deals).toBeGreaterThan(10);
+    expect(base.deals).toBeGreaterThan(half.deals + 10);
+  });
+
+  it('границы баланса: за 100 дней капитал растёт в 3–30 раз, но не взрывается', () => {
+    const start = 3_000_000;
+    const end = base.rows.at(-1)!.netWorth;
+    expect(end).toBeGreaterThan(start * 3);
+    expect(end).toBeLessThan(start * 30);
+  });
+
+  it('навык важен: жадный бот чаще продаёт в убыток, чем осторожный', () => {
+    const greedy = runSim('sim', DAYS, { ...DEFAULT_STRATEGY, margin: 0 });
+    const careful = runSim('sim', DAYS, { ...DEFAULT_STRATEGY, margin: 0.2 });
+    expect(greedy.lossShare).toBeGreaterThan(careful.lossShare);
+    expect(greedy.lossShare).toBeGreaterThan(0.1); // переплата реально наказывается
+    expect(careful.lossShare).toBeLessThan(0.15);
+  });
+
+  it('предельная ставка бота всегда не ниже стартовой цены или равна нулю', () => {
+    for (const lot of generateLots(auctions[0]!, 0, 'limit')) {
+      const l = botLimit(lot, DEFAULT_STRATEGY);
+      expect(l === 0 || l >= lot.startPrice).toBe(true);
+    }
+  });
+
+  it('отчёт содержит заголовок, таблицу и итоговую строку', () => {
+    const text = formatReport('t', base);
+    expect(text).toContain('== t');
+    expect(text).toContain('netWorth');
+    expect(text).toMatch(/deals \d+ \(/);
+  });
+});

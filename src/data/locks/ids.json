@@ -21,5 +21,8 @@
   ],
   "countries.json": [
     "russia"
+  ],
+  "dealers.json": [
+    "dealer_vadim"
   ]
 }

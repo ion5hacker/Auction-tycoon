@@ -7,3 +7,9 @@
 .progress { height: 12px; background: var(--c-ink); border: var(--px) solid var(--c-slate); }
 .progress-bar { height: 100%; background: var(--c-neon); }
 .eta { font: 12px/1.4 var(--font-head); color: var(--c-white); }
+.sale { display: flex; flex-direction: column; gap: 8px; }
+.summary-rows { margin: 8px 0; display: flex; flex-direction: column; gap: 4px; }
+.summary-row { display: flex; justify-content: space-between; font: 12px/1.6 var(--font-head); }
+.summary-row dt, .summary-row dd { margin: 0; }
+[data-sign='neg'] { color: var(--c-red, #e0575b); }
+[data-sign='pos'] { color: var(--c-neon); }

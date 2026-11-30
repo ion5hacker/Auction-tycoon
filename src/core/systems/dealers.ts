@@ -1,4 +1,136 @@
-import { noop, type System } from './types';
+import { balance, carById, countryById, dealerById } from '../../data';
+import { addLedger } from '../ledger';
+import { Rng } from '../rng';
+import { dealerCeiling, hasHiddenIssues, roundStep, SALE_STEP } from '../sales/pricing';
+import type { Deal, SaleOffer } from '../sales/types';
+import type { GameState } from '../state';
+import { noop, type System, type SystemResult } from './types';
 
-/** Заготовка системы «dealers». Логика появится в своём этапе (см. docs/PLAN.md). */
-export const dealersSystem: System = noop;
+export type DealerAction =
+  | { type: 'sale.open'; carId: string; dealerId: string }
+  | { type: 'sale.ask'; carId: string; price: number }
+  | { type: 'sale.accept'; carId: string }
+  | { type: 'sale.tick' };
+
+const cfg = balance.sales;
+
+const withOffer = (s: GameState, o: SaleOffer): GameState => ({ ...s, sales: { ...s.sales, offers: { ...s.sales.offers, [o.carId]: o } } });
+
+/** Закрывает сделку: машина уходит дилеру, деньги — игроку, запись в журнал и книгу учёта. */
+function sell(state: GameState, o: SaleOffer, price: number): SystemResult {
+  const car = state.garage.find((c) => c.id === o.carId)!;
+  const freight = car.shipment?.fee ?? 0;
+  const deal: Deal = {
+    carId: car.id,
+    modelId: car.lot.modelId,
+    dealerId: o.dealerId,
+    countryId: car.shipment!.countryId,
+    soldAtMs: state.clock.gameMs,
+    salePrice: price,
+    cost: car.cost,
+    freight,
+    profit: price - car.cost - freight,
+  };
+  const { [o.carId]: _closed, ...offers } = state.sales.offers;
+  const next = addLedger(
+    {
+      ...state,
+      money: state.money + price,
+      garage: state.garage.filter((c) => c !== car),
+      sales: {
+        offers,
+        journal: [deal, ...state.sales.journal].slice(0, cfg.journalLimit),
+        stats: { deals: state.sales.stats.deals + 1, profit: state.sales.stats.profit + deal.profit },
+      },
+    },
+    { atMs: deal.soldAtMs, kind: 'sale', amount: price, carId: car.id },
+  );
+  return {
+    state: next,
+    events: [
+      { type: 'money.changed', delta: price },
+      { type: 'car.sold', carId: car.id, price, profit: deal.profit },
+    ],
+  };
+}
+
+export type AskBlock = 'none' | 'expired' | 'rounds' | 'step' | 'low';
+
+/** Почему названная цена невозможна (null — можно). Для UI и системы. */
+export function askBlock(state: GameState, carId: string, price: number): AskBlock | null {
+  const o = state.sales.offers[carId];
+  if (!o) return 'none';
+  if (state.clock.gameMs >= o.expiresAtMs) return 'expired';
+  if (o.roundsLeft <= 0) return 'rounds';
+  if (!Number.isInteger(price) || price % SALE_STEP !== 0) return 'step';
+  if (price <= o.offer) return 'low';
+  return null;
+}
+
+/** Шанс согласия: 100% на текущем предложении дилера, 0% на его потолке. */
+export function acceptChance(price: number, offer: number, ceiling: number): number {
+  if (price > ceiling) return 0;
+  return ceiling <= offer ? 1 : Math.min(1, Math.max(0, (ceiling - price) / (ceiling - offer)));
+}
+
+/**
+ * Продажа дилеру. Дилер делает первое предложение ниже своего потолка; игрок называет цену
+ * (шанс согласия падает к потолку) или берёт предложение. После отказа дилер добавляет часть разрыва.
+ */
+export const dealersSystem: System<DealerAction> = (state, action) => {
+  switch (action?.type) {
+    case 'sale.open': {
+      const car = state.garage.find((c) => c.id === action.carId);
+      const dealer = dealerById.get(action.dealerId);
+      if (!car || !dealer || car.status !== 'arrived' || !car.shipment || state.sales.offers[car.id]) return noop(state);
+      const country = countryById.get(car.shipment.countryId);
+      const model = carById.get(car.lot.modelId);
+      if (!country || !model || dealer.countryId !== country.id) return noop(state);
+
+      const rng = new Rng(state.rng);
+      const found = hasHiddenIssues(car.lot) && rng.float() < dealer.nitpick;
+      const noise = rng.float() * 2 - 1;
+      const ceiling = roundStep(dealerCeiling(car.lot, model, country, dealer, found, noise));
+      const share = cfg.opening.min + rng.float() * (cfg.opening.max - cfg.opening.min);
+      const offer = Math.min(ceiling, roundStep(ceiling * share));
+      if (ceiling <= 0) return noop(state);
+      const o: SaleOffer = {
+        carId: car.id,
+        dealerId: dealer.id,
+        offer,
+        ceiling,
+        found,
+        roundsLeft: cfg.rounds,
+        expiresAtMs: state.clock.gameMs + cfg.validMinutes * 60_000,
+        rng: rng.int(0, 0x7fffffff),
+      };
+      return { state: withOffer({ ...state, rng: rng.state }, o), events: [] };
+    }
+
+    case 'sale.accept': {
+      const o = state.sales.offers[action.carId];
+      return o && state.clock.gameMs < o.expiresAtMs ? sell(state, o, o.offer) : noop(state);
+    }
+
+    case 'sale.ask': {
+      if (askBlock(state, action.carId, action.price)) return noop(state);
+      const o = state.sales.offers[action.carId]!;
+      const rng = new Rng(o.rng);
+      if (action.price <= o.ceiling && rng.float() < acceptChance(action.price, o.offer, o.ceiling)) {
+        return sell(state, o, action.price);
+      }
+      // Отказ: раунд потрачен; если цена не выше потолка, дилер поднимает предложение.
+      const raised =
+        action.price > o.ceiling ? o.offer : Math.min(o.ceiling, Math.max(o.offer, roundStep(o.offer + (o.ceiling - o.offer) * cfg.raiseShare)));
+      return { state: withOffer(state, { ...o, offer: raised, roundsLeft: o.roundsLeft - 1, rng: rng.state }), events: [] };
+    }
+
+    case 'sale.tick': {
+      const now = state.clock.gameMs;
+      const live = Object.entries(state.sales.offers).filter(([, o]) => now < o.expiresAtMs);
+      if (live.length === Object.keys(state.sales.offers).length) return noop(state);
+      return { state: { ...state, sales: { ...state.sales, offers: Object.fromEntries(live) } }, events: [] };
+    }
+  }
+  return noop(state);
+};

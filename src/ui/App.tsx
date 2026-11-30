@@ -4,6 +4,8 @@ import { BottomNav } from './BottomNav';
 import { MoneyBar } from './MoneyBar';
 import { AuctionScreen } from './auction/AuctionScreen';
 import { GarageScreen } from './garage/GarageScreen';
+import { DealersScreen } from './dealers/DealersScreen';
+import { DaySummary } from './office/DaySummary';
 import { PortScreen } from './garage/PortScreen';
 
 export function App() {
@@ -18,6 +20,10 @@ export function App() {
           <GarageScreen />
         ) : tab === 'shipping' ? (
           <PortScreen />
+        ) : tab === 'dealers' ? (
+          <DealersScreen />
+        ) : tab === 'office' ? (
+          <DaySummary />
         ) : (
           <div class="panel">
             <p>{t(`screen.${tab}.empty`)}</p>

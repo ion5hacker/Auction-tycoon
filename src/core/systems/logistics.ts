@@ -1,4 +1,5 @@
 import { auctionById, countryById } from '../../data';
+import { addLedger } from '../ledger';
 import type { GameEvent } from '../events';
 import { meetsRequires } from '../requires';
 import { noop, type System } from './types';
@@ -27,7 +28,7 @@ export const logisticsSystem: System<LogisticsAction> = (state, action) => {
     if (fee === null || state.money < fee) return noop(state);
     const now = state.clock.gameMs;
     return {
-      state: {
+      state: addLedger({
         ...state,
         money: state.money - fee,
         garage: state.garage.map((c) =>
@@ -35,7 +36,7 @@ export const logisticsSystem: System<LogisticsAction> = (state, action) => {
             ? { ...c, status: 'shipping', shipment: { countryId: country.id, departedAtMs: now, arrivesAtMs: now + country.baseShippingMinutes * 60_000, fee } }
             : c,
         ),
-      },
+      }, { atMs: now, kind: 'freight', amount: -fee, carId: car.id }),
       events: [{ type: 'money.changed', delta: -fee }],
     };
   }

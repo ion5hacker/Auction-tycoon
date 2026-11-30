@@ -6,7 +6,7 @@
     "lotsPerDay": 20,
     "lotSeconds": { "min": 10, "max": 30 },
     "timerResetSeconds": 5,
-    "bidStep": 10000,
+    "bidStep": 25000,
     "buyerFeeFlat": 30000,
     "buyerFeeRate": 0.01,
     "recycleFee": 10000,
