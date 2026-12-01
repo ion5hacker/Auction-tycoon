@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, beforeAll, beforeEach } from 'vitest';
 import { currentLocale, loadLocale, onLocaleChange, setLocale, t } from './index';
-import { formatDate, formatDateTime, formatYen } from './format';
+import { formatDateTime, formatNumber, formatYen } from './format';
 import { chooseLocale, detectLocale, initLocale, storedLocale } from './locale';
 
 beforeAll(async () => void (await loadLocale('en')));
@@ -31,11 +31,14 @@ describe('английский', () => {
     expect(t('remark.oil_leak.ja', undefined, 'en')).toBe(t('remark.oil_leak.ja', undefined, 'ru'));
   });
 
-  it('форматы идут по языку: деньги и числа', () => {
+  it('форматы идут по языку: деньги и числа (кэш форматтеров не залипает на прежнем языке)', () => {
     setLocale('en');
     expect(formatYen(1234567)).toMatch(/1,234,567/);
-    expect(formatDate(Date.UTC(2026, 0, 5, 12))).toMatch(/Jan/);
+    expect(formatNumber(1234567)).toBe('1,234,567');
     expect(formatDateTime(Date.UTC(2026, 0, 5, 12, 7))).toMatch(/1\/5\/26.*:07/);
+    setLocale('ru');
+    expect(formatNumber(1234567)).toMatch(/^1\s234\s567$/);
+    expect(formatDateTime(Date.UTC(2026, 0, 5, 12, 7))).toMatch(/05\.01\.2026.*:07/);
   });
 });
 

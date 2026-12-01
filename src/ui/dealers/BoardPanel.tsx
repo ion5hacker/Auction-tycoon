@@ -4,12 +4,12 @@ import { t } from '../../i18n';
 import { formatPercent, formatYen } from '../../i18n/format';
 import { useAuctionUi } from '../../store/auctionUi';
 import { useGame } from '../../store/gameStore';
+import { useGameValue } from '../useGameValue';
 
 /** Today's "will buy" notes from the dealers of the open countries: no obligation, a hint of what sells and for how much. */
 export function BoardPanel() {
-  // A string key: the board changes once a game day, not on every tick.
-  const key = useGame((s) => JSON.stringify(dealerBoard(s.game)));
-  const board = JSON.parse(key) as Want[];
+  // The board changes once a game day: no re-render on every tick.
+  const board = useGameValue(dealerBoard);
   const setTab = useGame((s) => s.setTab);
   const setFilter = useAuctionUi((s) => s.setFilter);
   const select = useAuctionUi((s) => s.select);

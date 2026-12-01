@@ -4,19 +4,19 @@ import { meetsRequires } from '../../core/requires';
 import { staffRoleById } from '../../data';
 import { t } from '../../i18n';
 import { useGame } from '../../store/gameStore';
+import { useGameValue } from '../useGameValue';
 
 /**
  * The inspector's check before bidding: a suspected fraud (odometer, rebuilt body, flood) or "found nothing" —
  * which is no guarantee. Without an inspector: a hint to hire one, once the rank allows it.
  */
 export function InspectorPanel({ lot }: { lot: Lot }) {
-  // A string key: the report changes only with staff, not with every tick.
-  const key = useGame((s) => JSON.stringify(inspectorReport(s.game, lot)));
+  // The report changes only with staff, not with every tick.
+  const report = useGameValue((g) => inspectorReport(g, lot));
   const canHire = useGame((s) => {
     const role = staffRoleById.get('inspector');
     return !!role && meetsRequires(s.game, role.requires);
   });
-  const report = JSON.parse(key) as ReturnType<typeof inspectorReport>;
   if (!report && !canHire) return null;
   return (
     <div class="panel" data-testid="inspector">

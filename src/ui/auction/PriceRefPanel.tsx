@@ -1,12 +1,12 @@
-import { countryById } from '../../data';
 import { priceReference } from '../../core/sales/reference';
 import { dealerBoard, lotMatches } from '../../core/sales/board';
-import { dealerById, staffRoleById } from '../../data';
+import { countryById, dealerById, staffRoleById } from '../../data';
 import { meetsRequires } from '../../core/requires';
 import type { Lot } from '../../core/lots/types';
 import { t } from '../../i18n';
 import { formatPercent, formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
+import { useGameValue } from '../useGameValue';
 
 /**
  * Price reference for a lot: how far dealers in each open country could go for a car like the sheet says,
@@ -14,11 +14,9 @@ import { useGame } from '../../store/gameStore';
  * Only what the sheet shows: hidden faults stay hidden.
  */
 export function PriceRefPanel({ lot }: { lot: Lot }) {
-  // A string key: recomputed when something it depends on changes, not on every auction tick.
-  const key = useGame((s) => JSON.stringify(priceReference(s.game, lot)));
-  const refs = JSON.parse(key) as ReturnType<typeof priceReference>;
-  const wantsKey = useGame((s) => JSON.stringify(dealerBoard(s.game).filter((w) => lotMatches(lot, w))));
-  const wants = JSON.parse(wantsKey) as ReturnType<typeof dealerBoard>;
+  // Re-rendered when the numbers change, not on every auction tick.
+  const refs = useGameValue((g) => priceReference(g, lot));
+  const wants = useGameValue((g) => dealerBoard(g).filter((w) => lotMatches(lot, w)));
   // Hint to hire an analyst: only where one can be hired and is not yet (then break-even rows appear instead).
   const analystHint = useGame((s) => {
     const role = staffRoleById.get('analyst');

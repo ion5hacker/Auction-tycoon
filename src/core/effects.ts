@@ -1,3 +1,8 @@
+/**
+ * Единый сборщик бонусов. Перки, сотрудники, мебель, склады, филиалы, события и доска объявлений описывают
+ * эффекты в JSON как { stat, mod }; значение стата считается только здесь. `mod` — аддитивная доля
+ * (-0.1 = −10%), множитель стата = 1 + сумма модов, но не меньше 0.
+ */
 import type { Effect, Stat } from '../schemas/common';
 import { eventEffects } from './worldEvents/info';
 import { branchEffects } from './branches/info';
@@ -8,11 +13,6 @@ import { staffEffects } from './staff/effects';
 import { boardEffects } from './sales/boardEffects';
 import type { GameState } from './state';
 
-/**
- * Единый сборщик бонусов. Перки, сотрудники и мебель описывают эффекты в JSON как
- * { stat, mod }; значение стата считается только здесь. `mod` — аддитивная доля
- * (-0.1 = −10%), множитель стата = 1 + сумма модов, но не меньше 0.
- */
 /** Где считаем стат: порт и/или страна. Эффект с областью действует только там; запрос без области берёт общие эффекты. */
 export interface StatScope {
   port?: string;
@@ -38,22 +38,29 @@ export function statMultiplier(effects: readonly Effect[], stat: Stat, scope: St
   return Math.max(0, 1 + sum);
 }
 
-export function applyStat(base: number, effects: readonly Effect[], stat: Stat, scope?: StatScope): number {
-  return base * statMultiplier(effects, stat, scope);
-}
-
 /** Источник эффектов: по состоянию возвращает действующие эффекты (перки, штат, офис…). */
 export type EffectSource = (state: GameState) => readonly Effect[];
 
-/**
- * Реестр источников. Сотрудники, перки и офис (Этап 2) добавляют сюда свой сборщик, читающий
- * свою часть GameState и свои JSON. Пока источников нет — все множители равны 1.
- */
+/** Реестр источников: каждый читает свою часть GameState и свои JSON. Новый источник — строка здесь. */
 export const effectSources: EffectSource[] = [staffEffects, furnitureEffects, perkEffects, eventEffects, warehouseEffects, branchEffects, boardEffects];
 
+/**
+ * Собранные эффекты по состоянию. GameState неизменяем, поэтому одно состояние — один набор: смета маршрута,
+ * справочник цен или продажа зовут `statMod` десятки раз подряд, а источники обходятся один раз.
+ * Список источников запоминается вместе с набором: тест, подключивший временный источник, получит свежую сборку.
+ */
+const collected = new WeakMap<GameState, { sources: readonly EffectSource[]; effects: readonly Effect[] }>();
+
+const sameSources = (sources: readonly EffectSource[]): boolean =>
+  sources.length === effectSources.length && sources.every((s, i) => s === effectSources[i]);
+
 /** Все действующие сейчас эффекты. */
-export function collectEffects(state: GameState): Effect[] {
-  return effectSources.flatMap((source) => source(state));
+export function collectEffects(state: GameState): readonly Effect[] {
+  const hit = collected.get(state);
+  if (hit && sameSources(hit.sources)) return hit.effects;
+  const effects = effectSources.flatMap((source) => source(state));
+  collected.set(state, { sources: [...effectSources], effects });
+  return effects;
 }
 
 /** Множитель стата для текущего состояния: то, что системы применяют к базовому значению. */
