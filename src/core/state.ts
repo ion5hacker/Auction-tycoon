@@ -5,6 +5,7 @@ import type { BidderState } from './bidder/types';
 import type { EventsState } from '../schemas/events';
 import type { QuestsState } from '../schemas/quests';
 import type { RivalsState } from '../schemas/rivals';
+import type { AchievementsState, CollectionState } from '../schemas/achievements';
 import type { TendersState } from '../schemas/tenders';
 import type { OwnedState } from '../schemas/common';
 import type { FxState } from '../schemas/currencies';
@@ -20,7 +21,7 @@ import { seedToState, type RngState } from './rng';
 import { storyTick } from './story/queue';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 40;
+export const STATE_VERSION = 41;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -86,6 +87,10 @@ export interface GameState {
   story: StoryState;
   /** Насыщение рынка: недавно завезённые модели по странам (v31). */
   market: MarketState;
+  /** Гараж-коллекция: машины, оставленные себе (v41). */
+  collection: CollectionState;
+  /** Достижения, наследие Гэна и статистика (v41). */
+  achievements: AchievementsState;
 }
 
 /** Базовые курсы всех валют: стартовые значения. */
@@ -132,5 +137,7 @@ function blankState(seed: string, nowMs: number): GameState {
     branches: { owned: [], paidThroughDay: -1 },
     story: { seen: [], queue: [] },
     market: { stock: {} },
+    collection: { cars: [] },
+    achievements: { done: [], legacyDone: false, best: null, worst: null, models: [], countries: [] },
   };
 }

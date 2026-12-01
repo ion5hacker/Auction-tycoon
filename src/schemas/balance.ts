@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { requiresSchema } from './common';
+import { effectSchema, requiresSchema } from './common';
 
 const weights = z.record(z.string(), z.number().positive());
 const range = z.object({ min: z.number(), max: z.number() }).refine((r) => r.min <= r.max, 'min must be <= max');
@@ -231,6 +231,8 @@ export const balanceSchema = z.object({
     /** Сколько пропущенных дней кошельки и фоновые покупки догоняют за раз. */
     catchUpDays: z.number().int().min(1),
   }),
+  /** Гараж-коллекция: эффекты за каждую разную модель, оставленную себе (не больше `maxModels` моделей). */
+  collection: z.object({ perModel: z.array(effectSchema).min(1), maxModels: z.number().int().min(1) }),
   /** Ежедневные задания: с какого момента и сколько в день. */
   /** Сюжет: сколько сцен может ждать показа (офлайн-догон не высыпает весь сюжет; лишние, менее важные, пропускаются). */
   story: z.object({ maxQueue: z.number().int().min(1) }),

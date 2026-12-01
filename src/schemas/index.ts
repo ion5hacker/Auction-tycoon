@@ -13,6 +13,7 @@ import { perksSchema } from './perks';
 import { eventsSchema } from './events';
 import { questsSchema } from './quests';
 import { rivalsSchema } from './rivals';
+import { achievementsSchema } from './achievements';
 import { tutorialSchema } from './tutorial';
 import { warehousesSchema } from './warehouses';
 import { branchesSchema } from './branches';
@@ -45,6 +46,7 @@ export const dataSchemas: Record<string, ZodType> = {
   'story.json': storySchema,
   'help.json': helpSchema,
   'rivals.json': rivalsSchema,
+  'achievements.json': achievementsSchema,
   'quests.json': questsSchema,
   'events.json': eventsSchema,
   'remarks.json': remarksSchema,

@@ -47,6 +47,11 @@ export type GameEvent =
   /** Усталость перешла порог `tiredAt`: работает хуже, пока не отдохнёт. */
   | { type: 'staff.tired'; employeeId: string }
   | { type: 'staff.rested'; employeeId: string }
+  /** Прибывшая машина оставлена себе — в гараж-коллекцию (v41). */
+  | { type: 'car.kept'; carId: string; modelId: string }
+  | { type: 'achievement.unlocked'; achievementId: string }
+  /** Выполнены все цели наследия Гэна. */
+  | { type: 'legacy.completed' }
   | { type: 'money.changed'; delta: number };
 
 export type GameEventType = GameEvent['type'];

@@ -15,6 +15,7 @@ import { formatPercent } from '../../i18n/format';
 import { DealerCard } from './DealerCard';
 import { FxPanel } from './FxPanel';
 import { SalePanel } from './SalePanel';
+import { KeepButton } from './KeepButton';
 
 /** Dealers of the open countries, and the countries still closed with what they need. */
 function DealerList() {
@@ -58,11 +59,14 @@ function CarsForSale() {
             ) : c.repair ? null : game.sales.offers[c.id] ? (
               <SalePanel car={c} />
             ) : (
-              dealer && (
-                <button class="bid-btn small" data-testid={`sale-open-${c.id}`} onClick={() => openSale(c.id, dealer.id)}>
-                  {t('dealers.show')}
-                </button>
-              )
+              <>
+                {dealer && (
+                  <button class="bid-btn small" data-testid={`sale-open-${c.id}`} onClick={() => openSale(c.id, dealer.id)}>
+                    {t('dealers.show')}
+                  </button>
+                )}
+                <KeepButton car={c} />
+              </>
             )}
           </CarRow>
         );

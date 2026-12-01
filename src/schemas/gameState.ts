@@ -8,6 +8,7 @@ import { officeStateSchema } from './offices';
 import { eventsStateSchema } from './events';
 import { questsStateSchema } from './quests';
 import { rivalsStateSchema } from './rivals';
+import { achievementsStateSchema, collectionStateSchema } from './achievements';
 import { tendersStateSchema } from './tenders';
 import { ownedStateSchema } from './common';
 import { lotSchema } from './lot';
@@ -50,6 +51,8 @@ export const gameStateSchema = z.object({
   branches: ownedStateSchema,
   story: storyStateSchema,
   market: marketStateSchema,
+  collection: collectionStateSchema,
+  achievements: achievementsStateSchema,
   halls: z.object({ joined: z.array(z.string()) }),
   bidder: z.object({
     orders: z.array(z.object({ lot: lotSchema, limit: z.number().int().min(0), placedAtMs: z.number() })),

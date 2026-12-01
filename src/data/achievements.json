@@ -1,0 +1,19 @@
+[
+  { "id": "first_deal", "nameKey": "ach.first_deal.name", "descKey": "ach.first_deal.desc", "goal": { "kind": "deals", "target": 1 } },
+  { "id": "deals_50", "nameKey": "ach.deals_50.name", "descKey": "ach.deals_50.desc", "goal": { "kind": "deals", "target": 50 } },
+  { "id": "big_deal", "nameKey": "ach.big_deal.name", "descKey": "ach.big_deal.desc", "goal": { "kind": "bestDeal", "target": 1000000 } },
+  { "id": "jackpot", "nameKey": "ach.jackpot.name", "descKey": "ach.jackpot.desc", "goal": { "kind": "bestDeal", "target": 3000000 } },
+  { "id": "profit_10m", "nameKey": "ach.profit_10m.name", "descKey": "ach.profit_10m.desc", "goal": { "kind": "profit", "target": 10000000 } },
+  { "id": "models_5", "nameKey": "ach.models_5.name", "descKey": "ach.models_5.desc", "goal": { "kind": "models", "target": 5 } },
+  { "id": "two_countries", "nameKey": "ach.two_countries.name", "descKey": "ach.two_countries.desc", "goal": { "kind": "countries", "target": 2 } },
+  { "id": "first_kept", "nameKey": "ach.first_kept.name", "descKey": "ach.first_kept.desc", "goal": { "kind": "collection", "target": 1 } },
+  { "id": "rival_beaten", "nameKey": "ach.rival_beaten.name", "descKey": "ach.rival_beaten.desc", "goal": { "kind": "rivalsBeaten", "target": 1 } },
+  { "id": "halls_5", "nameKey": "ach.halls_5.name", "descKey": "ach.halls_5.desc", "goal": { "kind": "halls", "target": 5 } },
+  { "id": "staff_5", "nameKey": "ach.staff_5.name", "descKey": "ach.staff_5.desc", "goal": { "kind": "staff", "target": 5 } },
+  { "id": "legacy_rank", "nameKey": "ach.legacy_rank.name", "descKey": "ach.legacy_rank.desc", "goal": { "kind": "rank", "target": 6 }, "legacy": true },
+  { "id": "legacy_deals", "nameKey": "ach.legacy_deals.name", "descKey": "ach.legacy_deals.desc", "goal": { "kind": "deals", "target": 500 }, "legacy": true },
+  { "id": "legacy_profit", "nameKey": "ach.legacy_profit.name", "descKey": "ach.legacy_profit.desc", "goal": { "kind": "profit", "target": 100000000 }, "legacy": true },
+  { "id": "legacy_world", "nameKey": "ach.legacy_world.name", "descKey": "ach.legacy_world.desc", "goal": { "kind": "countries", "target": 6 }, "legacy": true },
+  { "id": "legacy_collection", "nameKey": "ach.legacy_collection.name", "descKey": "ach.legacy_collection.desc", "goal": { "kind": "collection", "target": 10 }, "legacy": true },
+  { "id": "legacy_rivals", "nameKey": "ach.legacy_rivals.name", "descKey": "ach.legacy_rivals.desc", "goal": { "kind": "rivalsBeaten", "target": 25 }, "legacy": true }
+]

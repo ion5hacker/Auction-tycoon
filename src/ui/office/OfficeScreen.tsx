@@ -13,6 +13,7 @@ import { PerksPanel } from './PerksPanel';
 import { QuestsPanel } from './QuestsPanel';
 import { RankPanel } from './RankPanel';
 import { RivalsPanel } from './RivalsPanel';
+import { AchievementsPanel, CollectionPanel, LegacyPanel, RecordsPanel } from './LegacyPanel';
 import { SavesPanel } from './SavesPanel';
 import { StoryPanel } from './StoryPanel';
 import { ThemePanel } from './ThemePanel';
@@ -47,6 +48,18 @@ export function OfficeScreen() {
         { id: 'office', titleKey: 'hub.office', content: () => <OfficePanel /> },
         { id: 'finance', titleKey: 'hub.finance', badge: overdue, content: () => <FinancePanel /> },
         { id: 'rivals', titleKey: 'hub.rivals', content: () => <RivalsPanel /> },
+        {
+          id: 'legacy',
+          titleKey: 'hub.legacy',
+          content: () => (
+            <>
+              <LegacyPanel />
+              <CollectionPanel />
+              <RecordsPanel />
+              <AchievementsPanel />
+            </>
+          ),
+        },
         { id: 'help', titleKey: 'hub.help', content: () => <HelpPanel /> },
         {
           id: 'settings',

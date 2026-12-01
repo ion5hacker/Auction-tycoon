@@ -58,6 +58,8 @@ export interface GameStore {
   openSale(carId: string, dealerId: string): void;
   askPrice(carId: string, price: number): void;
   acceptOffer(carId: string): void;
+  /** Оставить прибывшую машину себе: в гараж-коллекцию вместо продажи. */
+  keepCar(carId: string): void;
   /** Заказ дилера: отдать подходящую машину по фиксированной цене. */
   fulfillOrder(orderId: string, carId: string): void;
   /** Принять заказ по лоту (получить аванс, если дилер платит вперёд). */
@@ -171,6 +173,7 @@ export const useGame = create<GameStore>((set, get) => ({
   acceptCounter: (lotId) => dispatch({ type: 'neg.accept', lotId }),
   pay: (lotId) => dispatch({ type: 'pay.purchase', lotId }),
   releaseCar: (carId) => dispatch({ type: 'ship.release', carId }),
+  keepCar: (carId) => dispatch({ type: 'collection.keep', carId }),
   repairCar: (carId, kind) => dispatch({ type: 'repair.start', carId, kind }),
   shipCar: (carId, countryId, portId, carrierId, insured = false) => dispatch({ type: 'ship.dispatch', carId, countryId, portId, carrierId, insured }),
   openSale: (carId, dealerId) => dispatch({ type: 'sale.open', carId, dealerId }),

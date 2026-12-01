@@ -839,5 +839,63 @@
         "textKey": "story.first_burnout.l2"
       }
     ]
+  },
+  {
+    "id": "first_kept",
+    "trigger": {
+      "on": "car.kept"
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "misaki",
+        "emotion": "surprised",
+        "textKey": "story.first_kept.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "happy",
+        "textKey": "story.first_kept.l2"
+      },
+      {
+        "speaker": "misaki",
+        "emotion": "happy",
+        "textKey": "story.first_kept.l3"
+      }
+    ]
+  },
+  {
+    "id": "gen_legacy",
+    "trigger": {
+      "on": "legacy.completed"
+    },
+    "priority": 95,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.gen_legacy.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "happy",
+        "textKey": "story.gen_legacy.l2"
+      },
+      {
+        "speaker": "misaki",
+        "emotion": "happy",
+        "textKey": "story.gen_legacy.l3"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "sad",
+        "textKey": "story.gen_legacy.l4"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "happy",
+        "textKey": "story.gen_legacy.l5"
+      }
+    ]
   }
 ]

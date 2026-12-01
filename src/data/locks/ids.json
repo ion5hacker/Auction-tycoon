@@ -230,6 +230,7 @@
     "first_fraud",
     "first_fx",
     "first_insurance",
+    "first_kept",
     "first_loan",
     "first_loss",
     "first_order",
@@ -237,6 +238,7 @@
     "first_seizure",
     "first_ship",
     "first_warehouse",
+    "gen_legacy",
     "hokkaido",
     "kobayashi_beaten",
     "lawyer",
@@ -270,5 +272,24 @@
     "sheet",
     "shipping",
     "staff"
+  ],
+  "achievements.json": [
+    "big_deal",
+    "deals_50",
+    "first_deal",
+    "first_kept",
+    "halls_5",
+    "jackpot",
+    "legacy_collection",
+    "legacy_deals",
+    "legacy_profit",
+    "legacy_rank",
+    "legacy_rivals",
+    "legacy_world",
+    "models_5",
+    "profit_10m",
+    "rival_beaten",
+    "staff_5",
+    "two_countries"
   ]
 }

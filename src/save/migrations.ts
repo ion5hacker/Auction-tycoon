@@ -47,6 +47,9 @@ export const migrations: MigrationMap = {
   // v23 -> v24: свои склады в портах (нет).
   // v24 -> v25: свои суда (нет).
   // v25 -> v26: филиалы (нет).
+  // v40 -> v41: гараж-коллекция (пустая) и достижения. Рекорды восстанавливаются из журнала продаж, какой он есть
+  // (журнал ограничен — старые сделки не попадут); выполненные цели засчитаются на первом же событии.
+  40: (d) => ({ ...d, collection: { cars: [] }, achievements: recordsFromJournal(((d.sales as { journal?: Rec[] } | undefined)?.journal) ?? []) }),
   // v39 -> v40: соперники с кошельком и памятью. Старые победы все были на глазах игрока — это «увёл у тебя»;
   // кошелёк — стартовый на момент v40, пополнение начнётся со следующего тика.
   39: (d) => {
@@ -164,6 +167,15 @@ function addRemarksToLots(d: Rec): Rec {
     garage: withLot(d.garage),
     bidder: { ...(d.bidder as Rec), orders: withLot((d.bidder as Rec).orders) },
   };
+}
+
+/** v40 → v41: статистика из журнала продаж (новые сделки — в начале журнала). */
+function recordsFromJournal(journal: Rec[]): Rec {
+  const recs = [...journal].reverse().map((j) => ({ carId: String(j.carId), modelId: String(j.modelId), countryId: String(j.countryId), profit: Math.round(Number(j.profit)) }));
+  const best = recs.reduce<(typeof recs)[number] | null>((b, r) => (!b || r.profit > b.profit ? r : b), null);
+  const worst = recs.reduce<(typeof recs)[number] | null>((w, r) => (r.profit < 0 && (!w || r.profit < w.profit) ? r : w), null);
+  const uniq = (xs: string[]) => [...new Set(xs)];
+  return { done: [], legacyDone: false, best, worst, models: uniq(recs.map((r) => r.modelId)), countries: uniq(recs.map((r) => r.countryId)) };
 }
 
 /** v31 → v32: во всех снимках лотов (где бы они ни лежали в сейве) — `hidden.fraud = null`. Обходит всё дерево. */

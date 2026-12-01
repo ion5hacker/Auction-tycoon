@@ -4,6 +4,7 @@ import { route, type GameAction } from './router';
 import { progressionSystem } from './systems/progression';
 import { questsSystem } from './systems/quests';
 import { rivalsSystem } from './systems/rivals';
+import { achievementsSystem } from './systems/achievements';
 import { staffSystem } from './systems/staff';
 import { storySystem } from './systems/story';
 import type { GameEvent } from './events';
@@ -26,9 +27,12 @@ export function applyAction(state: GameState, action: GameAction): SystemResult 
   const q = isQuest ? { state: rv.state, events: [] } : questsSystem(rv.state, { type: 'quest.events', events: own });
   const all = [...own, ...q.events];
   const p = progressionSystem(q.state, { type: 'progress.events', events: all });
-  const done = [...all, ...p.events];
-  // Сюжет — последний: видит и события прогрессии (`rank.up`), сам событий не порождает.
-  const st = storySystem(p.state, { type: 'story.events', events: done });
+  const prog = [...all, ...p.events];
+  // Достижения — после прогрессии (цель «ранг» видит `rank.up`), до сюжета (финальная сцена наследия).
+  const ac = achievementsSystem(p.state, { type: 'achievement.events', events: prog });
+  const done = [...prog, ...ac.events];
+  // Сюжет — последний: видит и события прогрессии (`rank.up`) и достижений, сам событий не порождает.
+  const st = storySystem(ac.state, { type: 'story.events', events: done });
   return st.state !== r.state || done.length !== r.events.length ? { state: st.state, events: done } : r;
 }
 

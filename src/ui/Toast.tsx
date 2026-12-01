@@ -7,7 +7,7 @@ export const toastTiming = { hideAfterMs: 4000 };
 
 /** A thin strip above the navigation; hides itself, or on tap. */
 export function Toast() {
-  const { key, seq, hide } = useToast();
+  const { key, params, seq, hide } = useToast();
   useEffect(() => {
     if (!key) return;
     const id = setTimeout(hide, toastTiming.hideAfterMs);
@@ -17,7 +17,7 @@ export function Toast() {
   return (
     <div role="status">
       <button class="toast" data-testid="toast" onClick={hide}>
-        {t(key)}
+        {t(key, params)}
       </button>
     </div>
   );
