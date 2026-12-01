@@ -26,7 +26,7 @@
 .chip { flex: 1 1 auto; }
 .chip[aria-pressed='true'] { background: var(--c-dusk); color: var(--c-gold); }
 .map { height: 256px; }
-.legend-row { display: flex; flex-wrap: wrap; gap: 4px 12px; list-style: none; margin: 8px 0 0; padding: 0; font-size: var(--fs-body); color: var(--c-mist); }
+.legend-row { display: flex; flex-wrap: wrap; gap: 4px 12px; list-style: none; margin: 8px 0 0; padding: 0; font-size: 12px; color: var(--c-mist); }
 .swatch { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border: var(--px) solid var(--c-ink); }
 .map-panel { flex-direction: column; align-items: center; }
 .fx-row { display: flex; flex-direction: column; gap: 2px; padding: 6px 0; border-top: var(--px) solid var(--c-dusk); }

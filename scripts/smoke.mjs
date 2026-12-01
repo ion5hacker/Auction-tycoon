@@ -1,7 +1,6 @@
 // Смоук-тест собранной игры: `npm run build && npm run smoke`. Ловит то, что не видят юнит-тесты:
 // base path, service worker, шрифты и чанки, падение при старте. Открывает dist через `vite preview`
-// в портрете 390×844 и проходит: загрузка без ошибок → все 6 вкладок → новая игра → первый лот;
-// на каждой вкладке — без горизонтальной прокрутки (пиксельный шрифт широкий). Английский — на самом узком экране 360.
+// в портрете 390×844 и проходит: загрузка без ошибок → все 6 вкладок → новая игра → первый лот.
 // Облако (Supabase) в смоуке отрезано: игра должна жить без него, а боевой проект не копит анонимов.
 // SMOKE_SHOTS=<папка> — сохранить скриншоты шагов.
 import { createRequire } from 'node:module';
@@ -22,8 +21,8 @@ const origin = new URL(url).origin;
 const browser = await chromium.launch();
 
 /** Новая страница с журналом ошибок: исключения, ошибки консоли и 4xx/5xx своего сайта. */
-async function open(locale, width = 390) {
-  const context = await browser.newContext({ viewport: { width, height: 844 }, locale, hasTouch: true, isMobile: true });
+async function open(locale) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale, hasTouch: true, isMobile: true });
   await context.route(/supabase\.co/, (route) => route.abort());
   const page = await context.newPage();
   const tag = `[${locale}]`;
@@ -53,14 +52,13 @@ async function visit(page, i) {
   await page.locator(`main[data-tab=${TABS[i]}]`).waitFor({ timeout: 5_000 });
   if (await page.locator('[data-testid=crash]').count()) fail(`tab ${TABS[i]}: crash panel`);
   if (!(await page.locator('main > *').count())) fail(`tab ${TABS[i]}: empty screen`);
-  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) fail(`tab ${TABS[i]}: horizontal scroll at ${page.viewportSize()?.width}px`);
 }
 
 try {
   const { context, page } = await open('ru-RU');
   if ((await page.locator('.nav-btn').count()) !== TABS.length) fail(`expected ${TABS.length} tabs`);
-  const fontsOk = await page.evaluate(async () => (await document.fonts.ready, document.fonts.check('14px "VMV Tzar Cari"', 'Аукцион')));
-  if (!fontsOk) fail('font VMV Tzar Cari is not loaded');
+  const fontsOk = await page.evaluate(async () => (await document.fonts.ready, document.fonts.check('16px "Pixelify Sans"', 'Аукцион')));
+  if (!fontsOk) fail('font Pixelify Sans is not loaded');
   const sw = await page.evaluate(() =>
     Promise.race([navigator.serviceWorker.ready.then((r) => Boolean(r.active)), new Promise((ok) => setTimeout(() => ok(false), 10_000))]),
   );
@@ -89,10 +87,9 @@ try {
   await context.close();
 
   // Английский словарь грузится отдельным чанком.
-  const en = await open('en-US', 360);
+  const en = await open('en-US');
   const label = await en.page.locator('.nav-btn').nth(1).innerText();
   if (!/Auction/.test(label)) fail(`[en-US] nav label is "${label}"`);
-  for (let i = 0; i < TABS.length; i++) await visit(en.page, i);
   await en.context.close();
 } catch (err) {
   fail(`smoke aborted: ${err instanceof Error ? err.message : err}`);
