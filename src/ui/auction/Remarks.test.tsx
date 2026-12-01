@@ -33,10 +33,11 @@ const $ = (root: Element, tid: string) => root.querySelector(`[data-testid="${ti
 describe('замечания инспектора в листе лота', () => {
   beforeEach(() => expect(withHint && without).toBeTruthy());
 
-  it('без переводчика: японский текст и подсказка нанять переводчика', () => {
+  it('без переводчика: аукционный жаргон (ни одного японского символа) и подсказка нанять переводчика', () => {
     const root = open(withHint.id, false);
     const r = remarkById.get(warnId)!;
-    expect($(root, `remark-${warnId}`)!.textContent).toBe(t(r.jaKey));
+    expect($(root, `remark-${warnId}`)!.textContent).toBe(t(r.jargonKey));
+    expect(root.textContent).not.toMatch(/[\u3040-\u30ff\u3400-\u9fff\uff66-\uff9f]/);
     expect($(root, `remark-${warnId}`)!.getAttribute('data-signal')).toBe('unknown');
     expect(root.textContent).not.toContain(t(r.textKey));
     expect($(root, 'remarks-hint')!.textContent).toBe(t('remarks.needTranslator'));

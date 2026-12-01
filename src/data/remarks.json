@@ -1,15 +1,15 @@
 [
-  { "id": "repair_suspect", "textKey": "remark.repair_suspect.text", "jaKey": "remark.repair_suspect.ja", "when": "hidden_bad", "signal": "warning", "weight": 4 },
-  { "id": "frame_trace", "textKey": "remark.frame_trace.text", "jaKey": "remark.frame_trace.ja", "when": "hidden_bad", "signal": "warning", "weight": 3 },
-  { "id": "rust_under", "textKey": "remark.rust_under.text", "jaKey": "remark.rust_under.ja", "when": "hidden_bad", "signal": "warning", "weight": 3 },
-  { "id": "oil_leak", "textKey": "remark.oil_leak.text", "jaKey": "remark.oil_leak.ja", "when": "hidden_bad", "signal": "warning", "weight": 3 },
-  { "id": "mileage_unsure", "textKey": "remark.mileage_unsure.text", "jaKey": "remark.mileage_unsure.ja", "when": "hidden_bad", "signal": "warning", "weight": 2 },
-  { "id": "service_book", "textKey": "remark.service_book.text", "jaKey": "remark.service_book.ja", "when": "hidden_good", "signal": "good", "weight": 4 },
-  { "id": "one_owner", "textKey": "remark.one_owner.text", "jaKey": "remark.one_owner.ja", "when": "hidden_good", "signal": "good", "weight": 3 },
-  { "id": "aftermarket_navi", "textKey": "remark.aftermarket_navi.text", "jaKey": "remark.aftermarket_navi.ja", "when": "any", "signal": "neutral", "weight": 3 },
-  { "id": "non_smoker", "textKey": "remark.non_smoker.text", "jaKey": "remark.non_smoker.ja", "when": "any", "signal": "neutral", "weight": 3 },
-  { "id": "smoker", "textKey": "remark.smoker.text", "jaKey": "remark.smoker.ja", "when": "any", "signal": "neutral", "weight": 2 },
-  { "id": "seat_wear", "textKey": "remark.seat_wear.text", "jaKey": "remark.seat_wear.ja", "when": "any", "signal": "neutral", "weight": 3 },
-  { "id": "tires_good", "textKey": "remark.tires_good.text", "jaKey": "remark.tires_good.ja", "when": "any", "signal": "neutral", "weight": 3 },
-  { "id": "no_spare_key", "textKey": "remark.no_spare_key.text", "jaKey": "remark.no_spare_key.ja", "when": "any", "signal": "neutral", "weight": 2 }
+  { "id": "repair_suspect", "textKey": "remark.repair_suspect.text", "jaKey": "remark.repair_suspect.ja", "jargonKey": "remark.repair_suspect.jargon", "when": "hidden_bad", "signal": "warning", "weight": 4 },
+  { "id": "frame_trace", "textKey": "remark.frame_trace.text", "jaKey": "remark.frame_trace.ja", "jargonKey": "remark.frame_trace.jargon", "when": "hidden_bad", "signal": "warning", "weight": 3 },
+  { "id": "rust_under", "textKey": "remark.rust_under.text", "jaKey": "remark.rust_under.ja", "jargonKey": "remark.rust_under.jargon", "when": "hidden_bad", "signal": "warning", "weight": 3 },
+  { "id": "oil_leak", "textKey": "remark.oil_leak.text", "jaKey": "remark.oil_leak.ja", "jargonKey": "remark.oil_leak.jargon", "when": "hidden_bad", "signal": "warning", "weight": 3 },
+  { "id": "mileage_unsure", "textKey": "remark.mileage_unsure.text", "jaKey": "remark.mileage_unsure.ja", "jargonKey": "remark.mileage_unsure.jargon", "when": "hidden_bad", "signal": "warning", "weight": 2 },
+  { "id": "service_book", "textKey": "remark.service_book.text", "jaKey": "remark.service_book.ja", "jargonKey": "remark.service_book.jargon", "when": "hidden_good", "signal": "good", "weight": 4 },
+  { "id": "one_owner", "textKey": "remark.one_owner.text", "jaKey": "remark.one_owner.ja", "jargonKey": "remark.one_owner.jargon", "when": "hidden_good", "signal": "good", "weight": 3 },
+  { "id": "aftermarket_navi", "textKey": "remark.aftermarket_navi.text", "jaKey": "remark.aftermarket_navi.ja", "jargonKey": "remark.aftermarket_navi.jargon", "when": "any", "signal": "neutral", "weight": 3 },
+  { "id": "non_smoker", "textKey": "remark.non_smoker.text", "jaKey": "remark.non_smoker.ja", "jargonKey": "remark.non_smoker.jargon", "when": "any", "signal": "neutral", "weight": 3 },
+  { "id": "smoker", "textKey": "remark.smoker.text", "jaKey": "remark.smoker.ja", "jargonKey": "remark.smoker.jargon", "when": "any", "signal": "neutral", "weight": 2 },
+  { "id": "seat_wear", "textKey": "remark.seat_wear.text", "jaKey": "remark.seat_wear.ja", "jargonKey": "remark.seat_wear.jargon", "when": "any", "signal": "neutral", "weight": 3 },
+  { "id": "tires_good", "textKey": "remark.tires_good.text", "jaKey": "remark.tires_good.ja", "jargonKey": "remark.tires_good.jargon", "when": "any", "signal": "neutral", "weight": 3 },
+  { "id": "no_spare_key", "textKey": "remark.no_spare_key.text", "jaKey": "remark.no_spare_key.ja", "jargonKey": "remark.no_spare_key.jargon", "when": "any", "signal": "neutral", "weight": 2 }
 ]

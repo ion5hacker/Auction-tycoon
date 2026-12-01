@@ -272,7 +272,7 @@
   "remark.no_spare_key.text": "No spare key",
   "remarks.title": "Inspector's remarks",
   "remarks.none": "No remarks",
-  "remarks.needTranslator": "The remarks are written in Japanese. You can hire a translator on the Office tab",
+  "remarks.needTranslator": "The remarks are written in the inspector's auction jargon. You can hire a translator on the Office tab",
   "remarks.translated": "Translated by your translator",
   "office.desk.name": "A desk in a rented flat",
   "office.room.name": "A room in a business center",
@@ -782,5 +782,18 @@
   "sound.off": "Off",
   "sound.master": "Master",
   "sound.sfx": "Effects",
-  "sound.vibration": "Vibration"
+  "sound.vibration": "Vibration",
+  "remark.repair_suspect.jargon": "VEKTO-ZORRE",
+  "remark.frame_trace.jargon": "DRAHN VEKTO·TA",
+  "remark.rust_under.jargon": "KUL MIRSA·TA",
+  "remark.oil_leak.jargon": "OLVA TEP",
+  "remark.mileage_unsure.jargon": "NURO KESH",
+  "remark.service_book.jargon": "SANVI-BELA·TA",
+  "remark.one_owner.jargon": "OZU HANTA",
+  "remark.aftermarket_navi.jargon": "TIRRO DROU·KA",
+  "remark.non_smoker.jargon": "NAX PYRRA",
+  "remark.smoker.jargon": "PYRRA·TA",
+  "remark.seat_wear.jargon": "SELK GRUN",
+  "remark.tires_good.jargon": "RODDA ISHKA",
+  "remark.no_spare_key.jargon": "NAX DROU KAAB"
 }

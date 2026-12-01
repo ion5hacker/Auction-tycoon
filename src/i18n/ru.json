@@ -288,7 +288,7 @@
   "remark.no_spare_key.text": "Нет запасного ключа",
   "remarks.title": "Замечания инспектора",
   "remarks.none": "Замечаний нет",
-  "remarks.needTranslator": "Замечания написаны по-японски. Нанять переводчика можно во вкладке «Офис»",
+  "remarks.needTranslator": "Замечания написаны на аукционном жаргоне инспектора. Нанять переводчика можно во вкладке «Офис»",
   "remarks.translated": "Переведено переводчиком",
   "office.desk.name": "Стол в съёмной квартире",
   "office.room.name": "Комната в бизнес-центре",
@@ -816,5 +816,18 @@
   "sound.off": "Выкл",
   "sound.master": "Общая",
   "sound.sfx": "Эффекты",
-  "sound.vibration": "Вибрация"
+  "sound.vibration": "Вибрация",
+  "remark.repair_suspect.jargon": "VEKTO-ZORRE",
+  "remark.frame_trace.jargon": "DRAHN VEKTO·TA",
+  "remark.rust_under.jargon": "KUL MIRSA·TA",
+  "remark.oil_leak.jargon": "OLVA TEP",
+  "remark.mileage_unsure.jargon": "NURO KESH",
+  "remark.service_book.jargon": "SANVI-BELA·TA",
+  "remark.one_owner.jargon": "OZU HANTA",
+  "remark.aftermarket_navi.jargon": "TIRRO DROU·KA",
+  "remark.non_smoker.jargon": "NAX PYRRA",
+  "remark.smoker.jargon": "PYRRA·TA",
+  "remark.seat_wear.jargon": "SELK GRUN",
+  "remark.tires_good.jargon": "RODDA ISHKA",
+  "remark.no_spare_key.jargon": "NAX DROU KAAB"
 }
