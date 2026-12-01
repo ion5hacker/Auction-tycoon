@@ -67,14 +67,13 @@ export interface LotResult {
   negotiation?: Negotiation;
 }
 
-/** Выигранная машина. Оплата, склад и доставка — следующие задачи Этапа 1. */
+/** Выигранная, ещё не оплаченная машина (оплаченная уходит в `garage`). */
 export interface Purchase {
   /** Полный снимок лота, включая истинное состояние. */
   lot: Lot;
   price: number;
   /** Ставка + сборы + рисайкл + комиссия. */
   cost: number;
-  paid: boolean;
   wonAtMs: number;
 }
 

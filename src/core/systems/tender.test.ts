@@ -82,7 +82,7 @@ describe('итоги в конце дня', () => {
     const done = tickAll(atDay(placed, day + 1));
     const res = done.state.bidding.results[lot.id]!;
     expect(res).toMatchObject({ status: 'won', price: big, leader: 'player' });
-    expect(done.state.purchases.at(-1)).toMatchObject({ price: big, paid: false });
+    expect(done.state.purchases.at(-1)).toMatchObject({ price: big });
     expect(done.state.purchases.at(-1)!.cost).toBe(placed.tenders.bids[0]!.cost);
     expect(done.events.map((e) => e.type)).toEqual(expect.arrayContaining(['lot.closed', 'lot.won']));
     expect(done.state.tenders.bids).toEqual([]);

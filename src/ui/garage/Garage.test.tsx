@@ -23,7 +23,7 @@ function setup(over: Partial<GameState> = {}) {
   time.now = () => nowMs;
   const g = createInitialState('garage-ui', T0);
   useGame.setState({
-    game: { ...g, purchases: [{ lot: mkLot(QUIET), price: 200_000, cost: COST, paid: false, wonAtMs: 0 }], ...over },
+    game: { ...g, purchases: [{ lot: mkLot(QUIET), price: 200_000, cost: COST, wonAtMs: 0 }], ...over },
     tab: 'garage',
     saveEnabled: true,
   });

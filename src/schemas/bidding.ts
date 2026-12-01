@@ -47,7 +47,6 @@ export const purchaseSchema = z.object({
   lot: lotSchema,
   price: z.number().int().min(0),
   cost: z.number().int().min(0),
-  paid: z.boolean(),
   wonAtMs: z.number(),
 });
 

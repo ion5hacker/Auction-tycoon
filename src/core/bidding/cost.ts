@@ -23,7 +23,7 @@ export function purchaseCost(price: number, c: CostParams): number {
 
 /** Деньги, не занятые неоплаченными покупками и заявками тендера. */
 export function availableMoney(state: GameState): number {
-  const unpaid = state.purchases.filter((p) => !p.paid).reduce((s, p) => s + p.cost, 0);
+  const unpaid = state.purchases.reduce((s, p) => s + p.cost, 0);
   const tendered = state.tenders.bids.reduce((s, b) => s + b.cost, 0); // заявки тендера держат деньги до итогов
   return state.money - unpaid - tendered;
 }

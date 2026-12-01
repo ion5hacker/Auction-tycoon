@@ -44,6 +44,8 @@ export const migrations: MigrationMap = {
   // v23 -> v24: свои склады в портах (нет).
   // v24 -> v25: свои суда (нет).
   // v25 -> v26: филиалы (нет).
+  // v26 -> v27: у покупок убран флаг `paid` (всегда был false: оплаченные машины уходят в склад).
+  26: (d) => ({ ...d, purchases: ((d.purchases as Rec[]) ?? []).map(({ paid: _paid, ...p }) => p) }),
   25: (d) => ({ ...d, branches: { owned: [], paidThroughDay: -1 } }),
   24: (d) => ({ ...d, fleet: { owned: [], paidThroughDay: -1 } }),
   23: (d) => ({ ...d, warehouses: { owned: [], paidThroughDay: -1 } }),

@@ -8,7 +8,7 @@ import { baseLot, mkLot, QUIET } from '../testing/bidKit';
 /** Состояние с одной выигранной, но неоплаченной машиной. */
 export function withPurchase(money = 3_000_000, price = 200_000, cost = 250_000): GameState {
   const s = createInitialState('f', 0);
-  return { ...s, money, purchases: [{ lot: mkLot(QUIET), price, cost, paid: false, wonAtMs: 0 }] };
+  return { ...s, money, purchases: [{ lot: mkLot(QUIET), price, cost, wonAtMs: 0 }] };
 }
 const id = baseLot.id;
 

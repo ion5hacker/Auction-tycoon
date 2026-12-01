@@ -63,7 +63,7 @@ function deal(state: GameState, r: LotResult & { negotiation: Negotiation }, pri
   return {
     state: {
       ...state,
-      purchases: [...state.purchases, { lot: n.lot, price, cost: purchaseCost(price, n.costs), paid: false, wonAtMs: now }],
+      purchases: [...state.purchases, { lot: n.lot, price, cost: purchaseCost(price, n.costs), wonAtMs: now }],
       bidding: { ...state.bidding, results: { ...state.bidding.results, [n.lot.id]: won } },
     },
     events: [{ type: 'lot.won', lotId: n.lot.id, price }],

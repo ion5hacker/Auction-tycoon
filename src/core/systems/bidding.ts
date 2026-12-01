@@ -4,6 +4,7 @@ import { meetsRequires } from '../requires';
 import type { AuctionHall } from '../../schemas/auctions';
 import { availableMoney, bidStatus, costParamsFor, maxAffordablePrice, nextBidAmount, purchaseCost } from '../bidding/cost';
 import { isNegotiable, negotiate, type NegotiationAction } from '../bidding/negotiation';
+import { pruneResults, resultsHorizonDay } from '../bidding/results';
 import { accreditationSuspended } from '../loans/info';
 import { statMod } from '../effects';
 import { createBuyers, createRivals, rescheduleBuyers } from '../bidding/npc';
@@ -20,6 +21,8 @@ export type BiddingAction =
   | { type: 'bid.place' }
   | { type: 'bid.limit'; limit: number | null }
   | { type: 'bid.tick' }
+  /** Убирает устаревшие итоги лотов; роутер вызывает в начале `tickAll`, до догона поручений биддера. */
+  | { type: 'bid.prune' }
   | NegotiationAction;
 
 const cfg = balance.bidding;
@@ -94,7 +97,7 @@ function finish(state: GameState, s: LiveSession): SystemResult {
   const events: GameEvent[] = [{ type: 'lot.closed', lotId: lot.id, status, leader: result.leader, price: result.price }];
   const purchases = [...state.purchases];
   if (status === 'won') {
-    purchases.push({ lot, price: s.price, cost: purchaseCost(s.price, s.costs), paid: false, wonAtMs: s.endsAtMs });
+    purchases.push({ lot, price: s.price, cost: purchaseCost(s.price, s.costs), wonAtMs: s.endsAtMs });
     events.push({ type: 'lot.won', lotId: lot.id, price: s.price });
   }
   return {
@@ -115,6 +118,7 @@ function tick(state: GameState): SystemResult {
 
 function start(state: GameState, lot: Lot, hall: AuctionHall, limit?: number, atMs?: number): SystemResult {
   if (state.bidding.session || state.bidding.results[lot.id] || lot.hallId !== hall.id || hall.mode === 'tender' || !state.halls.joined.includes(hall.id) || hallClosed(state, hall.id) || accreditationSuspended(state)) return { state, events: [] };
+  if (lot.day < resultsHorizonDay(state)) return { state, events: [] }; // итог такого лота мог быть уже убран: повторно не торгуем
   const now = atMs ?? state.clock.gameMs;
   const rng = new Rng(seedToState(`${state.seed}:${lot.id}:buyers`));
   const costs = costParamsFor(hall, state, balance);
@@ -179,6 +183,8 @@ export const biddingSystem: System<BiddingAction> = (state, action) => {
       return setLimit(state, action.limit);
     case 'bid.tick':
       return tick(state);
+    case 'bid.prune':
+      return { state: pruneResults(state), events: [] };
     case 'neg.offer':
     case 'neg.accept':
       return negotiate(state, action);

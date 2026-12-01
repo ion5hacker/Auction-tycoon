@@ -11,7 +11,7 @@ export type FinanceAction = { type: 'pay.purchase'; lotId: string };
  */
 export const financeSystem: System<FinanceAction> = (state, action) => {
   if (action?.type !== 'pay.purchase') return noop(state);
-  const p = state.purchases.find((x) => !x.paid && x.lot.id === action.lotId);
+  const p = state.purchases.find((x) => x.lot.id === action.lotId);
   if (!p || state.money < p.cost) return noop(state);
   const events: GameEvent[] = [{ type: 'money.changed', delta: -p.cost }];
   const now = state.clock.gameMs;

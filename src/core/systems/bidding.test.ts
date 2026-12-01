@@ -73,7 +73,7 @@ describe('исходы лота', () => {
     const { s, events } = play(started(mkLot(QUIET)), 500, (now) => now === 1000);
     expect(s.bidding.results[baseLot.id]).toMatchObject({ status: 'won', price: 200_000, leader: 'player' });
     expect(s.purchases).toHaveLength(1);
-    expect(s.purchases[0]).toMatchObject({ price: 200_000, paid: false, cost: purchaseCost(200_000, costsAt(1)) });
+    expect(s.purchases[0]).toMatchObject({ price: 200_000, cost: purchaseCost(200_000, costsAt(1)) });
     expect(events.map((e) => e.type)).toEqual(['lot.closed', 'lot.won']);
     expect(s.money).toBe(createInitialState('w', 0).money); // списание — задача оплаты
   });

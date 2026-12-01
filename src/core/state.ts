@@ -17,7 +17,7 @@ import { createClock, type ClockState } from './clock';
 import { seedToState, type RngState } from './rng';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 26;
+export const STATE_VERSION = 27;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {

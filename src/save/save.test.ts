@@ -153,7 +153,7 @@ describe('миграция v3 → v4', () => {
     const lot = generateLots(auctions[0]!, 0, 'mig4')[0]!;
     const purchases = [{ lot, price: 1, cost: 2, paid: false, wonAtMs: 0 }];
     const m = migrate({ ...rest, version: 3, purchases }) as unknown as GameState;
-    expect(m.purchases).toEqual(purchases);
+    expect(m.purchases).toEqual([{ lot, price: 1, cost: 2, wonAtMs: 0 }]); // флаг `paid` снят миграцией v26 → v27
     expect(m.garage).toEqual([]);
   });
 });
@@ -202,7 +202,7 @@ describe('миграция v7 → v8', () => {
         ...base.bidding,
         results: { x: { status: 'unsold', price: 0, leader: null, endedAtMs: 1, negotiation: { lot, bidStep: 1000, costs, roundsLeft: 3, counter: null, expiresAtMs: 5, rng: 1 } } },
       },
-      purchases: [{ lot, price: 1, cost: 1, paid: false, wonAtMs: 0 }],
+      purchases: [{ lot, price: 1, cost: 1, wonAtMs: 0 }],
       garage: [car],
       bidder: { orders: [{ lot, limit: 100_000, placedAtMs: 0 }] },
     };

@@ -163,7 +163,7 @@ describe('переговоры в интерфейсе', () => {
   it('по истечении срока — «продавец уже продал»', async () => {
     useGame.setState({ game: negotiable(1) });
     const root = mount();
-    nowMs = T0 + 3_600_000;
+    nowMs = T0 + 21 * 60_000; // срок переговоров 20 игровых минут; позже вчерашнего дня итог уже убран
     useGame.getState().tick(nowMs);
     await vi.waitFor(() => expect($(root, 'neg-expired')!.textContent).toBe(t('negotiation.expired')));
   });
