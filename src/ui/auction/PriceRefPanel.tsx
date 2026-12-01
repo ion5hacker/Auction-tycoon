@@ -41,7 +41,7 @@ export function PriceRefPanel({ lot }: { lot: Lot }) {
       )}
       {wants.map((w) => (
         <p key={w.dealerId} class="live-leader" data-leader="player" data-testid={`price-ref-want-${w.dealerId}`}>
-          {t('board.matches', { dealer: t(dealerById.get(w.dealerId)!.nameKey), amount: formatYen(w.price) })}
+          {t('board.matches', { dealer: t(dealerById.get(w.dealerId)!.nameKey) })}
         </p>
       ))}
       <p class="legend">{t('prices.note')}</p>

@@ -19,7 +19,7 @@ export interface Want {
   minGrade: string;
   /** Не старше этого года выпуска. */
   minYear: number;
-  /** До скольки дилер готов дойти за типичную такую машину, иены (вниз до тысяч). */
+  /** До скольки дилер готов дойти за типичную такую машину, иены (вниз до тысяч), с надбавкой за объявление. */
   price: number;
 }
 
@@ -55,7 +55,7 @@ function wantOf(state: GameState, dealer: Dealer, day: number): Want | null {
   if (country.minAgeYears !== undefined) age = Math.max(age, country.minAgeYears);
   const minYear = balance.market.referenceYear - age;
   if (!countryAccepts(country, minYear)) return null;
-  const value = localValue(typicalLot(model.id, minYear, minGrade), model, country, minGrade) * statMod(state, 'salePrice', { country: country.id });
+  const value = localValue(typicalLot(model.id, minYear, minGrade), model, country, minGrade) * statMod(state, 'salePrice', { country: country.id, dealer: dealer.id, fitsNotice: true });
   const cap = Math.round(dealer.budget * trustLevel(state, dealer.id).budgetMult);
   const price = Math.floor(Math.min(cap, value) / 1000) * 1000;
   return price > 0 ? { dealerId: dealer.id, modelId: model.id, minGrade, minYear, price } : null;

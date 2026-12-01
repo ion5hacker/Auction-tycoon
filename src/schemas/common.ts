@@ -47,6 +47,10 @@ export const effectSchema = z.object({
   port: idSchema.optional(),
   /** Эффект действует только для дилеров этой страны (свой филиал); без поля — везде. */
   country: idSchema.optional(),
+  /** Эффект действует только у этого дилера; без поля — у всех. */
+  dealer: idSchema.optional(),
+  /** Только для машины, подходящей под сегодняшнее объявление дилера (доска объявлений). */
+  notice: z.literal(true).optional(),
 });
 
 /** Условие разблокировки: { requires: { rank: 3, staff: ["lawyer"] } }. */

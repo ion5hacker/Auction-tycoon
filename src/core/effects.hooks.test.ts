@@ -25,8 +25,8 @@ describe('каталог статов и схема', () => {
 });
 
 describe('сборка эффектов', () => {
-  it('без источников все множители равны 1', () => {
-    expect(collectEffects(fresh())).toEqual([]);
+  it('без источников все множители равны 1 (надбавка доски объявлений — только для машины под объявление)', () => {
+    expect(collectEffects(fresh()).filter((e) => !e.notice)).toEqual([]);
     for (const stat of STATS) expect(statMod(fresh(), stat), stat).toBe(1);
   });
   it('моды из нескольких источников суммируются; множитель не уходит ниже 0', () => {

@@ -324,7 +324,7 @@
     "chancePerDay": 0.25
   },
   "story": { "maxQueue": 2 },
-  "board": { "grades": ["4.5", "4", "3.5"], "interiorGrade": "B" },
+  "board": { "grades": ["4.5", "4", "3.5"], "interiorGrade": "B", "premium": 0.1 },
   "quests": {
     "requires": {
       "deals": 1

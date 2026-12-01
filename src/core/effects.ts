@@ -5,6 +5,7 @@ import { warehouseEffects } from './warehouses/info';
 import { perkEffects } from './perks/info';
 import { furnitureEffects } from './office/info';
 import { staffEffects } from './staff/effects';
+import { boardEffects } from './sales/boardEffects';
 import type { GameState } from './state';
 
 /**
@@ -16,6 +17,10 @@ import type { GameState } from './state';
 export interface StatScope {
   port?: string;
   country?: string;
+  /** Дилер, с которым идёт сделка. */
+  dealer?: string;
+  /** Машина подходит под сегодняшнее объявление этого дилера. */
+  fitsNotice?: boolean;
 }
 
 export function statMultiplier(effects: readonly Effect[], stat: Stat, scope: StatScope = {}): number {
@@ -23,6 +28,7 @@ export function statMultiplier(effects: readonly Effect[], stat: Stat, scope: St
   for (const e of effects) {
     if (e.stat !== stat) continue;
     if ((e.port !== undefined && e.port !== scope.port) || (e.country !== undefined && e.country !== scope.country)) continue;
+    if ((e.dealer !== undefined && e.dealer !== scope.dealer) || (e.notice && !scope.fitsNotice)) continue;
     sum += e.mod;
   }
   return Math.max(0, 1 + sum);
@@ -39,7 +45,7 @@ export type EffectSource = (state: GameState) => readonly Effect[];
  * Реестр источников. Сотрудники, перки и офис (Этап 2) добавляют сюда свой сборщик, читающий
  * свою часть GameState и свои JSON. Пока источников нет — все множители равны 1.
  */
-export const effectSources: EffectSource[] = [staffEffects, furnitureEffects, perkEffects, eventEffects, warehouseEffects, branchEffects];
+export const effectSources: EffectSource[] = [staffEffects, furnitureEffects, perkEffects, eventEffects, warehouseEffects, branchEffects, boardEffects];
 
 /** Все действующие сейчас эффекты. */
 export function collectEffects(state: GameState): Effect[] {

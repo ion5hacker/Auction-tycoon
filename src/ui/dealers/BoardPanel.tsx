@@ -1,7 +1,7 @@
 import { dealerBoard, type Want } from '../../core/sales/board';
-import { carById, dealerById } from '../../data';
+import { balance, carById, dealerById } from '../../data';
 import { t } from '../../i18n';
-import { formatYen } from '../../i18n/format';
+import { formatPercent, formatYen } from '../../i18n/format';
 import { useAuctionUi } from '../../store/auctionUi';
 import { useGame } from '../../store/gameStore';
 
@@ -22,7 +22,7 @@ export function BoardPanel() {
   };
   return (
     <>
-      <p class="live-note">{t('board.hint')}</p>
+      <p class="live-note">{t('board.hint', { pct: formatPercent(balance.board.premium) })}</p>
       {board.map((w) => (
         <div key={w.dealerId} class="panel" data-testid={`want-${w.dealerId}`}>
           <span class="price-ref-country">{t(dealerById.get(w.dealerId)!.nameKey)}</span>

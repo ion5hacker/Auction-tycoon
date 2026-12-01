@@ -803,10 +803,11 @@
   "prices.none": "Nowhere to sell this car yet: the right country is closed or doesn't take cars of this year",
   "prices.note": "Based on the stated grade. Hidden faults and transit damage lower the price; how much you haggle out is up to you.",
   "hub.board": "Notice board",
-  "board.hint": "Every day dealers post what they want to buy. It's not an order: no obligation, but the demand and price are real.",
+  "board.hint": "Every day dealers post what they want to buy. It's not an order: no obligation. Show a dealer a matching car on the day of their notice and they'll pay {pct} more.",
   "board.want": "Buying {model}, grade {grade} or better, {year} or newer",
   "board.price": "Will pay up to {amount} for a typical one",
   "board.search": "Search the auction",
   "board.empty": "No notices yet: they appear with your first sales country",
-  "board.matches": "Fits a notice: {dealer} — up to {amount}"
+  "board.matches": "Fits today's notice: {dealer}. Notices change daily — by the time the car arrives it may be another.",
+  "board.fits": "Fits the dealer's notice today: +{pct} to the price"
 }

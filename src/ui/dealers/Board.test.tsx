@@ -2,6 +2,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render } from 'preact';
 import { BoardPanel } from './BoardPanel';
+import { DealersScreen } from './DealersScreen';
 import { PriceRefPanel } from '../auction/PriceRefPanel';
 import { Filters } from '../auction/Filters';
 import { useGame, time } from '../../store/gameStore';
@@ -50,5 +51,21 @@ describe('доска объявлений в интерфейсе', () => {
     const root = mount(<Filters />);
     const years = [...root.querySelectorAll('select')].find((sel) => [...sel.options].some((o) => o.value === '2021'));
     expect(years?.value).toBe('2021');
+  });
+
+  it('приплывшая машина под сегодняшнее объявление дилера её страны — пометка «+10%»; другая — без пометки', () => {
+    const g0 = createInitialState('board-ui', 0);
+    const w = dealerBoard(g0)[0]!;
+    const car = (id: string, year: number) => ({
+      id, lot: mkLot({ id, modelId: w.modelId, grade: '5', year }), price: 1, cost: 1, boughtAtMs: 0, damage: 0, status: 'arrived' as const,
+      shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 1 },
+    });
+    time.now = () => 0;
+    useGame.setState({ game: { ...g0, garage: [car('fit', w.minYear), car('old', w.minYear - 1)] }, tab: 'dealers', saveEnabled: false, report: null });
+    const root = document.createElement('div');
+    document.body.replaceChildren(root);
+    render(<DealersScreen />, root);
+    expect($(root, 'fits-notice-fit')!.textContent).toContain('10');
+    expect($(root, 'fits-notice-old')).toBeNull();
   });
 });

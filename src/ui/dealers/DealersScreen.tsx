@@ -7,6 +7,9 @@ import { Hub } from '../Hub';
 import { requirementText } from '../requirements';
 import { BranchPanel } from './BranchPanel';
 import { BoardPanel } from './BoardPanel';
+import { dealerBoard, lotMatches } from '../../core/sales/board';
+import { balance } from '../../data';
+import { formatPercent } from '../../i18n/format';
 import { DealerCard } from './DealerCard';
 import { FxPanel } from './FxPanel';
 import { SalePanel } from './SalePanel';
@@ -33,6 +36,7 @@ function CarsForSale() {
   const game = useGame((s) => s.game);
   const openSale = useGame((s) => s.openSale);
   const arrived = game.garage.filter((c) => c.status === 'arrived');
+  const board = dealerBoard(game);
   if (arrived.length === 0) return <div class="panel" data-testid="dealers-empty">{t('dealers.noCars')}</div>;
   return (
     <>
@@ -41,6 +45,11 @@ function CarsForSale() {
         const dealer = dealers.find((d) => d.countryId === c.shipment?.countryId);
         return (
           <CarRow key={c.id} lot={c.lot} testId={`sellable-${c.id}`}>
+            {dealer && board.some((w) => w.dealerId === dealer.id && lotMatches(c.lot, w)) && (
+              <p class="live-leader" data-leader="player" data-testid={`fits-notice-${c.id}`}>
+                {t('board.fits', { pct: formatPercent(balance.board.premium) })}
+              </p>
+            )}
             {game.sales.offers[c.id] ? (
               <SalePanel car={c} />
             ) : (

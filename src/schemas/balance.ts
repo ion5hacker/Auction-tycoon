@@ -198,8 +198,8 @@ export const balanceSchema = z.object({
   /** Ежедневные задания: с какого момента и сколько в день. */
   /** Сюжет: сколько сцен может ждать показа (офлайн-догон не высыпает весь сюжет; лишние, менее важные, пропускаются). */
   story: z.object({ maxQueue: z.number().int().min(1) }),
-  /** Доска объявлений дилеров: из каких оценок выбирается «не хуже», салон типичной машины для цены. */
-  board: z.object({ grades: z.array(z.string()).min(1), interiorGrade: z.string() }),
+  /** Доска объявлений дилеров: из каких оценок выбирается «не хуже», салон типичной машины для цены, надбавка за машину под объявление. */
+  board: z.object({ grades: z.array(z.string()).min(1), interiorGrade: z.string(), premium: z.number().min(0).max(1) }),
   quests: z.object({ requires: requiresSchema, perDay: z.number().int().positive() }),
   /** Сводка «пока тебя не было»: показывать, если игрока не было дольше этого, минуты. */
   offlineReport: z.object({ minAwayMinutes: z.number().positive() }),
