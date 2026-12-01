@@ -814,5 +814,13 @@
   "staff.analyst.desc": "In the price guide, works out the highest bid at which a lot still pays off in each country",
   "prices.breakEven": "Pays off at a bid up to {safe} (safe) · up to {best} (best case)",
   "prices.noProfit": "Won't pay off: freight and fees eat the revenue",
-  "prices.analystHint": "An analyst can work out the highest bid that still pays off (Office → Staff)"
+  "prices.analystHint": "An analyst can work out the highest bid that still pays off (Office → Staff)",
+  "auction.nagoya_network.name": "Nagoya Network",
+  "auction.sendai_tohoku.name": "Tohoku, Sendai",
+  "auction.niigata_coast.name": "Niigata Coast",
+  "auction.osaka_tradein.name": "Dealer Trade-ins, Osaka",
+  "auction.shizuoka_fleet.name": "Ex-lease Cars, Shizuoka",
+  "auction.tokyo_premium.name": "Premium Hall, Tokyo",
+  "hall.more": "More halls ({n})",
+  "hall.less": "Hide closed halls"
 }

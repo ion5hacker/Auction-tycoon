@@ -41,8 +41,8 @@ describe('целостность данных', () => {
     for (const h of auctions) expect(Number.isFinite(h.pos.x + h.pos.y), h.id).toBe(true);
   });
 
-  it('стартовый набор: 3 марки, 17 моделей (10 обычных и 7 JDM-легенд), 4 зала, Россия', () => {
-    expect([makers.length, cars.length, auctions.length]).toEqual([3, 17, 4]);
+  it('стартовый набор: 3 марки, 17 моделей (10 обычных и 7 JDM-легенд), 10 залов, Россия', () => {
+    expect([makers.length, cars.length, auctions.length]).toEqual([3, 17, 10]);
     expect(countries.map((c) => c.id)).toContain('russia');
   });
 
@@ -118,6 +118,22 @@ describe('падежные формы стран', () => {
       const [nom, to, inn] = [c.nameKey, c.nameToKey, c.nameInKey].map((k) => dictionaries.ru[k]);
       expect(typeof to === 'string' && typeof inn === 'string', c.id).toBe(true);
       expect(new Set([nom, to, inn]).size, c.id).toBe(3);
+    }
+  });
+});
+
+describe('залы', () => {
+  it('каждый день недели хоть один живой зал торгует; ранги — лестницей от 1 до 6', () => {
+    for (let wd = 1; wd <= 7; wd++) expect(auctions.some((h) => h.mode !== 'tender' && h.weekdays.includes(wd)), `weekday ${wd}`).toBe(true);
+    const ranks = new Set(auctions.map((h) => h.requires.rank ?? 1));
+    for (let r = 1; r <= 6; r++) expect(ranks, `rank ${r}`).toContain(r);
+  });
+
+  it('характер зала ссылается на существующие классы; возраст — в пределах генератора', () => {
+    const classes = new Set(cars.map((c) => c.class));
+    for (const h of auctions) {
+      for (const cls of Object.keys(h.classWeights ?? {})) expect(classes, `${h.id}.${cls}`).toContain(cls);
+      if (h.ageYears) expect(h.ageYears.min, h.id).toBeLessThanOrEqual(h.ageYears.max);
     }
   });
 });

@@ -138,3 +138,9 @@ describe('отрисовка карты', () => {
     expect(a.calls).toEqual(b.calls);
   });
 });
+
+describe('залы на карте', () => {
+  it('каждый зал стоит на суше в пределах карты', () => {
+    for (const h of auctions) expect(onLand(h.pos.x, h.pos.y), h.id).toBe(true);
+  });
+});

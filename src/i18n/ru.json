@@ -848,5 +848,13 @@
   "staff.analyst.desc": "В справочнике цен считает, до какой ставки лот окупится в каждой стране",
   "prices.breakEven": "Окупится при ставке до {safe} (надёжно) · до {best} (в лучшем случае)",
   "prices.noProfit": "Не окупится: фрахт и сборы съедят выручку",
-  "prices.analystHint": "Аналитик посчитает, до какой ставки лот окупится (Офис → Штат)"
+  "prices.analystHint": "Аналитик посчитает, до какой ставки лот окупится (Офис → Штат)",
+  "auction.nagoya_network.name": "Сеть Нагоя",
+  "auction.sendai_tohoku.name": "Тохоку, Сэндай",
+  "auction.niigata_coast.name": "Ниигата, побережье",
+  "auction.osaka_tradein.name": "Трейд-ин дилеров, Осака",
+  "auction.shizuoka_fleet.name": "Лизинговые машины, Сидзуока",
+  "auction.tokyo_premium.name": "Премиум-зал, Токио",
+  "hall.more": "Ещё залы ({n})",
+  "hall.less": "Скрыть закрытые залы"
 }

@@ -26,8 +26,14 @@
   "auctions.json": [
     "classic_yokohama",
     "hokkaido_regional",
+    "nagoya_network",
+    "niigata_coast",
+    "osaka_tradein",
+    "sendai_tohoku",
+    "shizuoka_fleet",
+    "tender_osaka",
     "tokyo_central",
-    "tender_osaka"
+    "tokyo_premium"
   ],
   "countries.json": [
     "kyrgyzstan",
