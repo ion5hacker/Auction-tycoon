@@ -18,6 +18,7 @@ import { StoryPanel } from './StoryPanel';
 import { ThemePanel } from './ThemePanel';
 import { SoundPanel } from './SoundPanel';
 import { LinkHint } from './LinkHint';
+import { HelpPanel } from '../help/HelpPanel';
 import { StaffPanel } from './StaffPanel';
 import { StorageHint } from './StorageHint';
 
@@ -46,6 +47,7 @@ export function OfficeScreen() {
         { id: 'office', titleKey: 'hub.office', content: () => <OfficePanel /> },
         { id: 'finance', titleKey: 'hub.finance', badge: overdue, content: () => <FinancePanel /> },
         { id: 'rivals', titleKey: 'hub.rivals', content: () => <RivalsPanel /> },
+        { id: 'help', titleKey: 'hub.help', content: () => <HelpPanel /> },
         {
           id: 'settings',
           titleKey: 'hub.settings',

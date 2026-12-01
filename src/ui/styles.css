@@ -345,3 +345,13 @@ html, body {
 .sound-row > span:first-child { flex: 0 0 96px; color: var(--c-mist); font-size: 14px; }
 .sound-range { flex: 1; min-width: 0; height: var(--tap); margin: 0; accent-color: var(--c-gold); touch-action: manipulation; }
 .sound-pct { flex: 0 0 44px; text-align: right; color: var(--c-gold); font-size: 14px; }
+
+/* Gen's notes: the article list, text and data tables (scroll sideways inside the table only, never the page). */
+.help-list { display: flex; flex-direction: column; gap: 8px; }
+.help-article { display: flex; flex-direction: column; gap: 8px; }
+.help-text { margin: 0; font-size: 14px; line-height: 1.4; }
+.help-table-wrap { max-width: 100%; overflow-x: auto; }
+.help-table { border-collapse: collapse; font-size: 13px; min-width: 100%; }
+.help-table th { color: var(--c-gold); font-weight: normal; text-align: left; border-bottom: var(--px) solid var(--c-slate); padding: 4px 8px 4px 0; }
+.help-table td { padding: 4px 8px 4px 0; border-bottom: 1px solid var(--c-dusk); vertical-align: top; }
+

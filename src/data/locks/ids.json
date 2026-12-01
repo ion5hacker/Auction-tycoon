@@ -236,5 +236,15 @@
     "tutorial_ship_car",
     "tutorial_wait_ship",
     "tutorial_win_lot"
+  ],
+  "help.json": [
+    "bidding",
+    "dealers",
+    "fx",
+    "grades",
+    "halls",
+    "ranks",
+    "sheet",
+    "shipping"
   ]
 }

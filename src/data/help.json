@@ -1,0 +1,134 @@
+[
+  {
+    "id": "sheet",
+    "titleKey": "help.sheet.title",
+    "blocks": [
+      {
+        "text": "help.sheet.p1"
+      },
+      {
+        "table": "defectCodes"
+      },
+      {
+        "text": "help.sheet.p2"
+      },
+      {
+        "table": "defectCounts"
+      },
+      {
+        "text": "help.sheet.p3"
+      }
+    ]
+  },
+  {
+    "id": "grades",
+    "titleKey": "help.grades.title",
+    "blocks": [
+      {
+        "text": "help.grades.p1"
+      },
+      {
+        "table": "grades"
+      },
+      {
+        "text": "help.grades.p2"
+      },
+      {
+        "table": "interior"
+      },
+      {
+        "text": "help.grades.p3"
+      }
+    ]
+  },
+  {
+    "id": "bidding",
+    "titleKey": "help.bidding.title",
+    "blocks": [
+      {
+        "text": "help.bidding.p1"
+      },
+      {
+        "text": "help.bidding.p2"
+      },
+      {
+        "text": "help.bidding.p3"
+      },
+      {
+        "text": "help.bidding.p4"
+      }
+    ]
+  },
+  {
+    "id": "shipping",
+    "titleKey": "help.shipping.title",
+    "blocks": [
+      {
+        "text": "help.shipping.p1"
+      },
+      {
+        "table": "carriers"
+      },
+      {
+        "text": "help.shipping.p2"
+      }
+    ]
+  },
+  {
+    "id": "dealers",
+    "titleKey": "help.dealers.title",
+    "blocks": [
+      {
+        "text": "help.dealers.p1"
+      },
+      {
+        "text": "help.dealers.p2"
+      },
+      {
+        "table": "trust"
+      },
+      {
+        "text": "help.dealers.p3"
+      }
+    ]
+  },
+  {
+    "id": "fx",
+    "titleKey": "help.fx.title",
+    "blocks": [
+      {
+        "text": "help.fx.p1"
+      },
+      {
+        "table": "currencies"
+      }
+    ]
+  },
+  {
+    "id": "ranks",
+    "titleKey": "help.ranks.title",
+    "blocks": [
+      {
+        "text": "help.ranks.p1"
+      },
+      {
+        "table": "ranks"
+      },
+      {
+        "text": "help.ranks.p2"
+      }
+    ]
+  },
+  {
+    "id": "halls",
+    "titleKey": "help.halls.title",
+    "blocks": [
+      {
+        "text": "help.halls.p1"
+      },
+      {
+        "table": "halls"
+      }
+    ]
+  }
+]

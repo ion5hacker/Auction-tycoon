@@ -10,8 +10,8 @@ export function formatYen(amount: number): string {
 }
 
 /** Доля → проценты целым числом: 0.07 → «7%». */
-export function formatPercent(share: number): string {
-  return new Intl.NumberFormat(currentLocale(), { style: 'percent', maximumFractionDigits: 0 }).format(share);
+export function formatPercent(share: number, digits = 0): string {
+  return new Intl.NumberFormat(currentLocale(), { style: 'percent', maximumFractionDigits: digits }).format(share);
 }
 
 /** Сумма в валюте по коду ISO (₽, ₮, сом, NZ$…): для цен дилеров в их деньгах. */
