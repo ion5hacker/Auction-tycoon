@@ -13,10 +13,12 @@ import { App } from './ui/App';
 import { useGame } from './store/gameStore';
 import { installGlobalErrorHandlers } from './ui/globalErrors';
 import { blockZoomGestures } from './ui/noZoom';
+import { installSound } from './audio';
 import { applyThemeToDocument, useTheme } from './store/themeStore';
 
 installGlobalErrorHandlers(window);
 blockZoomGestures(document);
+installSound(document);
 applyThemeToDocument(useTheme.getState().theme); // до первой отрисовки: без вспышки темы по умолчанию
 
 // Словарь языка и сейв грузятся параллельно; первая отрисовка ждёт оба.

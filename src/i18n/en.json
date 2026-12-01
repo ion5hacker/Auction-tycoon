@@ -776,5 +776,11 @@
   "theme.evening": "Evening Japan",
   "theme.paper": "Light paper",
   "theme.neon": "Night neon",
-  "cloud.linkHint": "Progress lives only on this device. Link an e-mail in Settings →"
+  "cloud.linkHint": "Progress lives only on this device. Link an e-mail in Settings →",
+  "sound.title": "Sound",
+  "sound.on": "On",
+  "sound.off": "Off",
+  "sound.master": "Master",
+  "sound.sfx": "Effects",
+  "sound.vibration": "Vibration"
 }

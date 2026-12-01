@@ -1,0 +1,8 @@
+{
+  "hammer": { "wave": "square", "notes": [{ "freq": 180, "to": 60, "at": 0, "dur": 0.09, "gain": 0.5 }, { "freq": 150, "to": 50, "at": 0.12, "dur": 0.12, "gain": 0.4 }] },
+  "bid": { "wave": "square", "notes": [{ "freq": 660, "at": 0, "dur": 0.05, "gain": 0.25 }, { "freq": 990, "at": 0.05, "dur": 0.06, "gain": 0.25 }] },
+  "outbid": { "wave": "triangle", "notes": [{ "freq": 520, "to": 330, "at": 0, "dur": 0.18, "gain": 0.4 }] },
+  "win": { "wave": "square", "notes": [{ "freq": 523, "at": 0, "dur": 0.1, "gain": 0.3 }, { "freq": 659, "at": 0.1, "dur": 0.1, "gain": 0.3 }, { "freq": 784, "at": 0.2, "dur": 0.1, "gain": 0.3 }, { "freq": 1047, "at": 0.3, "dur": 0.25, "gain": 0.3 }] },
+  "money": { "wave": "triangle", "notes": [{ "freq": 1319, "at": 0, "dur": 0.06, "gain": 0.3 }, { "freq": 1760, "at": 0.07, "dur": 0.12, "gain": 0.3 }] },
+  "error": { "wave": "sawtooth", "notes": [{ "freq": 140, "at": 0, "dur": 0.12, "gain": 0.25 }, { "freq": 110, "at": 0.14, "dur": 0.16, "gain": 0.25 }] }
+}

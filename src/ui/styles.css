@@ -339,3 +339,9 @@ html, body {
 .story-skip { align-self: flex-end; margin-left: auto; min-height: 44px; }
 .portrait.portrait-small { width: 32px; height: 32px; }
 @media (prefers-reduced-motion: reduce) { .story-more { animation: none; } }
+
+/* Sound settings: label, slider, value in one row; the slider track is a tall touch target. */
+.sound-row { display: flex; align-items: center; gap: 8px; min-height: var(--tap); }
+.sound-row > span:first-child { flex: 0 0 96px; color: var(--c-mist); font-size: 14px; }
+.sound-range { flex: 1; min-width: 0; height: var(--tap); margin: 0; accent-color: var(--c-gold); touch-action: manipulation; }
+.sound-pct { flex: 0 0 44px; text-align: right; color: var(--c-gold); font-size: 14px; }

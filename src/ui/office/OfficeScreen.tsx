@@ -16,6 +16,7 @@ import { RivalsPanel } from './RivalsPanel';
 import { SavesPanel } from './SavesPanel';
 import { StoryPanel } from './StoryPanel';
 import { ThemePanel } from './ThemePanel';
+import { SoundPanel } from './SoundPanel';
 import { LinkHint } from './LinkHint';
 import { StaffPanel } from './StaffPanel';
 import { StorageHint } from './StorageHint';
@@ -53,6 +54,7 @@ export function OfficeScreen() {
               <CloudPanel />
               <LanguagePanel />
               <ThemePanel />
+              <SoundPanel />
               <StoryPanel />
               <SavesPanel />
             </>

@@ -4,6 +4,7 @@ import { advanceClock, hoursToMs } from '../core/clock';
 import { createInitialState, type GameState } from '../core/state';
 import type { Lot } from '../core/lots/types';
 import { applyAction, tickAll, type GameAction } from '../core/game';
+import type { GameEvent } from '../core/events';
 import { buildReport, type OfflineReport } from '../core/offline/report';
 import type { AuctionHall } from '../schemas/auctions';
 import type { StoryCue } from '../schemas/story';
@@ -98,13 +99,36 @@ export interface GameStore {
   replayScene(sceneId: string): void;
 }
 
+/**
+ * Слушатели шагов игры (звук, вибрация): события систем и состояние до/после; `action` — действие игрока, null — тик.
+ * Офлайн-догон шагом не считается: возвращение в игру не должно греметь накопившимися звуками.
+ */
+export type GameStepListener = (events: readonly GameEvent[], before: GameState, after: GameState, action: GameAction | null) => void;
+const stepListeners = new Set<GameStepListener>();
+export function onGameStep(fn: GameStepListener): () => void {
+  stepListeners.add(fn);
+  return () => stepListeners.delete(fn);
+}
+function emitStep(events: readonly GameEvent[], before: GameState, after: GameState, action: GameAction | null): void {
+  for (const fn of stepListeners) {
+    try {
+      fn(events, before, after, action);
+    } catch (err) {
+      console.error('game step listener failed', err); // a broken listener never stops the game
+    }
+  }
+}
+
 /** Сначала догоняем реальное время, потом применяем действие. */
 function dispatch(action: GameAction): void {
   useGame.getState().tick(time.now());
-  useGame.setState((s) => ({ game: applyAction(s.game, action).state }));
+  const before = useGame.getState().game;
+  const r = applyAction(before, action);
+  useGame.setState({ game: r.state });
+  emitStep(r.events, before, r.state, action);
 }
 
-export const useGame = create<GameStore>((set) => ({
+export const useGame = create<GameStore>((set, get) => ({
   game: createInitialState('new', 0),
   tab: 'office',
   prevTab: 'office',
@@ -122,11 +146,13 @@ export const useGame = create<GameStore>((set) => ({
     }),
   setGame: (game) => set({ game }),
   restore: (game) => set({ game: { ...game, clock: { ...game.clock, lastRealMs: time.now() } }, saveEnabled: true, report: null }),
-  tick: (nowMs) =>
-    set((s) => {
-      const clock = advanceClock(s.game.clock, nowMs, hoursToMs(balance.maxOfflineHours)).clock;
-      return { game: tickAll({ ...s.game, clock }).state };
-    }),
+  tick: (nowMs) => {
+    const before = get().game;
+    const clock = advanceClock(before.clock, nowMs, hoursToMs(balance.maxOfflineHours)).clock;
+    const r = tickAll({ ...before, clock });
+    set({ game: r.state });
+    emitStep(r.events, before, r.state, null);
+  },
   setSaveEnabled: (saveEnabled) => set({ saveEnabled }),
   startBid: (lot, hall) => dispatch({ type: 'bid.start', lot, hall }),
   dropBid: (lotId) => dispatch({ type: 'bid.drop', lotId }),
