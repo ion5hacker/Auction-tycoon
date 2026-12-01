@@ -4,6 +4,7 @@ import { generateLots } from '../lots/generate';
 import { trustOf } from '../dealers/trust';
 import { meetsRequires } from '../requires';
 import { Rng } from '../rng';
+import { roundTo } from '../round';
 import type { Dealer } from '../../schemas/dealers';
 import type { Order } from '../sales/types';
 import type { GameState } from '../state';
@@ -15,7 +16,7 @@ const cfg = () => balance.orders;
 export function orderPrice(carClass: string, minGrade: string): number {
   const models = cars.filter((m) => m.class === carClass);
   const avg = models.reduce((s, m) => s + m.basePrice, 0) / Math.max(1, models.length);
-  return Math.round((avg * (balance.market.gradeMultiplier[minGrade] ?? 1) * cfg().priceFactor) / 1000) * 1000;
+  return roundTo(avg * (balance.market.gradeMultiplier[minGrade] ?? 1) * cfg().priceFactor, 1000);
 }
 
 /** Дилер способен давать заказы: страна открыта, доверие не ниже порога. */
@@ -112,7 +113,7 @@ function newLotOrder(state: GameState, dealer: Dealer, day: number, n: number): 
     deadlineMs: end + c.deliveryDays * DAY_MS,
     kind: 'lot',
     lot: { id: lot.id, hallId: lot.hallId, number: lot.number, modelId: lot.modelId },
-    budget: Math.round((lot.marketPrice * c.budgetFactor) / 1000) * 1000,
+    budget: roundTo(lot.marketPrice * c.budgetFactor, 1000),
     commission: c.commission,
     accepted: false,
     advance: 0,

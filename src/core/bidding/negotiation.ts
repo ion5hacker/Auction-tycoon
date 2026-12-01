@@ -2,6 +2,7 @@ import { balance } from '../../data';
 import { accreditationSuspended } from '../loans/info';
 import { statMod } from '../effects';
 import { Rng } from '../rng';
+import { roundUp } from '../round';
 import type { GameState } from '../state';
 import type { SystemResult } from '../systems/types';
 import { availableMoney, purchaseCost } from './cost';
@@ -17,8 +18,6 @@ const cfg = balance.negotiation;
 export function isNegotiable(status: LotResult['status'], leader: string | null, reserve: number | null): boolean {
   return reserve !== null && (status === 'unsold' || status === 'reserve_not_met') && (leader === null || leader === 'player');
 }
-
-const roundUp = (v: number, step: number) => Math.ceil(v / step) * step;
 
 /** Меньше этой суммы предлагать нельзя: не ниже старта и не ниже уже сделанной ставки. */
 export const minOffer = (r: LotResult & { negotiation: Negotiation }): number => Math.max(r.negotiation.lot.startPrice, r.price);

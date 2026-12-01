@@ -56,4 +56,18 @@ export class Rng {
     this.state = s;
     return v;
   }
+  /** Индекс по весам (один бросок), см. `weightedIndex`. */
+  weighted(weights: readonly number[]): number {
+    return weightedIndex(this.float(), weights);
+  }
+}
+
+/**
+ * Выбор по весам: `roll` ∈ [0, 1) — один бросок ГСЧ, веса не отрицательные. Обход по порядку — результат детерминирован;
+ * если округление не дало выбора раньше, выбирается последний.
+ */
+export function weightedIndex(roll: number, weights: readonly number[]): number {
+  let x = roll * weights.reduce((s, w) => s + w, 0);
+  for (let i = 0; i < weights.length; i++) if ((x -= weights[i]!) < 0) return i;
+  return weights.length - 1;
 }

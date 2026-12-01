@@ -10,6 +10,7 @@ import { meetsRequires } from '../requires';
 import type { GameState } from '../state';
 import { trustLevel } from '../dealers/trust';
 import { localValue } from './pricing';
+import { roundDown, roundUp } from '../round';
 import { saturationFactor } from '../market/saturation';
 
 const ROUND = 1000;
@@ -36,8 +37,8 @@ export interface CountryReference {
 /** Наибольшая ставка (вниз до тысяч), при которой стоимость покупки + фрахт не больше выручки; 0 — такой нет. */
 export function maxBidFor(revenue: number, freight: number, costs: CostParams): number {
   const budget = revenue - freight;
-  let p = Math.floor((budget - costs.flat - costs.recycle) / (1 + costs.rate + costs.commission) / ROUND) * ROUND;
-  while (p > 0 && purchaseCost(p, costs) > budget) p -= ROUND; // rounding of fees may cost a step
+  let p = roundDown((budget - costs.flat - costs.recycle) / (1 + costs.rate + costs.commission), ROUND);
+  while (p > 0 && purchaseCost(p, costs) > budget) p -= ROUND; // округление сборов может стоить шаг
   return Math.max(0, p);
 }
 
@@ -61,9 +62,9 @@ export function priceReference(state: GameState, lot: Lot): CountryReference[] {
     const market = saturationFactor(state, country.id, model.id);
     const value = localValue(lot, model, country, lot.grade) * statMod(state, 'salePrice', { country: country.id, model: model.id, carClass: model.class }) * market;
     const deals = state.sales.journal.filter((d) => d.modelId === lot.modelId && d.countryId === country.id);
-    // Rounded outwards to whole thousands: an estimate, not false precision; the dealer's ceiling stays inside.
-    const low = Math.min(cap, Math.floor((value * (1 - noise)) / ROUND) * ROUND);
-    const high = Math.min(cap, Math.ceil((value * (1 + noise)) / ROUND) * ROUND);
+    // Вилка округлена наружу до тысяч: это оценка, а не ложная точность; потолок дилера остаётся внутри.
+    const low = Math.min(cap, roundDown(value * (1 - noise), ROUND));
+    const high = Math.min(cap, roundUp(value * (1 + noise), ROUND));
     const freight = cheapestRoute(state, lot.hallId, country.id)?.quote.total ?? null;
     out.push({
       countryId: country.id,

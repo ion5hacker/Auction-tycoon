@@ -1,7 +1,6 @@
-import { balance, carById } from '../../data';
+import { balance, carById, dealerById } from '../../data';
 import type { Car } from '../logistics/types';
 import type { Order } from '../sales/types';
-import { dealerById } from '../../data';
 
 const order = (): readonly string[] => balance.lots.gradeOrder;
 

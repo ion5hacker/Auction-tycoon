@@ -1,6 +1,5 @@
 import { hallClosed } from '../worldEvents/info';
-import { balance, carById, rivals } from '../../data';
-import { meetsRequires } from '../requires';
+import { balance } from '../../data';
 import type { AuctionHall } from '../../schemas/auctions';
 import { availableMoney, bidStatus, costParamsFor, maxAffordablePrice, sessionFor } from '../bidding/cost';
 import { negotiate, type NegotiationAction } from '../bidding/negotiation';
@@ -8,7 +7,7 @@ import { pruneResults, resultsHorizonDay } from '../bidding/results';
 import { applyBid, finishSession, runBidders } from '../bidding/session';
 import { accreditationSuspended } from '../loans/info';
 import { statMod } from '../effects';
-import { createBuyers, createRivals } from '../bidding/npc';
+import { seatBidders } from '../bidding/npc';
 import type { BidBy, LiveSession } from '../bidding/types';
 import type { GameEvent } from '../events';
 import type { Lot } from '../lots/types';
@@ -73,12 +72,8 @@ function start(state: GameState, lot: Lot, hall: AuctionHall, by: BidBy, limit?:
   if (lot.day < resultsHorizonDay(state)) return { state, events: [] }; // итог такого лота мог быть уже убран: повторно не торгуем
   const now = atMs ?? state.clock.gameMs;
   const rng = new Rng(seedToState(`${state.seed}:${lot.id}:buyers`));
-  const costs = costParamsFor(hall, state, balance);
-  const npcs = createBuyers(lot, now, lot.startPrice, rng, cfg);
-  if (meetsRequires(state, balance.rivals.requires)) {
-    const carClass = carById.get(lot.modelId)?.class ?? '';
-    npcs.push(...createRivals(lot, carClass, rivals, now, lot.startPrice, rng, cfg, { base: balance.rivals.baseChance, favoriteMult: balance.rivals.favoriteMult }));
-  }
+  const costs = costParamsFor(hall, state);
+  const npcs = seatBidders(state, lot, now, rng);
   const auto = by === 'bidder' ? limit : undefined; // бесплатной автоставки у игрока нет: автоторги — услуга биддера
   const cap = auto === undefined ? 0 : effectiveLimit(state, { costs }, lot.id, auto);
   const session: LiveSession = {

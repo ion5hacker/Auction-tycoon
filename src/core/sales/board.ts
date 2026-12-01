@@ -7,6 +7,8 @@ import type { Lot } from '../lots/types';
 import { countryAccepts } from '../market/age';
 import { meetsRequires } from '../requires';
 import { Rng } from '../rng';
+import { roundDown } from '../round';
+import { gradeAtLeast } from '../orders/match';
 import type { GameState } from '../state';
 import { localValue } from './pricing';
 import { saturationFactor } from '../market/saturation';
@@ -46,9 +48,7 @@ function wantOf(state: GameState, dealer: Dealer, day: number): Want | null {
   const models = cars.filter((m) => (m.demand[country.id] ?? 0) > 0 && country.wantedClasses.includes(m.class));
   if (models.length === 0) return null;
   // Чем выше спрос на модель в стране, тем чаще дилер её ищет.
-  const total = models.reduce((s, m) => s + m.demand[country.id]!, 0);
-  let roll = rng.float() * total;
-  const model = models.find((m) => (roll -= m.demand[country.id]!) < 0) ?? models[models.length - 1]!;
+  const model = models[rng.weighted(models.map((m) => m.demand[country.id]!))]!;
   const grades = cfg().grades;
   const minGrade = grades[Math.floor(rng.float() * grades.length)]!;
   const { min, max } = country.preferredAgeYears;
@@ -58,7 +58,7 @@ function wantOf(state: GameState, dealer: Dealer, day: number): Want | null {
   if (!countryAccepts(country, minYear)) return null;
   const value = localValue(typicalLot(model.id, minYear, minGrade), model, country, minGrade) * statMod(state, 'salePrice', { country: country.id, dealer: dealer.id, fitsNotice: true, model: model.id, carClass: model.class }) * saturationFactor(state, country.id, model.id);
   const cap = Math.round(dealer.budget * trustLevel(state, dealer.id).budgetMult);
-  const price = Math.floor(Math.min(cap, value) / 1000) * 1000;
+  const price = roundDown(Math.min(cap, value), 1000);
   return price > 0 ? { dealerId: dealer.id, modelId: model.id, minGrade, minYear, price } : null;
 }
 
@@ -72,6 +72,5 @@ export function dealerBoard(state: GameState, day = gameDay(state)): Want[] {
 
 /** Лот подходит под объявление: та же модель, оценка по листу не хуже, год не старше. */
 export function lotMatches(lot: Pick<Lot, 'modelId' | 'grade' | 'year'>, w: Want): boolean {
-  const order = balance.lots.gradeOrder;
-  return lot.modelId === w.modelId && order.indexOf(lot.grade) <= order.indexOf(w.minGrade) && lot.year >= w.minYear;
+  return lot.modelId === w.modelId && gradeAtLeast(lot.grade, w.minGrade) && lot.year >= w.minYear;
 }

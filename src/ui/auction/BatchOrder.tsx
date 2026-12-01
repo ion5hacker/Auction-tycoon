@@ -8,9 +8,7 @@ import { useAuctionUi } from '../../store/auctionUi';
 import { useGame } from '../../store/gameStore';
 import type { GameState } from '../../core/state';
 import type { AuctionHall } from '../../schemas/auctions';
-
-/** Default limit for a fresh order: start price × 1.3, rounded up to the bid step. */
-export const defaultLimit = (lot: Lot, hall: AuctionHall): number => Math.ceil((lot.startPrice * 1.3) / hall.bidStep) * hall.bidStep;
+import { defaultLimit } from './defaultLimit';
 
 /** Can this lot be picked for a batch order at all (the queue size is checked separately)? */
 export function pickable(game: GameState, lot: Lot, hall: AuctionHall): boolean {

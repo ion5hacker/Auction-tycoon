@@ -1,9 +1,9 @@
-import { auctionById, balance, carById, rivals } from '../../data';
+import { auctionById, balance } from '../../data';
 import type { AuctionHall } from '../../schemas/auctions';
-import { createBuyers, createRivals } from '../bidding/npc';
+import { seatBidders } from '../bidding/npc';
 import type { Lot } from '../lots/types';
-import { meetsRequires } from '../requires';
 import { Rng } from '../rng';
+import { roundDown } from '../round';
 import type { GameState } from '../state';
 
 export interface RivalBid {
@@ -18,15 +18,10 @@ export interface RivalBid {
  */
 export function competitorBids(state: GameState, lot: Lot, hall: AuctionHall): RivalBid[] {
   const rng = Rng.from(`${state.seed}:${lot.id}:tender`);
-  const cfg = balance.bidding;
-  const seats = createBuyers(lot, 0, lot.startPrice, rng, cfg);
-  if (meetsRequires(state, balance.rivals.requires)) {
-    const carClass = carById.get(lot.modelId)?.class ?? '';
-    seats.push(...createRivals(lot, carClass, rivals, 0, lot.startPrice, rng, cfg, { base: balance.rivals.baseChance, favoriteMult: balance.rivals.favoriteMult }));
-  }
+  const seats = seatBidders(state, lot, 0, rng);
   const { shade } = balance.tender;
   return seats
-    .map((n) => ({ id: n.id, amount: Math.floor((n.limit * (shade.min + rng.float() * (shade.max - shade.min))) / hall.bidStep) * hall.bidStep }))
+    .map((n) => ({ id: n.id, amount: roundDown(n.limit * (shade.min + rng.float() * (shade.max - shade.min)), hall.bidStep) }))
     .filter((b) => b.amount >= lot.startPrice)
     .sort((a, b) => b.amount - a.amount);
 }

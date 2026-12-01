@@ -7,6 +7,7 @@ import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 import { AmountStepper } from './AmountStepper';
+import { defaultLimit } from './defaultLimit';
 
 /** A tender lot: one sealed bid, can be replaced or withdrawn until the end of the auction day. */
 export function TenderPanel({ lot }: { lot: Lot }) {
@@ -15,7 +16,7 @@ export function TenderPanel({ lot }: { lot: Lot }) {
   const place = useGame((s) => s.placeTender);
   const cancel = useGame((s) => s.cancelTender);
   const mine = game.tenders.bids.find((b) => b.lot.id === lot.id);
-  const [value, setValue] = useState(() => mine?.amount ?? Math.ceil((lot.startPrice * 1.3) / hall.bidStep) * hall.bidStep);
+  const [value, setValue] = useState(() => mine?.amount ?? defaultLimit(lot, hall));
   const block = tenderBlock(game, lot, hall, value);
   const cost = purchaseCost(value, costParamsFor(hall, game));
   return (

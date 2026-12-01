@@ -1,6 +1,6 @@
 import { balance, currencyById, worldEvents } from '../../data';
 import { meetsRequires } from '../requires';
-import { Rng } from '../rng';
+import { Rng, weightedIndex } from '../rng';
 import type { GameState } from '../state';
 import { noop, type System, type SystemResult } from './types';
 import { DAY_MS, dayAt } from '../day';
@@ -40,8 +40,7 @@ export const eventsSystem: System<WorldEventAction> = (state, action) => {
     s = { ...s, events: { ...s.events, generatedThroughDay: day } };
     const free = worldEvents.filter((e) => !s.events.active.some((a) => a.id === e.id));
     if (roll < balance.events.chancePerDay && free.length > 0) {
-      let left = pickRoll * free.reduce((sum, e) => sum + e.weight, 0);
-      const e = free.find((x) => (left -= x.weight) < 0) ?? free[free.length - 1]!;
+      const e = free[weightedIndex(pickRoll, free.map((x) => x.weight))]!;
       const days = e.days.min + Math.floor(daysRoll * (e.days.max - e.days.min + 1));
       s = { ...s, events: { ...s.events, active: [...s.events.active, { id: e.id, startMs: now, endMs: now + days * DAY_MS }] } };
       if (e.fxShock) s = shock(s, e.fxShock.currency, e.fxShock.mult);

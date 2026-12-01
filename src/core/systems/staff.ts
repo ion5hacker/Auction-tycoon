@@ -66,8 +66,7 @@ function drawTraits(rng: Rng): string[] {
   const pool = [...traits];
   const out: string[] = [];
   while (out.length < count) {
-    let x = rng.float() * pool.reduce((s, t) => s + t.weight, 0);
-    const i = Math.max(0, pool.findIndex((t) => (x -= t.weight) < 0));
+    const i = rng.weighted(pool.map((t) => t.weight));
     out.push(pool[i]!.id);
     pool.splice(i, 1);
   }

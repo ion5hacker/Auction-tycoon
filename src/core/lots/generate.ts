@@ -5,6 +5,7 @@ import type { CarModel } from '../../schemas/cars';
 import { remarks as defaultRemarks } from '../../data';
 import type { Remark } from '../../schemas/remarks';
 import { Rng } from '../rng';
+import { roundDown, roundUp } from '../round';
 import { makeRemarks } from './remarks';
 import { marketPrice } from './pricing';
 import type { Defect, Lot, Fraud } from './types';
@@ -31,15 +32,9 @@ export function daysUntilAuction(hall: AuctionHall, day: number): number {
   throw new Error('hall has no auction days');
 }
 
-/** Выбор по весам; обход в заданном порядке ключей — результат детерминирован. */
+/** Ключ по весам; обход в заданном порядке ключей — результат детерминирован. */
 function weighted(rng: Rng, weights: Record<string, number>, order: readonly string[] = Object.keys(weights)): string {
-  const total = order.reduce((s, k) => s + (weights[k] ?? 0), 0);
-  let x = rng.float() * total;
-  for (const k of order) {
-    x -= weights[k] ?? 0;
-    if (x < 0) return k;
-  }
-  return order[order.length - 1]!;
+  return order[rng.weighted(order.map((k) => weights[k] ?? 0))]!;
 }
 
 /** Подвох лота: с шансом `fraud.chance` — один из видов по весу, иначе null. */
@@ -57,9 +52,6 @@ function makeDefects(rng: Rng, count: number, b: Balance): Defect[] {
     return { code, zone: rng.pick(d.zones) };
   });
 }
-
-const roundDown = (v: number, step: number) => Math.floor(v / step) * step;
-const roundUp = (v: number, step: number) => Math.ceil(v / step) * step;
 
 /**
  * Лоты зала на день. Чистая функция: тот же (сид, зал, день) → те же лоты.

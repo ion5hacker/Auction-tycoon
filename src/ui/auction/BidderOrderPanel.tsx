@@ -7,14 +7,15 @@ import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 import { AmountStepper } from './AmountStepper';
+import { defaultLimit } from './defaultLimit';
 
-/** Standing order for the hired bidder: he trades this lot up to the limit, even while the player is away. */
+/** Standing order for the hired bidder: the bidder trades this lot up to the limit, even while the player is away. */
 export function BidderOrderPanel({ lot }: { lot: Lot }) {
   const game = useGame((s) => s.game);
   const place = useGame((s) => s.placeOrder);
   const cancel = useGame((s) => s.cancelOrder);
   const hall = auctionById.get(lot.hallId)!;
-  const [value, setValue] = useState(() => Math.ceil((lot.startPrice * 1.3) / hall.bidStep) * hall.bidStep);
+  const [value, setValue] = useState(() => defaultLimit(lot, hall));
   const order = game.bidder.orders.find((o) => o.lot.id === lot.id);
 
   if (order) {

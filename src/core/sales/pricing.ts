@@ -51,6 +51,3 @@ export function dealerCeiling(
   const value = localValue(lot, model, country, grade, b) * (1 + noise * b.market.priceNoise) * (found ? 1 - fraudLoss(lot, b) : 1);
   return Math.min(dealer.budget, Math.round(value));
 }
-
-/** Округление до шага цены торга в валюте (≈ 1000 ¥ по базовому курсу): предложения и цены кратны ему. */
-export const roundTo = (v: number, step: number): number => Math.round(v / step) * step;

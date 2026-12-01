@@ -1,7 +1,10 @@
+import { balance, carById, rivals } from '../../data';
 import type { Balance } from '../../schemas/balance';
-import type { Rng } from '../rng';
-import type { Lot } from '../lots/types';
 import type { Rival } from '../../schemas/rivals';
+import type { Lot } from '../lots/types';
+import { meetsRequires } from '../requires';
+import type { Rng } from '../rng';
+import type { GameState } from '../state';
 import type { Npc } from './types';
 
 type Cfg = Balance['bidding'];
@@ -39,6 +42,20 @@ export function createRivals(lot: Lot, carClass: string, rivals: readonly Rival[
     const limit = Math.round(lot.marketPrice * (cfg.limitShare.max + r.limitBonus));
     const nextBidAt = limit >= firstAmount ? startMs + reactionDelay(r.aggression, rng, cfg) : null;
     seats.push({ id: rivalSeat(r.id), limit, aggression: r.aggression, nextBidAt });
+  }
+  return seats;
+}
+
+/**
+ * Стол торгов лота: обычные покупатели, а когда соперники открыты (`balance.rivals.requires`) — и они.
+ * Общий для живых торгов и тендера: тот же ГСЧ в том же порядке даёт тех же людей с теми же пределами.
+ */
+export function seatBidders(state: GameState, lot: Lot, startMs: number, rng: Rng): Npc[] {
+  const cfg = balance.bidding;
+  const seats = createBuyers(lot, startMs, lot.startPrice, rng, cfg);
+  if (meetsRequires(state, balance.rivals.requires)) {
+    const carClass = carById.get(lot.modelId)?.class ?? '';
+    seats.push(...createRivals(lot, carClass, rivals, startMs, lot.startPrice, rng, cfg, { base: balance.rivals.baseChance, favoriteMult: balance.rivals.favoriteMult }));
   }
   return seats;
 }

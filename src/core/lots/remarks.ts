@@ -5,9 +5,7 @@ import type { Lot } from './types';
 
 /** Взвешенный выбор без повторов; `pool` изменяется. */
 function pickWeighted(rng: Rng, pool: Remark[]): Remark {
-  let x = rng.float() * pool.reduce((s, r) => s + r.weight, 0);
-  const i = Math.max(0, pool.findIndex((r) => (x -= r.weight) < 0));
-  return pool.splice(i, 1)[0]!;
+  return pool.splice(rng.weighted(pool.map((r) => r.weight)), 1)[0]!;
 }
 
 /**
