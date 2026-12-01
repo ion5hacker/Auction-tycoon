@@ -26,7 +26,7 @@ function rollDamage(state: GameState, car: Car): number {
   const carrier = carrierById.get(car.shipment?.carrierId ?? '');
   if (!carrier) return 0;
   const rng = Rng.from(`${state.seed}:${car.id}:damage`);
-  if (rng.float() >= Math.min(1, carrier.damageRisk * statMod(state, 'damageRisk'))) return 0;
+  if (rng.float() >= Math.min(1, carrier.damageRisk * statMod(state, 'damageRisk', { country: car.shipment?.countryId }))) return 0;
   const { minShare, maxShare } = balance.logistics.damage;
   return Math.round((minShare + rng.float() * (maxShare - minShare)) * 100) / 100;
 }
@@ -40,7 +40,7 @@ export const insurancePremium = (cost: number): number => Math.round(cost * bala
  */
 function rollSeizure(state: GameState, car: Car, now: number): Car['seized'] {
   const c = balance.customs;
-  if (Rng.from(`${state.seed}:${car.id}:customs`).float() >= Math.min(1, c.seizeChance * statMod(state, 'customsRisk'))) return null;
+  if (Rng.from(`${state.seed}:${car.id}:customs`).float() >= Math.min(1, c.seizeChance * statMod(state, 'customsRisk', { country: car.shipment?.countryId }))) return null;
   const mult = hasStaff(state, 'lawyer') ? c.lawyerMult : 1;
   return { untilMs: now + Math.round(c.holdDays * mult * DAY_MS), fine: Math.round(car.cost * c.fineShare * mult) };
 }

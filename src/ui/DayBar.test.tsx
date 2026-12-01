@@ -30,7 +30,7 @@ afterEach(() => void (time.now = realNow));
 describe('день в шапке', () => {
   it('номер дня, день недели, сколько до смены и полоска', () => {
     const root = mount(2 * DAY + DAY / 4);
-    expect($(root, 'day-label').textContent).toBe(t('day.label', { day: 3, weekday: t('weekday.3') }));
+    expect($(root, 'day-label').textContent).toBe(t('day.label', { day: 3, weekday: t('weekday.3'), month: t('month.4') }));
     expect($(root, 'day-left').textContent).toBe(t('day.left', { time: '15:00' }));
     expect(root.querySelector('[role=progressbar]')!.getAttribute('aria-valuenow')).toBe('25');
     expect($(root, 'day-bar').className).not.toContain('day-ending');
@@ -46,7 +46,7 @@ describe('день в шапке', () => {
     const root = mount(DAY - 2000);
     const game = useGame.getState().game;
     now = T0 + 3000;
-    await vi.waitFor(() => expect($(root, 'day-label').textContent).toBe(t('day.label', { day: 2, weekday: t('weekday.2') })), { timeout: 2000 });
+    await vi.waitFor(() => expect($(root, 'day-label').textContent).toBe(t('day.label', { day: 2, weekday: t('weekday.2'), month: t('month.4') })), { timeout: 2000 });
     expect($(root, 'day-left').textContent).toBe(t('day.left', { time: '19:59' }));
     expect(useGame.getState().game).toBe(game);
   });

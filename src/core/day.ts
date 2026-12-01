@@ -13,3 +13,9 @@ export const gameDay = (state: Pick<GameState, 'clock'>): number => dayAt(state.
 
 /** Начало игрового дня `day`, игровые мс. */
 export const dayStartMs = (day: number): number => day * DAY_MS;
+
+/** Месяц игрового календаря (1–12) для дня: игра начинается в `calendar.startMonth`, месяц длится `daysPerMonth` дней. */
+export const monthOfDay = (day: number): number => {
+  const { startMonth, daysPerMonth } = balance.calendar;
+  return ((((startMonth - 1 + Math.floor(day / daysPerMonth)) % 12) + 12) % 12) + 1;
+};

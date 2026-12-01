@@ -10,6 +10,7 @@ import { dealerCeiling, hasHiddenIssues } from '../sales/pricing';
 import { roundTo } from '../round';
 import { dealerBoard, lotMatches } from '../sales/board';
 import { saturationFactor } from '../market/saturation';
+import { dealerVanished } from '../worldEvents/info';
 import type { SaleOffer } from '../sales/types';
 import type { GameState } from '../state';
 import { noop, type System, type SystemResult } from './types';
@@ -55,7 +56,7 @@ export const dealersSystem: System<DealerAction> = (state, action) => {
     case 'sale.open': {
       const car = state.garage.find((c) => c.id === action.carId);
       const dealer = dealerById.get(action.dealerId);
-      if (!car || !dealer || car.status !== 'arrived' || car.seized || !car.shipment || state.sales.offers[car.id]) return noop(state);
+      if (!car || !dealer || car.status !== 'arrived' || car.seized || !car.shipment || state.sales.offers[car.id] || dealerVanished(state, dealer.id)) return noop(state);
       const country = countryById.get(car.shipment.countryId);
       const model = carById.get(car.lot.modelId);
       if (!country || !model || dealer.countryId !== country.id || !countryAccepts(country, car.lot.year)) return noop(state);
@@ -113,11 +114,17 @@ export const dealersSystem: System<DealerAction> = (state, action) => {
     case 'sale.tick': {
       const now = state.clock.gameMs;
       const live = Object.entries(state.sales.offers).filter(([, o]) => now < o.expiresAtMs);
-      const due = state.receivables.filter((r) => r.dueAtMs <= now);
+      // Дилер пропал (событие `vanishDealer`): его долги не придут.
+      const lost = state.receivables.filter((r) => dealerVanished(state, r.dealerId));
+      const due = state.receivables.filter((r) => r.dueAtMs <= now && !lost.includes(r));
       const expired = live.length !== Object.keys(state.sales.offers).length;
-      if (!expired && due.length === 0) return noop(state);
+      if (!expired && due.length === 0 && lost.length === 0) return noop(state);
       let s = expired ? { ...state, sales: { ...state.sales, offers: Object.fromEntries(live) } } : state;
       const events: SystemResult['events'] = [];
+      if (lost.length > 0) {
+        s = { ...s, receivables: s.receivables.filter((r) => !lost.includes(r)) };
+        for (const r of lost) events.push({ type: 'debt.lost', dealerId: r.dealerId, carId: r.carId, amount: r.amount });
+      }
       if (due.length > 0) {
         // Дилер заплатил: деньги приходят, продажа записывается в книгу учёта в день оплаты (кассовый учёт).
         s = { ...s, receivables: s.receivables.filter((r) => r.dueAtMs > now) };

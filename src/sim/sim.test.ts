@@ -40,8 +40,9 @@ describe('симуляция баланса', { timeout: 30_000 }, () => {
     const careful = runSim('sim', DAYS, { ...DEFAULT_STRATEGY, margin: 0.2 });
     expect(greedy.lossShare).toBeGreaterThan(careful.lossShare);
     expect(greedy.lossShare).toBeGreaterThan(0.1); // переплата реально наказывается
-    // Since step 11 some lots hide fraud (a dealer who finds it pays 15–35% less) and this bot cannot hire an inspector.
-    expect(careful.lossShare).toBeLessThan(0.2);
+    // Since step 11 some lots hide fraud (a dealer who finds it pays 15–35% less) and this bot cannot hire an inspector;
+    // since wave 2 (task 8) country duties cut sale prices for a few days and this bot does not read the news (≈ 21% on seed "sim").
+    expect(careful.lossShare).toBeLessThan(0.25);
   });
 
   it('предельная ставка бота всегда не ниже стартовой цены или равна нулю', () => {

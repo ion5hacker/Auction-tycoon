@@ -1,4 +1,4 @@
-import { balance, staffRoleById, traits } from '../../data';
+import { balance, staffRoleById, traits, worldEventById } from '../../data';
 import { book } from '../ledger';
 import { officeSeats } from '../office/info';
 import { closeDaysUntil, countLoad } from '../staff/burnout';
@@ -74,6 +74,23 @@ function drawTraits(rng: Rng): string[] {
 }
 
 /**
+ * Конкурент переманивает сотрудника (событие с `poach`): удержать — премия в `retainDays` его зарплат, если деньги есть;
+ * нет — уходит. Решение автоматическое: событие короткое, а игрок может быть не в игре.
+ */
+function resistPoach(state: GameState, eventId: string, employeeId: string, events: GameEvent[]): GameState {
+  const poach = worldEventById.get(eventId)?.poach;
+  const e = state.staff.hired.find((x) => x.id === employeeId);
+  if (!poach || !e) return state;
+  const bonus = Math.round(salaryOf(e) * poach.retainDays);
+  if (state.money >= bonus) {
+    events.push({ type: 'money.changed', delta: -bonus }, { type: 'staff.retained', employeeId, bonus });
+    return book(state, 'salary', -bonus, employeeId);
+  }
+  events.push({ type: 'staff.left', employeeId, reason: 'poached' });
+  return { ...state, staff: { ...state.staff, hired: state.staff.hired.filter((x) => x.id !== employeeId) } };
+}
+
+/**
  * Штат: найм (плата + черты), увольнение и зарплата. Зарплата списывается в начале каждого игрового дня
  * за тех, кто был нанят раньше этого дня (в том числе за дни офлайн); не хватило денег — сотрудник уходит.
  * Бонусы штата считает не эта система, а effects.ts (`staffEffects`).
@@ -122,7 +139,8 @@ export const staffSystem: System<StaffAction> = (state, action) => {
     }
     case 'staff.events': {
       const events: GameEvent[] = [];
-      const next = countLoad(state, action.events, events);
+      let next = countLoad(state, action.events, events);
+      for (const e of action.events) if (e.type === 'world.started' && e.target) next = resistPoach(next, e.eventId, e.target, events);
       return next === state ? noop(state) : { state: next, events };
     }
     case 'staff.fire': {

@@ -51,7 +51,8 @@ describe('умный бот симуляции', { timeout: 30_000 }, () => {
   });
 
   it('своё судно на ранге 6 окупается за срок расчёта бота — бот его покупает', () => {
-    expect(runSim('sim', 150, SMART_STRATEGY, playSmartDay).owned).toContain('blue_marlin');
+    // 200 дней: с событиями-рисками второй волны (пошлины, пропавший дилер) ранг 6 приходит ближе к 150-му дню.
+    expect(runSim('sim', 200, SMART_STRATEGY, playSmartDay).owned).toContain('blue_marlin');
   });
 
   it('экономия склада/судна считается как неотрицательная величина', () => {

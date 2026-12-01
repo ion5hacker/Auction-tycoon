@@ -143,16 +143,22 @@
   "events.json": [
     "auction_holiday",
     "customs_crisis",
+    "dealer_vanishes",
+    "duty_kyrgyzstan",
     "export_boom",
     "hatch_glut",
     "inspection_fever",
     "minivan_fad_russia",
     "mnt_drop",
+    "new_year_rush",
+    "recycling_fee_russia",
     "rub_boom",
     "rub_crash",
+    "staff_poached",
     "storm",
     "suv_hype_mongolia",
-    "tokyo_closed"
+    "tokyo_closed",
+    "typhoon_pacific"
   ],
   "quests.json": [
     "win_two_lots",

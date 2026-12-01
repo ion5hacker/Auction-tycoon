@@ -18,6 +18,8 @@ export const balanceSchema = z.object({
   saveBackups: z.number().int().min(1),
   /** Длина игрового дня в минутах реального времени (аукционный день). */
   dayLengthMinutes: z.number().positive(),
+  /** Игровой календарь для сезонов: месяц первого дня и сколько игровых дней длится месяц. */
+  calendar: z.object({ startMonth: z.number().int().min(1).max(12), daysPerMonth: z.number().int().positive() }),
   /** За сколько минут до смены дня шапка подсвечивает «день заканчивается». */
   dayEndWarnMinutes: z.number().positive(),
   /** Генератор лотов. */

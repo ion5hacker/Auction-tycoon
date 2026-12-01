@@ -23,7 +23,9 @@ export type GameEvent =
   | { type: 'warehouse.closed'; warehouseId: string; reason: 'sold' | 'unpaid' }
   | { type: 'tender.placed'; lotId: string; amount: number }
   | { type: 'quest.done'; questId: string; money: number; xp: number }
-  | { type: 'world.started'; eventId: string }
+  | { type: 'world.started'; eventId: string; target?: string }
+  /** Дилер пропал с долгом (событие `vanishDealer`): ожидаемая оплата не придёт. */
+  | { type: 'debt.lost'; dealerId: string; carId: string; amount: number }
   | { type: 'world.ended'; eventId: string }
   | { type: 'hall.joined'; hallId: string; fee: number }
   | { type: 'rank.up'; rank: number }
@@ -36,7 +38,9 @@ export type GameEvent =
   | { type: 'bidder.took'; lotId: string; day: number }
   | { type: 'staff.hired'; employeeId: string; roleId: string }
   | { type: 'staff.trained'; employeeId: string; level: number }
-  | { type: 'staff.left'; employeeId: string; reason: 'fired' | 'unpaid' | 'office' | 'burnout' }
+  | { type: 'staff.left'; employeeId: string; reason: 'fired' | 'unpaid' | 'office' | 'burnout' | 'poached' }
+  /** Сотрудника пытались переманить, удержали премией. */
+  | { type: 'staff.retained'; employeeId: string; bonus: number }
   /** Усталость перешла порог `tiredAt`: работает хуже, пока не отдохнёт. */
   | { type: 'staff.tired'; employeeId: string }
   | { type: 'staff.rested'; employeeId: string }

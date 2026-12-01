@@ -165,6 +165,7 @@
   },
   "intermediaryCommissionRate": 0.05,
   "dayLengthMinutes": 20,
+  "calendar": { "startMonth": 4, "daysPerMonth": 7 },
   "dayEndWarnMinutes": 2,
   "bidding": {
     "npcCount": {
