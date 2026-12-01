@@ -1,15 +1,25 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { cspMetaTag } from './src/csp';
+import { DEFAULT_SUPABASE_URL } from './src/cloud/project';
 
 // Base path репозитория на GitHub Pages; для локалки/смены имени репо — VITE_BASE.
 const base = process.env.VITE_BASE ?? '/Auction-tycoon/';
 
-export default defineConfig({
+/** Политика безопасности страницы — meta сразу после charset, до скриптов; только в сборке (T11). */
+const csp = (supabaseUrl: string): Plugin => ({
+  name: 'csp-meta',
+  apply: 'build',
+  transformIndexHtml: (html) => html.replace(/(<meta charset="UTF-8" \/>)/, `$1\n    ${cspMetaTag(supabaseUrl)}`),
+});
+
+export default defineConfig(({ mode }) => ({
   base,
   plugins: [
     preact(),
+    csp(loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL),
     VitePWA({
       // Новая версия ждёт согласия игрока (плашка «Обновить»): сейв пишется до перезагрузки.
       registerType: 'prompt',
@@ -42,4 +52,4 @@ export default defineConfig({
     setupFiles: ['src/test/setup.ts'],
     server: { deps: { inline: ['zustand'] } },
   },
-});
+}));

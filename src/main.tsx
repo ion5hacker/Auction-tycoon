@@ -1,3 +1,4 @@
+import './zodConfig'; // первым: до загрузки схем и данных
 import '@fontsource/pixelify-sans/latin-400.css';
 import '@fontsource/pixelify-sans/cyrillic-400.css';
 import '@fontsource/press-start-2p/latin-400.css';

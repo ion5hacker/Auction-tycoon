@@ -1,5 +1,5 @@
 // Смоук-тест собранной игры: `npm run build && npm run smoke`. Ловит то, что не видят юнит-тесты:
-// base path, service worker, шрифты и чанки, падение при старте. Открывает dist через `vite preview`
+// base path, service worker, шрифты и чанки, падение при старте, нарушения политики безопасности (CSP). Открывает dist через `vite preview`
 // в портрете 390×844 и проходит: загрузка без ошибок → все 6 вкладок → новая игра → первый лот.
 // Облако (Supabase) в смоуке отрезано: игра должна жить без него, а боевой проект не копит анонимов.
 // SMOKE_SHOTS=<папка> — сохранить скриншоты шагов.
@@ -24,13 +24,17 @@ const browser = await chromium.launch();
 async function open(locale) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale, hasTouch: true, isMobile: true });
   await context.route(/supabase\.co/, (route) => route.abort());
+  // Нарушения CSP (src/csp.ts) — в консоль ошибкой; перехваченные пробы (например, eval) иначе не видны.
+  await context.addInitScript(() =>
+    document.addEventListener('securitypolicyviolation', (e) => console.error(`csp: ${e.violatedDirective} ${e.blockedURI}`)),
+  );
   const page = await context.newPage();
   const tag = `[${locale}]`;
   page.on('pageerror', (e) => fail(`${tag} exception: ${e.message}`));
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
     const from = m.location().url ?? '';
-    if (/^cloud /.test(m.text()) || /supabase\.co/.test(from + m.text())) return; // облако отрезано нарочно
+    if (!/^csp: /.test(m.text()) && (/^cloud /.test(m.text()) || /supabase\.co/.test(from + m.text()))) return; // облако отрезано нарочно
     fail(`${tag} console: ${m.text()}`);
   });
   page.on('response', (r) => r.url().startsWith(origin) && r.status() >= 400 && fail(`${tag} HTTP ${r.status()} ${r.url()}`));
@@ -59,6 +63,7 @@ try {
   if ((await page.locator('.nav-btn').count()) !== TABS.length) fail(`expected ${TABS.length} tabs`);
   const fontsOk = await page.evaluate(async () => (await document.fonts.ready, document.fonts.check('16px "Pixelify Sans"', 'Аукцион')));
   if (!fontsOk) fail('font Pixelify Sans is not loaded');
+  if (!(await page.locator('meta[http-equiv="Content-Security-Policy"]').count())) fail('no Content-Security-Policy meta');
   const sw = await page.evaluate(() =>
     Promise.race([navigator.serviceWorker.ready.then((r) => Boolean(r.active)), new Promise((ok) => setTimeout(() => ok(false), 10_000))]),
   );
