@@ -49,8 +49,26 @@ const PHONE = [
   '.5........5.',
 ];
 
+/** Тележка с инструментами, 12×12: красная, с ящиками и гаечным ключом наверху. */
+const TOOL_CART = [
+  '......LL....',
+  '.....L..L...',
+  '......LL....',
+  '.PPPPPPPPPP.',
+  '.P88888888P.',
+  '.P8LLLLLL8P.',
+  '.P88888888P.',
+  '.P8LLLLLL8P.',
+  '.P88888888P.',
+  '.PPPPPPPPPP.',
+  '..PP....PP..',
+  '..MM....MM..',
+];
+
 export const HANDMADE = {
   desk: DESK,
+  furniture_tool_cart: TOOL_CART,
+  worker_mechanic: worker({ hair: '5', coat: 'G', collar: 'K' }),
   furniture_phone_line: PHONE,
   worker_bidder: worker({ coat: '9', collar: 'J', tie: '8' }),
   worker_senior_bidder: worker({ hair: 'L', coat: '0', collar: 'J', tie: 'B' }),

@@ -4,6 +4,7 @@ import { useGame } from '../../store/gameStore';
 import { CarRow } from './CarRow';
 import { ShipPanel } from './ShipPanel';
 import { LoanHint } from '../LoanHint';
+import { RepairPanel } from './RepairPanel';
 
 /** Garage: purchases waiting for payment and paid cars ready to ship. */
 export function GarageScreen() {
@@ -30,7 +31,8 @@ export function GarageScreen() {
       {stock.length > 0 && <h2 class="section-title">{t('garage.stock.title')}</h2>}
       {stock.map((c) => (
         <CarRow key={c.id} lot={c.lot} testId={`stock-${c.id}`}>
-          <ShipPanel car={c} />
+          <RepairPanel car={c} kind="grade" />
+          {!c.repair && <ShipPanel car={c} />}
         </CarRow>
       ))}
     </section>

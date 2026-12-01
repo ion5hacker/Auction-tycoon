@@ -8,6 +8,7 @@ export type GameEvent =
   | { type: 'ship.insured'; shipId: string; amount: number }
   | { type: 'ship.seized'; shipId: string; untilMs: number; fine: number }
   | { type: 'ship.released'; shipId: string; paid: number }
+  | { type: 'car.repaired'; carId: string; kind: 'grade' | 'damage' }
   | { type: 'car.sold'; carId: string; dealerId: string; price: number; profit: number }
   | { type: 'fraud.found'; carId: string; dealerId: string; fraud: 'rolled_back_odometer' | 'rebuilt_body' | 'flood' }
   | { type: 'order.done'; orderId: string; carId: string; price: number }

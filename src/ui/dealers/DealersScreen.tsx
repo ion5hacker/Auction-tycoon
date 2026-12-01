@@ -1,4 +1,5 @@
 import { meetsRequires } from '../../core/requires';
+import { RepairPanel } from '../garage/RepairPanel';
 import { countries, dealers } from '../../data';
 import { t } from '../../i18n';
 import { useGame } from '../../store/gameStore';
@@ -51,9 +52,10 @@ function CarsForSale() {
                 {t('board.fits', { pct: formatPercent(balance.board.premium) })}
               </p>
             )}
+            {!c.seized && !game.sales.offers[c.id] && <RepairPanel car={c} kind="damage" />}
             {c.seized ? (
               <SeizedNotice car={c} />
-            ) : game.sales.offers[c.id] ? (
+            ) : c.repair ? null : game.sales.offers[c.id] ? (
               <SalePanel car={c} />
             ) : (
               dealer && (

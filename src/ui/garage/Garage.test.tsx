@@ -140,4 +140,19 @@ describe('экран «Порт»', () => {
     useGame.getState().tick(nowMs);
     await vi.waitFor(() => expect($(root, `arrived-${id}`)).not.toBeNull());
   });
+
+  it('подготовка: кнопка со сметой; в работе — остаток времени, отправки нет; потом оценка выше', async () => {
+    const lot = { ...mkLot(QUIET), grade: '4', hidden: { ...mkLot(QUIET).hidden, trueGrade: '4' } };
+    const car = { id, lot, price: 200_000, cost: COST, boughtAtMs: 0, damage: 0, status: 'in_garage' as const, shipment: null, seized: null };
+    setup({ purchases: [], garage: [car] });
+    const root = mount();
+    expect($(root, `repair-${id}`)!.textContent).toContain('4 → 4.5');
+    click($(root, `repair-${id}`));
+    await vi.waitFor(() => expect($(root, `repairing-${id}`)).not.toBeNull());
+    expect($(root, `ship-${id}`)).toBeNull();
+    nowMs += 2 * 24 * 3_600_000;
+    useGame.getState().tick(nowMs);
+    await vi.waitFor(() => expect(game().garage[0]!.lot.grade).toBe('4.5'));
+  });
 });
+

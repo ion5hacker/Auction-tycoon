@@ -349,6 +349,10 @@
     "inspectorChance": 0.8
   },
   "insurance": { "rate": 0.015 },
+  "repair": {
+    "grade": { "minGrade": "2", "maxGrade": "4.5", "costShare": 0.55, "flat": 30000, "days": 1 },
+    "damage": { "costShare": 0.5, "days": 0.5 }
+  },
   "customs": { "seizeChance": 0.04, "holdDays": 2, "fineShare": 0.05, "lawyerMult": 0.5 },
   "board": { "grades": ["4.5", "4", "3.5"], "interiorGrade": "B", "premium": 0.1 },
   "share": { "minProfit": 300000 },

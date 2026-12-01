@@ -22,5 +22,7 @@ export const carSchema = z.object({
   status: z.enum(['in_garage', 'shipping', 'arrived']),
   /** Задержана таможней (v33): до какого момента и штраф за немедленный выпуск; null — свободна. */
   seized: z.object({ untilMs: z.number(), fine: z.number().int().min(0) }).nullable(),
+  /** В ремонте (v39). */
+  repair: z.object({ kind: z.enum(['grade', 'damage']), untilMs: z.number() }).optional(),
   shipment: shipmentSchema.nullable(),
 });

@@ -56,6 +56,7 @@
     "bidder",
     "inspector",
     "lawyer",
+    "mechanic",
     "senior_bidder",
     "translator"
   ],
@@ -91,7 +92,8 @@
     "archive_cabinet",
     "coffee_machine",
     "phone_line",
-    "second_monitor"
+    "second_monitor",
+    "tool_cart"
   ],
   "perks.json": [
     "bulk_freight",

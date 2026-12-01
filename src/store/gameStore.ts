@@ -52,6 +52,8 @@ export interface GameStore {
   shipCar(carId: string, countryId: string, portId: string, carrierId: string, insured?: boolean): void;
   /** Заплатить таможне штраф и забрать задержанную машину. */
   releaseCar(carId: string): void;
+  /** Ремонт: подготовка на складе (оценка выше) или устранение повреждения в пути. */
+  repairCar(carId: string, kind: 'grade' | 'damage'): void;
   /** Продажа: показать машину дилеру, назвать цену, принять его предложение. */
   openSale(carId: string, dealerId: string): void;
   askPrice(carId: string, price: number): void;
@@ -169,6 +171,7 @@ export const useGame = create<GameStore>((set, get) => ({
   acceptCounter: (lotId) => dispatch({ type: 'neg.accept', lotId }),
   pay: (lotId) => dispatch({ type: 'pay.purchase', lotId }),
   releaseCar: (carId) => dispatch({ type: 'ship.release', carId }),
+  repairCar: (carId, kind) => dispatch({ type: 'repair.start', carId, kind }),
   shipCar: (carId, countryId, portId, carrierId, insured = false) => dispatch({ type: 'ship.dispatch', carId, countryId, portId, carrierId, insured }),
   openSale: (carId, dealerId) => dispatch({ type: 'sale.open', carId, dealerId }),
   askPrice: (carId, price) => dispatch({ type: 'sale.ask', carId, price }),

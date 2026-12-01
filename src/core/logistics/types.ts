@@ -30,4 +30,12 @@ export interface Car {
   shipment: Shipment | null;
   /** Задержана таможней (v33): до какого момента и штраф за немедленный выпуск; null — свободна. Продать нельзя, пока задержана. */
   seized: { untilMs: number; fine: number } | null;
+  /** В ремонте (v39): что делают и до какого момента; нет — свободна. Отправить и продать нельзя, пока в ремонте. */
+  repair?: CarRepair;
+}
+
+/** Ремонт машины: `grade` — подготовка на складе (оценка на шаг выше), `damage` — устранение повреждения в пути. */
+export interface CarRepair {
+  kind: 'grade' | 'damage';
+  untilMs: number;
 }

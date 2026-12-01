@@ -1178,6 +1178,36 @@
         ".POOOOOOOOOPPPPPPPPPPPPPPPPPPPP.",
         ".POOOOOOOOOOPPPPPPPPPPPPPPPPPPP."
       ]
+    },
+    "furniture_tool_cart": {
+      "rows": [
+        "......LL....",
+        ".....L..L...",
+        "......LL....",
+        ".PPPPPPPPPP.",
+        ".P88888888P.",
+        ".P8LLLLLL8P.",
+        ".P88888888P.",
+        ".P8LLLLLL8P.",
+        ".P88888888P.",
+        ".PPPPPPPPPP.",
+        "..PP....PP..",
+        "..MM....MM.."
+      ]
+    },
+    "worker_mechanic": {
+      "rows": [
+        "..5555..",
+        ".555555.",
+        ".5UUUU5.",
+        ".UPUUPU.",
+        "..UVVU..",
+        "...VV...",
+        ".GGKKGG.",
+        "GGGKKGGG",
+        "GGGGGGGG",
+        "GGGGGGGG"
+      ]
     }
   }
 }

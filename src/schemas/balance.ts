@@ -239,6 +239,15 @@ export const balanceSchema = z.object({
   }),
   /** Страховка груза: цена — доля полной стоимости машины; возмещает потерю цены от повреждения в пути. */
   insurance: z.object({ rate: z.number().min(0).max(1) }),
+  /**
+   * Ремонт. `grade` — подготовка на складе в Японии: оценка на шаг выше (и видимая, и истинная), цена растёт в той же
+   * пропорции; доступна от `minGrade` до оценки ниже `maxGrade`; стоит `costShare` прироста цены + `flat`.
+   * `damage` — ремонт повреждения в пути после прибытия: `costShare` потерянной цены (доля полной стоимости машины).
+   */
+  repair: z.object({
+    grade: z.object({ minGrade: z.string(), maxGrade: z.string(), costShare: z.number().min(0), flat: z.number().int().min(0), days: z.number().positive() }),
+    damage: z.object({ costShare: z.number().min(0), days: z.number().positive() }),
+  }),
   /** Карточка сделки «Поделиться»: предлагается при прибыли не ниже `minProfit` (йены) или при рекорде журнала. */
   share: z.object({ minProfit: z.number().int().positive() }),
   /**

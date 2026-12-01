@@ -117,5 +117,36 @@
         "mod": 0.1
       }
     ]
+  },
+  {
+    "id": "mechanic",
+    "nameKey": "staff.mechanic.name",
+    "descKey": "staff.mechanic.desc",
+    "salaryPerDay": 25000,
+    "hireFee": 80000,
+    "effects": [
+      {
+        "stat": "repairCost",
+        "mod": -0.25
+      },
+      {
+        "stat": "repairTime",
+        "mod": -0.3
+      }
+    ],
+    "requires": {
+      "rank": 2
+    },
+    "training": {
+      "maxLevel": 3,
+      "cost": 100000,
+      "days": 1
+    },
+    "perLevel": [
+      {
+        "stat": "repairCost",
+        "mod": -0.05
+      }
+    ]
   }
 ]
