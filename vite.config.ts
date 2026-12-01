@@ -50,6 +50,8 @@ export default defineConfig(({ mode }) => ({
     environment: 'node',
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
     setupFiles: ['src/test/setup.ts'],
+    // T6: под нагрузкой UI-тесты с монтированием App не укладывались в стандартные 5 с; симуляции — свои 30 с.
+    testTimeout: 15_000,
     server: { deps: { inline: ['zustand'] } },
   },
 }));

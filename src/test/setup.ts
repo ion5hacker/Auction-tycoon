@@ -1,4 +1,14 @@
-import { afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
+
+/**
+ * T6: `vi.waitFor` по умолчанию ждёт 1 с — под нагрузкой (параллельные воркеры, CI) UI-тесты падали без причины.
+ * Значение по умолчанию — 5 с; явный `{ timeout }` в тесте по-прежнему главнее. Зелёный тест быстрее не станет:
+ * ожидание заканчивается, как только условие выполнено.
+ */
+export const WAIT_FOR_TIMEOUT_MS = 5_000;
+const waitFor = vi.waitFor;
+vi.waitFor = ((cb: Parameters<typeof waitFor>[0], options?: Parameters<typeof waitFor>[1]) =>
+  waitFor(cb, typeof options === 'number' ? options : { timeout: WAIT_FOR_TIMEOUT_MS, ...options })) as typeof vi.waitFor;
 
 /**
  * UI-тесты монтируют компоненты и уходят, а интервалы `useClockTick` живут дальше. Если такой интервал

@@ -18,7 +18,7 @@ export function PortMap() {
   useEffect(() => {
     const ctx = ref.current?.getContext('2d');
     if (ctx) drawMap(ctx, items, palette, spriteManifest, mapData.size);
-  }, [key, palette]);
+  }, [key, palette]); // key = content of items: a new array with the same map must not redraw
 
   return (
     <div class="panel scene-panel map-panel">

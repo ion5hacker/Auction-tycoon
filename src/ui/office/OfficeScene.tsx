@@ -18,7 +18,7 @@ export function OfficeScene() {
   useEffect(() => {
     const ctx = ref.current?.getContext('2d');
     if (ctx) drawScene(ctx, items, palette, spriteManifest, sceneData.size);
-  }, [key, palette]);
+  }, [items, palette]); // items is memoized on the scene key: redraw only when the scene really changes
 
   return (
     <div class="panel scene-panel">
