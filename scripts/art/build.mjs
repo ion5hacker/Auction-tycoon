@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { ART, blank, dropOrphans, fromRows, readPng, resizeNearest, toRows, upscale, writePng } from './lib.mjs';
 import { allAssets } from './prompts.mjs';
-import { HANDMADE } from './handmade.mjs';
+import { HANDMADE, HANDMADE_PALETTE } from './handmade.mjs';
 
 const ROOT = new URL('../../art/', import.meta.url).pathname;
 const SPRITES = new URL('../../src/assets/sprites.json', import.meta.url).pathname;
@@ -12,6 +12,12 @@ const manifest = JSON.parse(readFileSync(SPRITES, 'utf8'));
 
 // Символы арта → hex (символы интерфейса — имена цветов темы — не трогаем).
 for (const [ch, hex] of Object.entries(ART)) {
+  if (manifest.palette[ch] && manifest.palette[ch] !== hex) throw new Error(`символ ${ch} уже занят: ${manifest.palette[ch]}`);
+  manifest.palette[ch] = hex;
+}
+
+// Символы ручных спрайтов, которые перекрашиваются кодом (кузов машины).
+for (const [ch, hex] of Object.entries(HANDMADE_PALETTE)) {
   if (manifest.palette[ch] && manifest.palette[ch] !== hex) throw new Error(`символ ${ch} уже занят: ${manifest.palette[ch]}`);
   manifest.palette[ch] = hex;
 }

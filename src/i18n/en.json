@@ -1070,5 +1070,14 @@
   "story.gen_legacy.l2": "Six countries. Hundreds of cars. Rivals give way to you in the hall. I never had a company like this.",
   "story.gen_legacy.l3": "He means he's proud of you. He just doesn't know how to say it.",
   "story.gen_legacy.l4": "I built this business and nearly lost it. Now it's alive again — and bigger than it was.",
-  "story.gen_legacy.l5": "Now it's your legacy, not mine. Go to the auction — it starts at nine, as always."
+  "story.gen_legacy.l5": "Now it's your legacy, not mine. Go to the auction — it starts at nine, as always.",
+  "auction.sheet.color": "Colour",
+  "auction.sheet.carSide": "The car from the side: {color}, defect marks: {n}",
+  "color.white": "white",
+  "color.silver": "silver",
+  "color.black": "black",
+  "color.blue": "blue",
+  "color.red": "red",
+  "color.beige": "beige",
+  "color.green": "green"
 }

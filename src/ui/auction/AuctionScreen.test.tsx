@@ -6,8 +6,9 @@ import { useGame } from '../../store/gameStore';
 import { useAuctionUi } from '../../store/auctionUi';
 import { createInitialState } from '../../core/state';
 import { NO_FILTER } from '../../core/lots/filter';
-import { balance, auctions } from '../../data';
+import { balance, auctions, carById } from '../../data';
 import { generateLots } from '../../core/lots/generate';
+import { bodyColorOf } from '../../core/lots/color';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
 
@@ -60,6 +61,12 @@ describe('экран аукциона', () => {
     expect(sheet.querySelectorAll('[data-defective=true]').length).toBe(new Set(lot.defects.map((d) => d.zone)).size);
     for (const d of lot.defects) expect(sheet.textContent).toContain(d.code);
     expect(sheet.querySelectorAll('.defect-list li')).toHaveLength(lot.defects.length);
+    // Машина сбоку: спрайт класса, цвет лота (тот же в строке «Цвет»), отметка на каждый заявленный дефект.
+    const side = sheet.querySelector<HTMLElement>('[data-testid=car-side]')!;
+    expect(side.dataset.sprite).toBe(`car_${carById.get(lot.modelId)!.class}`);
+    expect(side.dataset.color).toBe(bodyColorOf(lot).id);
+    expect(sheet.querySelector('[data-testid=sheet-color]')!.textContent).toBe(t(`color.${bodyColorOf(lot).id}`));
+    expect(side.dataset.marks!.split(' ')).toHaveLength(lot.defects.length);
 
     (sheet.querySelector('.btn') as HTMLButtonElement).click();
     await vi.waitFor(() => expect(root.querySelectorAll('.lot-card').length).toBe(hall.lotsPerDay));

@@ -40,6 +40,11 @@ export type SceneRect = z.infer<typeof rectSchema>;
 export const sceneSchema = z.object({
   size: z.tuple([z.number().int().positive(), z.number().int().positive()]),
   backgrounds: z.record(z.string(), z.array(rectSchema).min(1)),
+  /**
+   * Машина сбоку в листе лота: где на спрайте зона кузова — доли ширины и высоты машины (0 — перед/верх, 1 — зад/низ).
+   * Правый борт сбоку слева не виден: его зоны совпадают с левыми.
+   */
+  carZones: z.record(z.string(), z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)])),
 });
 
 const pointSchema = z.tuple([z.number(), z.number()]);

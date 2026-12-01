@@ -65,7 +65,64 @@ const TOOL_CART = [
   '..MM....MM..',
 ];
 
+/**
+ * Символы кузова машины: цвет подставляется кодом (`bodyColors` в balance.json), здесь — серый по умолчанию.
+ * y — блик сверху, z — основной цвет, q — тень снизу.
+ */
+export const HANDMADE_PALETTE = { y: '#c0cbdc', z: '#8b9bb4', q: '#5a6988' };
+
+/**
+ * Машина сбоку, 32×12, мордой влево — заглушка по классу, пока нет арта генератора. Кузов — прямоугольник
+ * `body` (от x0 до x1, от ряда `top` до 8), кабина — трапеция над ним (`cab`: x0, x1, верхний ряд, скосы спереди и сзади),
+ * колёса — 3 ряда внизу с центрами `wheels`. Фара (B) спереди, фонарь (8) сзади, тёмные стёкла F (не сливаются ни с одним цветом кузова), стойка посередине.
+ */
+function carSide({ body: [bx0, bx1, top], cab: [cx0, cx1, ctop, slantF, slantR], wheels, bed = null }) {
+  const W = 32;
+  const grid = Array.from({ length: 12 }, () => Array(W).fill('.'));
+  const put = (x, y, ch) => { if (x >= 0 && x < W && y >= 0 && y < 12) grid[y][x] = ch; };
+  const rows = top - ctop;
+  for (let r = ctop; r < top; r++) {
+    const frac = rows <= 1 ? 0 : (top - 1 - r) / (rows - 1);
+    const l = cx0 + Math.round(slantF * frac);
+    const rr = cx1 - Math.round(slantR * frac);
+    const mid = Math.round((l + rr) / 2);
+    for (let x = l; x <= rr; x++) put(x, r, r === ctop ? 'y' : x === l || x === rr || x === mid ? 'z' : 'F');
+  }
+  for (let r = top; r <= 8; r++) for (let x = bx0; x <= bx1; x++) put(x, r, r === top ? 'y' : r === 8 ? 'q' : 'z');
+  if (bed) for (let x = bed[0]; x <= bed[1]; x++) put(x, top - 1, 'q');
+  put(bx0, top + 1, 'B');
+  put(bx1, top + 1, '8');
+  for (const wx of wheels) {
+    for (let x = wx - 1; x <= wx + 1; x++) put(x, 8, 'P');
+    for (let x = wx - 2; x <= wx + 2; x++) put(x, 10, x === wx ? 'L' : 'P');
+    for (let x = wx - 1; x <= wx + 1; x++) (put(x, 9, 'P'), put(x, 11, 'P'));
+    put(wx, 10, 'L');
+  }
+  return grid.map((r) => r.join(''));
+}
+
+/**
+ * Накладки дефектов 3×3 по типу (A царапина, U вмятина, W волна/перекрас, C коррозия, X замена детали).
+ * В каждой есть и светлый, и тёмный пиксель — видна на кузове любого цвета.
+ */
+const DEFECTS = {
+  defect_A: ['...', 'JJJ', 'PPP'],
+  defect_U: ['.K.', 'KPK', '.K.'],
+  defect_W: ['A.A', '.P.', 'A.A'],
+  defect_C: ['9.5', '.P.', '5.9'],
+  defect_X: ['8.8', '.P.', '8.8'],
+};
+
 export const HANDMADE = {
+  car_sedan: carSide({ body: [1, 30, 6], cab: [8, 23, 3, 3, 3], wheels: [6, 25] }),
+  car_hatch: carSide({ body: [2, 28, 6], cab: [8, 27, 3, 3, 0], wheels: [7, 24] }),
+  car_suv: carSide({ body: [1, 30, 5], cab: [7, 29, 2, 2, 0], wheels: [6, 25] }),
+  car_minivan: carSide({ body: [1, 30, 5], cab: [4, 29, 1, 3, 0], wheels: [6, 25] }),
+  car_kei: carSide({ body: [6, 25, 6], cab: [9, 25, 2, 1, 0], wheels: [9, 22] }),
+  car_sport: carSide({ body: [1, 30, 7], cab: [11, 24, 5, 3, 3], wheels: [6, 25] }),
+  car_truck: carSide({ body: [1, 30, 6], cab: [3, 11, 2, 1, 0], wheels: [6, 25], bed: [13, 30] }),
+  ...DEFECTS,
+
   desk: DESK,
   furniture_tool_cart: TOOL_CART,
   worker_mechanic: worker({ hair: '5', coat: 'G', collar: 'K' }),

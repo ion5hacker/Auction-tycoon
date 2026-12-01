@@ -3,6 +3,8 @@ import { t } from '../../i18n';
 import { formatNumber, formatYen } from '../../i18n/format';
 import type { Lot } from '../../core/lots/types';
 import { BodyDiagram } from './BodyDiagram';
+import { CarSideView } from './CarSideView';
+import { bodyColorOf } from '../../core/lots/color';
 import { GradeBadge } from './LotCard';
 import { LiveBidPanel } from './LiveBidPanel';
 import { RemarksPanel } from './RemarksPanel';
@@ -22,6 +24,7 @@ export function LotSheet({ lot, onBack }: { lot: Lot; onBack: () => void }) {
       <BidderOrderPanel lot={lot} />
       <div class="panel">
         <h2 class="sheet-title">{t('auction.sheet.title')}</h2>
+        <CarSideView lot={lot} />
         <p class="sheet-model">
           {t(model.nameKey)}
         </p>
@@ -40,6 +43,8 @@ export function LotSheet({ lot, onBack }: { lot: Lot; onBack: () => void }) {
           </dd>
           <dt>{t('auction.sheet.interior')}</dt>
           <dd>{lot.interiorGrade}</dd>
+          <dt>{t('auction.sheet.color')}</dt>
+          <dd data-testid="sheet-color">{t(`color.${bodyColorOf(lot).id}`)}</dd>
         </dl>
       </div>
       <RemarksPanel lot={lot} />

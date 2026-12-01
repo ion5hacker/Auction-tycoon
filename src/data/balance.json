@@ -16,6 +16,15 @@
   "autosaveThrottleMs": 3000,
   "saveBackups": 3,
   "lots": {
+    "bodyColors": [
+      { "id": "white", "weight": 30, "shades": ["#ffffff", "#c0cbdc", "#8b9bb4"] },
+      { "id": "silver", "weight": 20, "shades": ["#c0cbdc", "#8b9bb4", "#5a6988"] },
+      { "id": "black", "weight": 20, "shades": ["#5a6988", "#262b44", "#181425"] },
+      { "id": "blue", "weight": 10, "shades": ["#0099db", "#124e89", "#3a4466"] },
+      { "id": "red", "weight": 8, "shades": ["#e43b44", "#a22633", "#733e39"] },
+      { "id": "beige", "weight": 7, "shades": ["#ead4aa", "#e4a672", "#b86f50"] },
+      { "id": "green", "weight": 5, "shades": ["#63c74d", "#3e8948", "#265c42"] }
+    ],
     "gradeWeights": {
       "S": 1,
       "6": 2,

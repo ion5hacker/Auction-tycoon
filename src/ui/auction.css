@@ -69,6 +69,7 @@
 .sheet-grid dt { color: var(--c-mist); }
 .sheet-grid dd { margin: 0; text-align: right; color: var(--c-white); }
 
+.car-side { display: block; width: 128px; height: 48px; margin: 0 auto 8px; image-rendering: pixelated; }
 .body-diagram { display: block; width: 180px; margin: 0 auto 12px; image-rendering: pixelated; }
 .bd-zone { fill: var(--c-dusk); stroke: var(--c-slate); stroke-width: 1; }
 .bd-bad { fill: var(--c-red); }

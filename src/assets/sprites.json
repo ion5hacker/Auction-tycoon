@@ -44,7 +44,10 @@
     "S": "#b55088",
     "T": "#f6757a",
     "U": "#e8b796",
-    "V": "#c28569"
+    "V": "#c28569",
+    "y": "#c0cbdc",
+    "z": "#8b9bb4",
+    "q": "#5a6988"
   },
   "sprites": {
     "missing": {
@@ -1207,6 +1210,153 @@
         "GGGKKGGG",
         "GGGGGGGG",
         "GGGGGGGG"
+      ]
+    },
+    "car_sedan": {
+      "rows": [
+        "................................",
+        "................................",
+        "................................",
+        "...........yyyyyyyyyy...........",
+        "..........zFFFFFzFFFFz..........",
+        "........zFFFFFFFzFFFFFFz........",
+        ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy.",
+        ".Bzzzzzzzzzzzzzzzzzzzzzzzzzzzz8.",
+        ".qqqqPPPqqqqqqqqqqqqqqqqPPPqqqq.",
+        ".....PPP................PPP.....",
+        "....PPLPP..............PPLPP....",
+        ".....PPP................PPP....."
+      ]
+    },
+    "car_hatch": {
+      "rows": [
+        "................................",
+        "................................",
+        "................................",
+        "...........yyyyyyyyyyyyyyyyy....",
+        "..........zFFFFFFFFzFFFFFFFz....",
+        "........zFFFFFFFFFzFFFFFFFFz....",
+        "..yyyyyyyyyyyyyyyyyyyyyyyyyyy...",
+        "..Bzzzzzzzzzzzzzzzzzzzzzzzzz8...",
+        "..qqqqPPPqqqqqqqqqqqqqqPPPqqq...",
+        "......PPP..............PPP......",
+        ".....PPLPP............PPLPP.....",
+        "......PPP..............PPP......"
+      ]
+    },
+    "car_suv": {
+      "rows": [
+        "................................",
+        "................................",
+        ".........yyyyyyyyyyyyyyyyyyyyy..",
+        "........zFFFFFFFFFFzFFFFFFFFFz..",
+        ".......zFFFFFFFFFFzFFFFFFFFFFz..",
+        ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy.",
+        ".Bzzzzzzzzzzzzzzzzzzzzzzzzzzzz8.",
+        ".zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz.",
+        ".qqqqPPPqqqqqqqqqqqqqqqqPPPqqqq.",
+        ".....PPP................PPP.....",
+        "....PPLPP..............PPLPP....",
+        ".....PPP................PPP....."
+      ]
+    },
+    "car_minivan": {
+      "rows": [
+        "................................",
+        ".......yyyyyyyyyyyyyyyyyyyyyyy..",
+        "......zFFFFFFFFFFFzFFFFFFFFFFz..",
+        ".....zFFFFFFFFFFFzFFFFFFFFFFFz..",
+        "....zFFFFFFFFFFFFzFFFFFFFFFFFz..",
+        ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy.",
+        ".Bzzzzzzzzzzzzzzzzzzzzzzzzzzzz8.",
+        ".zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz.",
+        ".qqqqPPPqqqqqqqqqqqqqqqqPPPqqqq.",
+        ".....PPP................PPP.....",
+        "....PPLPP..............PPLPP....",
+        ".....PPP................PPP....."
+      ]
+    },
+    "car_kei": {
+      "rows": [
+        "................................",
+        "................................",
+        "..........yyyyyyyyyyyyyyyy......",
+        "..........zFFFFFFFzFFFFFFz......",
+        ".........zFFFFFFFzFFFFFFFz......",
+        ".........zFFFFFFFzFFFFFFFz......",
+        "......yyyyyyyyyyyyyyyyyyyy......",
+        "......Bzzzzzzzzzzzzzzzzzz8......",
+        "......qqPPPqqqqqqqqqqPPPqq......",
+        "........PPP..........PPP........",
+        ".......PPLPP........PPLPP.......",
+        "........PPP..........PPP........"
+      ]
+    },
+    "car_sport": {
+      "rows": [
+        "................................",
+        "................................",
+        "................................",
+        "................................",
+        "................................",
+        "..............yyyyyyyy..........",
+        "...........zFFFFFFzFFFFFz.......",
+        ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy.",
+        ".BqqqPPPqqqqqqqqqqqqqqqqPPPqqq8.",
+        ".....PPP................PPP.....",
+        "....PPLPP..............PPLPP....",
+        ".....PPP................PPP....."
+      ]
+    },
+    "car_truck": {
+      "rows": [
+        "................................",
+        "................................",
+        "....yyyyyyyy....................",
+        "....zFFFzFFz....................",
+        "...zFFFzFFFz....................",
+        "...zFFFzFFFz.qqqqqqqqqqqqqqqqqq.",
+        ".yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy.",
+        ".Bzzzzzzzzzzzzzzzzzzzzzzzzzzzz8.",
+        ".qqqqPPPqqqqqqqqqqqqqqqqPPPqqqq.",
+        ".....PPP................PPP.....",
+        "....PPLPP..............PPLPP....",
+        ".....PPP................PPP....."
+      ]
+    },
+    "defect_A": {
+      "rows": [
+        "...",
+        "JJJ",
+        "PPP"
+      ]
+    },
+    "defect_U": {
+      "rows": [
+        ".K.",
+        "KPK",
+        ".K."
+      ]
+    },
+    "defect_W": {
+      "rows": [
+        "A.A",
+        ".P.",
+        "A.A"
+      ]
+    },
+    "defect_C": {
+      "rows": [
+        "9.5",
+        ".P.",
+        "5.9"
+      ]
+    },
+    "defect_X": {
+      "rows": [
+        "8.8",
+        ".P.",
+        "8.8"
       ]
     }
   }

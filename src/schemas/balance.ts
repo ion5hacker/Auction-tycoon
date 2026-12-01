@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { effectSchema, requiresSchema } from './common';
 
+const hexColor = z.string().regex(/^#[0-9a-f]{6}$/);
+
 const weights = z.record(z.string(), z.number().positive());
 const range = z.object({ min: z.number(), max: z.number() }).refine((r) => r.min <= r.max, 'min must be <= max');
 
@@ -24,6 +26,13 @@ export const balanceSchema = z.object({
   dayEndWarnMinutes: z.number().positive(),
   /** Генератор лотов. */
   lots: z.object({
+    /**
+     * Цвета кузова: вес выпадения и три оттенка (блик, основной, тень) — ими перекрашиваются символы y/z/q спрайта машины.
+     * Цвет лота не хранится в сейве: он выводится из id лота (core/lots/color.ts).
+     */
+    bodyColors: z
+      .array(z.object({ id: z.string().regex(/^[a-z]+$/), weight: z.number().positive(), shades: z.tuple([hexColor, hexColor, hexColor]) }))
+      .min(1),
     /** Оценки от лучшей к худшей. Явный порядок: у числовых ключей объекта он не гарантирован. */
     gradeOrder: z.array(z.string()).min(2),
     /** Вес выпадения оценки лота (S, 6, 5, 4.5, 4, 3.5, 3, 2, R). */

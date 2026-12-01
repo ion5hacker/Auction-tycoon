@@ -24,15 +24,19 @@ export function drawScene(ctx: Painter, items: readonly SceneItem[], palette: Pa
   }
 }
 
-/** Рисует спрайт по пикселям; `tint` перекрашивает символ `h` (корпус судна), остальные — по палитре манифеста. */
-export function drawSprite(ctx: Painter, id: string, x: number, y: number, palette: Palette, manifest: SpriteManifest, tint?: string): void {
+/**
+ * Рисует спрайт по пикселям. `tint` перекрашивает символы: строка — символ `h` (корпус судна), объект — символ → цвет
+ * (кузов машины: y/z/q). Остальные символы — по палитре манифеста.
+ */
+export function drawSprite(ctx: Painter, id: string, x: number, y: number, palette: Palette, manifest: SpriteManifest, tint?: string | Readonly<Record<string, string>>): void {
   const sprite = manifest.sprites[id];
   if (!sprite) return;
+  const tints: Readonly<Record<string, string>> = typeof tint === 'string' ? { h: tint } : (tint ?? {});
   sprite.rows.forEach((row, dy) => {
     for (let dx = 0; dx < row.length; dx++) {
       const ch = row[dx]!;
       if (ch === '.') continue;
-      ctx.fillStyle = color(palette, ch === 'h' && tint ? tint : manifest.palette[ch]!);
+      ctx.fillStyle = color(palette, tints[ch] ?? manifest.palette[ch]!);
       ctx.fillRect(x + dx, y + dy, 1, 1);
     }
   });
