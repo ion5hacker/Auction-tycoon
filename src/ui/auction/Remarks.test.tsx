@@ -60,3 +60,13 @@ describe('замечания инспектора в листе лота', () =>
     expect(root.textContent).not.toContain(String(withHint.reserve ?? '__none__'));
   });
 });
+
+describe('справочник цен в листе лота', () => {
+  it('показывает вилку для открытой страны с фрахтом; без продаж строки «твои продажи» нет', () => {
+    const root = open(withHint.id, false);
+    const row = $(root, 'price-ref-russia')!;
+    expect(row.textContent).toContain(t('country.russia.name'));
+    expect(row.textContent).toMatch(/¥|￥|\d/);
+    expect($(root, 'price-ref-sold-russia')).toBeNull();
+  });
+});

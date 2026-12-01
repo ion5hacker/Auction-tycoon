@@ -829,5 +829,11 @@
   "remark.smoker.jargon": "PYRRA·TA",
   "remark.seat_wear.jargon": "SELK GRUN",
   "remark.tires_good.jargon": "RODDA ISHKA",
-  "remark.no_spare_key.jargon": "NAX DROU KAAB"
+  "remark.no_spare_key.jargon": "NAX DROU KAAB",
+  "prices.title": "Справочник цен",
+  "prices.range": "Дилеры дадут до {low}–{high}",
+  "prices.freight": "Фрахт от {amount}",
+  "prices.sold": "Твои продажи этой модели: {low}–{high} (сделок: {count})",
+  "prices.none": "Пока некуда продать такую машину: нужная страна не открыта или не принимает машины этого года",
+  "prices.note": "По заявленной оценке. Скрытые дефекты и повреждения в пути снизят цену; сколько выторгуешь — зависит от тебя."
 }

@@ -795,5 +795,11 @@
   "remark.smoker.jargon": "PYRRA·TA",
   "remark.seat_wear.jargon": "SELK GRUN",
   "remark.tires_good.jargon": "RODDA ISHKA",
-  "remark.no_spare_key.jargon": "NAX DROU KAAB"
+  "remark.no_spare_key.jargon": "NAX DROU KAAB",
+  "prices.title": "Price guide",
+  "prices.range": "Dealers may pay up to {low}–{high}",
+  "prices.freight": "Freight from {amount}",
+  "prices.sold": "Your sales of this model: {low}–{high} (deals: {count})",
+  "prices.none": "Nowhere to sell this car yet: the right country is closed or doesn't take cars of this year",
+  "prices.note": "Based on the stated grade. Hidden faults and transit damage lower the price; how much you haggle out is up to you."
 }

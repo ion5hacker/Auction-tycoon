@@ -151,3 +151,10 @@
 .batch-limit { min-width: 96px; text-align: center; color: var(--c-gold); font-weight: normal; font-size: 13px; }
 .lot-picked { border-color: var(--c-neon); background: var(--c-dusk); }
 .lot-dim { opacity: 0.45; }
+
+/* Price reference: country, dealers' range, freight and past sales — one block per country. */
+.price-ref-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.price-ref-list li { display: flex; flex-direction: column; gap: 2px; }
+.price-ref-country { color: var(--c-white); }
+.price-ref-range { color: var(--c-gold); }
+
