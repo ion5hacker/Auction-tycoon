@@ -7,7 +7,7 @@ import { drawScene, type Painter } from './draw';
 import { palette, sceneData, spriteManifest } from './assets';
 import { buildScene, SCENE_H, SCENE_W, type SceneItem } from './layout';
 
-const emp = (roleId: string, n: number) => ({ id: `${roleId}-${n}`, roleId, level: 1, traits: [], hiredAtMs: 0 , trainingUntilMs: null});
+const emp = (roleId: string, n: number) => ({ id: `${roleId}-${n}`, roleId, level: 1, traits: [], hiredAtMs: 0 , trainingUntilMs: null, fatigue: 0, restUntilMs: null});
 const world = (level: number, o: { furniture?: string[]; roles?: string[] } = {}): GameState => {
   const s = createInitialState('scene', 0);
   return {

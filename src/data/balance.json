@@ -207,6 +207,16 @@
     "traitsPerHire": {
       "min": 1,
       "max": 2
+    },
+    "burnout": {
+      "comfortLotsPerDay": 4,
+      "fatiguePerLot": 6,
+      "fatiguePerOverdue": 10,
+      "recoveryPerDay": 20,
+      "tiredAt": 60,
+      "quitAt": 100,
+      "tiredEffectFactor": 0.5,
+      "restDays": 1
     }
   },
   "bidder": {

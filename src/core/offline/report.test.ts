@@ -16,7 +16,7 @@ describe('сводка «пока тебя не было»', () => {
       { type: 'order.done', orderId: 'o', carId: 'c', price: 1 }, { type: 'order.failed', orderId: 'p', reason: 'expired' },
       { type: 'quest.done', questId: 'q', money: 1, xp: 1 }, { type: 'world.started', eventId: 'storm' },
       { type: 'rank.up', rank: 2 }, { type: 'rank.up', rank: 3 }, { type: 'level.up', level: 2 }, { type: 'level.up', level: 3 },
-      { type: 'staff.left', employeeId: 'e', reason: 'unpaid' }, { type: 'bidder.dropped', lotId: 'x', reason: 'day_over' },
+      { type: 'staff.left', employeeId: 'e', reason: 'unpaid' }, { type: 'bidder.dropped', lotId: 'x', reason: 'day_over', day: 0 },
     ), 3_600_000, false);
     expect(r).toMatchObject({
       awayMs: 3_600_000, capped: false, moneyDelta: 700_000, lotsWon: 2, carsSold: 2, salesProfit: 350_000,

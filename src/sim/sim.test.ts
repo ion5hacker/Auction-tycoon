@@ -9,7 +9,8 @@ import { generateLots } from '../core/lots/generate';
 const DAYS = 100;
 const base = runSim('sim', DAYS);
 
-describe('симуляция баланса', () => {
+// Прогоны бота на десятки дней под нагрузкой не укладываются в стандартные 5 с (T6).
+describe('симуляция баланса', { timeout: 30_000 }, () => {
   it('детерминирована: тот же сид и стратегия — те же цифры', () => {
     expect(runSim('sim', 30)).toEqual(runSim('sim', 30));
     expect(runSim('other', 30)).not.toEqual(runSim('sim', 30));

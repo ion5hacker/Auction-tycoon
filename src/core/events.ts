@@ -30,10 +30,15 @@ export type GameEvent =
   | { type: 'level.up'; level: number }
   | { type: 'perk.bought'; perkId: string }
   | { type: 'office.changed'; level: number }
-  | { type: 'bidder.dropped'; lotId: string; reason: 'day_over' | 'taken' }
+  | { type: 'bidder.dropped'; lotId: string; reason: 'day_over' | 'taken'; day: number }
+  /** Биддер взял поручение в работу (игровой день лота) — источник нагрузки штата. */
+  | { type: 'bidder.took'; lotId: string; day: number }
   | { type: 'staff.hired'; employeeId: string; roleId: string }
   | { type: 'staff.trained'; employeeId: string; level: number }
-  | { type: 'staff.left'; employeeId: string; reason: 'fired' | 'unpaid' | 'office' }
+  | { type: 'staff.left'; employeeId: string; reason: 'fired' | 'unpaid' | 'office' | 'burnout' }
+  /** Усталость перешла порог `tiredAt`: работает хуже, пока не отдохнёт. */
+  | { type: 'staff.tired'; employeeId: string }
+  | { type: 'staff.rested'; employeeId: string }
   | { type: 'money.changed'; delta: number };
 
 export type GameEventType = GameEvent['type'];

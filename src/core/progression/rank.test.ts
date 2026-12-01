@@ -9,7 +9,7 @@ import { progressionSystem } from '../systems/progression';
 const fresh = (over: Partial<GameState> = {}): GameState => ({ ...createInitialState('rank', 0), ...over });
 const withDeals = (s: GameState, deals: number): GameState => ({ ...s, sales: { ...s.sales, stats: { ...s.sales.stats, deals } } });
 const ping = (s: GameState) => progressionSystem(s, { type: 'progress.events', events: [{ type: 'money.changed', delta: 0 }] });
-const lawyer = { id: 'l1', roleId: 'lawyer', level: 1, traits: [], hiredAtMs: 0 , trainingUntilMs: null};
+const lawyer = { id: 'l1', roleId: 'lawyer', level: 1, traits: [], hiredAtMs: 0 , trainingUntilMs: null, fatigue: 0, restUntilMs: null};
 
 describe('ранги из данных', () => {
   it('ранги идут 1..N, у первого условий нет', () => {
@@ -21,7 +21,7 @@ describe('ранги из данных', () => {
     expect(meetsRequires(withDeals(fresh(), 4), { deals: 5 })).toBe(false);
     expect(meetsRequires(fresh(), { countries: 1 })).toBe(true); // Россия
     expect(meetsRequires(fresh(), { countries: 2 })).toBe(false);
-    expect(meetsRequires({ ...fresh({ rank: 3 }), staff: { hired: [lawyer], hiredTotal: 1, paidThroughDay: 0 } }, { countries: 3 })).toBe(true);
+    expect(meetsRequires({ ...fresh({ rank: 3 }), staff: { hired: [lawyer], hiredTotal: 1, paidThroughDay: 0, load: { day: -1, lots: 0, overdue: 0 } } }, { countries: 3 })).toBe(true);
   });
   it('5 сделок — ранг 2; ранг 3 ещё и по деньгам', () => {
     const s5 = withDeals(fresh(), 5);

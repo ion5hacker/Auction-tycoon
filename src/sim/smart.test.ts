@@ -10,7 +10,8 @@ const DAYS = 100;
 const run = (over = {}) => runSim('sim', DAYS, { ...SMART_STRATEGY, ...over }, playSmartDay);
 const smart = run();
 
-describe('умный бот симуляции', () => {
+// Прогоны бота на 50–100 дней идут 4–5 с; под нагрузкой стандартных 5 с не хватает (T6).
+describe('умный бот симуляции', { timeout: 30_000 }, () => {
   it('детерминирован', () => {
     expect(runSim('sim', 25, SMART_STRATEGY, playSmartDay)).toEqual(runSim('sim', 25, SMART_STRATEGY, playSmartDay));
   });

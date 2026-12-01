@@ -21,7 +21,7 @@ export type Character = z.infer<typeof characterSchema>;
 /** События систем, на которые может откликнуться сцена (типы из core/events.ts; сверяет тест). */
 export const STORY_EVENTS = [
   'lot.won', 'lot.closed', 'ship.sent', 'ship.arrived', 'ship.insured', 'ship.seized', 'fraud.found', 'ship.damaged', 'car.sold', 'order.done', 'loan.taken', 'branch.opened',
-  'fleet.bought', 'warehouse.bought', 'tender.placed', 'world.started', 'hall.joined', 'rank.up', 'staff.hired',
+  'fleet.bought', 'warehouse.bought', 'tender.placed', 'world.started', 'hall.joined', 'rank.up', 'staff.hired', 'staff.tired',
 ] as const;
 
 /** Проверки события, которых нет в `requires` и `match`: продажа в плюс / в минус / не в рублях. */

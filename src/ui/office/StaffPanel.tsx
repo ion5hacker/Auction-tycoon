@@ -1,8 +1,8 @@
 import { requirementText } from '../requirements';
-import { hireBlock, trainBlock } from '../../core/systems/staff';
-import { payrollPerDay, salaryOf, trainingQuote } from '../../core/staff/effects';
+import { hireBlock, restBlock, trainBlock } from '../../core/systems/staff';
+import { isTired, payrollPerDay, salaryOf, trainingQuote } from '../../core/staff/effects';
 import { officeSeats } from '../../core/office/info';
-import { staffRoleById, staffRoles, traitById } from '../../data';
+import { balance, staffRoleById, staffRoles, traitById } from '../../data';
 import { t } from '../../i18n';
 import { formatDuration, formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
@@ -13,6 +13,7 @@ export function StaffPanel() {
   const hire = useGame((s) => s.hireStaff);
   const fire = useGame((s) => s.fireStaff);
   const train = useGame((s) => s.trainStaff);
+  const rest = useGame((s) => s.restStaff);
   const { hired } = game.staff;
   return (
     <div class="panel" data-testid="staff">
@@ -37,6 +38,18 @@ export function StaffPanel() {
               </button>
             ) : (
               role.training && <span class="lot-sub" data-testid={`maxlevel-${e.id}`}>{t('staff.maxLevel')}</span>
+            )}
+            <span class="lot-sub" data-signal={isTired(e) ? 'warning' : undefined} data-testid={`fatigue-${e.id}`}>
+              {t(isTired(e) ? 'staff.fatigue.tired' : 'staff.fatigue', { pct: e.fatigue })}
+            </span>
+            {e.restUntilMs ? (
+              <span class="live-note" data-testid={`resting-${e.id}`}>{t('staff.resting', { time: formatDuration(Math.max(0, e.restUntilMs - game.clock.gameMs)) })}</span>
+            ) : (
+              restBlock(game, e.id) === null && (
+                <button class="btn small" data-testid={`rest-${e.id}`} onClick={() => rest(e.id)}>
+                  {t('staff.rest', { time: formatDuration(balance.staff.burnout.restDays * balance.dayLengthMinutes * 60_000) })}
+                </button>
+              )
             )}
             <button class="btn" data-testid={`fire-${e.id}`} onClick={() => fire(e.id)}>{t('staff.fire')}</button>
           </div>

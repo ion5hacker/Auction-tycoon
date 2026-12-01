@@ -176,7 +176,7 @@ describe('миграция v5 → v6', () => {
   it('добавляет пустой штат, остальное не трогает', () => {
     const { staff: _s, ...rest } = fresh();
     const migrated = migrate({ ...rest, version: 5, money: 555 });
-    expect(migrated).toMatchObject({ version: STATE_VERSION, money: 555, staff: { hired: [], hiredTotal: 0, paidThroughDay: -1 } });
+    expect(migrated).toMatchObject({ version: STATE_VERSION, money: 555, staff: { hired: [], hiredTotal: 0, paidThroughDay: -1, load: { day: -1, lots: 0, overdue: 0 } } });
     expect(gameStateSchema.safeParse(migrated).success).toBe(true);
   });
 });

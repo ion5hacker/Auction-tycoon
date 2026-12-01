@@ -13,12 +13,12 @@ import { useNav } from '../../store/navStore';
 beforeEach(() => useNav.setState({ sections: { dealers: 'branches' } }));
 
 const b = branchById.get('branch_russia')!;
-const lawyer = { id: 'l', roleId: 'lawyer', level: 1, traits: [], hiredAtMs: 0 , trainingUntilMs: null};
+const lawyer = { id: 'l', roleId: 'lawyer', level: 1, traits: [], hiredAtMs: 0 , trainingUntilMs: null, fatigue: 0, restUntilMs: null};
 const $ = (root: Element, tid: string) => root.querySelector(`[data-testid="${tid}"]`) as HTMLElement | null;
 
 function mount(over = {}) {
   time.now = () => 0;
-  useGame.setState({ game: { ...createInitialState('br-ui', 0), money: 100_000_000, rank: 5, staff: { hired: [lawyer], hiredTotal: 1, paidThroughDay: 0 }, ...over }, tab: 'dealers', saveEnabled: false });
+  useGame.setState({ game: { ...createInitialState('br-ui', 0), money: 100_000_000, rank: 5, staff: { hired: [lawyer], hiredTotal: 1, paidThroughDay: 0, load: { day: -1, lots: 0, overdue: 0 } }, ...over }, tab: 'dealers', saveEnabled: false });
   const root = document.createElement('div');
   document.body.replaceChildren(root);
   render(<App />, root);
@@ -27,7 +27,7 @@ function mount(over = {}) {
 
 describe('филиалы на экране «Дилеры»', () => {
   it('без ранга и юриста открыть нельзя, написано что нужно', () => {
-    const root = mount({ rank: 1, staff: { hired: [], hiredTotal: 0, paidThroughDay: 0 } });
+    const root = mount({ rank: 1, staff: { hired: [], hiredTotal: 0, paidThroughDay: 0, load: { day: -1, lots: 0, overdue: 0 } } });
     expect(($(root, `branch-open-${b.id}`) as HTMLButtonElement).disabled).toBe(true);
     expect($(root, `branch-need-${b.id}`)!.textContent).toContain(t('requires.rank', { rank: 5 }));
   });

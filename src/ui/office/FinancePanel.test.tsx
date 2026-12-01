@@ -76,8 +76,8 @@ describe('финансы на вкладке «Офис»', () => {
 
   it('прогноз предупреждает: денег не хватит на завтрашние расходы', () => {
     const salary = staffRoleById.get('bidder')!.salaryPerDay;
-    const employee = { id: 'bidder-1', roleId: 'bidder', level: 1, traits: [], hiredAtMs: 0 , trainingUntilMs: null};
-    setup({ money: 1, staff: { hired: [employee], hiredTotal: 1, paidThroughDay: 0 } });
+    const employee = { id: 'bidder-1', roleId: 'bidder', level: 1, traits: [], hiredAtMs: 0 , trainingUntilMs: null, fatigue: 0, restUntilMs: null};
+    setup({ money: 1, staff: { hired: [employee], hiredTotal: 1, paidThroughDay: 0, load: { day: -1, lots: 0, overdue: 0 } } });
     const root = mount();
     expect($(root, 'forecast')!.textContent).toBe(t('finance.forecast.short', { amount: formatYen(salary - 1), total: formatYen(salary) }));
     expect($(root, 'forecast')!.getAttribute('data-leader')).toBe('');

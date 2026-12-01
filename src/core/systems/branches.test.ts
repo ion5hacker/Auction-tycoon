@@ -13,10 +13,10 @@ import { buyBlock } from './branches';
 const DAY = balance.dayLengthMinutes * 60_000;
 const ru = branchById.get('branch_russia')!;
 const mn = branchById.get('branch_mongolia')!;
-const lawyer = { id: 'l', roleId: 'lawyer', level: 1, traits: [], hiredAtMs: 0 , trainingUntilMs: null};
+const lawyer = { id: 'l', roleId: 'lawyer', level: 1, traits: [], hiredAtMs: 0 , trainingUntilMs: null, fatigue: 0, restUntilMs: null};
 const fresh = (over: Partial<GameState> = {}): GameState => ({
   ...createInitialState('br', 0), money: 200_000_000, rank: 5, events: { active: [], generatedThroughDay: 100_000 },
-  staff: { hired: [lawyer], hiredTotal: 1, paidThroughDay: 100_000 }, ...over, // зарплата юриста не мешает проверкам аренды
+  staff: { hired: [lawyer], hiredTotal: 1, paidThroughDay: 100_000, load: { day: -1, lots: 0, overdue: 0 } }, ...over, // зарплата юриста не мешает проверкам аренды
 });
 const at = (s: GameState, d: number, frac = 0.5): GameState => ({ ...s, clock: { ...s.clock, gameMs: (d + frac) * DAY } });
 const open = (s: GameState, id = ru.id) => applyAction(s, { type: 'branch.buy', branchId: id });
@@ -36,7 +36,7 @@ describe('данные филиалов', () => {
 describe('открытие и закрытие', () => {
   it('нужны ранг, юрист, открытая страна и деньги; открытие списывает цену и пишет в книгу', () => {
     expect(buyBlock(fresh({ rank: 4 }), ru.id)).toBe('locked');
-    expect(buyBlock(fresh({ staff: { hired: [], hiredTotal: 0, paidThroughDay: 0 } }), ru.id)).toBe('locked');
+    expect(buyBlock(fresh({ staff: { hired: [], hiredTotal: 0, paidThroughDay: 0, load: { day: -1, lots: 0, overdue: 0 } } }), ru.id)).toBe('locked');
     expect(buyBlock(fresh({ rank: 5 }), 'branch_usa')).toBe('locked'); // страна США закрыта рангом 6
     expect(buyBlock(fresh({ money: ru.buyCost - 1 }), ru.id)).toBe('funds');
     expect(buyBlock(fresh(), 'nope')).toBe('unknown');

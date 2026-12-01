@@ -52,6 +52,19 @@ export const employeeSchema = z.object({
   hiredAtMs: z.number(),
   /** На обучении до этого момента (v34); null — работает. */
   trainingUntilMs: z.number().nullable(),
+  /** Усталость 0–100 (v35): копится от перегрузки, снимается спокойными днями и отпуском. */
+  fatigue: z.number().min(0).max(100),
+  /** В отпуске до этого момента (v35); null — работает. Пока отдыхает — не работает, зарплата идёт. */
+  restUntilMs: z.number().nullable(),
+});
+/** Нагрузка открытого игрового дня (v35): закрывается на тике в начале следующего дня и раздаётся биддерам. */
+export const staffLoadSchema = z.object({
+  /** Игровой день, за который копится нагрузка; −1 — ещё не открыт. */
+  day: z.number().int().min(-1),
+  /** Сколько поручений взяли биддеры за этот день. */
+  lots: z.number().int().min(0),
+  /** Сколько поручений сгорело (день кончился, а очередь не дошла). */
+  overdue: z.number().int().min(0),
 });
 export const staffStateSchema = z.object({
   hired: z.array(employeeSchema),
@@ -59,6 +72,8 @@ export const staffStateSchema = z.object({
   hiredTotal: z.number().int().min(0),
   /** Последний игровой день, за который выплачена зарплата. */
   paidThroughDay: z.number().int().min(-1),
+  load: staffLoadSchema,
 });
 export type Employee = z.infer<typeof employeeSchema>;
 export type StaffState = z.infer<typeof staffStateSchema>;
+export type StaffLoad = z.infer<typeof staffLoadSchema>;

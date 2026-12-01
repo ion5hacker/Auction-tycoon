@@ -53,7 +53,7 @@ describe('правило 25 лет', () => {
   const modern = mkLot({ id: 'm1', modelId: 'tomowa_corolo', year: ref - 3, marketPrice: 1_000_000 });
   const classic = mkLot({ id: 'c1', modelId: 'tomowa_supro', year: ref - 28, grade: '4', marketPrice: 4_000_000, hidden: { trueGrade: '4', hiddenDefects: [], fraud: null } });
   const stock = (lot = classic, over: Partial<Car> = {}): Car => ({ id: lot.id, lot, price: 1, cost: 2_000_000, boughtAtMs: 0, damage: 0, status: 'in_garage', shipment: null, ...over } as Car);
-  const rich = (garage: Car[]): GameState => ({ ...createInitialState('classic', 0), money: 50_000_000, rank: 6, garage, staff: { hired: [{ id: 'l', roleId: 'lawyer', level: 1, traits: [], hiredAtMs: 0 , trainingUntilMs: null}], hiredTotal: 1, paidThroughDay: 0 } });
+  const rich = (garage: Car[]): GameState => ({ ...createInitialState('classic', 0), money: 50_000_000, rank: 6, garage, staff: { hired: [{ id: 'l', roleId: 'lawyer', level: 1, traits: [], hiredAtMs: 0 , trainingUntilMs: null, fatigue: 0, restUntilMs: null}], hiredTotal: 1, paidThroughDay: 0, load: { day: -1, lots: 0, overdue: 0 } } });
   const ship = (s: GameState, id: string, countryId: string) => applyAction(s, { type: 'ship.dispatch', carId: id, countryId, portId: 'yokohama', carrierId: 'tokai_line' });
 
   it('возраст считается от опорного года; страны без ограничения берут любые', () => {

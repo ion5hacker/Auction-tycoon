@@ -82,4 +82,9 @@ export const helpVars = (): Record<string, string | number> => ({
   insRate: formatPercent(balance.insurance.rate, 1),
   holdDays: balance.customs.holdDays,
   fine: formatPercent(balance.customs.fineShare),
+  comfort: balance.staff.burnout.comfortLotsPerDay,
+  recovery: balance.staff.burnout.recoveryPerDay,
+  tired: balance.staff.burnout.tiredAt,
+  quit: balance.staff.burnout.quitAt,
+  restDays: balance.staff.burnout.restDays,
 });

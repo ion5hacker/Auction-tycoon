@@ -47,6 +47,12 @@ export const migrations: MigrationMap = {
   // v23 -> v24: свои склады в портах (нет).
   // v24 -> v25: свои суда (нет).
   // v25 -> v26: филиалы (нет).
+  // v34 -> v35: выгорание — у сотрудников усталость 0 и нет отпуска, у штата пустой счётчик нагрузки дня.
+  34: (d) => {
+    const staff = d.staff as Rec;
+    const hired = ((staff.hired as Rec[]) ?? []).map((e) => ({ fatigue: 0, restUntilMs: null, ...e }));
+    return { ...d, staff: { load: { day: -1, lots: 0, overdue: 0 }, ...staff, hired } };
+  },
   // v33 -> v34: обучение сотрудников — никто не учится.
   33: (d) => {
     const staff = d.staff as Rec;

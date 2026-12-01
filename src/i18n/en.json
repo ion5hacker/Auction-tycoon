@@ -929,5 +929,15 @@
   "staff.lawyer.levelUp": "Each level — customs holds cars less often (−25%)",
   "staff.analyst.levelUp": "Level 2 — dealers nitpick less (−10%)",
   "staff.inspector.levelUp": "Each level — spots fraud more often (+10%)",
-  "staff.blocked.retired": "No longer hired"
+  "staff.blocked.retired": "No longer hired",
+  "staff.fatigue": "Fatigue: {pct}%",
+  "staff.fatigue.tired": "Tired: {pct}% — works worse, needs rest",
+  "staff.rest": "Give time off: {time}",
+  "staff.resting": "On leave: {time} left. Not working meanwhile.",
+  "story.first_burnout.l1": "Your bidder hasn't had lunch in three days — dreams of lots now. I've seen that before.",
+  "story.first_burnout.l2": "A tired bidder bids like a rookie. Give them a day off — or hire a second one. Push them too far and they quit for good.",
+  "help.staff.title": "Staff: levels and fatigue",
+  "help.staff.p1": "Staff can be trained: you pay, they study for a few days and don't work, then they're stronger. A level 2 bidder runs two lots at once.",
+  "help.staff.p2": "A bidder comfortably handles {comfort} orders a day for each lot they run at once. More — fatigue builds up; orders that burn out add to it. A quiet day removes {recovery}%.",
+  "help.staff.p3": "From {tired}% fatigue an employee works like a rookie and their bonuses weaken. At {quit}% they quit. Time off ({restDays} d.) clears fatigue completely; salary still runs."
 }

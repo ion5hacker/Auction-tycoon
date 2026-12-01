@@ -4,7 +4,7 @@ import { render } from 'preact';
 import { App } from '../App';
 import { useGame, time } from '../../store/gameStore';
 import { createInitialState, type GameState } from '../../core/state';
-import { offices, staffRoleById } from '../../data';
+import { balance, offices, staffRoleById } from '../../data';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
 import { useNav } from '../../store/navStore';
@@ -104,5 +104,27 @@ describe('обучение в интерфейсе', () => {
     useGame.getState().tick(time.now());
     await vi.waitFor(() => expect($(root, `maxlevel-${e.id}`)).not.toBeNull());
     expect($(root, `emp-${e.id}`)!.textContent).toContain(t('staff.level', { level: 2 }));
+  });
+});
+
+describe('усталость в интерфейсе', () => {
+  beforeEach(() => setup({ money: 10_000_000 }));
+
+  it('видна усталость; уставший помечен; отпуск → «в отпуске» → снова бодр', async () => {
+    const root = mount();
+    click($(root, 'hire-bidder'));
+    await vi.waitFor(() => expect(game().staff.hired).toHaveLength(1));
+    const e = game().staff.hired[0]!;
+    await vi.waitFor(() => expect($(root, `fatigue-${e.id}`)!.textContent).toBe(t('staff.fatigue', { pct: 0 })));
+    expect($(root, `rest-${e.id}`)).toBeNull(); // бодрого в отпуск не отправить
+    const tired = balance.staff.burnout.tiredAt;
+    useGame.setState({ game: { ...game(), staff: { ...game().staff, hired: [{ ...e, fatigue: tired }] } } });
+    await vi.waitFor(() => expect($(root, `fatigue-${e.id}`)!.textContent).toBe(t('staff.fatigue.tired', { pct: tired })));
+    expect($(root, `fatigue-${e.id}`)!.dataset.signal).toBe('warning');
+    click($(root, `rest-${e.id}`));
+    await vi.waitFor(() => expect($(root, `resting-${e.id}`)).not.toBeNull());
+    time.now = () => T0 + 1e9; // отпуск давно кончился
+    useGame.getState().tick(time.now());
+    await vi.waitFor(() => expect($(root, `fatigue-${e.id}`)!.textContent).toBe(t('staff.fatigue', { pct: 0 })));
   });
 });

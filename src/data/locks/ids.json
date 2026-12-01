@@ -216,6 +216,7 @@
     "dealer_vadim_first",
     "finale",
     "first_branch",
+    "first_burnout",
     "first_damage",
     "first_fleet",
     "first_fraud",
@@ -256,6 +257,7 @@
     "market",
     "ranks",
     "sheet",
-    "shipping"
+    "shipping",
+    "staff"
   ]
 }

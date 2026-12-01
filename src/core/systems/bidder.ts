@@ -48,8 +48,11 @@ export const bidderSystem: System<BidderAction> = (state, action) => {
     }
     case 'bidder.cancel':
     case 'bidder.take': {
-      const rest = state.bidder.orders.filter((o) => o.lot.id !== action.lotId);
-      return rest.length === state.bidder.orders.length ? noop(state) : { state: { ...state, bidder: { orders: rest } }, events: [] };
+      const taken = state.bidder.orders.find((o) => o.lot.id === action.lotId);
+      if (!taken) return noop(state);
+      const rest = state.bidder.orders.filter((o) => o !== taken);
+      const events: GameEvent[] = action.type === 'bidder.take' ? [{ type: 'bidder.took', lotId: taken.lot.id, day: taken.lot.day }] : [];
+      return { state: { ...state, bidder: { orders: rest } }, events };
     }
     case 'bidder.tick': {
       const events: GameEvent[] = [];
@@ -58,7 +61,7 @@ export const bidderSystem: System<BidderAction> = (state, action) => {
       const taken = (o: BidderOrder) => Boolean(state.bidding.results[o.lot.id]) || state.bidding.sessions.some((s) => s.lot.id === o.lot.id);
       const keep = state.bidder.orders.filter((o) => {
         const over = startAtMs(state, o) >= dayEndMs(o.lot.day) || (!bidder && state.clock.gameMs >= dayEndMs(o.lot.day));
-        if (over || taken(o)) events.push({ type: 'bidder.dropped', lotId: o.lot.id, reason: over ? 'day_over' : 'taken' });
+        if (over || taken(o)) events.push({ type: 'bidder.dropped', lotId: o.lot.id, reason: over ? 'day_over' : 'taken', day: o.lot.day });
         return !over && !taken(o);
       });
       return keep.length === state.bidder.orders.length ? noop(state) : { state: { ...state, bidder: { orders: keep } }, events };

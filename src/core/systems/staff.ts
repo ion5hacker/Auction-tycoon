@@ -2,6 +2,7 @@ import { balance, staffRoleById, traits } from '../../data';
 import { dayOf } from '../clock';
 import { addLedger } from '../ledger';
 import { officeSeats } from '../office/info';
+import { closeDaysUntil, countLoad } from '../staff/burnout';
 import { salaryOf, trainingQuote } from '../staff/effects';
 import { meetsRequires } from '../requires';
 import { Rng } from '../rng';
@@ -15,12 +16,17 @@ export type StaffAction =
   | { type: 'staff.fire'; employeeId: string }
   /** Отправить на обучение до следующего уровня (платно; пока учится — не работает). */
   | { type: 'staff.train'; employeeId: string }
+  /** Отпуск на `balance.staff.burnout.restDays`: не работает, зарплата идёт, потом усталость 0. */
+  | { type: 'staff.rest'; employeeId: string }
+  /** Роутер передаёт события систем: штат считает по ним нагрузку биддеров. */
+  | { type: 'staff.events'; events: readonly GameEvent[] }
   | { type: 'staff.tick' };
 
 const dayMs = (): number => balance.dayLengthMinutes * 60_000;
 
 export type HireBlock = 'unknown' | 'retired' | 'locked' | 'seats' | 'funds';
-export type TrainBlock = 'unknown' | 'max' | 'training' | 'funds';
+export type TrainBlock = 'unknown' | 'max' | 'training' | 'resting' | 'funds';
+export type RestBlock = 'unknown' | 'training' | 'resting' | 'fresh';
 
 /** Почему найм невозможен (null — можно). Для UI и системы. */
 export function hireBlock(state: GameState, roleId: string): HireBlock | null {
@@ -38,10 +44,20 @@ export function trainBlock(state: GameState, employeeId: string): TrainBlock | n
   const e = state.staff.hired.find((x) => x.id === employeeId);
   if (!e) return 'unknown';
   if (e.trainingUntilMs) return 'training';
+  if (e.restUntilMs) return 'resting';
   const q = trainingQuote(e);
   if (!q) return 'max';
   if (state.money < q.cost) return 'funds';
   return null;
+}
+
+/** Почему отпуск невозможен (null — можно): учится, уже отдыхает или совсем не устал. */
+export function restBlock(state: GameState, employeeId: string): RestBlock | null {
+  const e = state.staff.hired.find((x) => x.id === employeeId);
+  if (!e) return 'unknown';
+  if (e.trainingUntilMs) return 'training';
+  if (e.restUntilMs) return 'resting';
+  return e.fatigue > 0 ? null : 'fresh';
 }
 
 /** Выбор 1–2 разных черт по весам. */
@@ -77,6 +93,8 @@ export const staffSystem: System<StaffAction> = (state, action) => {
         traits: drawTraits(rng),
         hiredAtMs: state.clock.gameMs,
         trainingUntilMs: null,
+        fatigue: 0,
+        restUntilMs: null,
       };
       const next = addLedger(
         {
@@ -84,6 +102,7 @@ export const staffSystem: System<StaffAction> = (state, action) => {
           rng: rng.state,
           money: state.money - role.hireFee,
           staff: {
+            ...state.staff,
             hired: [...state.staff.hired, emp],
             hiredTotal: state.staff.hiredTotal + 1,
             // новичок получает первую зарплату со следующего дня, прошлые дни без штата не считаются
@@ -105,6 +124,17 @@ export const staffSystem: System<StaffAction> = (state, action) => {
         { atMs: state.clock.gameMs, kind: 'salary', amount: -q.cost, carId: e.id },
       );
       return { state: next, events: [{ type: 'money.changed', delta: -q.cost }] };
+    }
+    case 'staff.rest': {
+      if (restBlock(state, action.employeeId)) return noop(state);
+      const until = state.clock.gameMs + Math.round(balance.staff.burnout.restDays * dayMs());
+      const hired = state.staff.hired.map((x) => (x.id === action.employeeId ? { ...x, restUntilMs: until } : x));
+      return { state: { ...state, staff: { ...state.staff, hired } }, events: [] };
+    }
+    case 'staff.events': {
+      const events: GameEvent[] = [];
+      const next = countLoad(state, action.events, events);
+      return next === state ? noop(state) : { state: next, events };
     }
     case 'staff.fire': {
       if (!state.staff.hired.some((e) => e.id === action.employeeId)) return noop(state);
@@ -132,8 +162,19 @@ export const staffSystem: System<StaffAction> = (state, action) => {
         });
         s = { ...s, staff: { ...s.staff, hired } };
       }
+      // Отпуск закончился — усталость снята, снова работает.
+      if (s.staff.hired.some((e) => e.restUntilMs && e.restUntilMs <= s.clock.gameMs)) {
+        const hired = s.staff.hired.map((e) => {
+          if (!e.restUntilMs || e.restUntilMs > s.clock.gameMs) return e;
+          events.push({ type: 'staff.rested', employeeId: e.id });
+          return { ...e, fatigue: 0, restUntilMs: null };
+        });
+        s = { ...s, staff: { ...s.staff, hired } };
+      }
       const today = dayOf(s.clock.gameMs, dayMs());
-      if (s.staff.hired.length === 0 || today <= s.staff.paidThroughDay) return events.length ? { state: s, events } : noop(state);
+      // Нагрузка прошедших дней раздаётся биддерам (усталость, уход от выгорания), открывается сегодняшний день.
+      s = closeDaysUntil(s, today, events);
+      if (s.staff.hired.length === 0 || today <= s.staff.paidThroughDay) return s !== state ? { state: s, events } : noop(state);
       for (let day = state.staff.paidThroughDay + 1; day <= today; day++) {
         const dayStart = day * dayMs();
         for (const emp of s.staff.hired.filter((e) => e.hiredAtMs < dayStart)) {

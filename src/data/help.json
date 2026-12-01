@@ -126,6 +126,21 @@
     ]
   },
   {
+    "id": "staff",
+    "titleKey": "help.staff.title",
+    "blocks": [
+      {
+        "text": "help.staff.p1"
+      },
+      {
+        "text": "help.staff.p2"
+      },
+      {
+        "text": "help.staff.p3"
+      }
+    ]
+  },
+  {
     "id": "ranks",
     "titleKey": "help.ranks.title",
     "blocks": [

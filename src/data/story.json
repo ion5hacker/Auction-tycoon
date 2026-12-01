@@ -739,5 +739,24 @@
         "textKey": "story.first_seizure.l2"
       }
     ]
+  },
+  {
+    "id": "first_burnout",
+    "trigger": {
+      "on": "staff.tired"
+    },
+    "priority": 45,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.first_burnout.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.first_burnout.l2"
+      }
+    ]
   }
 ]

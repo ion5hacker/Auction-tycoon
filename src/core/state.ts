@@ -20,7 +20,7 @@ import { seedToState, type RngState } from './rng';
 import { storyTick } from './story/queue';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 34;
+export const STATE_VERSION = 35;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -112,7 +112,7 @@ function blankState(seed: string, nowMs: number): GameState {
     garage: [],
     sales: { offers: {}, journal: [], stats: { deals: 0, profit: 0 } },
     ledger: [],
-    staff: { hired: [], hiredTotal: 0, paidThroughDay: -1 },
+    staff: { hired: [], hiredTotal: 0, paidThroughDay: -1, load: { day: -1, lots: 0, overdue: 0 } },
     bidder: { orders: [] },
     office: { level: 1, furniture: [], paidThroughDay: -1 },
     perks: { owned: [] },

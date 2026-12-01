@@ -109,7 +109,7 @@ describe('зарплата', () => {
 
 describe('эффекты штата', () => {
   it('эффекты черт проходят через effects.ts', () => {
-    const s = fresh({ staff: { hired: [{ id: 'x-1', roleId: 'bidder', level: 1, traits: ['negotiator', 'thrifty'], hiredAtMs: 0 , trainingUntilMs: null}], hiredTotal: 1, paidThroughDay: -1 } });
+    const s = fresh({ staff: { hired: [{ id: 'x-1', roleId: 'bidder', level: 1, traits: ['negotiator', 'thrifty'], hiredAtMs: 0 , trainingUntilMs: null, fatigue: 0, restUntilMs: null}], hiredTotal: 1, paidThroughDay: -1, load: { day: -1, lots: 0, overdue: 0 } } });
     expect(statMod(s, 'negotiationChance')).toBeCloseTo(1.1);
     expect(statMod(s, 'freight')).toBeCloseTo(0.95);
     expect(statMod(s, 'salePrice')).toBe(1);

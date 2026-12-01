@@ -18,7 +18,7 @@ const levelTwo = (s: GameState): GameState => {
 };
 /** A senior bidder hired before the role was retired (old saves): still works. */
 const legacySenior = (s: GameState): GameState => ({
-  ...s, staff: { ...s.staff, hired: [...s.staff.hired, { id: 'senior_bidder-9', roleId: 'senior_bidder', level: 1, traits: [], hiredAtMs: 0, trainingUntilMs: null }] },
+  ...s, staff: { ...s.staff, hired: [...s.staff.hired, { id: 'senior_bidder-9', roleId: 'senior_bidder', level: 1, traits: [], hiredAtMs: 0, trainingUntilMs: null, fatigue: 0, restUntilMs: null }] },
 });
 const running = (s: GameState) => s.bidding.sessions.filter((x) => x.by === 'bidder').map((x) => x.lot.id);
 

@@ -80,7 +80,7 @@ describe('исполнение', () => {
     for (let n = 1; n <= 5; n++) s = place(s, lotN(n, { seconds: 300 })); // 4 × 300 с = целый день (20 мин)
     const r = tickAll(at(s, DAY * 2));
     expect(Object.keys(r.state.bidding.results).sort()).toEqual(['t-0-1', 't-0-2', 't-0-3', 't-0-4']);
-    expect(r.events).toContainEqual({ type: 'bidder.dropped', lotId: 't-0-5', reason: 'day_over' });
+    expect(r.events).toContainEqual({ type: 'bidder.dropped', lotId: 't-0-5', reason: 'day_over', day: 0 });
     expect(r.state.bidder.orders).toEqual([]);
   });
   it('торги игрока биддеру не мешают: его лот идёт параллельно', () => {
@@ -98,7 +98,7 @@ describe('исполнение', () => {
     s = applyAction(s, { type: 'bid.start', lot: lotN(1), hall }).state;
     const r = tickAll(at(s, 1000));
     expect(r.state.bidder.orders).toEqual([]);
-    expect(r.events).toContainEqual({ type: 'bidder.dropped', lotId: 't-0-1', reason: 'taken' });
+    expect(r.events).toContainEqual({ type: 'bidder.dropped', lotId: 't-0-1', reason: 'taken', day: 0 });
     expect(r.state.bidding.sessions.map((x) => x.by)).toEqual(['player']);
   });
   it('нет денег — лимит режется до доступного: торги идут, но покупки нет', () => {
@@ -120,7 +120,7 @@ describe('биддер уволен', () => {
     expect(mid.bidding.results['t-0-1']).toBeUndefined();
     const end = tickAll(at(mid, DAY + 1));
     expect(end.state.bidder.orders).toEqual([]);
-    expect(end.events).toContainEqual({ type: 'bidder.dropped', lotId: 't-0-1', reason: 'day_over' });
+    expect(end.events).toContainEqual({ type: 'bidder.dropped', lotId: 't-0-1', reason: 'day_over', day: 0 });
   });
   it('нанят снова в тот же день — поручение исполняется', () => {
     // No random world events here (a "hall closed" day would hide what is tested: the rehire).

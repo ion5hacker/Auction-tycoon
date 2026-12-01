@@ -126,6 +126,22 @@ export const balanceSchema = z.object({
     salaryGrowthPerLevel: z.number().min(0),
     /** Сколько черт у нового сотрудника. */
     traitsPerHire: range,
+    /**
+     * Выгорание биддеров: за день каждый получает долю взятых поручений по своим «местам» (лотам сразу).
+     * Сверх нормы `comfortLotsPerDay` × мест — усталость `fatiguePerLot` за лот, просроченное поручение — `fatiguePerOverdue`;
+     * день без перегрузки снимает `recoveryPerDay`. С `tiredAt` — устал (бонусы уровня выключены, эффекты × `tiredEffectFactor`),
+     * на `quitAt` — уходит. Отпуск `restDays` игровых дней обнуляет усталость.
+     */
+    burnout: z.object({
+      comfortLotsPerDay: z.number().positive(),
+      fatiguePerLot: z.number().min(0),
+      fatiguePerOverdue: z.number().min(0),
+      recoveryPerDay: z.number().min(0),
+      tiredAt: z.number().positive().max(100),
+      quitAt: z.number().positive().max(100),
+      tiredEffectFactor: z.number().min(0).max(1),
+      restDays: z.number().positive(),
+    }),
   }),
   /** Замечания инспектора в листе лота. */
   remarks: z.object({

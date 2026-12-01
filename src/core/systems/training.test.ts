@@ -47,7 +47,7 @@ describe('обучение сотрудников', () => {
   it('срок вышел — уровень растёт на тике (и офлайн, задним числом), событие staff.trained; биддер 2-го уровня ведёт два лота', () => {
     const s = train(hire(base(), 'bidder')).state;
     const r = tickAll(at(s, emp(s).trainingUntilMs! + 10 * DAY));
-    expect(emp(r.state)).toMatchObject({ level: 2, trainingUntilMs: null });
+    expect(emp(r.state)).toMatchObject({ level: 2, trainingUntilMs: null, fatigue: 0, restUntilMs: null });
     expect(r.events).toContainEqual({ type: 'staff.trained', employeeId: emp(s).id, level: 2 });
     expect(bidderCapacity(r.state)).toBe(2);
   });

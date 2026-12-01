@@ -3,27 +3,41 @@ import type { Effect } from '../../schemas/common';
 import type { Employee } from '../../schemas/staff';
 import type { GameState } from '../state';
 
-/** Сотрудники, которые сейчас работают: кто на обучении — не работает (эффекты и способности выключены). */
-export const workingStaff = (state: GameState): Employee[] => state.staff.hired.filter((e) => !e.trainingUntilMs);
+/** Сотрудники, которые сейчас работают: кто на обучении или в отпуске — не работает (эффекты и способности выключены). */
+export const workingStaff = (state: GameState): Employee[] => state.staff.hired.filter((e) => !e.trainingUntilMs && !e.restUntilMs);
 
-/** Эффекты штата: постоянные бонусы роли, бонусы уровня (мод × (уровень − 1)) и черты — только у работающих. */
+/** Устал (усталость ≥ `balance.staff.burnout.tiredAt`): бонусы уровня выключены, эффекты ослаблены. */
+export const isTired = (e: Pick<Employee, 'fatigue'>): boolean => e.fatigue >= balance.staff.burnout.tiredAt;
+
+/** Уровень, на котором сотрудник сейчас работает: уставший — как новичок (1-й). */
+const workLevel = (e: Employee): number => (isTired(e) ? 1 : e.level);
+
+/**
+ * Эффекты штата: постоянные бонусы роли, бонусы уровня (мод × (уровень − 1)) и черты — только у работающих.
+ * У уставшего бонусов уровня нет, а моды роли и черт умножены на `tiredEffectFactor`.
+ */
 export function staffEffects(state: GameState): Effect[] {
   return workingStaff(state).flatMap((e) => {
     const role = staffRoleById.get(e.roleId);
-    const levelUp = (role?.perLevel ?? []).map((fx) => ({ ...fx, mod: fx.mod * (e.level - 1) }));
-    return [...(role?.effects ?? []), ...(e.level > 1 ? levelUp : []), ...e.traits.flatMap((id) => traitById.get(id)?.effects ?? [])];
+    const level = workLevel(e);
+    const levelUp = (role?.perLevel ?? []).map((fx) => ({ ...fx, mod: fx.mod * (level - 1) }));
+    const all = [...(role?.effects ?? []), ...(level > 1 ? levelUp : []), ...e.traits.flatMap((id) => traitById.get(id)?.effects ?? [])];
+    const k = isTired(e) ? balance.staff.burnout.tiredEffectFactor : 1;
+    return k === 1 ? all : all.map((fx) => ({ ...fx, mod: fx.mod * k }));
   });
 }
 
 /** Есть ли в штате работающий сотрудник этой роли (биддер, переводчик… читают это в своих системах). */
 export const hasStaff = (state: GameState, roleId: string): boolean => workingStaff(state).some((e) => e.roleId === roleId);
 
+/** Сколько лотов сотрудник ведёт одновременно по поручениям (0 — не биддер); уставший — без прибавки за уровень. */
+export const lotsAtOnce = (e: Employee): number => {
+  const role = staffRoleById.get(e.roleId);
+  return role?.parallelLots ? role.parallelLots + (role.parallelLotsPerLevel ?? 0) * (workLevel(e) - 1) : 0;
+};
+
 /** Сколько лотов биддеры ведут одновременно: `parallelLots` роли + прибавка за уровень, у работающих (0 — биддера нет). */
-export const bidderCapacity = (state: GameState): number =>
-  workingStaff(state).reduce((sum, e) => {
-    const role = staffRoleById.get(e.roleId);
-    return sum + (role?.parallelLots ?? 0) + (role?.parallelLots ? (role.parallelLotsPerLevel ?? 0) * (e.level - 1) : 0);
-  }, 0);
+export const bidderCapacity = (state: GameState): number => workingStaff(state).reduce((sum, e) => sum + lotsAtOnce(e), 0);
 
 /** Зарплата сотрудника за день: растёт с уровнем (`balance.staff.salaryGrowthPerLevel`). */
 export const salaryOf = (e: Pick<Employee, 'roleId' | 'level'>): number => {
