@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useMemo, useRef } from 'preact/hooks';
+import type { SceneItem } from '../../scene/layout';
 import { t } from '../../i18n';
 import { palette, sceneData, spriteManifest } from '../../scene/assets';
 import { drawScene } from '../../scene/draw';
@@ -7,10 +8,10 @@ import { useGame } from '../../store/gameStore';
 
 /** Pixel scene of the office: pure render of the game state onto a 160x96 canvas, scaled by CSS in whole steps. */
 export function OfficeScene() {
-  const game = useGame((s) => s.game);
+  // Subscribe to the scene itself (a string), not to the whole game: auction ticks do not redraw the office.
+  const key = useGame((s) => JSON.stringify(buildScene(s.game)));
+  const items = useMemo(() => JSON.parse(key) as SceneItem[], [key]);
   const ref = useRef<HTMLCanvasElement>(null);
-  const items = buildScene(game);
-  const key = JSON.stringify(items);
 
   useEffect(() => {
     const ctx = ref.current?.getContext('2d');

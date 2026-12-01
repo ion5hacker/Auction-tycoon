@@ -7,6 +7,10 @@ import { createInitialState, type GameState } from '../../core/state';
 import { balance, furnitureById, offices } from '../../data';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
+import { useNav } from '../../store/navStore';
+
+// Панели живут в разделах меню вкладки: открываем нужный раздел.
+beforeEach(() => useNav.setState({ sections: { office: 'office' } }));
 
 const T0 = 5_000_000;
 function setup(over: Partial<GameState> = {}) {
@@ -42,7 +46,8 @@ describe('панель «Офис»', () => {
     await vi.waitFor(() => expect($(root, 'office-level')!.textContent).toBe(t('office.level', { level: 2, name: t(room!.nameKey) })));
     expect(game().money).toBe(50_000_000 - room!.upgradeCost);
     expect($(root, 'office-rent')!.textContent).toBe(t('office.rent', { amount: formatYen(room!.rentPerDay) }));
-    expect($(root, 'staff-seats')!.textContent).toBe(t('staff.seats', { used: 0, total: room!.seats }));
+    useNav.getState().open('office', 'staff'); // места — в разделе «Штат»
+    await vi.waitFor(() => expect($(root, 'staff-seats')!.textContent).toBe(t('staff.seats', { used: 0, total: room!.seats })));
   });
 
   it('нет денег — кнопка выключена с причиной', () => {
@@ -74,6 +79,8 @@ describe('панель «Офис»', () => {
   it('сводка дня показывает строку «Офис» с расходом на переезд', async () => {
     const root = mount();
     click($(root, 'office-upgrade'));
+    await vi.waitFor(() => expect(game().office.level).toBe(2));
+    useNav.getState().close('office'); // сводка дня — на главном экране «Офиса»
     await vi.waitFor(() => expect($(root, 'summary-office')!.textContent).toBe(formatYen(-room!.upgradeCost)));
   });
 });

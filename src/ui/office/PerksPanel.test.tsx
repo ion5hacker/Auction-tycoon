@@ -6,6 +6,10 @@ import { useGame, time } from '../../store/gameStore';
 import { createInitialState, type GameState } from '../../core/state';
 import { balance } from '../../data';
 import { t } from '../../i18n';
+import { useNav } from '../../store/navStore';
+
+// Панели живут в разделах меню вкладки: открываем нужный раздел.
+beforeEach(() => useNav.setState({ sections: { office: 'perks' } }));
 
 const T0 = 5_000_000;
 function setup(over: Partial<GameState> = {}) {

@@ -10,6 +10,10 @@ import { generateLots } from '../../core/lots/generate';
 import { auctions } from '../../data';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
+import { useNav } from '../../store/navStore';
+
+// Панели живут в разделах меню вкладки: открываем нужный раздел.
+beforeEach(() => useNav.setState({ sections: { office: 'finance' } }));
 
 const T0 = 5_000_000;
 const small = bankById.get('small_bank')!;
@@ -45,9 +49,10 @@ describe('финансы на вкладке «Офис»', () => {
     await vi.waitFor(() => expect($(root, 'loan-loan-1')).not.toBeNull());
     expect(game().money).toBe(before + 1_000_000);
     expect($(root, 'debt')!.textContent).toBe(t('finance.debt', { amount: formatYen(1_000_000) }));
-    expect($(root, 'summary-loans')!.textContent).toBe(formatYen(1_000_000));
-    expect($(root, 'summary-net')!.textContent).toBe(formatYen(0));
     expect($(root, 'bank-small_bank')!.textContent).toContain(formatYen(small.limitBase - 1_000_000));
+    useNav.getState().close('office'); // сводка дня — на главном экране «Офиса»
+    await vi.waitFor(() => expect($(root, 'summary-loans')!.textContent).toBe(formatYen(1_000_000)));
+    expect($(root, 'summary-net')!.textContent).toBe(formatYen(0));
   });
 
   it('вернуть частями и целиком', async () => {

@@ -3,32 +3,39 @@ import { countries, dealers } from '../../data';
 import { t } from '../../i18n';
 import { useGame } from '../../store/gameStore';
 import { CarRow } from '../garage/CarRow';
+import { Hub } from '../Hub';
 import { requirementText } from '../requirements';
 import { BranchPanel } from './BranchPanel';
 import { DealerCard } from './DealerCard';
 import { FxPanel } from './FxPanel';
 import { SalePanel } from './SalePanel';
 
-/** Dealers: exchange rates, the dealer of each open country, and the cars that have arrived with the haggling. */
-export function DealersScreen() {
+/** Dealers of the open countries, and the countries still closed with what they need. */
+function DealerList() {
   const game = useGame((s) => s.game);
-  const openSale = useGame((s) => s.openSale);
-  const arrived = game.garage.filter((c) => c.status === 'arrived');
   const openCountries = countries.filter((c) => meetsRequires(game, c.requires));
   const shown = dealers.filter((d) => openCountries.some((c) => c.id === d.countryId));
-
   return (
-    <section class="garage">
-      <FxPanel />
+    <>
       {shown.map((dealer) => (
         <DealerCard key={dealer.id} dealer={dealer} testId={shown[0] === dealer ? 'dealer-card' : `dealer-${dealer.id}`} />
       ))}
-      <BranchPanel />
       {countries.filter((c) => !meetsRequires(game, c.requires)).map((c) => (
         <p key={c.id} class="live-note" data-testid={`closed-${c.id}`}>{t('dealers.closed', { country: t(c.nameKey), need: requirementText(c.requires) })}</p>
       ))}
-      {arrived.length === 0 && <div class="panel" data-testid="dealers-empty">{t('dealers.noCars')}</div>}
-      {arrived.length > 0 && <h2 class="section-title">{t('dealers.cars.title')}</h2>}
+    </>
+  );
+}
+
+/** Cars that have arrived: show them to the dealer of their country and haggle. The main job of this tab. */
+function CarsForSale() {
+  const game = useGame((s) => s.game);
+  const openSale = useGame((s) => s.openSale);
+  const arrived = game.garage.filter((c) => c.status === 'arrived');
+  if (arrived.length === 0) return <div class="panel" data-testid="dealers-empty">{t('dealers.noCars')}</div>;
+  return (
+    <>
+      <h2 class="section-title">{t('dealers.cars.title')}</h2>
       {arrived.map((c) => {
         const dealer = dealers.find((d) => d.countryId === c.shipment?.countryId);
         return (
@@ -45,6 +52,21 @@ export function DealersScreen() {
           </CarRow>
         );
       })}
-    </section>
+    </>
+  );
+}
+
+/** Dealers hub: cars to sell on top; dealers, exchange rates and branches open as sections. */
+export function DealersScreen() {
+  return (
+    <Hub
+      tab="dealers"
+      head={<CarsForSale />}
+      sections={[
+        { id: 'dealers', titleKey: 'hub.dealers', content: () => <DealerList /> },
+        { id: 'fx', titleKey: 'hub.fx', content: () => <FxPanel /> },
+        { id: 'branches', titleKey: 'hub.branches', content: () => <BranchPanel /> },
+      ]}
+    />
   );
 }

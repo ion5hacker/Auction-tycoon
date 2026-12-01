@@ -11,6 +11,10 @@ import { balance, dealerById } from '../../data';
 import { mkLot } from '../../core/testing/bidKit';
 import { t } from '../../i18n';
 import { formatDuration, formatYen } from '../../i18n/format';
+import { useNav } from '../../store/navStore';
+
+// Панели живут в разделах меню вкладки: открываем нужный раздел.
+beforeEach(() => useNav.setState({ sections: { dealers: 'dealers' } }));
 
 const T0 = 5_000_000;
 const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 1_000_000, hidden: { trueGrade: '4', hiddenDefects: [] } });
@@ -60,6 +64,7 @@ describe('карточки дилеров', () => {
 
   it('продажа дилеру с задержкой: в панели торга заранее написано, когда заплатит; после сделки долг виден в «Финансах»', async () => {
     setup({ garage: [toMongolia] });
+    useNav.setState({ sections: { office: 'finance' } }); // машины на продажу — на главном экране «Дилеров», долг — в «Финансах»
     const root = mount();
     click($(root, `sale-open-${lot.id}`));
     await vi.waitFor(() => expect($(root, `sale-delay-${lot.id}`)).not.toBeNull());
@@ -76,6 +81,7 @@ describe('карточки дилеров', () => {
 
   it('когда оплата пришла, строка ожидания исчезает', async () => {
     setup({ garage: [toMongolia] });
+    useNav.setState({ sections: { office: 'finance' } });
     const root = mount();
     click($(root, `sale-open-${lot.id}`));
     await vi.waitFor(() => expect($(root, `sale-accept-${lot.id}`)).not.toBeNull());

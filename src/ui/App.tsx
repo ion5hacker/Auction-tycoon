@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { useAuctionUi } from '../store/auctionUi';
 import { useGame, type Tab } from '../store/gameStore';
+import { useNav } from '../store/navStore';
 import { TutorialBanner } from './TutorialBanner';
 import { AwayReport } from './AwayReport';
 import { BottomNav } from './BottomNav';
@@ -33,9 +34,11 @@ function Screen({ tab }: { tab: Tab }) {
   }
 }
 
-/** Leaves a crashed screen: out of an open lot sheet to the lot list, otherwise to the previous tab. */
+/** Leaves a crashed screen: out of an open section to its menu, out of a lot sheet to the list, otherwise to the previous tab. */
 function leaveScreen(): void {
   const { tab, prevTab, setTab } = useGame.getState();
+  const nav = useNav.getState();
+  if (nav.sections[tab]) return nav.close(tab);
   const auction = useAuctionUi.getState();
   if (tab === 'auction' && auction.selectedLotId) return auction.select(null);
   setTab(prevTab !== tab ? prevTab : tab === 'office' ? 'auction' : 'office');

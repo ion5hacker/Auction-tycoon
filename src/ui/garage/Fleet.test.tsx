@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render } from 'preact';
 import { App } from '../App';
 import { useGame, time } from '../../store/gameStore';
@@ -7,6 +7,10 @@ import { createInitialState } from '../../core/state';
 import { carriers } from '../../data';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
+import { useNav } from '../../store/navStore';
+
+// Панели живут в разделах меню вкладки: открываем нужный раздел.
+beforeEach(() => useNav.setState({ sections: { shipping: 'fleet' } }));
 
 const ship = carriers.find((c) => c.own)!;
 const own = ship.own!;
@@ -34,7 +38,10 @@ describe('флот на экране «Порт»', () => {
     expect(useGame.getState().game.money).toBe(300_000_000 - own.buyCost);
     expect($(root, `ship-load-${ship.id}`)!.textContent).toBe(t('fleet.load', { n: 0, cap: own.capacity }));
     expect($(root, 'fleet-upkeep')!.textContent).toBe(t('fleet.upkeep.total', { amount: formatYen(own.upkeepPerDay) }));
-    expect($(root, `legend-${ship.id}`)).not.toBeNull(); // легенда карты показывает купленное судно
+    useNav.getState().close('shipping'); // карта — на главном экране «Порта»
+    await vi.waitFor(() => expect($(root, `legend-${ship.id}`)).not.toBeNull());
+    useNav.getState().open('shipping', 'fleet');
+    await vi.waitFor(() => expect($(root, `ship-sell-${ship.id}`)).not.toBeNull()); // легенда карты показывает купленное судно
     $(root, `ship-sell-${ship.id}`)!.click();
     await vi.waitFor(() => expect($(root, `ship-buy-${ship.id}`)).not.toBeNull());
     expect(useGame.getState().game.money).toBe(300_000_000 - own.buyCost + Math.round(own.buyCost / 2));

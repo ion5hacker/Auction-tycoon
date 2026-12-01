@@ -681,5 +681,22 @@
   "branch.uk.name": "Branch in the United Kingdom",
   "lang.title": "Language",
   "lang.ru": "Русский",
-  "lang.en": "English"
+  "lang.en": "English",
+  "hub.back": "← Back",
+  "hub.sections": "Sections",
+  "hub.quests": "Quests",
+  "hub.rank": "Rank",
+  "hub.perks": "Perks",
+  "hub.staff": "Staff",
+  "hub.office": "Office & furniture",
+  "hub.finance": "Finance & loans",
+  "hub.rivals": "Rivals",
+  "hub.settings": "Settings",
+  "hub.dealers": "Dealers",
+  "hub.fx": "Exchange rates",
+  "hub.branches": "Branches",
+  "hub.warehouses": "Port warehouses",
+  "hub.fleet": "Own ship",
+  "quests.none": "No quests yet: they appear after your first deal",
+  "rivals.none": "You have not met any rivals yet: they show up at auctions"
 }

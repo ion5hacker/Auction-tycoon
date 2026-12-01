@@ -22,7 +22,6 @@ function mount() {
   render(<App />, root);
   return root;
 }
-const click = (el: Element | null) => (el as HTMLButtonElement).click();
 
 describe('сцена офиса на вкладке «Офис»', () => {
   it('canvas логического размера сцены, рисуется при открытии', async () => {
@@ -37,9 +36,9 @@ describe('сцена офиса на вкладке «Офис»', () => {
     const canvas = () => root.querySelector('[data-testid="scene"]') as HTMLCanvasElement;
     await vi.waitFor(() => expect(rects.length).toBeGreaterThan(10));
     const base = Number(canvas().dataset.items);
-    click(root.querySelector('[data-testid="hire-bidder"]'));
+    useGame.getState().hireStaff('bidder'); // штат и мебель — в разделах, сцена — на главном экране
     await vi.waitFor(() => expect(Number(canvas().dataset.items)).toBe(base + 1));
-    click(root.querySelector('[data-testid="buy-phone_line"]'));
+    useGame.getState().buyFurniture('phone_line');
     await vi.waitFor(() => expect(Number(canvas().dataset.items)).toBe(base + 2));
     await vi.waitFor(() => expect(rects.length).toBeGreaterThan(10));
   });

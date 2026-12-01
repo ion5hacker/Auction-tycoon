@@ -7,6 +7,10 @@ import { createInitialState, type GameState } from '../../core/state';
 import { offices, staffRoleById } from '../../data';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
+import { useNav } from '../../store/navStore';
+
+// Панели живут в разделах меню вкладки: открываем нужный раздел.
+beforeEach(() => useNav.setState({ sections: { office: 'staff' } }));
 
 const T0 = 5_000_000;
 function setup(over: Partial<GameState> = {}) {
@@ -71,6 +75,8 @@ describe('штат на вкладке «Офис»', () => {
   it('сводка дня показывает строку «Штат» с платой за найм', async () => {
     const root = mount();
     click($(root, 'hire-bidder'));
+    await vi.waitFor(() => expect(useGame.getState().game.staff.hired).toHaveLength(1));
+    useNav.getState().close('office'); // сводка дня — на главном экране «Офиса»
     await vi.waitFor(() => expect($(root, 'summary-salaries')!.textContent).toBe(formatYen(-bidder.hireFee)));
   });
 

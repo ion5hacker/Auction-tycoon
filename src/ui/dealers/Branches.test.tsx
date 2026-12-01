@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render } from 'preact';
 import { App } from '../App';
 import { useGame, time } from '../../store/gameStore';
@@ -7,6 +7,10 @@ import { createInitialState } from '../../core/state';
 import { branchById, balance } from '../../data';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
+import { useNav } from '../../store/navStore';
+
+// Панели живут в разделах меню вкладки: открываем нужный раздел.
+beforeEach(() => useNav.setState({ sections: { dealers: 'branches' } }));
 
 const b = branchById.get('branch_russia')!;
 const lawyer = { id: 'l', roleId: 'lawyer', level: 1, traits: [], hiredAtMs: 0 };

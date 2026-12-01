@@ -7,6 +7,10 @@ import { useCloud } from '../../store/cloudStore';
 import { createInitialState } from '../../core/state';
 import { setCloud, type CloudController } from '../../cloud/controller';
 import { t } from '../../i18n';
+import { useNav } from '../../store/navStore';
+
+// Панели живут в разделах меню вкладки: открываем нужный раздел.
+beforeEach(() => useNav.setState({ sections: { office: 'settings' } }));
 
 const $ = (root: Element, tid: string) => root.querySelector(`[data-testid="${tid}"]`) as HTMLElement | null;
 function mount() {

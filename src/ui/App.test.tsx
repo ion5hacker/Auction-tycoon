@@ -33,7 +33,7 @@ describe('оболочка UI', () => {
   it('тап по вкладке переключает экран', async () => {
     const root = mount();
     (root.querySelectorAll('.nav-btn')[4] as HTMLButtonElement).click();
-    await vi.waitFor(() => expect(root.querySelector('[data-testid="dealer-card"]')).not.toBeNull());
+    await vi.waitFor(() => expect(root.querySelector('[data-testid="hub-dealers"]')).not.toBeNull());
     expect(root.querySelector('.nav-btn[aria-current=page]')!.textContent).toBe(t('nav.dealers'));
   });
 

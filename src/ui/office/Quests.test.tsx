@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { render } from 'preact';
 import { App } from '../App';
 import { useGame, time } from '../../store/gameStore';
@@ -7,6 +7,10 @@ import { createInitialState } from '../../core/state';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
 import { quests } from '../../data';
+import { useNav } from '../../store/navStore';
+
+// Панели живут в разделах меню вкладки: открываем нужный раздел.
+beforeEach(() => useNav.setState({ sections: { office: 'quests' } }));
 
 describe('задания на «Офисе»', () => {
   it('нет набора — нет панели; есть — прогресс и награда; выполненное помечено', () => {

@@ -715,5 +715,22 @@
   "branch.uk.name": "Филиал в Великобритании",
   "lang.title": "Язык",
   "lang.ru": "Русский",
-  "lang.en": "English"
+  "lang.en": "English",
+  "hub.back": "← Назад",
+  "hub.sections": "Разделы",
+  "hub.quests": "Задания",
+  "hub.rank": "Ранг",
+  "hub.perks": "Перки",
+  "hub.staff": "Штат",
+  "hub.office": "Офис и мебель",
+  "hub.finance": "Финансы и кредиты",
+  "hub.rivals": "Соперники",
+  "hub.settings": "Настройки",
+  "hub.dealers": "Дилеры",
+  "hub.fx": "Курсы валют",
+  "hub.branches": "Филиалы",
+  "hub.warehouses": "Склады в портах",
+  "hub.fleet": "Своё судно",
+  "quests.none": "Заданий пока нет: они появятся после первой сделки",
+  "rivals.none": "Соперников пока не встречал: они появятся на торгах"
 }

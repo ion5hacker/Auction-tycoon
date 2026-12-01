@@ -5,9 +5,9 @@ import { useGame } from '../store/gameStore';
 
 /** The current first-car hint: what to do next, and a way out. Gone when finished or skipped. */
 export function TutorialBanner() {
-  const game = useGame((s) => s.game);
+  // The step is a data object: the same reference while it lasts, so ticks do not re-render the banner.
+  const step = useGame((s) => currentTutorialStep(s.game));
   const skip = useGame((s) => s.skipTutorial);
-  const step = currentTutorialStep(game);
   if (!step) return null;
   const n = tutorial.findIndex((x) => x.id === step.id) + 1;
   return (

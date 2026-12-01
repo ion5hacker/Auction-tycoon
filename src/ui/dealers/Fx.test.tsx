@@ -11,6 +11,10 @@ import { currencies } from '../../data';
 import { baseLot, mkLot, QUIET } from '../../core/testing/bidKit';
 import { t } from '../../i18n';
 import { formatPercent, formatRate } from '../../i18n/format';
+import { useNav } from '../../store/navStore';
+
+// Панели живут в разделах меню вкладки: открываем нужный раздел.
+beforeEach(() => useNav.setState({ sections: { dealers: 'fx' } }));
 
 const T0 = 5_000_000;
 function setup(over: Partial<GameState>, tab: 'dealers' | 'garage') {
@@ -52,6 +56,7 @@ describe('курсы на экране «Дилеры»', () => {
   });
 
   it('закрытые страны перечислены с причиной; дилер открытой страны виден', () => {
+    useNav.setState({ sections: { dealers: 'dealers' } }); // дилеры и закрытые страны — в разделе «Дилеры»
     setup({}, 'dealers');
     const root = mount();
     expect($(root, 'dealer-card')).not.toBeNull();
@@ -60,6 +65,7 @@ describe('курсы на экране «Дилеры»', () => {
   });
 
   it('с юристом Монголия и Киргизия открываются (дилеры появились), Новая Зеландия ждёт офис', () => {
+    useNav.setState({ sections: { dealers: 'dealers' } }); // дилеры и закрытые страны — в разделе «Дилеры»
     setup(withLawyer(), 'dealers');
     const root = mount();
     expect($(root, 'dealer-dealer_bat')).not.toBeNull();

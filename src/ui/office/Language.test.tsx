@@ -6,6 +6,10 @@ import { useGame } from '../../store/gameStore';
 import { createInitialState } from '../../core/state';
 import { setLocale, t } from '../../i18n';
 import { storedLocale } from '../../i18n/locale';
+import { useNav } from '../../store/navStore';
+
+// Панели живут в разделах меню вкладки: открываем нужный раздел.
+beforeEach(() => useNav.setState({ sections: { office: 'settings' } }));
 
 describe('переключатель языка', () => {
   beforeEach(() => {

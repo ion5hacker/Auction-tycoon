@@ -6,7 +6,7 @@ import { useGame } from '../../store/gameStore';
 /** Today's quests: what to do, progress and the reward. Nothing before the first deal. */
 export function QuestsPanel() {
   const active = useGame((s) => s.game.quests.active);
-  if (active.length === 0) return null;
+  if (active.length === 0) return <div class="panel" data-testid="quests-empty">{t('quests.none')}</div>;
   return (
     <div class="panel" data-testid="quests">
       <span class="lot-title">{t('quests.title')}</span>

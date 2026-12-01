@@ -7,7 +7,7 @@ import { useGame } from '../../store/gameStore';
 export function RivalsPanel() {
   const stats = useGame((s) => s.game.rivals);
   const met = rivals.filter((r) => stats[r.id]);
-  if (met.length === 0) return null;
+  if (met.length === 0) return <div class="panel" data-testid="rivals-empty">{t('rivals.none')}</div>;
   return (
     <div class="panel" data-testid="rivals">
       <span class="lot-title">{t('rivals.title')}</span>

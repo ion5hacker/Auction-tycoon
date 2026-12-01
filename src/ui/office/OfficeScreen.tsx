@@ -1,36 +1,58 @@
-import { DaySummary } from './DaySummary';
-import { FinancePanel } from './FinancePanel';
+import { perkPoints } from '../../core/perks/info';
+import { overdueDays } from '../../core/loans/info';
+import { useGame } from '../../store/gameStore';
+import { Hub } from '../Hub';
 import { NewsPanel } from '../NewsPanel';
 import { CloudPanel } from './CloudPanel';
+import { DaySummary } from './DaySummary';
+import { FinancePanel } from './FinancePanel';
 import { LanguagePanel } from './LanguagePanel';
-import { SavesPanel } from './SavesPanel';
-import { StorageHint } from './StorageHint';
-import { QuestsPanel } from './QuestsPanel';
-import { RivalsPanel } from './RivalsPanel';
-import { RankPanel } from './RankPanel';
-import { PerksPanel } from './PerksPanel';
-import { OfficeScene } from './OfficeScene';
 import { OfficePanel } from './OfficePanel';
+import { OfficeScene } from './OfficeScene';
+import { PerksPanel } from './PerksPanel';
+import { QuestsPanel } from './QuestsPanel';
+import { RankPanel } from './RankPanel';
+import { RivalsPanel } from './RivalsPanel';
+import { SavesPanel } from './SavesPanel';
 import { StaffPanel } from './StaffPanel';
+import { StorageHint } from './StorageHint';
 
-/** Office tab: day summary and staff. */
+/** Office hub: the scene and the day at a glance; staff, perks, finances and the rest open as sections. */
 export function OfficeScreen() {
+  const quests = useGame((s) => s.game.quests.active.filter((q) => !q.done).length);
+  const points = useGame((s) => perkPoints(s.game));
+  const overdue = useGame((s) => s.game.loans.items.filter((l) => overdueDays(s.game, l) > 0).length);
   return (
-    <div class="garage">
-      <OfficeScene />
-      <StorageHint />
-      <CloudPanel />
-      <LanguagePanel />
-      <SavesPanel />
-      <NewsPanel />
-      <QuestsPanel />
-      <RivalsPanel />
-      <RankPanel />
-      <DaySummary />
-      <FinancePanel />
-      <PerksPanel />
-      <OfficePanel />
-      <StaffPanel />
-    </div>
+    <Hub
+      tab="office"
+      head={
+        <>
+          <OfficeScene />
+          <StorageHint />
+          <NewsPanel />
+        </>
+      }
+      foot={<DaySummary />}
+      sections={[
+        { id: 'quests', titleKey: 'hub.quests', badge: quests, content: () => <QuestsPanel /> },
+        { id: 'rank', titleKey: 'hub.rank', content: () => <RankPanel /> },
+        { id: 'perks', titleKey: 'hub.perks', badge: points, content: () => <PerksPanel /> },
+        { id: 'staff', titleKey: 'hub.staff', content: () => <StaffPanel /> },
+        { id: 'office', titleKey: 'hub.office', content: () => <OfficePanel /> },
+        { id: 'finance', titleKey: 'hub.finance', badge: overdue, content: () => <FinancePanel /> },
+        { id: 'rivals', titleKey: 'hub.rivals', content: () => <RivalsPanel /> },
+        {
+          id: 'settings',
+          titleKey: 'hub.settings',
+          content: () => (
+            <>
+              <CloudPanel />
+              <LanguagePanel />
+              <SavesPanel />
+            </>
+          ),
+        },
+      ]}
+    />
   );
 }

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render } from 'preact';
 import { App } from '../App';
 import { useGame, time } from '../../store/gameStore';
@@ -7,6 +7,10 @@ import { createInitialState } from '../../core/state';
 import { balance, warehouseById } from '../../data';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
+import { useNav } from '../../store/navStore';
+
+// Панели живут в разделах меню вкладки: открываем нужный раздел.
+beforeEach(() => useNav.setState({ sections: { shipping: 'warehouses' } }));
 
 const w = warehouseById.get('warehouse_yokohama')!;
 const $ = (root: Element, tid: string) => root.querySelector(`[data-testid="${tid}"]`) as HTMLElement | null;

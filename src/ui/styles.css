@@ -239,3 +239,10 @@ html, body {
 }
 .update-bar b { color: var(--c-neon); font-weight: normal; white-space: nowrap; }
 .update-bar:disabled { opacity: 0.7; }
+
+/* Hub screens: a grid of section buttons; an open section has a "Back" bar. */
+.hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hub-btn { position: relative; align-self: stretch; min-height: 56px; padding: 8px; justify-content: center; text-align: center; }
+.hub-badge { top: 4px; right: 4px; }
+.hub-bar { display: flex; align-items: center; gap: 12px; }
+.hub-bar .section-title { margin: 0; }

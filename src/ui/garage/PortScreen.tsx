@@ -7,9 +7,24 @@ import { CarRow } from './CarRow';
 import { PortMap } from './PortMap';
 import { FleetPanel } from './FleetPanel';
 import { WarehousePanel } from './WarehousePanel';
+import { Hub } from '../Hub';
 
-/** Port: cars at sea with a countdown, and cars that have arrived (waiting for a dealer). */
+/** Port hub: the map and the cars at sea on top; own warehouses and ships open as sections. */
 export function PortScreen() {
+  return (
+    <Hub
+      tab="shipping"
+      head={<Shipments />}
+      sections={[
+        { id: 'warehouses', titleKey: 'hub.warehouses', content: () => <WarehousePanel /> },
+        { id: 'fleet', titleKey: 'hub.fleet', content: () => <FleetPanel /> },
+      ]}
+    />
+  );
+}
+
+/** Cars at sea with a countdown, and cars that have arrived (waiting for a dealer). */
+function Shipments() {
   const game = useGame((s) => s.game);
   const transit = game.garage.filter((c) => c.status === 'shipping');
   const arrived = game.garage.filter((c) => c.status === 'arrived');
@@ -17,20 +32,16 @@ export function PortScreen() {
 
   if (transit.length === 0 && arrived.length === 0) {
     return (
-      <section class="garage">
+      <>
         <PortMap />
         <div class="panel" data-testid="port-empty">{t('port.empty')}</div>
-        <WarehousePanel />
-        <FleetPanel />
-      </section>
+      </>
     );
   }
 
   return (
-    <section class="garage">
+    <>
       <PortMap />
-      <WarehousePanel />
-      <FleetPanel />
       {transit.length > 0 && <h2 class="section-title">{t('port.transit.title')}</h2>}
       {transit.map((c) => {
         const sh = c.shipment!;
@@ -57,6 +68,6 @@ export function PortScreen() {
           {c.damage > 0 && <p class="live-note" data-sign="neg" data-testid={`damaged-${c.id}`}>{t('port.damaged', { pct: formatPercent(c.damage) })}</p>}
         </CarRow>
       ))}
-    </section>
+    </>
   );
 }

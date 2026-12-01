@@ -7,16 +7,19 @@ import { useGame } from '../../store/gameStore';
 
 /** Office home: summary of the current game day, totals and the latest deals. */
 export function DaySummary() {
-  const game = useGame((s) => s.game);
-  const day = dayOf(game.clock.gameMs, balance.dayLengthMinutes * 60_000);
-  const sum = daySummary(game.ledger, day);
-  const { deals, profit } = game.sales.stats;
+  // Narrow slices: the ledger, the day number and sales — not the whole game (auction ticks leave them alone).
+  const ledger = useGame((s) => s.game.ledger);
+  const sales = useGame((s) => s.game.sales);
+  const day = useGame((s) => dayOf(s.game.clock.gameMs, balance.dayLengthMinutes * 60_000));
+  const sum = daySummary(ledger, day);
+  const { deals, profit } = sales.stats;
+  const neg = (x: number): number => (x === 0 ? 0 : -x); // expenses shown as negative, but never as "-0"
   const rows: [string, number][] = [
-    ['purchases', -sum.purchases],
-    ['freight', -sum.freight],
-    ['salaries', -sum.salaries],
-    ['office', -sum.office],
-    ['interest', -sum.interest],
+    ['purchases', neg(sum.purchases)],
+    ['freight', neg(sum.freight)],
+    ['salaries', neg(sum.salaries)],
+    ['office', neg(sum.office)],
+    ['interest', neg(sum.interest)],
     ['revenue', sum.revenue],
     ['net', sum.net],
     ['loans', sum.loans],
@@ -37,8 +40,8 @@ export function DaySummary() {
       </div>
       <div class="panel">
         <h2 class="section-title">{t('summary.journal.title')}</h2>
-        {game.sales.journal.length === 0 && <p class="live-note" data-testid="journal-empty">{t('summary.empty')}</p>}
-        {game.sales.journal.slice(0, 5).map((d) => (
+        {sales.journal.length === 0 && <p class="live-note" data-testid="journal-empty">{t('summary.empty')}</p>}
+        {sales.journal.slice(0, 5).map((d) => (
           <p key={d.carId} class="live-note" data-testid={`journal-${d.carId}`} data-sign={d.profit < 0 ? 'neg' : 'pos'}>
             {t('summary.journal.row', { model: t(carById.get(d.modelId)!.nameKey), price: formatYen(d.salePrice), profit: formatYen(d.profit) })}
             {d.fxEffect !== 0 && <> · {t('summary.journal.fx', { amount: formatYen(d.fxEffect) })}</>}
