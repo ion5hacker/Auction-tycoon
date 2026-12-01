@@ -14,12 +14,13 @@ export function GradeBadge({ grade }: { grade: string }) {
   return <span class={`grade grade-${gradeTier(grade)}`}>{grade}</span>;
 }
 
-export function LotCard({ lot, onOpen }: { lot: Lot; onOpen: (id: string) => void }) {
+/** `picked` — batch mode is on (true: the lot is marked for the bidder); `dim` — it cannot be marked. */
+export function LotCard({ lot, onOpen, picked, dim }: { lot: Lot; onOpen: (id: string) => void; picked?: boolean | undefined; dim?: boolean }) {
   const model = carById.get(lot.modelId)!;
   const status = useGame((s) => s.game.bidding.results[lot.id]?.status);
   const ordered = useGame((s) => s.game.bidder.orders.some((o) => o.lot.id === lot.id));
   return (
-    <button class="lot-card" onClick={() => onOpen(lot.id)} data-lot={lot.id}>
+    <button class={`lot-card${picked ? ' lot-picked' : ''}${dim ? ' lot-dim' : ''}`} aria-pressed={picked} onClick={() => onOpen(lot.id)} data-lot={lot.id}>
       <GradeBadge grade={lot.grade} />
       <span class="lot-main">
         <span class="lot-title">{t(model.nameKey)}</span>

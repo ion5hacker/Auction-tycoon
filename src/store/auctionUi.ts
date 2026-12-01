@@ -8,7 +8,13 @@ interface AuctionUi {
   /** Какой зал показан на вкладке «Аукцион». */
   hallId: string;
   selectedLotId: string | null;
+  /** Режим «поручить несколько»: отмеченные лоты (null — режим выключен). */
+  batch: string[] | null;
   selectHall(id: string): void;
+  /** Включить/выключить режим выбора лотов для биддера. */
+  toggleBatch(): void;
+  /** Отметить лот или снять отметку. */
+  pick(id: string): void;
   setFilter(patch: Partial<LotFilter>): void;
   select(id: string | null): void;
 }
@@ -17,7 +23,10 @@ export const useAuctionUi = create<AuctionUi>((set) => ({
   filter: NO_FILTER,
   hallId: auctions[0]!.id,
   selectedLotId: null,
-  selectHall: (hallId) => set({ hallId, selectedLotId: null }),
+  batch: null,
+  selectHall: (hallId) => set({ hallId, selectedLotId: null, batch: null }),
+  toggleBatch: () => set((s) => ({ batch: s.batch ? null : [] })),
+  pick: (id) => set((s) => (s.batch ? { batch: s.batch.includes(id) ? s.batch.filter((x) => x !== id) : [...s.batch, id] } : s)),
   setFilter: (patch) => set((s) => ({ filter: { ...s.filter, ...patch } })),
   select: (selectedLotId) => set({ selectedLotId }),
 }));

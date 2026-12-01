@@ -70,9 +70,9 @@ describe('торги в интерфейсе: только руками, авт�
     useGame.setState((s) => ({ game: { ...s.game, clock: { ...s.game.clock, gameMs: 25 * 60_000 } } }));
     await vi.waitFor(() => expect($(root, 'live')).not.toBeNull()); // лист остался на экране
     useAuctionUi.setState({ selectedLotId: null });
-    await vi.waitFor(() => expect($(root, 'banner')).not.toBeNull());
-    click($(root, 'banner'));
-    await vi.waitFor(() => expect($(root, 'live')).not.toBeNull()); // плашка снова открывает лот
+    await vi.waitFor(() => expect($(root, 'active-watch')).not.toBeNull());
+    click($(root, 'active-watch'));
+    await vi.waitFor(() => expect($(root, 'live')).not.toBeNull()); // «Следить» снова открывает лот
   });
 
   it('лот ведёт биддер — в листе видно, до какой суммы он торгуется', async () => {

@@ -13,17 +13,19 @@ import { HallPicker } from './HallPicker';
 import { Filters } from './Filters';
 import { LotCard } from './LotCard';
 import { LotSheet } from './LotSheet';
+import { ActiveAuctions } from './ActiveAuctions';
+import { BatchOrder, pickable, queueRoom } from './BatchOrder';
+import { bidderCapacity } from '../../core/staff/effects';
 
 const DAY_MS = balance.dayLengthMinutes * 60_000;
 
 export function AuctionScreen() {
   const day = useGame((s) => dayOf(s.game.clock.gameMs, DAY_MS));
   const seed = useGame((s) => s.game.seed);
-  const { filter, selectedLotId, select, hallId } = useAuctionUi();
+  const { filter, selectedLotId, select, hallId, batch, toggleBatch, pick } = useAuctionUi();
   const game = useGame((s) => s.game);
   const hall = auctionById.get(hallId) ?? auctions[0]!;
   const joined = game.halls.joined.includes(hall.id);
-  const live = useGame((s) => s.game.bidding.sessions);
   const kept = useGame((s) => {
     // A lot from a previous day stays reachable while its auction or negotiation is still open.
     const b = s.game.bidding;
@@ -37,6 +39,14 @@ export function AuctionScreen() {
 
   if (selected) return <LotSheet lot={selected} onBack={() => select(null)} />;
 
+  // Batch mode: a tap marks the lot for the bidder instead of opening its sheet.
+  const canPick = (l: (typeof lots)[number]) => pickable(game, l, hall) && (batch?.length ?? 0) < queueRoom(game);
+  const onCard = (id: string) => {
+    if (!batch) return select(id);
+    const l = lots.find((x) => x.id === id);
+    if (l && (batch.includes(id) || canPick(l))) pick(id);
+  };
+
   return (
     <section class="auction">
       <HallPicker />
@@ -45,11 +55,7 @@ export function AuctionScreen() {
         <h2 class="hall-name">{t(hall.nameKey)}</h2>
         <p>{t('auction.today', { day: day + 1, weekday: t(`weekday.${weekdayOfDay(day)}`) })}</p>
       </div>
-      {live.map((s) => (
-        <button key={s.lot.id} class="btn live-banner" onClick={() => select(s.lot.id)} data-testid="banner">
-          {t('bidding.banner', { n: s.lot.number })}
-        </button>
-      ))}
+      <ActiveAuctions />
       {!joined ? (
         <JoinHall hallId={hall.id} />
       ) : hallClosed(game, hall.id) ? (
@@ -60,6 +66,10 @@ export function AuctionScreen() {
         </div>
       ) : (
         <>
+          {hall.mode === 'live' && bidderCapacity(game) > 0 && !batch && (
+            <button class="btn" data-testid="batch-start" onClick={toggleBatch}>{t('batch.start')}</button>
+          )}
+          <BatchOrder lots={lots} hall={hall} />
           <Filters />
           <p class="count" data-testid="count">{t('auction.lots.count', { count: shown.length })}</p>
           {shown.length === 0 ? (
@@ -67,7 +77,7 @@ export function AuctionScreen() {
           ) : (
             <div class="lot-list">
               {shown.map((l) => (
-                <LotCard key={l.id} lot={l} onOpen={select} />
+                <LotCard key={l.id} lot={l} onOpen={onCard} picked={batch ? batch.includes(l.id) : undefined} dim={batch !== null && !batch.includes(l.id) && !canPick(l)} />
               ))}
             </div>
           )}

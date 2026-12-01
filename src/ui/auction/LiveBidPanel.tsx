@@ -1,8 +1,8 @@
 import { bidStatus, purchaseCost, sessionFor } from '../../core/bidding/cost';
 import type { Lot } from '../../core/lots/types';
 import { accreditationSuspended } from '../../core/loans/info';
-import { rivalIdOf } from '../../core/bidding/npc';
-import { auctionById, rivalById } from '../../data';
+import { auctionById } from '../../data';
+import { leaderLabel } from './leader';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
@@ -10,15 +10,6 @@ import { TenderPanel } from './TenderPanel';
 import { NegotiationPanel } from './NegotiationPanel';
 import { useLiveTick } from './useLiveTick';
 
-
-
-function leaderLabel(leader: string | null): string {
-  if (leader === null) return t('bidding.leader.none');
-  if (leader === 'player') return t('bidding.leader.you');
-  const rid = rivalIdOf(leader);
-  if (rid && rivalById.has(rid)) return t('bidding.leader.rival', { name: t(rivalById.get(rid)!.nameKey) });
-  return t('bidding.leader.buyer', { n: leader.replace('npc', '') });
-}
 
 /** Live bidding block of the auction sheet: enter, price, timer, bid button, result. */
 export function LiveBidPanel({ lot }: { lot: Lot }) {

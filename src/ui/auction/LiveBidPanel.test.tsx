@@ -84,21 +84,21 @@ describe('панель живых торгов', () => {
     expect(root.querySelector('.live-note')!.textContent).toBe(t('bidding.blocked.funds'));
   });
 
-  it('плашка на каждые идущие торги; другой лот можно начать, пока идут первые', async () => {
+  it('панель «Активные торги»: карточка на каждые торги; другой лот можно начать, пока идут первые', async () => {
     const root = mount();
     click($(root, 'enter'));
     await vi.waitFor(() => expect($(root, 'bid')).not.toBeNull());
     const other = generateLots(hall, 0, 'live-ui')[1]!;
 
     useAuctionUi.setState({ selectedLotId: null });
-    await vi.waitFor(() => expect($(root, 'banner')).not.toBeNull());
-    expect($(root, 'banner')!.textContent).toBe(t('bidding.banner', { n: lot.number }));
+    await vi.waitFor(() => expect($(root, `active-${lot.id}`)).not.toBeNull());
+    expect($(root, 'active')!.textContent).toContain(t('active.title', { count: 1 }));
 
     useAuctionUi.setState({ selectedLotId: other.id });
     await vi.waitFor(() => expect($(root, 'enter')).not.toBeNull());
     click($(root, 'enter'));
     await vi.waitFor(() => expect($(root, 'bid')).not.toBeNull());
     useAuctionUi.setState({ selectedLotId: null });
-    await vi.waitFor(() => expect(root.querySelectorAll('[data-testid=banner]')).toHaveLength(2));
+    await vi.waitFor(() => expect(root.querySelectorAll('.active-card')).toHaveLength(2));
   });
 });

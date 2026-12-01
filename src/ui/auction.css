@@ -128,3 +128,26 @@
 
 .hall-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
 .hall-tabs .btn[aria-selected='true'] { color: var(--c-gold); }
+
+/* Live auctions panel: one card per running auction. */
+.active { display: flex; flex-direction: column; gap: 8px; }
+.active-card { padding: 8px; border: var(--px) solid var(--c-slate); background: var(--c-ink); display: flex; flex-direction: column; gap: 4px; }
+.active-leading { border-color: var(--c-green); }
+.active-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.active-head .lot-title { flex: 1; min-width: 0; }
+.active-head .live-timer { margin: 0; font-size: 12px; }
+.active-line { margin: 0; color: var(--c-mist); font-size: 13px; }
+.active-price { color: var(--c-gold); font-weight: normal; }
+.active-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.active-actions .bid-btn { grid-column: 1 / -1; }
+.nav-badge-live { background: var(--c-red); color: var(--c-white); }
+
+/* Batch order: marked lots, a limit each. */
+.batch { display: flex; flex-direction: column; gap: 8px; }
+.batch-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.batch-lot { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.batch-stepper { display: flex; align-items: center; gap: 4px; }
+.batch-stepper .btn { min-width: var(--tap); }
+.batch-limit { min-width: 96px; text-align: center; color: var(--c-gold); font-weight: normal; font-size: 13px; }
+.lot-picked { border-color: var(--c-neon); background: var(--c-dusk); }
+.lot-dim { opacity: 0.45; }

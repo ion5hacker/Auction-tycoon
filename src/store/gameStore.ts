@@ -58,6 +58,8 @@ export interface GameStore {
   joinHall(hallId: string): void;
   /** Поручение биддеру: торговать лот до лимита / снять поручение. */
   placeOrder(lot: Lot, limit: number): void;
+  /** Несколько поручений разом (по порядку; не прошедшие проверку пропускаются). */
+  placeOrders(items: readonly { lot: Lot; limit: number }[]): void;
   cancelOrder(lotId: string): void;
   /** Кредиты: взять в банке, вернуть (частично или целиком). */
   takeLoan(bankId: string, amount: number): void;
@@ -132,6 +134,10 @@ export const useGame = create<GameStore>((set) => ({
   joinHall: (hallId) => dispatch({ type: 'hall.join', hallId }),
   acceptOrder: (orderId) => dispatch({ type: 'order.accept', orderId }),
   placeOrder: (lot, limit) => dispatch({ type: 'bidder.place', lot, limit }),
+  placeOrders: (items) => {
+    useGame.getState().tick(time.now());
+    useGame.setState((s) => ({ game: items.reduce((g, { lot, limit }) => applyAction(g, { type: 'bidder.place', lot, limit }).state, s.game) }));
+  },
   cancelOrder: (lotId) => dispatch({ type: 'bidder.cancel', lotId }),
   takeLoan: (bankId, amount) => dispatch({ type: 'loan.take', bankId, amount }),
   repayLoan: (loanId, amount) => dispatch({ type: 'loan.repay', loanId, amount }),
