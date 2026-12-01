@@ -8,6 +8,8 @@ export const shipmentSchema = z.object({
   departedAtMs: z.number(),
   arrivesAtMs: z.number(),
   fee: z.number().int().min(0),
+  /** Груз застрахован (v32): повреждение в пути возмещается. */
+  insured: z.boolean(),
 });
 
 export const carSchema = z.object({

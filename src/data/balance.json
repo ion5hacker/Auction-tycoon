@@ -325,6 +325,16 @@
     "chancePerDay": 0.25
   },
   "story": { "maxQueue": 2 },
+  "fraud": {
+    "chance": 0.06,
+    "types": {
+      "rolled_back_odometer": { "weight": 5, "loss": 0.15 },
+      "rebuilt_body": { "weight": 3, "loss": 0.25 },
+      "flood": { "weight": 2, "loss": 0.35 }
+    },
+    "inspectorChance": 0.8
+  },
+  "insurance": { "rate": 0.015 },
   "board": { "grades": ["4.5", "4", "3.5"], "interiorGrade": "B", "premium": 0.1 },
   "quests": {
     "requires": {

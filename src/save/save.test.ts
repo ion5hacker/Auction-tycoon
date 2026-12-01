@@ -259,7 +259,7 @@ describe('миграция v11 → v12', () => {
     const migrated = migrate(v11) as unknown as GameState;
     expect(migrated.version).toBe(STATE_VERSION);
     expect(migrated.garage[0]!.shipment).toBeNull();
-    expect(migrated.garage[1]!.shipment).toEqual({ ...shipment, portId: 'toyama', carrierId: 'tokai_line' });
+    expect(migrated.garage[1]!.shipment).toEqual({ ...shipment, portId: 'toyama', carrierId: 'tokai_line', insured: false }); // insured: v32
     expect(migrated.money).toBe(12);
     expect(gameStateSchema.safeParse(migrated).success).toBe(true);
   });

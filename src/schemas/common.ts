@@ -35,6 +35,8 @@ export const STATS = [
   'trustGain',
   /** Задержка оплаты дилера (в стране филиала), множитель. */
   'payDelay',
+  /** Шанс инспектора заметить подвох в лоте (мошенничество), множитель. */
+  'fraudDetection',
 ] as const;
 export const statSchema = z.enum(STATS);
 export type Stat = z.infer<typeof statSchema>;

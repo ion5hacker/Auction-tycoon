@@ -12,7 +12,7 @@ const car = (id: string, status: Car['status'], sh: Partial<NonNullable<Car['shi
   id,
   lot: { id } as never,
   price: 1, cost: 1, boughtAtMs: 0, damage: 0, status,
-  shipment: status === 'in_garage' ? null : { countryId: 'russia', portId: 'toyama', carrierId, departedAtMs: 10 * MIN, arrivesAtMs: 20 * MIN, fee: 1, ...sh },
+  shipment: status === 'in_garage' ? null : { countryId: 'russia', portId: 'toyama', carrierId, departedAtMs: 10 * MIN, arrivesAtMs: 20 * MIN, fee: 1, insured: false, ...sh },
 });
 const world = (garage: Car[], nowMs = 0): GameState => {
   const s = createInitialState('map', 0);

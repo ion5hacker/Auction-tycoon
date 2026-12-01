@@ -5,6 +5,7 @@ import { App } from '../App';
 import { useGame, time } from '../../store/gameStore';
 import { createInitialState } from '../../core/state';
 import { shippingQuote } from '../../core/logistics/quote';
+import { insurancePremium } from '../../core/systems/logistics';
 import { baseLot, mkLot, QUIET } from '../../core/testing/bidKit';
 import { t } from '../../i18n';
 import { formatDuration, formatYen } from '../../i18n/format';
@@ -84,4 +85,23 @@ describe('выбор маршрута на «Складе»', () => {
       expect($(root, `ship-loan-hint-${id}`)!.textContent).toBe(t('garage.ship.loanHint'));
     });
   });
+
+  it('страховка: кнопка добавляет премию к итогу, отправка уходит застрахованной', async () => {
+    useGame.setState((st) => ({ game: { ...st.game, garage: [{ ...car, cost: 1_000_000 }] } }));
+    const root = mount();
+    const premium = insurancePremium(1_000_000);
+    const base = shippingQuote(game(), route('toyama', 'tokai_line'))!;
+    click($(root, `port-${id}-toyama`));
+    click($(root, `carrier-${id}-tokai_line`));
+    await pressed(root, `carrier-${id}-tokai_line`);
+    expect($(root, `insure-${id}`)!.textContent).toContain(formatYen(premium));
+    click($(root, `insure-${id}`));
+    await pressed(root, `insure-${id}`);
+    await vi.waitFor(() => expect($(root, `quote-total-${id}`)!.textContent).toContain(formatYen(base.total + premium)));
+    const before = game().money;
+    click($(root, `ship-${id}`));
+    await vi.waitFor(() => expect(game().garage[0]!.shipment?.insured).toBe(true));
+    expect(before - game().money).toBe(base.total + premium);
+  });
 });
+

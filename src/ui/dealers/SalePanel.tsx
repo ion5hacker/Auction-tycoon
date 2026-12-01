@@ -4,6 +4,7 @@ import { dealerPayDelayMs } from '../../core/dealers/trust';
 import { askStepOf, rateOf, toYen } from '../../core/fx/rates';
 import type { Car } from '../../core/logistics/types';
 import { dealerById } from '../../data';
+import { fraudLoss } from '../../core/sales/pricing';
 import { t } from '../../i18n';
 import { formatCurrency, formatDuration, formatPercent, formatRate, formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
@@ -34,6 +35,11 @@ export function SalePanel({ car }: { car: Car }) {
       </p>
       {car.damage > 0 && <p class="live-note" data-sign="neg" data-testid={`sale-damaged-${car.id}`}>{t('sale.damaged', { pct: formatPercent(car.damage) })}</p>}
       {o.found && <p class="live-note" data-testid={`sale-found-${car.id}`}>{t('sale.found')}</p>}
+      {o.found && car.lot.hidden.fraud && (
+        <p class="live-note" data-sign="neg" data-testid={`sale-fraud-${car.id}`}>
+          {t('sale.fraud', { what: t(`fraud.${car.lot.hidden.fraud}`), pct: formatPercent(fraudLoss(car.lot)) })}
+        </p>
+      )}
       {o.currency !== 'JPY' && (
         <p class="live-note" data-testid={`sale-yen-${car.id}`}>{t('sale.yen', { yen: formatYen(toYen(game, o.currency, o.offer)), rate: formatRate(rateOf(game, o.currency)), code: o.currency })}</p>
       )}

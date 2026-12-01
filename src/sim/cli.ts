@@ -19,6 +19,7 @@ export function main(args: string[]): void {
       ['smart: no invest', { ...SMART_STRATEGY, invest: false }],
       ['smart: no office', { ...SMART_STRATEGY, office: false }],
       ['smart: no loans', { ...SMART_STRATEGY, borrow: false }],
+      ['smart: no inspector', { ...SMART_STRATEGY, inspector: false }],
       ['smart: no new halls', { ...SMART_STRATEGY, halls: false }],
       ['smart: Russia only', { ...SMART_STRATEGY, expand: false }],
     ];

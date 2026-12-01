@@ -120,10 +120,10 @@ describe('повреждения при перевозке', () => {
 });
 
 describe('повреждение и цена продажи', () => {
-  const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 1_000_000, hidden: { trueGrade: '4', hiddenDefects: [] } });
+  const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 1_000_000, hidden: { trueGrade: '4', hiddenDefects: [], fraud: null } });
   const arrived = (damage: number): Car => ({
     id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, damage, status: 'arrived',
-    shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 1 },
+    shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 1, insured: false },
   });
   const open = (damage: number) =>
     applyAction(fresh({ garage: [arrived(damage)] }), { type: 'sale.open', carId: lot.id, dealerId: dealerById.get('dealer_vadim')!.id }).state.sales.offers[lot.id]!;

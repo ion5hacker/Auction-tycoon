@@ -16,10 +16,10 @@ const withTrust = (s: GameState, dealerId: string, trust: number): GameState => 
 const at = (s: GameState, ms: number): GameState => ({ ...s, clock: { ...s.clock, gameMs: ms } });
 
 const order = (over: Partial<Order> = {}): Order => ({ id: 'ord1', dealerId: 'dealer_vadim', carClass: 'hatch', minGrade: '4', price: 1_000_000, createdAtMs: 0, deadlineMs: 3 * DAY, kind: 'desc', lot: null, budget: 0, commission: 0, accepted: true, advance: 0, buyByMs: 3 * DAY, ...over });
-const hatch = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4.5', marketPrice: 900_000, hidden: { trueGrade: '4.5', hiddenDefects: [] } });
+const hatch = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4.5', marketPrice: 900_000, hidden: { trueGrade: '4.5', hiddenDefects: [], fraud: null } });
 const arrived = (over: Partial<Car> = {}, lot = hatch): Car => ({
   id: 'c1', lot: { ...lot, id: 'c1' }, price: 1, cost: 600_000, boughtAtMs: 0, damage: 0, status: 'arrived',
-  shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 100_000 },
+  shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 100_000, insured: false },
   ...over,
 });
 const withOrder = (o: Order = order(), car: Car = arrived()): GameState => withTrust(fresh({ garage: [car], orders: { open: [o], nextId: 2, generatedThroughDay: 0 } }), o.dealerId, 20);
@@ -95,7 +95,7 @@ describe('выполнение заказа', () => {
   it('не подходит по листу — действие отклонено, ничего не меняется', () => {
     const s = withOrder(order({ carClass: 'suv' }));
     expect(fulfill(s).state).toBe(s);
-    const lowGrade = mkLot({ ...hatch, grade: '3.5', hidden: { trueGrade: '3.5', hiddenDefects: [] } });
+    const lowGrade = mkLot({ ...hatch, grade: '3.5', hidden: { trueGrade: '3.5', hiddenDefects: [], fraud: null } });
     const s2 = withOrder(order(), arrived({}, lowGrade));
     expect(fulfill(s2).state).toBe(s2);
     const wrongCountry = arrived({ shipment: { ...arrived().shipment!, countryId: 'mongolia' } });
@@ -108,7 +108,7 @@ describe('выполнение заказа', () => {
     expect(fulfill(s).state).toBe(s);
   });
   it('«привёз не то»: по листу 4.5, на деле 3.5 — заказ потерян, доверие падает, машина остаётся', () => {
-    const lie = mkLot({ ...hatch, grade: '4.5', hidden: { trueGrade: '3.5', hiddenDefects: [] } });
+    const lie = mkLot({ ...hatch, grade: '4.5', hidden: { trueGrade: '3.5', hiddenDefects: [], fraud: null } });
     const s0 = withOrder(order(), arrived({}, lie));
     const r = fulfill(s0);
     expect(r.state.orders.open).toEqual([]);

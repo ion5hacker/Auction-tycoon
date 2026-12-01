@@ -10,10 +10,10 @@ const DAY = balance.dayLengthMinutes * 60_000;
 const fresh = (over: Partial<GameState> = {}): GameState => ({ ...{ ...createInitialState('fx', 0), rank: 3, events: { active: [], generatedThroughDay: 100_000 } }, money: 50_000_000, ...over });
 const atDay = (s: GameState, day: number): GameState => ({ ...s, clock: { ...s.clock, gameMs: day * DAY } });
 /** Машина из Японии, прибывшая в страну `countryId`. */
-const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 1_000_000, hidden: { trueGrade: '4', hiddenDefects: [] } });
+const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 1_000_000, hidden: { trueGrade: '4', hiddenDefects: [], fraud: null } });
 const car = (countryId: string): Car => ({
   id: lot.id, lot, price: 1, cost: 1_000_000, boughtAtMs: 0, damage: 0, status: 'arrived',
-  shipment: { countryId, portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 100_000 },
+  shipment: { countryId, portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 100_000, insured: false },
 });
 const foreign = currencies.filter((c) => c.id !== 'JPY');
 

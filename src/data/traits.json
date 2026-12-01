@@ -22,5 +22,11 @@
     "nameKey": "trait.plain.name",
     "weight": 4,
     "effects": []
+  },
+  {
+    "id": "keen_eye",
+    "nameKey": "trait.keen_eye.name",
+    "weight": 2,
+    "effects": [{ "stat": "fraudDetection", "mod": 0.15 }]
   }
 ]

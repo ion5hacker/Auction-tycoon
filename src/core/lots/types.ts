@@ -1,3 +1,6 @@
+/** Подвох в лоте (мошенничество): скрученный пробег, восстановленный кузов, утопленник. */
+export type Fraud = 'rolled_back_odometer' | 'rebuilt_body' | 'flood';
+
 export interface Defect {
   /** Код с аукционного листа: A1–A3 царапины, U1–U3 вмятины, W1–W3 покраска, C1–C3 коррозия, X замена. */
   code: string;
@@ -28,7 +31,7 @@ export interface Lot {
   /** Реальная рыночная цена с учётом скрытого состояния. */
   marketPrice: number;
   /** Истинное состояние: оценка отражает его не всегда. */
-  hidden: { trueGrade: string; hiddenDefects: Defect[] };
+  hidden: { trueGrade: string; hiddenDefects: Defect[]; fraud: Fraud | null };
   /** Замечания инспектора (id из remarks.json); без переводчика игрок видит их по-японски. */
   remarks: string[];
 }

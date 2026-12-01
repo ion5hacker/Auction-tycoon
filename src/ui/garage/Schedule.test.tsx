@@ -13,8 +13,8 @@ import { formatDuration, formatPercent, formatYen } from '../../i18n/format';
 const T0 = 5_000_000;
 const MIN = 60_000;
 const id = baseLot.id;
-const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 1_000_000, hidden: { trueGrade: '4', hiddenDefects: [] } });
-const shipment = { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 10 * MIN, arrivesAtMs: 15 * MIN, fee: 100_000 };
+const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 1_000_000, hidden: { trueGrade: '4', hiddenDefects: [], fraud: null } });
+const shipment = { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 10 * MIN, arrivesAtMs: 15 * MIN, fee: 100_000, insured: false };
 
 function setup(over: Partial<GameState>, tab: 'garage' | 'shipping' | 'dealers') {
   time.now = () => T0;

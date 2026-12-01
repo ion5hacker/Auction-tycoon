@@ -687,5 +687,38 @@
         "textKey": "story.market_saturated.l2"
       }
     ]
+  },
+  {
+    "id": "first_fraud",
+    "trigger": {
+      "on": "fraud.found"
+    },
+    "priority": 55,
+    "lines": [
+      {
+        "speaker": "oda",
+        "emotion": "neutral",
+        "textKey": "story.first_fraud.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.first_fraud.l2"
+      }
+    ]
+  },
+  {
+    "id": "first_insurance",
+    "trigger": {
+      "on": "ship.insured"
+    },
+    "priority": 30,
+    "lines": [
+      {
+        "speaker": "misaki",
+        "emotion": "happy",
+        "textKey": "story.first_insurance.l1"
+      }
+    ]
   }
 ]

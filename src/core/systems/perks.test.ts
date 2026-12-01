@@ -93,8 +93,8 @@ describe('эффекты перков', () => {
     expect(eta(own(fresh(), 'carrier_deal', 'fast_route'))).toBe(Math.round(base * 0.8));
   });
   it('dealerNitpick: дилер с «Обаянием» находит скрытое реже', () => {
-    const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '5', marketPrice: 1_000_000, hidden: { trueGrade: '3', hiddenDefects: [] } });
-    const car: Car = { id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, damage: 0, status: 'arrived', shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 1 } };
+    const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '5', marketPrice: 1_000_000, hidden: { trueGrade: '3', hiddenDefects: [], fraud: null } });
+    const car: Car = { id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, damage: 0, status: 'arrived', shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 1, insured: false } };
     const foundShare = (owned: string[]) => {
       let n = 0;
       for (let i = 0; i < 400; i++) {

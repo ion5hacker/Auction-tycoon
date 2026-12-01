@@ -87,7 +87,8 @@ export const dealersSystem: System<DealerAction> = (state, action) => {
         expiresAtMs: state.clock.gameMs + cfg.validMinutes * 60_000,
         rng: rng.int(0, 0x7fffffff),
       };
-      return { state: withOffer({ ...state, rng: rng.state }, o), events: [] };
+      const fraudFound = found && car.lot.hidden.fraud ? [{ type: 'fraud.found' as const, carId: car.id, dealerId: dealer.id, fraud: car.lot.hidden.fraud }] : [];
+      return { state: withOffer({ ...state, rng: rng.state }, o), events: fraudFound };
     }
 
     case 'sale.accept': {

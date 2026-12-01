@@ -14,10 +14,10 @@ import { currencyById } from '../../data';
 const T0 = 5_000_000;
 const RATE = currencyById.get('RUB')!.baseRate;
 const yen = (local: number): number => Math.round(local * RATE);
-const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 1_000_000, hidden: { trueGrade: '4', hiddenDefects: [] } });
+const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 1_000_000, hidden: { trueGrade: '4', hiddenDefects: [], fraud: null } });
 const car: Car = {
   id: lot.id, lot, price: 800_000, cost: 900_000, boughtAtMs: 0, damage: 0, status: 'arrived',
-  shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 120_000 },
+  shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 120_000, insured: false },
 };
 
 function setup(over: Partial<GameState> = {}, tab: 'dealers' | 'office' = 'dealers') {

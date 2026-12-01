@@ -1,9 +1,11 @@
-import { auctions, balance, banks, offices, carById, countries, countryById, dealers, staffRoleById } from '../data';
+import { auctions, balance, banks, offices, carById, carrierById, countries, countryById, dealers, staffRoleById } from '../data';
 import { availableMoney, costParamsFor, maxAffordablePrice } from '../core/bidding/cost';
 import { applyAction, type GameAction } from '../core/game';
 import { generateLots, isAuctionDay } from '../core/lots/generate';
 import { localValue } from '../core/sales/pricing';
 import { saturationAhead } from '../core/market/saturation';
+import { inspectorReport } from '../core/lots/inspect';
+import { statMod } from '../core/effects';
 import { askStepOf } from '../core/fx/rates';
 import { cheapestRoute, type Quote, type Route } from '../core/logistics/quote';
 import { cheapestFree } from './smartRoutes';
@@ -34,9 +36,13 @@ export interface SmartStrategy extends Strategy {
   borrow: boolean;
   /** Сколько наличных бот хочет иметь перед закупкой (его цель для кредита). */
   cashTarget: number;
+  /** Нанимать инспектора и не брать лоты, где он заподозрил подвох. */
+  inspector: boolean;
+  /** Страховать груз, когда ожидаемая потеря от повреждения больше премии. */
+  insure: boolean;
 }
 
-export const SMART_STRATEGY: SmartStrategy = { margin: 0.1, maxLotsPerDay: 6, askMarkup: 1.05, resaleShare: 0.93, expand: true, halls: true, office: true, tenders: true, invest: true, borrow: true, cashTarget: 3_000_000 };
+export const SMART_STRATEGY: SmartStrategy = { margin: 0.1, maxLotsPerDay: 6, askMarkup: 1.05, resaleShare: 0.93, expand: true, halls: true, office: true, tenders: true, invest: true, borrow: true, cashTarget: 3_000_000, inspector: true, insure: true };
 
 const dayMs = balance.dayLengthMinutes * 60_000;
 const apply = (s: GameState, a: GameAction): GameState => applyAction(s, a).state;
@@ -81,6 +87,22 @@ export function smartLimit(s: GameState, hall: AuctionHall, lot: Lot, st: SmartS
 }
 
 // ---------- развитие: штат, залы, кредиты ----------
+
+/** Инспектор окупается, если хоть иногда спасает от подвоха: бот нанимает его, как только можно и есть запас денег. */
+function hireInspector(s: GameState, st: SmartStrategy): GameState {
+  const role = staffRoleById.get('inspector')!;
+  if (!st.inspector || s.staff.hired.some((e) => e.roleId === 'inspector')) return s;
+  if (!meetsRequires(s, role.requires) || s.money < role.hireFee + 10 * role.salaryPerDay + st.cashTarget) return s;
+  return apply(s, { type: 'staff.hire', roleId: 'inspector' });
+}
+
+/** Страховать ли: ожидаемая доля потери (риск перевозчика × эффекты × средний размер повреждения) больше ставки премии. */
+export function worthInsuring(s: GameState, carrierId: string): boolean {
+  const carrier = carrierById.get(carrierId);
+  if (!carrier) return false;
+  const { minShare, maxShare } = balance.logistics.damage;
+  return Math.min(1, carrier.damageRisk * statMod(s, 'damageRisk')) * ((minShare + maxShare) / 2) > balance.insurance.rate;
+}
 
 function hireLawyer(s: GameState, st: SmartStrategy): GameState {
   const role = staffRoleById.get('lawyer')!;
@@ -143,7 +165,7 @@ function buyDay(s0: GameState, day: number, st: SmartStrategy): GameState {
   const tenderHalls = auctions.filter((h) => h.mode === 'tender' && st.tenders && s.halls.joined.includes(h.id) && isAuctionDay(h, day));
   const picks = halls
     .flatMap((hall) => generateLots(hall, day, s.seed).map((lot) => ({ hall, lot, limit: smartLimit(s, hall, lot, st) })))
-    .filter((c) => c.limit > 0)
+    .filter((c) => c.limit > 0 && inspectorReport(s, c.lot)?.kind !== 'suspect')
     .sort((a, b) => b.limit / b.lot.startPrice - a.limit / a.lot.startPrice)
     .slice(0, st.maxLotsPerDay);
   for (const { hall, lot, limit } of picks) {
@@ -190,7 +212,7 @@ export function manageSmart(s0: GameState, st: SmartStrategy): GameState {
   for (const c of s.garage) {
     if (c.status !== 'in_garage') continue;
     const d = bestDestination(s, c.lot, st);
-    if (d) s = apply(s, { type: 'ship.dispatch', carId: c.id, countryId: d.country.id, portId: d.route.portId, carrierId: d.route.carrierId });
+    if (d) s = apply(s, { type: 'ship.dispatch', carId: c.id, countryId: d.country.id, portId: d.route.portId, carrierId: d.route.carrierId, insured: st.insure && worthInsuring(s, d.route.carrierId) });
   }
   for (const c of s.garage) if (c.status === 'arrived' && c.shipment) s = sellCar(s, c.id, c.shipment.countryId, st);
   return s;
@@ -199,7 +221,7 @@ export function manageSmart(s0: GameState, st: SmartStrategy): GameState {
 /** Один игровой день умного бота. */
 export function playSmartDay(s0: GameState, day: number, st: SmartStrategy): GameState {
   let s = manageSmart(s0, st);
-  s = invest(upgradeOffice(hireLawyer(joinHalls(s, st), st), st), st);
+  s = invest(upgradeOffice(hireInspector(hireLawyer(joinHalls(s, st), st), st), st), st);
   const buying = auctions.some((h) => s.halls.joined.includes(h.id) && (h.mode !== 'tender' || st.tenders) && isAuctionDay(h, day));
   s = manageLoans(s, st, buying);
   if (buying) s = buyDay(s, day, st);

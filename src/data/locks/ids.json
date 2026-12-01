@@ -54,12 +54,14 @@
   "staff.json": [
     "analyst",
     "bidder",
+    "inspector",
     "lawyer",
     "senior_bidder",
     "translator"
   ],
   "traits.json": [
     "greedy",
+    "keen_eye",
     "negotiator",
     "plain",
     "thrifty"
@@ -215,7 +217,9 @@
     "first_branch",
     "first_damage",
     "first_fleet",
+    "first_fraud",
     "first_fx",
+    "first_insurance",
     "first_loan",
     "first_loss",
     "first_order",

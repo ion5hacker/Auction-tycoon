@@ -47,6 +47,11 @@ export const migrations: MigrationMap = {
   // v23 -> v24: свои склады в портах (нет).
   // v24 -> v25: свои суда (нет).
   // v25 -> v26: филиалы (нет).
+  // v31 -> v32: у лотов — подвох (у старых нет), у рейсов — страховка (у старых нет).
+  31: (d) => {
+    const fixed = addFraudToLots(d) as Rec;
+    return { ...fixed, garage: ((fixed.garage as Rec[]) ?? []).map((c) => (c.shipment ? { ...c, shipment: { insured: false, ...(c.shipment as Rec) } } : c)) };
+  },
   // v30 -> v31: насыщение рынка (ничего ещё не завезено: прошлые продажи рынок «забыл»).
   30: (d) => ({ ...d, market: { stock: {} } }),
   // v29 -> v30: сюжет. Начатая игра пролог не показывает (он для новой); обучение — как раньше: отказался — без сцен,
@@ -125,6 +130,16 @@ function addRemarksToLots(d: Rec): Rec {
     garage: withLot(d.garage),
     bidder: { ...(d.bidder as Rec), orders: withLot((d.bidder as Rec).orders) },
   };
+}
+
+/** v31 → v32: во всех снимках лотов (где бы они ни лежали в сейве) — `hidden.fraud = null`. Обходит всё дерево. */
+function addFraudToLots(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(addFraudToLots);
+  if (!v || typeof v !== 'object') return v;
+  const o = Object.fromEntries(Object.entries(v as Rec).map(([k, x]) => [k, addFraudToLots(x)])) as Rec;
+  const hidden = o.hidden as Rec | undefined;
+  if (hidden && typeof hidden === 'object' && 'trueGrade' in hidden && !('fraud' in hidden)) o.hidden = { ...hidden, fraud: null };
+  return o;
 }
 
 export class SaveVersionError extends Error {}

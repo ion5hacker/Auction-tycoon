@@ -200,6 +200,21 @@ export const balanceSchema = z.object({
   /** Ежедневные задания: с какого момента и сколько в день. */
   /** Сюжет: сколько сцен может ждать показа (офлайн-догон не высыпает весь сюжет; лишние, менее важные, пропускаются). */
   story: z.object({ maxQueue: z.number().int().min(1) }),
+  /**
+   * Мошенничество с лотами: шанс, что у лота подвох, виды с весом и потерей цены (когда дилер вскрыл);
+   * `inspectorChance` — с какой вероятностью инспектор замечает подвох до торгов (× эффект `fraudDetection`).
+   */
+  fraud: z.object({
+    chance: z.number().min(0).max(1),
+    types: z.object({
+      rolled_back_odometer: z.object({ weight: z.number().min(0), loss: z.number().min(0).max(1) }),
+      rebuilt_body: z.object({ weight: z.number().min(0), loss: z.number().min(0).max(1) }),
+      flood: z.object({ weight: z.number().min(0), loss: z.number().min(0).max(1) }),
+    }),
+    inspectorChance: z.number().min(0).max(1),
+  }),
+  /** Страховка груза: цена — доля полной стоимости машины; возмещает потерю цены от повреждения в пути. */
+  insurance: z.object({ rate: z.number().min(0).max(1) }),
   /** Доска объявлений дилеров: из каких оценок выбирается «не хуже», салон типичной машины для цены, надбавка за машину под объявление. */
   board: z.object({ grades: z.array(z.string()).min(1), interiorGrade: z.string(), premium: z.number().min(0).max(1) }),
   quests: z.object({ requires: requiresSchema, perDay: z.number().int().positive() }),

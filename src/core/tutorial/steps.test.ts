@@ -9,7 +9,7 @@ import { currentTutorialStep } from './steps';
 const fresh = (over: Partial<GameState> = {}): GameState => ({ ...createInitialState('tut', 0), ...over });
 const lot = mkLot({ id: 'c1' });
 const car = (over: Partial<Car> = {}): Car => ({ id: 'c1', lot, price: 1, cost: 1, boughtAtMs: 0, damage: 0, status: 'shipping', shipment: undefined, ...over } as Car);
-const shipment = { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 1 };
+const shipment = { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 1, insured: false };
 const id = (s: GameState) => currentTutorialStep(s)?.id ?? null;
 
 describe('обучение первой машины', () => {

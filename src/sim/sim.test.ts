@@ -39,7 +39,8 @@ describe('симуляция баланса', () => {
     const careful = runSim('sim', DAYS, { ...DEFAULT_STRATEGY, margin: 0.2 });
     expect(greedy.lossShare).toBeGreaterThan(careful.lossShare);
     expect(greedy.lossShare).toBeGreaterThan(0.1); // переплата реально наказывается
-    expect(careful.lossShare).toBeLessThan(0.15);
+    // Since step 11 some lots hide fraud (a dealer who finds it pays 15–35% less) and this bot cannot hire an inspector.
+    expect(careful.lossShare).toBeLessThan(0.2);
   });
 
   it('предельная ставка бота всегда не ниже стартовой цены или равна нулю', () => {

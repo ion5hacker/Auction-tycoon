@@ -7,6 +7,7 @@ import { GradeBadge } from './LotCard';
 import { LiveBidPanel } from './LiveBidPanel';
 import { RemarksPanel } from './RemarksPanel';
 import { PriceRefPanel } from './PriceRefPanel';
+import { InspectorPanel } from './InspectorPanel';
 import { BidderOrderPanel } from './BidderOrderPanel';
 
 /** Auction sheet. The reserve and the true condition (lot.hidden) are intentionally never shown here. */
@@ -42,6 +43,7 @@ export function LotSheet({ lot, onBack }: { lot: Lot; onBack: () => void }) {
         </dl>
       </div>
       <RemarksPanel lot={lot} />
+      <InspectorPanel lot={lot} />
       <PriceRefPanel lot={lot} />
       <div class="panel">
         <BodyDiagram defects={lot.defects} />

@@ -1054,6 +1054,20 @@
         ".kkkkkk.",
         "........"
       ]
+    },
+    "worker_inspector": {
+      "rows": [
+        "..kkkk..",
+        ".kxxxxk.",
+        ".kkkkkk.",
+        "..kxxk..",
+        ".kssssk.",
+        "ksswsssk",
+        "kssssssk",
+        ".kssssk.",
+        ".kkkkkk.",
+        "........"
+      ]
     }
   }
 }

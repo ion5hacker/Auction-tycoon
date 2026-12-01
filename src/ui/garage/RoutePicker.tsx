@@ -5,6 +5,7 @@ import { carrierById, countryById, portById } from '../../data';
 import { t } from '../../i18n';
 import { formatDuration, formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
+import { insurancePremium } from '../../core/systems/logistics';
 
 /** Shipping route for a car in stock: pick the port and the carrier, see the live quote, send. */
 export function RoutePicker({ car, countryId }: { car: Car; countryId: string }) {
@@ -15,6 +16,7 @@ export function RoutePicker({ car, countryId }: { car: Car; countryId: string })
   const start = cheapestRoute(game, hallId, countryId)?.route;
   const [portId, setPort] = useState(start?.portId ?? '');
   const [carrierPick, setCarrier] = useState(start?.carrierId ?? '');
+  const [insured, setInsured] = useState(false);
 
   const options = routeOptions(countryId, game);
   const carriersHere = options.filter((o) => o.portId === portId).map((o) => o.carrierId);
@@ -22,7 +24,9 @@ export function RoutePicker({ car, countryId }: { car: Car; countryId: string })
   const carrierId = carriersHere.includes(carrierPick) ? carrierPick : (carriersHere[0] ?? '');
   const quote = shippingQuote(game, { hallId, countryId, portId, carrierId });
   const full = carrierFull(game, carrierId);
-  const poor = !quote || game.money < quote.total || full;
+  const premium = insurancePremium(car.cost);
+  const total = quote ? quote.total + (insured ? premium : 0) : 0;
+  const poor = !quote || game.money < total || full;
   const id = car.id;
 
   return (
@@ -58,15 +62,18 @@ export function RoutePicker({ car, countryId }: { car: Car; countryId: string })
           <p class="live-note" data-testid={`quote-wait-${id}`}>
             {quote.waitMs > 0 ? t('garage.quote.wait', { wait: formatDuration(quote.waitMs), travel: formatDuration(quote.travelMs) }) : t('garage.quote.now', { travel: formatDuration(quote.travelMs) })}
           </p>
+          <button class="btn chip" aria-pressed={insured} data-testid={`insure-${id}`} onClick={() => setInsured(!insured)}>
+            {t(insured ? 'garage.insured' : 'garage.insure', { amount: formatYen(premium) })}
+          </button>
           <p class="live-leader" data-leader="player" data-testid={`quote-total-${id}`}>
-            {t('garage.quote.total', { total: formatYen(quote.total), time: formatDuration(quote.waitMs + quote.travelMs) })}
+            {t('garage.quote.total', { total: formatYen(total), time: formatDuration(quote.waitMs + quote.travelMs) })}
           </p>
         </>
       )}
-      <button class="bid-btn small" data-testid={`ship-${id}`} disabled={poor} onClick={() => quote && shipCar(id, countryId, portId, carrierId)}>
-        {full ? t('garage.ship.full') : !quote || game.money < quote.total ? t('garage.ship.noFunds') : t('garage.ship', { to: t(country.nameToKey) })}
+      <button class="bid-btn small" data-testid={`ship-${id}`} disabled={poor} onClick={() => quote && shipCar(id, countryId, portId, carrierId, insured)}>
+        {full ? t('garage.ship.full') : !quote || game.money < total ? t('garage.ship.noFunds') : t('garage.ship', { to: t(country.nameToKey) })}
       </button>
-      {quote && !full && game.money < quote.total && <p class="live-note" data-testid={`ship-loan-hint-${id}`}>{t('garage.ship.loanHint')}</p>}
+      {quote && !full && game.money < total && <p class="live-note" data-testid={`ship-loan-hint-${id}`}>{t('garage.ship.loanHint')}</p>}
     </div>
   );
 }

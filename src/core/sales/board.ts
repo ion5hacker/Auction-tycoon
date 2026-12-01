@@ -34,7 +34,7 @@ function typicalLot(modelId: string, year: number, grade: string): Lot {
   const price = marketPrice({ model, year, mileageKm, grade, interiorGrade }, balance);
   return {
     id: 'board', hallId: '', day: 0, number: 0, modelId, year, mileageKm, grade, interiorGrade, defects: [], seconds: 0,
-    startPrice: 0, reserve: null, marketPrice: price, hidden: { trueGrade: grade, hiddenDefects: [] }, remarks: [],
+    startPrice: 0, reserve: null, marketPrice: price, hidden: { trueGrade: grade, hiddenDefects: [], fraud: null }, remarks: [],
   };
 }
 

@@ -8,6 +8,8 @@ export interface Shipment {
   arrivesAtMs: number;
   /** Перегон + портовый сбор + фрахт, уплачено при отправке. */
   fee: number;
+  /** Груз застрахован (v32): премия входит в `fee`, повреждение в пути возмещается деньгами. */
+  insured: boolean;
 }
 
 export type CarStatus = 'in_garage' | 'shipping' | 'arrived';

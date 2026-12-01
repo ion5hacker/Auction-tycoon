@@ -17,9 +17,9 @@ import { useNav } from '../../store/navStore';
 beforeEach(() => useNav.setState({ sections: { dealers: 'dealers' } }));
 
 const T0 = 5_000_000;
-const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 1_000_000, hidden: { trueGrade: '4', hiddenDefects: [] } });
+const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 1_000_000, hidden: { trueGrade: '4', hiddenDefects: [], fraud: null } });
 const bat = dealerById.get('dealer_bat')!;
-const toMongolia: Car = { id: lot.id, lot, price: 1, cost: 1_000_000, boughtAtMs: 0, damage: 0, status: 'arrived', shipment: { countryId: 'mongolia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 100_000 } };
+const toMongolia: Car = { id: lot.id, lot, price: 1, cost: 1_000_000, boughtAtMs: 0, damage: 0, status: 'arrived', shipment: { countryId: 'mongolia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 100_000, insured: false } };
 
 function setup(over: Partial<GameState>, tab: 'dealers' | 'office' = 'dealers') {
   time.now = () => T0;

@@ -31,7 +31,10 @@ export function localValue(
 
 /** Есть ли у машины скрытое состояние, которое лист не показывает. */
 export const hasHiddenIssues = (lot: Lot): boolean =>
-  lot.hidden.trueGrade !== lot.grade || lot.hidden.hiddenDefects.length > 0;
+  lot.hidden.trueGrade !== lot.grade || lot.hidden.hiddenDefects.length > 0 || lot.hidden.fraud !== null;
+
+/** Потеря цены от подвоха, если его вскрыли (доля); нет подвоха — 0. */
+export const fraudLoss = (lot: Lot, b: Balance = defaultBalance): number => (lot.hidden.fraud ? b.fraud.types[lot.hidden.fraud].loss : 0);
 
 /** Потолок дилера: цена с учётом того, нашёл ли он скрытое; шум рынка и бюджет дилера. */
 export function dealerCeiling(
@@ -44,7 +47,8 @@ export function dealerCeiling(
   b: Balance = defaultBalance,
 ): number {
   const grade = found ? lot.hidden.trueGrade : lot.grade;
-  const value = localValue(lot, model, country, grade, b) * (1 + noise * b.market.priceNoise);
+  // Вскрыл — платит по истинной оценке и за вычетом подвоха (скрученный пробег, утопленник…).
+  const value = localValue(lot, model, country, grade, b) * (1 + noise * b.market.priceNoise) * (found ? 1 - fraudLoss(lot, b) : 1);
   return Math.min(dealer.budget, Math.round(value));
 }
 

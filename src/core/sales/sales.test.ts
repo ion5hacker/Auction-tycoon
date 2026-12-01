@@ -19,12 +19,12 @@ const DAY = balance.dayLengthMinutes * 60_000;
 /** Hatch/suv/minivan model that Russia wants, bought for a known cost. */
 const model = carById.get('tomowa_hybria')!;
 const lotOf = (o: Parameters<typeof mkLot>[0] = {}) =>
-  mkLot({ modelId: model.id, year: 2022, grade: '4', marketPrice: 1_000_000, hidden: { trueGrade: '4', hiddenDefects: [] }, ...o });
+  mkLot({ modelId: model.id, year: 2022, grade: '4', marketPrice: 1_000_000, hidden: { trueGrade: '4', hiddenDefects: [], fraud: null }, ...o });
 
 function arrivedCar(lot = lotOf(), cost = 900_000, fee = 120_000): Car {
   return {
     id: lot.id, lot, price: 800_000, cost, boughtAtMs: 0, damage: 0, status: 'arrived',
-    shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee },
+    shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee, insured: false },
   };
 }
 const world = (cars: Car[] = [arrivedCar()], over: Partial<GameState> = {}): GameState => ({
@@ -52,7 +52,7 @@ describe('цена дилера', () => {
     expect(dealerCeiling(rich, model, russia, vadim, false, 0)).toBe(vadim.budget);
   });
   it('истинная оценка хуже заявленной → дилер, нашедший скрытое, платит меньше', () => {
-    const lot = lotOf({ grade: '5', hidden: { trueGrade: '3.5', hiddenDefects: [] } });
+    const lot = lotOf({ grade: '5', hidden: { trueGrade: '3.5', hiddenDefects: [], fraud: null } });
     expect(localValue(lot, model, russia, '3.5')).toBeLessThan(localValue(lot, model, russia, '5'));
     expect(hasHiddenIssues(lot)).toBe(true);
     expect(hasHiddenIssues(lotOf())).toBe(false);
@@ -154,7 +154,7 @@ describe('торг с дилером', () => {
     expect(hits).toBeGreaterThan(30); // на один шаг выше предложения шанс ≈ 100%
   });
   it('нитпик: дилер находит скрытое не всегда и платит за найденное меньше', () => {
-    const bad = lotOf({ grade: '5', hidden: { trueGrade: '3', hiddenDefects: [] } });
+    const bad = lotOf({ grade: '5', hidden: { trueGrade: '3', hiddenDefects: [], fraud: null } });
     const found: number[] = [];
     const missed: number[] = [];
     for (let n = 0; n < 200; n++) {
@@ -229,5 +229,26 @@ describe('продажа и насыщение рынка', () => {
     const ceiling2 = second.sales.offers['m2']!.ceiling;
     expect(ceiling2).toBeLessThan(ceiling1);
     expect(ceiling2 / ceiling1).toBeCloseTo(1 - balance.market.saturation.step, 2);
+  });
+});
+
+describe('подвох при показе дилеру', () => {
+  it('нашёл подвох — событие fraud.found (для сцены Оды); не нашёл — события нет', () => {
+    let foundOnce = false;
+    let missedOnce = false;
+    for (let n = 0; n < 60 && !(foundOnce && missedOnce); n++) {
+      const lot = lotOf({ id: `f${n}`, hidden: { trueGrade: '4', hiddenDefects: [], fraud: 'rolled_back_odometer' } });
+      const s = world([arrivedCar(lot)], { rng: 500 + n });
+      const r = run(s, { type: 'sale.open', carId: lot.id, dealerId: vadim.id });
+      const ev = r.events.find((e) => e.type === 'fraud.found');
+      if (r.state.sales.offers[lot.id]!.found) {
+        foundOnce = true;
+        expect(ev).toEqual({ type: 'fraud.found', carId: lot.id, dealerId: vadim.id, fraud: 'rolled_back_odometer' });
+      } else {
+        missedOnce = true;
+        expect(ev).toBeUndefined();
+      }
+    }
+    expect(foundOnce && missedOnce).toBe(true);
   });
 });

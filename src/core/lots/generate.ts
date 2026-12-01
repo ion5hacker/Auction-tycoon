@@ -7,7 +7,7 @@ import type { Remark } from '../../schemas/remarks';
 import { Rng } from '../rng';
 import { makeRemarks } from './remarks';
 import { marketPrice } from './pricing';
-import type { Defect, Lot } from './types';
+import type { Defect, Lot, Fraud } from './types';
 
 export interface LotsContext {
   cars: readonly CarModel[];
@@ -40,6 +40,13 @@ function weighted(rng: Rng, weights: Record<string, number>, order: readonly str
     if (x < 0) return k;
   }
   return order[order.length - 1]!;
+}
+
+/** Подвох лота: с шансом `fraud.chance` — один из видов по весу, иначе null. */
+function rollFraud(rng: Rng, b: Balance): Fraud | null {
+  if (rng.float() >= b.fraud.chance) return null;
+  const weights = Object.fromEntries(Object.entries(b.fraud.types).map(([k, v]) => [k, v.weight]));
+  return weighted(rng, weights) as Fraud;
 }
 
 function makeDefects(rng: Rng, count: number, b: Balance): Defect[] {
@@ -114,7 +121,8 @@ export function generateLots(hall: AuctionHall, day: number, worldSeed: string, 
       : null;
 
     const id = `${hall.id}-${day}-${n}`;
-    const hidden = { trueGrade, hiddenDefects };
+    // Подвох — от своего потока ГСЧ: остальные поля лотов не сдвигаются (сейвы и тесты, завязанные на них, целы).
+    const hidden = { trueGrade, hiddenDefects, fraud: rollFraud(Rng.from(`${worldSeed}:${id}:fraud`), b) };
     lots.push({
       id,
       hallId: hall.id,

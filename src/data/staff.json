@@ -55,5 +55,16 @@
     "requires": {
       "rank": 2
     }
+  },
+  {
+    "id": "inspector",
+    "nameKey": "staff.inspector.name",
+    "descKey": "staff.inspector.desc",
+    "salaryPerDay": 30000,
+    "hireFee": 100000,
+    "effects": [],
+    "requires": {
+      "rank": 3
+    }
   }
 ]

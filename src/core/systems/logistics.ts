@@ -11,7 +11,7 @@ import { meetsRequires } from '../requires';
 import { noop, type System } from './types';
 
 export type LogisticsAction =
-  | { type: 'ship.dispatch'; carId: string; countryId: string; portId: string; carrierId: string }
+  | { type: 'ship.dispatch'; carId: string; countryId: string; portId: string; carrierId: string; insured?: boolean }
   | { type: 'ship.tick' };
 
 /**
@@ -27,6 +27,9 @@ function rollDamage(state: GameState, car: Car): number {
   return Math.round((minShare + rng.float() * (maxShare - minShare)) * 100) / 100;
 }
 
+/** Страховая премия: доля полной стоимости машины (`balance.insurance.rate`), до целых йен. */
+export const insurancePremium = (cost: number): number => Math.round(cost * balance.insurance.rate);
+
 /**
  * Логистика: отправка машины выбранным маршрутом (порт + перевозчик) и доставка по таймеру игровых часов.
  * Цена, время и расписание — `shippingQuote`; при прибытии бросок на повреждение (`rollDamage`).
@@ -37,31 +40,45 @@ export const logisticsSystem: System<LogisticsAction> = (state, action) => {
     const country = countryById.get(action.countryId);
     if (!car || car.status !== 'in_garage' || !country || !meetsRequires(state, country.requires) || !countryAccepts(country, car.lot.year) || carrierFull(state, action.carrierId)) return noop(state);
     const quote = shippingQuote(state, { hallId: car.lot.hallId, countryId: country.id, portId: action.portId, carrierId: action.carrierId });
-    if (!quote || state.money < quote.total) return noop(state);
+    if (!quote) return noop(state);
+    const insured = action.insured === true;
+    const total = quote.total + (insured ? insurancePremium(car.cost) : 0);
+    if (state.money < total) return noop(state);
     const now = state.clock.gameMs;
     // Машина ждёт ближайший рейс перевозчика: `departedAtMs` — время вылета (может быть в будущем).
-    const shipment = { countryId: country.id, portId: action.portId, carrierId: action.carrierId, departedAtMs: quote.departsAtMs, arrivesAtMs: quote.arrivesAtMs, fee: quote.total };
+    const shipment = { countryId: country.id, portId: action.portId, carrierId: action.carrierId, departedAtMs: quote.departsAtMs, arrivesAtMs: quote.arrivesAtMs, fee: total, insured };
     return {
       state: addLedger({
         ...state,
-        money: state.money - quote.total,
+        money: state.money - total,
         garage: state.garage.map((c) => (c === car ? { ...c, status: 'shipping', shipment } : c)),
-      }, { atMs: now, kind: 'freight', amount: -quote.total, carId: car.id }),
-      events: [{ type: 'money.changed', delta: -quote.total }, { type: 'ship.sent', carId: car.id, countryId: country.id }],
+      }, { atMs: now, kind: 'freight', amount: -total, carId: car.id }),
+      events: [{ type: 'money.changed', delta: -total }, { type: 'ship.sent', carId: car.id, countryId: country.id }],
     };
   }
 
   if (action?.type === 'ship.tick') {
     const now = state.clock.gameMs;
     const events: GameEvent[] = [];
+    let payouts: { carId: string; amount: number }[] = [];
     const garage = state.garage.map((c) => {
       if (c.status !== 'shipping' || !c.shipment || c.shipment.arrivesAtMs > now) return c;
       events.push({ type: 'ship.arrived', shipId: c.id });
       const damage = rollDamage(state, c);
-      if (damage > 0) events.push({ type: 'ship.damaged', shipId: c.id, damage });
+      if (damage > 0) {
+        events.push({ type: 'ship.damaged', shipId: c.id, damage });
+        // Страховка возмещает потерю цены: долю повреждения от застрахованной стоимости (полной цены покупки).
+        if (c.shipment.insured) payouts = [...payouts, { carId: c.id, amount: Math.round(c.cost * damage) }];
+      }
       return { ...c, status: 'arrived' as const, damage };
     });
-    return events.length ? { state: { ...state, garage }, events } : noop(state);
+    if (!events.length) return noop(state);
+    let s: GameState = { ...state, garage };
+    for (const p of payouts) {
+      s = addLedger({ ...s, money: s.money + p.amount }, { atMs: now, kind: 'sale', amount: p.amount, carId: p.carId });
+      events.push({ type: 'ship.insured', shipId: p.carId, amount: p.amount }, { type: 'money.changed', delta: p.amount });
+    }
+    return { state: s, events };
   }
 
   return noop(state);

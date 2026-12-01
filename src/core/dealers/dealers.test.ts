@@ -11,10 +11,10 @@ const DAY = balance.dayLengthMinutes * 60_000;
 const MIN = 60_000;
 const levels = balance.trust.levels;
 const fresh = (over: Partial<GameState> = {}): GameState => ({ ...createInitialState('trust', 0), money: 50_000_000, ...over });
-const rich = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 9_000_000, hidden: { trueGrade: '4', hiddenDefects: [] } });
+const rich = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 9_000_000, hidden: { trueGrade: '4', hiddenDefects: [], fraud: null } });
 const arrived = (countryId: string, id = 'c1'): Car => ({
   id, lot: { ...rich, id }, price: 1, cost: 1_000_000, boughtAtMs: 0, damage: 0, status: 'arrived',
-  shipment: { countryId, portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 100_000 },
+  shipment: { countryId, portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 100_000, insured: false },
 });
 const open = (s: GameState, dealerId: string, id = 'c1') => applyAction(s, { type: 'sale.open', carId: id, dealerId }).state;
 const accept = (s: GameState, id = 'c1') => applyAction(s, { type: 'sale.accept', carId: id });

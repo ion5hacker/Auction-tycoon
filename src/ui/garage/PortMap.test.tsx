@@ -45,7 +45,7 @@ describe('карта на вкладке «Порт»', () => {
     const base = Number(($(root, 'map') as HTMLElement).dataset.items);
     const lot = mkLot(QUIET);
     const car = { id: baseLot.id, lot, price: 1, cost: 2, boughtAtMs: 0, damage: 0, status: 'shipping' as const,
-      shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 10 * MIN, fee: 1 } };
+      shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 10 * MIN, fee: 1, insured: false } };
     const g = useGame.getState().game;
     useGame.setState({ game: { ...g, garage: [car], clock: { ...g.clock, gameMs: 5 * MIN } } });
     await vi.waitFor(() => expect(Number(($(root, 'map') as HTMLElement).dataset.items)).toBe(base + 1));

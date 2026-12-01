@@ -58,7 +58,7 @@ describe('доска объявлений в интерфейсе', () => {
     const w = dealerBoard(g0)[0]!;
     const car = (id: string, year: number) => ({
       id, lot: mkLot({ id, modelId: w.modelId, grade: '5', year }), price: 1, cost: 1, boughtAtMs: 0, damage: 0, status: 'arrived' as const,
-      shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 1 },
+      shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 1, insured: false },
     });
     time.now = () => 0;
     useGame.setState({ game: { ...g0, garage: [car('fit', w.minYear), car('old', w.minYear - 1)] }, tab: 'dealers', saveEnabled: false, report: null });

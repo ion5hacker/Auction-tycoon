@@ -18,6 +18,6 @@ export const lotSchema = z.object({
   startPrice: z.number().int().min(0),
   reserve: z.number().int().nullable(),
   marketPrice: z.number().int(),
-  hidden: z.object({ trueGrade: z.string(), hiddenDefects: z.array(defectSchema) }),
+  hidden: z.object({ trueGrade: z.string(), hiddenDefects: z.array(defectSchema), fraud: z.enum(['rolled_back_odometer', 'rebuilt_body', 'flood']).nullable() }),
   remarks: z.array(z.string()),
 });

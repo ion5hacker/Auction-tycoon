@@ -98,11 +98,11 @@ describe('negotiationChance', () => {
 
 describe('salePrice', () => {
   it('потолок дилера растёт на процент эффекта', () => {
-    const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 1_000_000, hidden: { trueGrade: '4', hiddenDefects: [] } });
+    const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 1_000_000, hidden: { trueGrade: '4', hiddenDefects: [], fraud: null } });
     expect(carById.get(lot.modelId)).toBeDefined();
     const car: Car = {
       id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, damage: 0, status: 'arrived',
-      shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 1 },
+      shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 1, insured: false },
     };
     const ceiling = () =>
       applyAction({ ...fresh(), garage: [car] }, { type: 'sale.open', carId: car.id, dealerId: dealerById.get('dealer_vadim')!.id }).state.sales.offers[car.id]!.ceiling;
