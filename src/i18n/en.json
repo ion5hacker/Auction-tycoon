@@ -6,9 +6,6 @@
   "nav.shipping": "Port",
   "nav.dealers": "Dealers",
   "money.label": "Money",
-  "screen.office.empty": "Your office will be here",
-  "screen.auction.empty": "Lots will appear here",
-  "screen.dealers.empty": "Dealers don't know you yet",
   "car.count": {
     "one": "{count} car",
     "other": "{count} cars"
@@ -20,6 +17,12 @@
   "save.error": "Could not save the game",
   "save.loaded": "Game loaded",
   "orientation.rotate": "Turn your phone upright",
+  "crash.title": "Something broke",
+  "crash.text": "This screen crashed. Your progress is still being saved: go back or keep a copy of your save.",
+  "crash.back": "Back",
+  "crash.export": "Export save",
+  "crash.exported": "Your save as text (copied if the browser allowed it). Keep it: the game can be restored from it.",
+  "toast.error": "Something went wrong. The game goes on, and your progress is saved.",
   "save.corrupt": "The save is corrupted or newer than the game. Autosave is off",
   "maker.tomowa.name": "Tomowa",
   "maker.nisun.name": "Nisun",

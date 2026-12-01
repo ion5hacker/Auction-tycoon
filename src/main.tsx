@@ -9,8 +9,10 @@ import { render } from 'preact';
 import { boot } from './boot';
 import { initLocale } from './i18n/locale';
 import { App } from './ui/App';
+import { installGlobalErrorHandlers } from './ui/globalErrors';
 import { blockZoomGestures } from './ui/noZoom';
 
+installGlobalErrorHandlers(window);
 blockZoomGestures(document);
 
 // Словарь языка и сейв грузятся параллельно; первая отрисовка ждёт оба.

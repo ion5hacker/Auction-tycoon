@@ -178,3 +178,33 @@ html, body {
 .nav-btn.nav-hint { color: var(--c-gold); animation: nav-pulse 1s steps(2) infinite; }
 @keyframes nav-pulse { 50% { background: var(--c-dusk); } }
 @media (prefers-reduced-motion: reduce) { .nav-btn.nav-hint { animation: none; background: var(--c-dusk); } }
+
+/* Thin strip above the navigation, not in the middle of the screen; tap to close. */
+.toast {
+  flex: none;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 8px 16px;
+  border: 0;
+  border-top: var(--px) solid var(--c-red);
+  background: var(--c-ink);
+  color: var(--c-snow);
+  font: 13px/1.3 var(--font-body);
+  text-align: left;
+  touch-action: manipulation;
+}
+
+/* Crash panel: the save string can be selected and copied. */
+.crash-code {
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px;
+  border: var(--px) solid var(--c-slate);
+  background: var(--c-night);
+  color: var(--c-white);
+  font: 12px/1.3 monospace;
+  word-break: break-all;
+  resize: none;
+  -webkit-user-select: text;
+  user-select: text;
+}

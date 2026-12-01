@@ -16,6 +16,8 @@ export const time = { now: (): number => Date.now() };
 export interface GameStore {
   game: GameState;
   tab: Tab;
+  /** Предыдущая вкладка: «Назад» с упавшего экрана. */
+  prevTab: Tab;
   /** false — сейв не удалось прочитать; автосейв отключён, чтобы не затереть его. */
   saveEnabled: boolean;
   setTab(tab: Tab): void;
@@ -91,8 +93,9 @@ function dispatch(action: GameAction): void {
 export const useGame = create<GameStore>((set) => ({
   game: createInitialState('new', 0),
   tab: 'office',
+  prevTab: 'office',
   saveEnabled: true,
-  setTab: (tab) => set({ tab }),
+  setTab: (tab) => set((s) => (tab === s.tab ? s : { tab, prevTab: s.tab })),
   report: null,
   dismissReport: () => set({ report: null }),
   catchUp: (nowMs) =>
