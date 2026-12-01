@@ -157,4 +157,4 @@
 .price-ref-list li { display: flex; flex-direction: column; gap: 2px; }
 .price-ref-country { color: var(--c-white); }
 .price-ref-range { color: var(--c-gold); }
-
+.board-text { margin: 0; }

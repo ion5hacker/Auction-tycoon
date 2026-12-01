@@ -6,6 +6,7 @@ import { CarRow } from '../garage/CarRow';
 import { Hub } from '../Hub';
 import { requirementText } from '../requirements';
 import { BranchPanel } from './BranchPanel';
+import { BoardPanel } from './BoardPanel';
 import { DealerCard } from './DealerCard';
 import { FxPanel } from './FxPanel';
 import { SalePanel } from './SalePanel';
@@ -64,6 +65,7 @@ export function DealersScreen() {
       head={<CarsForSale />}
       sections={[
         { id: 'dealers', titleKey: 'hub.dealers', content: () => <DealerList /> },
+        { id: 'board', titleKey: 'hub.board', content: () => <BoardPanel /> },
         { id: 'fx', titleKey: 'hub.fx', content: () => <FxPanel /> },
         { id: 'branches', titleKey: 'hub.branches', content: () => <BranchPanel /> },
       ]}

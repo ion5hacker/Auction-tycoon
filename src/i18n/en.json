@@ -801,5 +801,12 @@
   "prices.freight": "Freight from {amount}",
   "prices.sold": "Your sales of this model: {low}–{high} (deals: {count})",
   "prices.none": "Nowhere to sell this car yet: the right country is closed or doesn't take cars of this year",
-  "prices.note": "Based on the stated grade. Hidden faults and transit damage lower the price; how much you haggle out is up to you."
+  "prices.note": "Based on the stated grade. Hidden faults and transit damage lower the price; how much you haggle out is up to you.",
+  "hub.board": "Notice board",
+  "board.hint": "Every day dealers post what they want to buy. It's not an order: no obligation, but the demand and price are real.",
+  "board.want": "Buying {model}, grade {grade} or better, {year} or newer",
+  "board.price": "Will pay up to {amount} for a typical one",
+  "board.search": "Search the auction",
+  "board.empty": "No notices yet: they appear with your first sales country",
+  "board.matches": "Fits a notice: {dealer} — up to {amount}"
 }

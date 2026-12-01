@@ -21,6 +21,8 @@ function Select({ label, value, onChange, children }: { label: string; value: st
 
 export function Filters() {
   const { filter, setFilter } = useAuctionUi();
+  // A year set from elsewhere (a dealer's notice) is kept among the options, so the select shows it.
+  const years = filter.minYear !== null && !YEARS.includes(filter.minYear) ? [...YEARS, filter.minYear].sort((a, b) => b - a) : YEARS;
   return (
     <div class="filters">
       <Select label={t('filter.maker')} value={filter.makerId ?? ''} onChange={(v) => setFilter({ makerId: v || null })}>
@@ -34,7 +36,7 @@ export function Filters() {
         ))}
       </Select>
       <Select label={t('filter.year')} value={String(filter.minYear ?? '')} onChange={(v) => setFilter({ minYear: v ? Number(v) : null })}>
-        {YEARS.map((y) => (
+        {years.map((y) => (
           <option key={y} value={y}>{y}</option>
         ))}
       </Select>
