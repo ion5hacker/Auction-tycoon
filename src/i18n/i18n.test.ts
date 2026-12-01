@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { dictionaries, t, type Dictionary, type Locale } from './index';
+import { dictionaries, loadLocale, LOCALES, t, type Dictionary } from './index';
 import { formatDuration, formatYen } from './format';
 
 describe('t()', () => {
@@ -40,18 +40,18 @@ describe('formatYen', () => {
 });
 
 // ---- полнота ключей ----
+await Promise.all(LOCALES.map(loadLocale)); // словари кроме ru грузятся по требованию
 const PLURAL_CATEGORIES = ['zero', 'one', 'two', 'few', 'many', 'other'];
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!).sort();
 const formsOf = (e: Dictionary[string]) => (typeof e === 'string' ? [e] : Object.values(e));
 
 describe('полнота словарей', () => {
-  const locales = Object.keys(dictionaries) as Locale[];
   const base = dictionaries.ru;
 
-  it('есть хотя бы ru', () => expect(locales).toContain('ru'));
+  it('есть хотя бы ru', () => expect(LOCALES).toContain('ru'));
 
-  for (const l of locales) {
-    const dict = dictionaries[l];
+  for (const l of LOCALES) {
+    const dict = dictionaries[l]!;
 
     it(`${l}: те же ключи, что в ru`, () => {
       expect(Object.keys(dict).sort()).toEqual(Object.keys(base).sort());

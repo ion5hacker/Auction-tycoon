@@ -1,18 +1,21 @@
 import { balance } from './data';
-import { createInitialState } from './core/state';
+import { createInitialState, type GameState } from './core/state';
 import { CloudController, setCloud } from './cloud/controller';
 import { IndexedDbBackend, MemoryBackend, SaveManager, type SaveBackend } from './save';
 import { useGame } from './store/gameStore';
 
-/** Облако: вход, синк при запуске, фоновая отправка. Любая ошибка (нет сети, нет проекта) — игра идёт локально. */
-function startCloud(local: SaveBackend, manager: SaveManager): void {
+/**
+ * Облако: вход, синк при запуске, фоновая отправка. Любая ошибка (нет сети, нет проекта) — игра идёт локально.
+ * Supabase (≈ 270 KB) грузится отдельным чанком уже после первой отрисовки.
+ */
+async function startCloud(local: SaveBackend, manager: SaveManager): Promise<void> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-  const c = new CloudController(local, {
-    onPulled(state) {
-      useGame.getState().setGame(state);
-      useGame.getState().catchUp(Date.now());
-    },
-  });
+  const { cloudClient } = await import('./cloud/client');
+  const onPulled = (state: GameState) => {
+    useGame.getState().setGame(state);
+    useGame.getState().catchUp(Date.now());
+  };
+  const c = new CloudController(local, { onPulled }, cloudClient());
   setCloud(c);
   void manager.flush().then(() => c.start());
   let last = Date.now();
@@ -60,6 +63,8 @@ export async function boot(): Promise<SaveManager> {
   addEventListener('pagehide', flush);
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && useGame.getState().catchUp(Date.now()));
 
-  if (useGame.getState().saveEnabled && typeof indexedDB !== 'undefined') startCloud(local, manager);
+  if (useGame.getState().saveEnabled && typeof indexedDB !== 'undefined') {
+    startCloud(local, manager).catch((err: unknown) => console.error('cloud load failed', err)); // чанк не загрузился — играем локально
+  }
   return manager;
 }

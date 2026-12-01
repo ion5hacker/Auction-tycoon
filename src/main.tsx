@@ -11,9 +11,9 @@ import { initLocale } from './i18n/locale';
 import { App } from './ui/App';
 import { blockZoomGestures } from './ui/noZoom';
 
-initLocale();
 blockZoomGestures(document);
 
-void boot().finally(() => {
+// Словарь языка и сейв грузятся параллельно; первая отрисовка ждёт оба.
+void Promise.allSettled([initLocale(), boot()]).then(() => {
   render(<App />, document.getElementById('app')!);
 });

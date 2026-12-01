@@ -1,4 +1,4 @@
-import { LOCALES, setLocale, t, type Locale } from './index';
+import { currentLocale, loadLocale, LOCALES, setLocale, t, type Locale } from './index';
 
 const KEY = 'at.locale';
 
@@ -27,21 +27,29 @@ export function applyLocaleToDocument(l: Locale): void {
   document.title = t('app.title', undefined, l);
 }
 
-/** При запуске: сохранённый выбор → язык устройства. */
-export function initLocale(): Locale {
-  const l = storedLocale() ?? detectLocale();
-  setLocale(l);
-  applyLocaleToDocument(l);
-  return l;
+/** Грузит словарь и переключает язык; словарь не загрузился (нет сети, нет кэша) — остаётся текущий язык. */
+async function apply(l: Locale): Promise<Locale> {
+  try {
+    await loadLocale(l);
+    setLocale(l);
+  } catch (err) {
+    console.error('locale load failed', err);
+  }
+  applyLocaleToDocument(currentLocale());
+  return currentLocale();
 }
 
-/** Выбор игрока: запоминаем и применяем сразу. */
-export function chooseLocale(l: Locale): void {
+/** При запуске: сохранённый выбор → язык устройства. Первая отрисовка ждёт словарь. */
+export function initLocale(): Promise<Locale> {
+  return apply(storedLocale() ?? detectLocale());
+}
+
+/** Выбор игрока: запоминаем и применяем, как только словарь загрузится. */
+export function chooseLocale(l: Locale): Promise<Locale> {
   try {
     localStorage.setItem(KEY, l);
   } catch {
     /* выбор живёт до перезагрузки */
   }
-  setLocale(l);
-  applyLocaleToDocument(l);
+  return apply(l);
 }

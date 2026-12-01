@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach, beforeEach } from 'vitest';
-import { currentLocale, onLocaleChange, setLocale, t } from './index';
+import { describe, it, expect, afterEach, beforeAll, beforeEach } from 'vitest';
+import { currentLocale, loadLocale, onLocaleChange, setLocale, t } from './index';
 import { formatDate, formatYen } from './format';
 import { chooseLocale, detectLocale, initLocale, storedLocale } from './locale';
 
+beforeAll(async () => void (await loadLocale('en')));
 beforeEach(() => localStorage.clear());
 afterEach(() => {
   setLocale('ru');
@@ -45,10 +46,10 @@ describe('выбор языка', () => {
     expect(detectLocale([])).toBe('ru');
   });
 
-  it('chooseLocale применяет сразу, запоминает и ставит lang/title', () => {
+  it('chooseLocale применяет, запоминает и ставит lang/title', async () => {
     const seen: string[] = [];
     const off = onLocaleChange((l) => seen.push(l));
-    chooseLocale('en');
+    await chooseLocale('en');
     off();
     expect(currentLocale()).toBe('en');
     expect(seen).toEqual(['en']);
@@ -57,9 +58,9 @@ describe('выбор языка', () => {
     expect(document.title).toBe('Auction Tycoon');
   });
 
-  it('initLocale берёт сохранённый выбор раньше языка устройства', () => {
+  it('initLocale берёт сохранённый выбор раньше языка устройства', async () => {
     localStorage.setItem('at.locale', 'en');
-    expect(initLocale()).toBe('en');
+    expect(await initLocale()).toBe('en');
     expect(currentLocale()).toBe('en');
   });
 

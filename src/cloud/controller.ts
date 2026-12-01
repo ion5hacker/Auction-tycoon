@@ -4,7 +4,6 @@ import type { SaveBackend, SaveRecord } from '../save/types';
 import { DEFAULT_SLOT } from '../save/types';
 import { useCloud } from '../store/cloudStore';
 import { ensureAnonymous, linkEmail, signInWithEmail } from './auth';
-import { cloudClient } from './client';
 import { SupabaseBackend } from './supabaseBackend';
 import { CloudSync, summarize, type SyncChoice, type SyncOutcome } from './sync';
 import type { GameState } from '../core/state';
@@ -23,7 +22,8 @@ export class CloudController {
   constructor(
     local: SaveBackend,
     private readonly hooks: CloudHooks,
-    private readonly client: SupabaseClient = cloudClient(),
+    /** Клиент Supabase передаётся снаружи: библиотеку грузит `import()` в boot, она не входит в стартовый бандл. */
+    private readonly client: SupabaseClient,
     slot: string = DEFAULT_SLOT,
   ) {
     this.sync = new CloudSync(local, new SupabaseBackend(client), slot);

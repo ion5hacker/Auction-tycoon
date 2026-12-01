@@ -1,5 +1,4 @@
 import ru from './ru.json';
-import en from './en.json';
 
 export const LOCALES = ['ru', 'en'] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -8,8 +7,22 @@ export type Entry = string | PluralForms;
 export type Dictionary = Record<string, Entry>;
 export type Params = Record<string, string | number>;
 
-/** Новые языки (en.json…) добавляются сюда; тест полноты сверит их с ru. */
-export const dictionaries: Record<Locale, Dictionary> = { ru: ru as Dictionary, en: en as Dictionary };
+/**
+ * Словари грузятся по выбору языка: русский (базовый) — в стартовом бандле, остальные — отдельными чанками.
+ * Новый язык — строка здесь и в LOCALES; тест полноты сверит его с ru.
+ */
+const loaders: Record<Locale, () => Promise<Dictionary>> = {
+  ru: async () => ru as Dictionary,
+  en: async () => (await import('./en.json')).default as Dictionary,
+};
+
+/** Загруженные словари. Пока словаря нет, t() отвечает по-русски. */
+export const dictionaries: Partial<Record<Locale, Dictionary>> & { ru: Dictionary } = { ru: ru as Dictionary };
+
+/** Загружает словарь языка (один раз). Перед setLocale нового языка. */
+export async function loadLocale(l: Locale): Promise<Dictionary> {
+  return (dictionaries[l] ??= await loaders[l]());
+}
 
 let locale: Locale = 'ru';
 
@@ -44,7 +57,7 @@ function interpolate(text: string, params?: Params): string {
  * Нет ключа → возвращаем сам ключ (виден в UI и ловится тестом).
  */
 export function t(key: string, params?: Params, l: Locale = locale): string {
-  const entry = dictionaries[l][key];
+  const entry = (dictionaries[l] ?? dictionaries.ru)[key];
   if (entry === undefined) return key;
   if (typeof entry === 'string') return interpolate(entry, params);
   const count = typeof params?.count === 'number' ? params.count : Number(params?.count ?? 0);
