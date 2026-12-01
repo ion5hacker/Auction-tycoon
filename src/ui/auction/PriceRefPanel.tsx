@@ -5,7 +5,7 @@ import { dealerById, staffRoleById } from '../../data';
 import { meetsRequires } from '../../core/requires';
 import type { Lot } from '../../core/lots/types';
 import { t } from '../../i18n';
-import { formatYen } from '../../i18n/format';
+import { formatPercent, formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 
 /**
@@ -35,6 +35,11 @@ export function PriceRefPanel({ lot }: { lot: Lot }) {
             <li key={r.countryId} data-testid={`price-ref-${r.countryId}`}>
               <span class="price-ref-country">{t(countryById.get(r.countryId)!.nameKey)}</span>
               <span class="price-ref-range">{t('prices.range', { low: formatYen(r.low), high: formatYen(r.high) })}</span>
+              {r.market < 0.995 && (
+                <span class="live-note" data-leader="rival" data-testid={`price-ref-market-${r.countryId}`}>
+                  {t('prices.market', { pct: formatPercent(1 - r.market) })}
+                </span>
+              )}
               {r.freight !== null && <span class="live-note">{t('prices.freight', { amount: formatYen(r.freight) })}</span>}
               {r.breakEven && (
                 <span class="live-note" data-testid={`price-ref-breakeven-${r.countryId}`}>

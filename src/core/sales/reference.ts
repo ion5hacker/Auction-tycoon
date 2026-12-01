@@ -10,6 +10,7 @@ import { meetsRequires } from '../requires';
 import type { GameState } from '../state';
 import { trustLevel } from '../dealers/trust';
 import { localValue } from './pricing';
+import { saturationFactor } from '../market/saturation';
 
 const ROUND = 1000;
 
@@ -19,6 +20,8 @@ export interface CountryReference {
   /** Предел, до которого дилеры страны могут дойти в торге за машину «как в листе», иены: вилка из-за колебаний рынка. */
   low: number;
   high: number;
+  /** Множитель насыщения рынка этой модели в стране (1 — не насыщен), уже учтён в вилке. */
+  market: number;
   /** Фрахт самым дешёвым маршрутом из зала лота; null — маршрута нет. */
   freight: number | null;
   /** Прошлые продажи этой модели в страну (из журнала сделок); null — ещё не продавали. */
@@ -55,7 +58,8 @@ export function priceReference(state: GameState, lot: Lot): CountryReference[] {
     const local = dealers.filter((d) => d.countryId === country.id);
     if (local.length === 0) continue;
     const cap = Math.max(...local.map((d) => Math.round(d.budget * trustLevel(state, d.id).budgetMult)));
-    const value = localValue(lot, model, country, lot.grade) * statMod(state, 'salePrice', { country: country.id });
+    const market = saturationFactor(state, country.id, model.id);
+    const value = localValue(lot, model, country, lot.grade) * statMod(state, 'salePrice', { country: country.id, model: model.id, carClass: model.class }) * market;
     const deals = state.sales.journal.filter((d) => d.modelId === lot.modelId && d.countryId === country.id);
     // Rounded outwards to whole thousands: an estimate, not false precision; the dealer's ceiling stays inside.
     const low = Math.min(cap, Math.floor((value * (1 - noise)) / ROUND) * ROUND);
@@ -63,6 +67,7 @@ export function priceReference(state: GameState, lot: Lot): CountryReference[] {
     const freight = cheapestRoute(state, lot.hallId, country.id)?.quote.total ?? null;
     out.push({
       countryId: country.id,
+      market,
       low,
       high,
       freight,

@@ -6,6 +6,7 @@ import { createInitialState, type GameState } from '../state';
 import { dealerCeiling } from './pricing';
 import { maxBidFor, priceReference } from './reference';
 import { purchaseCost } from '../bidding/cost';
+import { addToMarket } from '../market/saturation';
 import type { Deal } from './types';
 
 const lots = Array.from({ length: 10 }, (_, d) => generateLots(auctions[0]!, d, 'ref')).flat();
@@ -91,5 +92,19 @@ describe('аналитик: до какой ставки лот окупаетс
       expect(r!.breakEven!.safe).toBeLessThanOrEqual(r!.breakEven!.best);
       expect(r!.breakEven!.best).toBeLessThan(r!.high);
     }
+  });
+});
+
+describe('справочник и насыщение', () => {
+  it('завоз модели сдвигает вилку вниз ровно на множитель насыщения и показывает его', () => {
+    const lot = lots[0]!;
+    const [clean] = priceReference(s1, lot);
+    let s = s1;
+    for (let i = 0; i < 5; i++) s = addToMarket(s, 'russia', lot.modelId);
+    const [sat] = priceReference(s, lot);
+    expect(clean!.market).toBe(1);
+    expect(sat!.market).toBeCloseTo(1 - 5 * balance.market.saturation.step);
+    expect(sat!.high).toBeLessThan(clean!.high);
+    expect(Math.abs(sat!.high - clean!.high * sat!.market)).toBeLessThanOrEqual(2000);
   });
 });

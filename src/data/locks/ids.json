@@ -139,15 +139,18 @@
     "rank_empire"
   ],
   "events.json": [
-    "rub_crash",
-    "rub_boom",
-    "mnt_drop",
+    "auction_holiday",
     "customs_crisis",
     "export_boom",
+    "hatch_glut",
+    "inspection_fever",
+    "minivan_fad_russia",
+    "mnt_drop",
+    "rub_boom",
+    "rub_crash",
     "storm",
-    "auction_holiday",
-    "tokyo_closed",
-    "inspection_fever"
+    "suv_hype_mongolia",
+    "tokyo_closed"
   ],
   "quests.json": [
     "win_two_lots",
@@ -221,6 +224,7 @@
     "first_warehouse",
     "hokkaido",
     "lawyer",
+    "market_saturated",
     "oda_remarks",
     "prologue",
     "rank_2",
@@ -243,6 +247,7 @@
     "fx",
     "grades",
     "halls",
+    "market",
     "ranks",
     "sheet",
     "shipping"

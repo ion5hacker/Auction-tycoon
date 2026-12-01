@@ -76,4 +76,7 @@ export const helpVars = (): Record<string, string | number> => ({
   trust: balance.trust.gainPerSale,
   premium: formatPercent(balance.board.premium),
   commission: formatPercent(balance.intermediaryCommissionRate),
+  satStep: formatPercent(balance.market.saturation.step, 1),
+  satMax: formatPercent(1 - balance.market.saturation.floor),
+  satDecay: formatPercent(balance.market.saturation.decayPerDay),
 });

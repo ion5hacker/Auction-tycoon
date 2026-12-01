@@ -21,6 +21,9 @@ export interface StatScope {
   dealer?: string;
   /** Машина подходит под сегодняшнее объявление этого дилера. */
   fitsNotice?: boolean;
+  /** Модель и класс машины, о цене которой речь (тренды рынка). */
+  model?: string;
+  carClass?: string;
 }
 
 export function statMultiplier(effects: readonly Effect[], stat: Stat, scope: StatScope = {}): number {
@@ -29,6 +32,7 @@ export function statMultiplier(effects: readonly Effect[], stat: Stat, scope: St
     if (e.stat !== stat) continue;
     if ((e.port !== undefined && e.port !== scope.port) || (e.country !== undefined && e.country !== scope.country)) continue;
     if ((e.dealer !== undefined && e.dealer !== scope.dealer) || (e.notice && !scope.fitsNotice)) continue;
+    if ((e.model !== undefined && e.model !== scope.model) || (e.carClass !== undefined && e.carClass !== scope.carClass)) continue;
     sum += e.mod;
   }
   return Math.max(0, 1 + sum);

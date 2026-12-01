@@ -27,7 +27,7 @@ export const STORY_EVENTS = [
 /** Проверки события, которых нет в `requires` и `match`: продажа в плюс / в минус / не в рублях. */
 export const STORY_EVENT_WHEN = ['profitPositive', 'profitNegative', 'foreignCurrency'] as const;
 /** Проверки состояния для триггера `state` (смотрятся на каждом тике). */
-export const STORY_STATE_WHEN = ['accreditationSuspended'] as const;
+export const STORY_STATE_WHEN = ['accreditationSuspended', 'marketSaturated'] as const;
 export const STORY_WHEN = [...STORY_EVENT_WHEN, ...STORY_STATE_WHEN] as const;
 /** Подсказки из интерфейса: то, что видит игрок, но не меняет состояние (например, замечания без переводчика). */
 export const STORY_CUES = ['remarks_untranslated'] as const;

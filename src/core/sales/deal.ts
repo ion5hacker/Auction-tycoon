@@ -3,6 +3,7 @@ import { statMod } from '../effects';
 import { dealerPayDelayMs, trustAfterSale, trustOf } from '../dealers/trust';
 import { rateOf, toYen, baseRateOf } from '../fx/rates';
 import { addLedger } from '../ledger';
+import { addToMarket } from '../market/saturation';
 import type { GameState } from '../state';
 import type { SystemResult } from '../systems/types';
 import type { Deal } from './types';
@@ -38,7 +39,7 @@ export function closeDeal(state: GameState, carId: string, dealerId: string, cur
   const delay = dealer ? dealerPayDelayMs(state, dealer) : 0;
   // Опыт, журнал и доверие — при продаже; деньги — сразу или когда дилер заплатит (задержка оплаты — его характер).
   const sold: GameState = {
-    ...state,
+    ...addToMarket(state, car.shipment!.countryId, car.lot.modelId),
     garage: state.garage.filter((c) => c !== car),
     trust: { ...state.trust, [dealerId]: trustAfterSale(trustOf(state, dealerId), statMod(state, 'trustGain', scope)) },
     sales: {

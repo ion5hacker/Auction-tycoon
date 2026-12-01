@@ -883,5 +883,17 @@
   "weekday.short.4": "Thu",
   "weekday.short.5": "Fri",
   "weekday.short.6": "Sat",
-  "weekday.short.7": "Sun"
+  "weekday.short.7": "Sun",
+  "event.suv_hype_mongolia.name": "SUV craze",
+  "event.suv_hype_mongolia.text": "Everyone in Mongolia wants an SUV: dealers pay 12% more for them.",
+  "event.minivan_fad_russia.name": "Minivans in fashion",
+  "event.minivan_fad_russia.text": "Minivans are selling out in Russia: dealers pay 10% more for them.",
+  "event.hatch_glut.name": "Hatchback glut",
+  "event.hatch_glut.text": "Too many hatchbacks everywhere: dealers pay 8% less for them.",
+  "story.market_saturated.l1": "Shipping the same model again? They're already driving them to their vegetable patches. The dealer sees there are plenty and cuts the price.",
+  "story.market_saturated.l2": "Ship a variety. The price guide on the lot sheet shows where the market is saturated. In a few days they'll forget — markets have short memories.",
+  "help.market.title": "Market and fashion",
+  "help.market.p1": "Each car of a model sold to a country lowers the price of those there by {satStep}, but by no more than {satMax} in total. The market forgets: each day, about {satDecay} of what's built up. The price guide will say “market saturated”.",
+  "help.market.p2": "There's fashion too: events raise or drop the price of a whole class for a few days — in one country or everywhere. Watch the news on the Office.",
+  "prices.market": "Market saturated: −{pct} (lots of these shipped lately)"
 }

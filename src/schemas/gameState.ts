@@ -13,6 +13,7 @@ import { warehousesStateSchema } from './warehouses';
 import { lotSchema } from './lot';
 import { staffStateSchema } from './staff';
 import { storyStateSchema } from './story';
+import { marketStateSchema } from './market';
 import { ledgerEntrySchema, ordersStateSchema, receivableSchema, salesStateSchema } from './sales';
 
 /** Форма GameState текущей версии. Проверяется после миграции, до попадания в игру. */
@@ -48,6 +49,7 @@ export const gameStateSchema = z.object({
   fleet: warehousesStateSchema,
   branches: warehousesStateSchema,
   story: storyStateSchema,
+  market: marketStateSchema,
   halls: z.object({ joined: z.array(z.string()) }),
   bidder: z.object({
     orders: z.array(z.object({ lot: lotSchema, limit: z.number().int().min(0), placedAtMs: z.number() })),

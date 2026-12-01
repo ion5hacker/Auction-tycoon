@@ -123,7 +123,9 @@ describe('биддер уволен', () => {
     expect(end.events).toContainEqual({ type: 'bidder.dropped', lotId: 't-0-1', reason: 'day_over' });
   });
   it('нанят снова в тот же день — поручение исполняется', () => {
-    let s = place(withBidder(), lotN(1));
+    // No random world events here (a "hall closed" day would hide what is tested: the rehire).
+    const calm = { ...createInitialState('bd', 0), rank: 3, events: { active: [], generatedThroughDay: 1_000 } };
+    let s = place(withBidder(calm), lotN(1));
     s = applyAction(s, { type: 'staff.fire', employeeId: s.staff.hired[0]!.id }).state;
     s = tickAll(at(s, 1000)).state;
     s = applyAction(s, { type: 'staff.hire', roleId: 'bidder' }).state;

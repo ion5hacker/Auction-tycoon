@@ -3,6 +3,7 @@ import { availableMoney, costParamsFor, maxAffordablePrice } from '../core/biddi
 import { applyAction, type GameAction } from '../core/game';
 import { generateLots, isAuctionDay } from '../core/lots/generate';
 import { localValue } from '../core/sales/pricing';
+import { saturationAhead } from '../core/market/saturation';
 import { askStepOf } from '../core/fx/rates';
 import { cheapestRoute, type Quote, type Route } from '../core/logistics/quote';
 import { cheapestFree } from './smartRoutes';
@@ -64,7 +65,7 @@ export function bestDestination(s: GameState, lot: Lot, st: SmartStrategy): Dest
     if (!countryAccepts(country, lot.year)) continue;
     const r = cheapestFree(s, lot.hallId, country.id);
     if (!r) continue;
-    const value = Math.min(localValue(lot, model, country, lot.grade) * st.resaleShare, topBudget(country.id));
+    const value = Math.min(localValue(lot, model, country, lot.grade) * saturationAhead(s, country.id, model.id) * st.resaleShare, topBudget(country.id));
     if (value <= 0) continue;
     if (!best || value - r.quote.total > best.value - best.quote.total) best = { country, route: r.route, quote: r.quote, value };
   }

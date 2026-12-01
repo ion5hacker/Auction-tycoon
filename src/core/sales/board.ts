@@ -10,6 +10,7 @@ import { meetsRequires } from '../requires';
 import { Rng } from '../rng';
 import type { GameState } from '../state';
 import { localValue } from './pricing';
+import { saturationFactor } from '../market/saturation';
 
 /** Объявление дилера «куплю» на один игровой день. Без обязательств: это подсказка, что ему сейчас нужно и почём. */
 export interface Want {
@@ -55,7 +56,7 @@ function wantOf(state: GameState, dealer: Dealer, day: number): Want | null {
   if (country.minAgeYears !== undefined) age = Math.max(age, country.minAgeYears);
   const minYear = balance.market.referenceYear - age;
   if (!countryAccepts(country, minYear)) return null;
-  const value = localValue(typicalLot(model.id, minYear, minGrade), model, country, minGrade) * statMod(state, 'salePrice', { country: country.id, dealer: dealer.id, fitsNotice: true });
+  const value = localValue(typicalLot(model.id, minYear, minGrade), model, country, minGrade) * statMod(state, 'salePrice', { country: country.id, dealer: dealer.id, fitsNotice: true, model: model.id, carClass: model.class }) * saturationFactor(state, country.id, model.id);
   const cap = Math.round(dealer.budget * trustLevel(state, dealer.id).budgetMult);
   const price = Math.floor(Math.min(cap, value) / 1000) * 1000;
   return price > 0 ? { dealerId: dealer.id, modelId: model.id, minGrade, minYear, price } : null;

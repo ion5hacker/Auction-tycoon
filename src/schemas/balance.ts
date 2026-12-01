@@ -56,6 +56,8 @@ export const balanceSchema = z.object({
   }),
   /** Модель рыночной цены. */
   market: z.object({
+    /** Насыщение: цена × (1 − step × запас модели в стране), не ниже floor; запас тает на decayPerDay в день (экспоненциально). */
+    saturation: z.object({ step: z.number().min(0), floor: z.number().min(0).max(1), decayPerDay: z.number().min(0).max(1) }),
     /** Год игрового мира: от него считается возраст машин. */
     referenceYear: z.number().int(),
     /** Множитель цены по оценке салона. */

@@ -8,6 +8,7 @@ import { trustLevel } from '../dealers/trust';
 import { askStepOf, baseRateOf } from '../fx/rates';
 import { dealerCeiling, hasHiddenIssues, roundTo } from '../sales/pricing';
 import { dealerBoard, lotMatches } from '../sales/board';
+import { saturationFactor } from '../market/saturation';
 import type { SaleOffer } from '../sales/types';
 import type { GameState } from '../state';
 import { noop, type System, type SystemResult } from './types';
@@ -67,7 +68,10 @@ export const dealersSystem: System<DealerAction> = (state, action) => {
       const trusted = { ...dealer, budget: Math.round(dealer.budget * lvl.budgetMult) }; // доверие повышает бюджет дилера
       // Машина под сегодняшнее объявление этого дилера — надбавка (эффект доски, см. core/sales/boardEffects.ts).
       const fitsNotice = dealerBoard(state).some((w) => w.dealerId === dealer.id && lotMatches(car.lot, w));
-      const ceilingYen = dealerCeiling(car.lot, model, country, trusted, found, noise) * statMod(state, 'salePrice', { country: country.id, dealer: dealer.id, fitsNotice }) * (1 - car.damage);
+      const scope = { country: country.id, dealer: dealer.id, fitsNotice, model: model.id, carClass: model.class };
+      // Насыщение: недавно завезённая в страну модель дешевле (core/market/saturation.ts).
+      const market = saturationFactor(state, country.id, model.id);
+      const ceilingYen = dealerCeiling(car.lot, model, country, trusted, found, noise) * statMod(state, 'salePrice', scope) * market * (1 - car.damage);
       const ceiling = roundTo(ceilingYen / baseRateOf(country.currency), step);
       const share = Math.min(0.99, cfg.opening.min + rng.float() * (cfg.opening.max - cfg.opening.min) + lvl.openingBonus);
       const offer = Math.min(ceiling, roundTo(ceiling * share, step));

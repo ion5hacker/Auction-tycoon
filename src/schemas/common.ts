@@ -51,6 +51,9 @@ export const effectSchema = z.object({
   dealer: idSchema.optional(),
   /** Только для машины, подходящей под сегодняшнее объявление дилера (доска объявлений). */
   notice: z.literal(true).optional(),
+  /** Только для этой модели / этого класса машин (тренды рынка); без поля — для всех. */
+  model: idSchema.optional(),
+  carClass: idSchema.optional(),
 });
 
 /** Условие разблокировки: { requires: { rank: 3, staff: ["lawyer"] } }. */

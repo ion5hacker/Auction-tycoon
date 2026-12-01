@@ -13,13 +13,14 @@ import type { PerksState } from '../schemas/perks';
 import type { OfficeState } from '../schemas/offices';
 import type { StaffState } from '../schemas/staff';
 import type { StoryState } from '../schemas/story';
+import type { MarketState } from '../schemas/market';
 import type { LedgerEntry, OrdersState, Receivable, SalesState } from './sales/types';
 import { createClock, type ClockState } from './clock';
 import { seedToState, type RngState } from './rng';
 import { storyTick } from './story/queue';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 30;
+export const STATE_VERSION = 31;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -83,6 +84,8 @@ export interface GameState {
   branches: WarehousesState;
   /** Сюжет: сыгранные сцены и очередь на показ (v30). */
   story: StoryState;
+  /** Насыщение рынка: недавно завезённые модели по странам (v31). */
+  market: MarketState;
 }
 
 /** Базовые курсы всех валют: стартовые значения. */
@@ -128,5 +131,6 @@ function blankState(seed: string, nowMs: number): GameState {
     fleet: { owned: [], paidThroughDay: -1 },
     branches: { owned: [], paidThroughDay: -1 },
     story: { seen: [], queue: [] },
+    market: { stock: {} },
   };
 }

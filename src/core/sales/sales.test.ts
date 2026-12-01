@@ -216,3 +216,18 @@ describe('книга учёта и сводка дня', () => {
     expect(s.sales.stats.deals).toBe(balance.sales.journalLimit + 5);
   });
 });
+
+describe('продажа и насыщение рынка', () => {
+  it('сделка пополняет запас модели в стране; предел следующей такой же машины ниже', () => {
+    const start = world([arrivedCar(lotOf({ id: 'm1' }))]);
+    const first = open(start);
+    const ceiling1 = first.sales.offers['m1']!.ceiling;
+    const sold = run(first, { type: 'sale.accept', carId: 'm1' }).state;
+    expect(sold.market.stock[`russia:${model.id}`]!.v).toBeCloseTo(1);
+    // Same dice as the first showing: only the market differs.
+    const second = open({ ...sold, garage: [arrivedCar(lotOf({ id: 'm2' }))], rng: start.rng });
+    const ceiling2 = second.sales.offers['m2']!.ceiling;
+    expect(ceiling2).toBeLessThan(ceiling1);
+    expect(ceiling2 / ceiling1).toBeCloseTo(1 - balance.market.saturation.step, 2);
+  });
+});

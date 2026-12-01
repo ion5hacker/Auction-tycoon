@@ -1,6 +1,7 @@
 import { balance, countryById, dealerById, sceneById, story } from '../../data';
 import type { StoryCue, StoryScene } from '../../schemas/story';
 import { accreditationSuspended } from '../loans/info';
+import { worstSaturation } from '../market/saturation';
 import type { GameEvent } from '../events';
 import { meetsRequires } from '../requires';
 import type { GameState } from '../state';
@@ -32,7 +33,11 @@ export function eventMatches(scene: StoryScene, e: GameEvent): boolean {
 }
 
 /** Проверки состояния для триггера `state`. */
-const stateChecks: Record<string, (s: GameState) => boolean> = { accreditationSuspended };
+const stateChecks: Record<string, (s: GameState) => boolean> = {
+  accreditationSuspended,
+  // Цена какой-то модели в какой-то стране просела от завоза на 10% и больше.
+  marketSaturated: (s) => worstSaturation(s) <= 0.9,
+};
 
 /**
  * Ставит сцены в очередь (уже сыгранные и стоящие — нет). Первая в очереди может уже идти на экране, её не сдвигаем;

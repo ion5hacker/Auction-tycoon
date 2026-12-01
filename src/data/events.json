@@ -135,5 +135,58 @@
         "mod": 0.2
       }
     ]
+  },
+  {
+    "id": "suv_hype_mongolia",
+    "nameKey": "event.suv_hype_mongolia.name",
+    "textKey": "event.suv_hype_mongolia.text",
+    "weight": 2,
+    "days": {
+      "min": 3,
+      "max": 5
+    },
+    "effects": [
+      {
+        "stat": "salePrice",
+        "mod": 0.12,
+        "country": "mongolia",
+        "carClass": "suv"
+      }
+    ]
+  },
+  {
+    "id": "minivan_fad_russia",
+    "nameKey": "event.minivan_fad_russia.name",
+    "textKey": "event.minivan_fad_russia.text",
+    "weight": 2,
+    "days": {
+      "min": 3,
+      "max": 5
+    },
+    "effects": [
+      {
+        "stat": "salePrice",
+        "mod": 0.1,
+        "country": "russia",
+        "carClass": "minivan"
+      }
+    ]
+  },
+  {
+    "id": "hatch_glut",
+    "nameKey": "event.hatch_glut.name",
+    "textKey": "event.hatch_glut.text",
+    "weight": 2,
+    "days": {
+      "min": 2,
+      "max": 4
+    },
+    "effects": [
+      {
+        "stat": "salePrice",
+        "mod": -0.08,
+        "carClass": "hatch"
+      }
+    ]
   }
 ]

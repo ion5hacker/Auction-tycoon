@@ -133,6 +133,7 @@
     }
   },
   "market": {
+    "saturation": { "step": 0.02, "floor": 0.75, "decayPerDay": 0.4 },
     "depreciationPerYear": 0.08,
     "depreciationFloor": 0.25,
     "mileagePer10k": 0.03,

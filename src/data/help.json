@@ -93,6 +93,18 @@
     ]
   },
   {
+    "id": "market",
+    "titleKey": "help.market.title",
+    "blocks": [
+      {
+        "text": "help.market.p1"
+      },
+      {
+        "text": "help.market.p2"
+      }
+    ]
+  },
+  {
     "id": "fx",
     "titleKey": "help.fx.title",
     "blocks": [

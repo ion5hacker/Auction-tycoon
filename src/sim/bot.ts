@@ -4,6 +4,7 @@ import type { AuctionHall } from '../schemas/auctions';
 import { applyAction, tickAll, type GameAction } from '../core/game';
 import { generateLots, isAuctionDay } from '../core/lots/generate';
 import { localValue } from '../core/sales/pricing';
+import { saturationAhead } from '../core/market/saturation';
 import { askStepOf } from '../core/fx/rates';
 import { cheapestRoute } from '../core/logistics/quote';
 import type { Lot } from '../core/lots/types';
@@ -39,7 +40,7 @@ export function advance(s: GameState, dt: number): GameState {
 /** Предельная ставка бота: лимит, при котором сделка всё ещё даёт `margin`. 0 — лот не интересен. */
 export function botLimit(state: GameState, lot: Lot, st: Strategy): number {
   const model = carById.get(lot.modelId)!;
-  const expected = localValue(lot, model, country, lot.grade) * st.resaleShare;
+  const expected = localValue(lot, model, country, lot.grade) * saturationAhead(state, country.id, model.id) * st.resaleShare;
   const budget = expected * (1 - st.margin) - (cheapestRoute(state, hall.id, country.id)?.quote.total ?? 0);
   const price = maxAffordablePrice(budget, costParamsFor(hall, state));
   const limit = Math.floor(price / hall.bidStep) * hall.bidStep;

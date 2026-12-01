@@ -667,5 +667,25 @@
         "textKey": "story.finale.l3"
       }
     ]
+  },
+  {
+    "id": "market_saturated",
+    "trigger": {
+      "on": "state",
+      "when": "marketSaturated"
+    },
+    "priority": 40,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.market_saturated.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.market_saturated.l2"
+      }
+    ]
   }
 ]
