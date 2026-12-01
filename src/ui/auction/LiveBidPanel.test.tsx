@@ -84,7 +84,7 @@ describe('панель живых торгов', () => {
     expect(root.querySelector('.live-note')!.textContent).toBe(t('bidding.blocked.funds'));
   });
 
-  it('плашка активных торгов открывает лот из списка; другой лот во время торгов недоступен', async () => {
+  it('плашка на каждые идущие торги; другой лот можно начать, пока идут первые', async () => {
     const root = mount();
     click($(root, 'enter'));
     await vi.waitFor(() => expect($(root, 'bid')).not.toBeNull());
@@ -95,7 +95,10 @@ describe('панель живых торгов', () => {
     expect($(root, 'banner')!.textContent).toBe(t('bidding.banner', { n: lot.number }));
 
     useAuctionUi.setState({ selectedLotId: other.id });
-    await vi.waitFor(() => expect($(root, 'busy')).not.toBeNull());
-    expect($(root, 'enter')).toBeNull();
+    await vi.waitFor(() => expect($(root, 'enter')).not.toBeNull());
+    click($(root, 'enter'));
+    await vi.waitFor(() => expect($(root, 'bid')).not.toBeNull());
+    useAuctionUi.setState({ selectedLotId: null });
+    await vi.waitFor(() => expect(root.querySelectorAll('[data-testid=banner]')).toHaveLength(2));
   });
 });

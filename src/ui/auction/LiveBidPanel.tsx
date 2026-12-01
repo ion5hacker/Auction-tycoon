@@ -1,4 +1,4 @@
-import { bidStatus, purchaseCost } from '../../core/bidding/cost';
+import { bidStatus, purchaseCost, sessionFor } from '../../core/bidding/cost';
 import type { Lot } from '../../core/lots/types';
 import { accreditationSuspended } from '../../core/loans/info';
 import { rivalIdOf } from '../../core/bidding/npc';
@@ -28,11 +28,12 @@ export function LiveBidPanel({ lot }: { lot: Lot }) {
   const game = useGame((s) => s.game);
   const startBid = useGame((s) => s.startBid);
   const placeBid = useGame((s) => s.placeBid);
-  const session = game.bidding.session;
+  const dropBid = useGame((s) => s.dropBid);
+  const session = sessionFor(game, lot.id);
   const result = game.bidding.results[lot.id];
 
-  if (session && session.lot.id === lot.id) {
-    const { amount, blocked } = bidStatus(game);
+  if (session) {
+    const { amount, blocked } = bidStatus(game, lot.id);
     const left = Math.max(0, Math.ceil((session.endsAtMs - game.clock.gameMs) / 1000));
     return (
       <>
@@ -43,14 +44,19 @@ export function LiveBidPanel({ lot }: { lot: Lot }) {
         <p class="live-leader" data-leader={session.leader ?? ''}>
           {leaderLabel(session.leader)} · {t('bidding.bids', { count: session.bids })}
         </p>
-        <button class="bid-btn" disabled={blocked !== null} onClick={placeBid} data-testid="bid">
+        <button class="bid-btn" disabled={blocked !== null} onClick={() => placeBid(lot.id)} data-testid="bid">
           {t('bidding.bid', { amount: formatYen(amount) })}
         </button>
         <p class="live-note">
           {blocked && blocked !== 'no_session' ? t(`bidding.blocked.${blocked}`) : t('bidding.cost', { amount: formatYen(purchaseCost(amount, session.costs)) })}
         </p>
+        {!session.dropped && (
+          <button class="btn small" data-testid="drop" onClick={() => dropBid(lot.id)}>
+            {t('bidding.drop')}
+          </button>
+        )}
       </div>
-      <LimitControl lot={lot} mode="live" />
+      {!session.dropped && <LimitControl lot={lot} mode="live" />}
       </>
     );
   }
@@ -67,7 +73,6 @@ export function LiveBidPanel({ lot }: { lot: Lot }) {
   }
 
   if (hall.mode === 'tender') return <TenderPanel lot={lot} />;
-  if (session) return <div class="panel" data-testid="busy">{t('bidding.busy')}</div>;
   if (accreditationSuspended(game)) return <div class="panel" data-testid="suspended">{t('finance.suspended')}</div>;
 
   return (

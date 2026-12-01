@@ -125,19 +125,19 @@ describe('миграция v1 → v2', () => {
 
 describe('миграция v2 → v3', () => {
   it('сейв без торгов: просто поднимает версию', () => {
-    const { ...v2 } = { ...fresh(), version: 2 };
+    const v2 = { ...fresh(), version: 2, bidding: { session: null, results: {} } }; // формат v2
     expect(migrate(v2, 3)).toMatchObject({ version: 3, bidding: { session: null, results: {} } });
   });
   it('идущая сессия получает выключенную автоставку, схема принимает результат', () => {
     const lot = generateLots(auctions[0]!, 0, 'mig')[0]!;
     const s = act(fresh(), { type: 'bid.start', lot, hall: auctions[0]! }).state;
-    const { autoBid: _a, ...oldSession } = s.bidding.session!;
-    const v2 = { ...s, version: 2, bidding: { ...s.bidding, session: oldSession } };
+    const { autoBid: _a, by: _b, dropped: _d, ...oldSession } = s.bidding.sessions[0]!;
+    const v2 = { ...s, version: 2, bidding: { session: oldSession, results: {} } }; // формат v2: одна сессия
     const migrated = migrate(v2) as unknown as GameState;
     expect(migrated.version).toBe(STATE_VERSION);
-    expect(migrated.bidding.session!.autoBid).toBeNull();
+    expect(migrated.bidding.sessions[0]!.autoBid).toBeNull();
     expect(gameStateSchema.safeParse(migrated).success).toBe(true);
-    expect(migrated.bidding.session!.lot.id).toBe(lot.id);
+    expect(migrated.bidding.sessions[0]!.lot.id).toBe(lot.id);
   });
 });
 
@@ -196,10 +196,12 @@ describe('миграция v7 → v8', () => {
     const costs = { flat: 1, rate: 0, recycle: 0, commission: 0 };
     const base = act(fresh(), { type: 'bid.start', lot, hall: auctions[0]! }).state;
     const car = { id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, damage: 0, status: 'in_garage' as const, shipment: null };
-    const s: GameState = {
+    const { by: _b, dropped: _d, ...oldSession } = base.bidding.sessions[0]!;
+    const s = {
       ...base,
+      // формат до v28: одна сессия, у итогов нет `by`
       bidding: {
-        ...base.bidding,
+        session: oldSession,
         results: { x: { status: 'unsold', price: 0, leader: null, endedAtMs: 1, negotiation: { lot, bidStep: 1000, costs, roundsLeft: 3, counter: null, expiresAtMs: 5, rng: 1 } } },
       },
       purchases: [{ lot, price: 1, cost: 1, wonAtMs: 0 }],
@@ -210,7 +212,7 @@ describe('миграция v7 → v8', () => {
     expect(JSON.stringify(v7)).not.toContain('"remarks"');
     const migrated = migrate(v7) as unknown as GameState;
     expect(migrated.version).toBe(STATE_VERSION);
-    expect(migrated.bidding.session!.lot.remarks).toEqual([]);
+    expect(migrated.bidding.sessions[0]!.lot.remarks).toEqual([]);
     expect(migrated.bidding.results.x!.negotiation!.lot.remarks).toEqual([]);
     expect(migrated.purchases[0]!.lot.remarks).toEqual([]);
     expect(migrated.garage[0]!.lot.remarks).toEqual([]);

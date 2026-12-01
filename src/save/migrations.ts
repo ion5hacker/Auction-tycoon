@@ -44,6 +44,13 @@ export const migrations: MigrationMap = {
   // v23 -> v24: свои склады в портах (нет).
   // v24 -> v25: свои суда (нет).
   // v25 -> v26: филиалы (нет).
+  // v27 -> v28: несколько торгов сразу: идущая сессия → список из одной; у торгов и итогов — кто начал (до v28 — игрок).
+  27: (d) => {
+    const b = d.bidding as { session: Rec | null; results: Record<string, Rec> };
+    const sessions = b.session ? [{ by: 'player', dropped: false, ...b.session }] : [];
+    const results = Object.fromEntries(Object.entries(b.results).map(([id, r]) => [id, { by: 'player', ...r }]));
+    return { ...d, bidding: { sessions, results } };
+  },
   // v26 -> v27: у покупок убран флаг `paid` (всегда был false: оплаченные машины уходят в склад).
   26: (d) => ({ ...d, purchases: ((d.purchases as Rec[]) ?? []).map(({ paid: _paid, ...p }) => p) }),
   25: (d) => ({ ...d, branches: { owned: [], paidThroughDay: -1 } }),

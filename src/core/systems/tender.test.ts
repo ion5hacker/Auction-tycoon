@@ -61,7 +61,7 @@ describe('подача заявки', () => {
     const back = applyAction(r.state, { type: 'tender.cancel', lotId: lot.id });
     expect(back.state.tenders.bids).toEqual([]);
     expect(availableMoney(back.state)).toBe(r.state.money);
-    expect(applyAction(fresh(), { type: 'bid.start', lot, hall }).state.bidding.session).toBeNull();
+    expect(applyAction(fresh(), { type: 'bid.start', lot, hall }).state.bidding.sessions).toEqual([]);
     const withBidder = applyAction(fresh(), { type: 'staff.hire', roleId: 'bidder' }).state;
     expect(applyAction(withBidder, { type: 'bidder.place', lot, limit: cheap }).state.bidder.orders).toEqual([]);
   });

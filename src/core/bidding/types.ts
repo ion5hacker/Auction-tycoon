@@ -26,9 +26,15 @@ export interface AutoBid {
   nextBidAt: number | null;
 }
 
-/** Идущие торги по одному лоту. Самодостаточны: хранят снимок лота и свой ГСЧ. */
+/** Кто начал торги: игрок руками или биддер по поручению (биддер ведёт свои лоты по очереди). */
+export type BidBy = 'player' | 'bidder';
+
+/** Идущие торги по одному лоту. Самодостаточны: хранят снимок лота и свой ГСЧ. Таких может быть несколько сразу. */
 export interface LiveSession {
   lot: Lot;
+  by: BidBy;
+  /** Игрок бросил лот: больше не ставит (автоставка снята), его лидирующая ставка действует до итога. */
+  dropped: boolean;
   bidStep: number;
   /** Каждая ставка поднимает дедлайн минимум до «сейчас + resetMs». */
   resetMs: number;
@@ -61,6 +67,7 @@ export interface Negotiation {
 
 export interface LotResult {
   status: LotStatus;
+  by: BidBy;
   price: number;
   leader: string | null;
   endedAtMs: number;
@@ -78,7 +85,8 @@ export interface Purchase {
 }
 
 export interface BiddingState {
-  session: LiveSession | null;
+  /** Идущие торги, в порядке начала. */
+  sessions: LiveSession[];
   /** Итоги лотов по lot.id; повторно торговать закрытый лот нельзя. */
   results: Record<string, LotResult>;
 }

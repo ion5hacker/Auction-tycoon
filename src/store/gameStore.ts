@@ -38,7 +38,9 @@ export interface GameStore {
   /** Входит в живые торги по лоту; с `limit` торги идут сами до этой суммы. */
   startBid(lot: Lot, hall: AuctionHall, limit?: number): void;
   /** Меняет или снимает лимит в идущих торгах. */
-  setLimit(limit: number | null): void;
+  setLimit(lotId: string, limit: number | null): void;
+  /** Бросить лот: перестать торговать (лидирующая ставка остаётся в силе до итога). */
+  dropBid(lotId: string): void;
   /** Предложение продавцу по непроданному лоту / принятие встречной цены. */
   offer(lotId: string, offer: number): void;
   acceptCounter(lotId: string): void;
@@ -72,7 +74,7 @@ export interface GameStore {
   hireStaff(roleId: string): void;
   fireStaff(employeeId: string): void;
   /** Ставка игрока: сначала догоняем время, потом ставим. */
-  placeBid(): void;
+  placeBid(lotId: string): void;
   /** Филиал в стране дилера: открыть / закрыть. */
   openBranch(branchId: string): void;
   closeBranch(branchId: string): void;
@@ -120,7 +122,8 @@ export const useGame = create<GameStore>((set) => ({
     }),
   setSaveEnabled: (saveEnabled) => set({ saveEnabled }),
   startBid: (lot, hall, limit) => dispatch({ type: 'bid.start', lot, hall, limit }),
-  setLimit: (limit) => dispatch({ type: 'bid.limit', limit }),
+  setLimit: (lotId, limit) => dispatch({ type: 'bid.limit', lotId, limit }),
+  dropBid: (lotId) => dispatch({ type: 'bid.drop', lotId }),
   offer: (lotId, offer) => dispatch({ type: 'neg.offer', lotId, offer }),
   acceptCounter: (lotId) => dispatch({ type: 'neg.accept', lotId }),
   pay: (lotId) => dispatch({ type: 'pay.purchase', lotId }),
@@ -141,7 +144,7 @@ export const useGame = create<GameStore>((set) => ({
   sellFurniture: (furnitureId) => dispatch({ type: 'office.sell', furnitureId }),
   hireStaff: (roleId) => dispatch({ type: 'staff.hire', roleId }),
   fireStaff: (employeeId) => dispatch({ type: 'staff.fire', employeeId }),
-  placeBid: () => dispatch({ type: 'bid.place' }),
+  placeBid: (lotId) => dispatch({ type: 'bid.place', lotId }),
   openBranch: (branchId) => dispatch({ type: 'branch.buy', branchId }),
   closeBranch: (branchId) => dispatch({ type: 'branch.sell', branchId }),
   buyShip: (carrierId) => dispatch({ type: 'fleet.buy', carrierId }),

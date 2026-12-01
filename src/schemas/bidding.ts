@@ -10,8 +10,12 @@ const npcSchema = z.object({
 
 const costsSchema = z.object({ flat: z.number(), rate: z.number(), recycle: z.number(), commission: z.number() });
 
+const bidBySchema = z.enum(['player', 'bidder']);
+
 export const liveSessionSchema = z.object({
   lot: lotSchema,
+  by: bidBySchema,
+  dropped: z.boolean(),
   bidStep: z.number().int().positive(),
   resetMs: z.number().positive(),
   costs: costsSchema,
@@ -37,6 +41,7 @@ const negotiationSchema = z.object({
 
 export const lotResultSchema = z.object({
   status: z.enum(['won', 'lost', 'unsold', 'reserve_not_met']),
+  by: bidBySchema,
   price: z.number().int().min(0),
   leader: z.string().nullable(),
   endedAtMs: z.number(),
@@ -51,6 +56,6 @@ export const purchaseSchema = z.object({
 });
 
 export const biddingStateSchema = z.object({
-  session: liveSessionSchema.nullable(),
+  sessions: z.array(liveSessionSchema),
   results: z.record(z.string(), lotResultSchema),
 });

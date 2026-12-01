@@ -19,13 +19,13 @@ const lots = generateLots(hall, 0, 'order-ui');
 const lot = lots.find((l) => l.reserve === null)!;
 const other = lots.find((l) => l.id !== lot.id)!;
 
-/** `busy`: окно торгов занято другим лотом, поэтому поручение ждёт в очереди. */
+/** `busy`: биддер уже ведёт другой лот, поэтому поручение ждёт в очереди. */
 function setup(hired: boolean, busy = true) {
   nowMs = T0;
   time.now = () => nowMs;
   let g = { ...createInitialState('order-ui', T0), rank: 3 };
   if (hired) g = applyAction(g, { type: 'staff.hire', roleId: 'bidder' }).state;
-  if (busy) g = applyAction(g, { type: 'bid.start', lot: other, hall }).state;
+  if (busy) g = applyAction(g, { type: 'bid.start', lot: other, hall, by: 'bidder' }).state;
   useGame.setState({ game: g, tab: 'auction', saveEnabled: true });
   useAuctionUi.setState({ filter: NO_FILTER, selectedLotId: lot.id });
 }

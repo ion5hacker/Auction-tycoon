@@ -27,7 +27,7 @@ export function placeBlock(state: GameState, lot: Lot, limit: number): PlaceBloc
   if (accreditationSuspended(state)) return 'suspended';
   if (!hasStaff(state, 'bidder') || !hall) return 'no_bidder';
   if (state.bidder.orders.length >= balance.bidder.maxOrders) return 'full';
-  const busy = state.bidding.session?.lot.id === lot.id;
+  const busy = state.bidding.sessions.some((s) => s.lot.id === lot.id);
   if (busy || state.bidding.results[lot.id] || state.bidder.orders.some((o) => o.lot.id === lot.id)) return 'taken';
   if (lot.day !== dayOf(state.clock.gameMs, dayMs())) return 'day';
   if (!Number.isInteger(limit) || limit % hall.bidStep !== 0) return 'step';
@@ -54,10 +54,12 @@ export const bidderSystem: System<BidderAction> = (state, action) => {
     case 'bidder.tick': {
       const events: GameEvent[] = [];
       const bidder = hasStaff(state, 'bidder');
+      // Лот уже закрыт или его торгует сам игрок — поручение снимается.
+      const taken = (o: BidderOrder) => Boolean(state.bidding.results[o.lot.id]) || state.bidding.sessions.some((s) => s.lot.id === o.lot.id);
       const keep = state.bidder.orders.filter((o) => {
         const over = startAtMs(state, o) >= dayEndMs(o.lot.day) || (!bidder && state.clock.gameMs >= dayEndMs(o.lot.day));
-        if (over || state.bidding.results[o.lot.id]) events.push({ type: 'bidder.dropped', lotId: o.lot.id, reason: over ? 'day_over' : 'taken' });
-        return !over && !state.bidding.results[o.lot.id];
+        if (over || taken(o)) events.push({ type: 'bidder.dropped', lotId: o.lot.id, reason: over ? 'day_over' : 'taken' });
+        return !over && !taken(o);
       });
       return keep.length === state.bidder.orders.length ? noop(state) : { state: { ...state, bidder: { orders: keep } }, events };
     }

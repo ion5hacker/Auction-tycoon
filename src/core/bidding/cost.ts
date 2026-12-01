@@ -21,11 +21,24 @@ export function purchaseCost(price: number, c: CostParams): number {
   return price + c.flat + Math.round(price * c.rate) + c.recycle + Math.round(price * c.commission);
 }
 
-/** Деньги, не занятые неоплаченными покупками и заявками тендера. */
-export function availableMoney(state: GameState): number {
+/** Торги по лоту, если идут. */
+export const sessionFor = (state: GameState, lotId: string): LiveSession | undefined => state.bidding.sessions.find((s) => s.lot.id === lotId);
+
+/** Сколько держат ставки, в которых игрок сейчас лидирует (кроме лота `exceptLotId`): выиграет — придётся платить. */
+export function leadingCommitment(state: GameState, exceptLotId?: string): number {
+  let sum = 0;
+  for (const s of state.bidding.sessions) if (s.leader === 'player' && s.lot.id !== exceptLotId) sum += purchaseCost(s.price, s.costs);
+  return sum;
+}
+
+/**
+ * Деньги, не занятые неоплаченными покупками, заявками тендера и лидирующими ставками в идущих торгах.
+ * `exceptLotId` — не считать ставку в этом лоте (её заменит новая ставка в нём же).
+ */
+export function availableMoney(state: GameState, exceptLotId?: string): number {
   const unpaid = state.purchases.reduce((s, p) => s + p.cost, 0);
   const tendered = state.tenders.bids.reduce((s, b) => s + b.cost, 0); // заявки тендера держат деньги до итогов
-  return state.money - unpaid - tendered;
+  return state.money - unpaid - tendered - leadingCommitment(state, exceptLotId);
 }
 
 /** Сумма следующей ставки: старт, если ставок нет, иначе цена + шаг. */
@@ -33,16 +46,17 @@ export function nextBidAmount(s: Pick<LiveSession, 'leader' | 'price' | 'bidStep
   return s.leader === null ? s.lot.startPrice : s.price + s.bidStep;
 }
 
-export type BidBlock = 'no_session' | 'ended' | 'leading' | 'funds';
+export type BidBlock = 'no_session' | 'ended' | 'dropped' | 'leading' | 'funds';
 
-/** Может ли игрок поставить сейчас: сумма ставки и причина отказа (для UI и для системы). */
-export function bidStatus(state: GameState): { amount: number; blocked: BidBlock | null } {
-  const s = state.bidding.session;
+/** Может ли игрок поставить сейчас в торгах по лоту: сумма ставки и причина отказа (для UI и для системы). */
+export function bidStatus(state: GameState, lotId: string): { amount: number; blocked: BidBlock | null } {
+  const s = sessionFor(state, lotId);
   if (!s) return { amount: 0, blocked: 'no_session' };
   const amount = nextBidAmount(s);
   if (state.clock.gameMs >= s.endsAtMs) return { amount, blocked: 'ended' };
+  if (s.dropped) return { amount, blocked: 'dropped' };
   if (s.leader === 'player') return { amount, blocked: 'leading' };
-  if (purchaseCost(amount, s.costs) > availableMoney(state)) return { amount, blocked: 'funds' };
+  if (purchaseCost(amount, s.costs) > availableMoney(state, lotId)) return { amount, blocked: 'funds' };
   return { amount, blocked: null };
 }
 

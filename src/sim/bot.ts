@@ -55,7 +55,7 @@ function shipReserve(s: GameState): number {
 /** Торгует один лот до конца: автоставка до лимита, время идёт секунда за секундой. */
 function tradeLot(s0: GameState, lot: Lot, limit: number): GameState {
   let s = apply(s0, { type: 'bid.start', lot, hall, limit });
-  for (let i = 0; s.bidding.session && i < 10_000; i++) s = advance(s, STEP_MS);
+  for (let i = 0; s.bidding.sessions.length > 0 && i < 10_000; i++) s = advance(s, STEP_MS);
   return s;
 }
 

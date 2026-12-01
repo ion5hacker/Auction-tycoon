@@ -18,8 +18,8 @@ describe('обучение первой машины', () => {
   });
   it('начинается с первой ставки', () => expect(id(fresh())).toBe('first_bid'));
   it('идёт по состоянию: торги → выигрыш → оплата → отправка → ожидание → продажа', () => {
-    expect(id(fresh({ bidding: { session: {} as never, results: {} } }))).toBe('win_lot');
-    expect(id(fresh({ bidding: { session: null, results: { a: { status: 'lost' } as never } } }))).toBe('win_lot');
+    expect(id(fresh({ bidding: { sessions: [{}] as never, results: {} } }))).toBe('win_lot');
+    expect(id(fresh({ bidding: { sessions: [], results: { a: { status: 'lost' } as never } } }))).toBe('win_lot');
     expect(id(fresh({ purchases: [{}] as never }))).toBe('pay_lot');
     expect(id(fresh({ garage: [car({ status: 'stored' as never })] }))).toBe('ship_car');
     expect(id(fresh({ garage: [car({ shipment })] }))).toBe('wait_ship');

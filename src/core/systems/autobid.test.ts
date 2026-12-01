@@ -37,9 +37,9 @@ describe('лимит (автоставка)', () => {
     for (let i = 0; i < 12; i++) {
       let s = started(mkLot(BUSY), `lim-${i}`, undefined, limit);
       const npcMax = Math.max(...session(s).npcs.map((n) => n.limit));
-      for (let now = 0; s.bidding.session && now < 1_000_000; now += 200) {
+      for (let now = 0; s.bidding.sessions[0] && now < 1_000_000; now += 200) {
         s = tickTo(s, now).state;
-        const cur = s.bidding.session;
+        const cur = s.bidding.sessions[0];
         if (cur?.leader === 'player') expect(cur.price, `lim-${i}`).toBeLessThanOrEqual(limit);
       }
       if (npcMax > limit + hall.bidStep) expect(res(s).status, `lim-${i}`).toBe('lost');
@@ -82,9 +82,9 @@ describe('bid.limit в идущих торгах', () => {
   it('включает, меняет и снимает лимит', () => {
     let s = started(mkLot(QUIET));
     expect(session(s).autoBid).toBeNull();
-    s = act(at(s, 1000), { type: 'bid.limit', limit: 300_000 }).state;
+    s = act(at(s, 1000), { type: 'bid.limit', lotId: baseLot.id, limit: 300_000 }).state;
     expect(session(s).autoBid).toEqual({ limit: 300_000, nextBidAt: 1000 + D });
-    s = act(s, { type: 'bid.limit', limit: null }).state;
+    s = act(s, { type: 'bid.limit', lotId: baseLot.id, limit: null }).state;
     expect(session(s).autoBid).toBeNull();
     expect(session(tickTo(s, 4000).state).leader).toBeNull(); // без лимита ставки нет
   });
@@ -92,7 +92,7 @@ describe('bid.limit в идущих торгах', () => {
   it('ручная ставка не мешает лимиту: после перебивки он отвечает', () => {
     let s = started(mkLot(BUSY), 'mix', undefined, 2_000_000);
     s = at(s, 100);
-    s = act(s, { type: 'bid.place' }).state;
+    s = act(s, { type: 'bid.place', lotId: baseLot.id }).state;
     expect(session(s).leader).toBe('player');
     const { s: end } = play(s, 250);
     expect(res(end).status).toBe('won');
@@ -101,6 +101,6 @@ describe('bid.limit в идущих торгах', () => {
   it('без сессии ничего не меняет', () => {
     const s = at(started(mkLot(QUIET)), 0);
     const closed = play(s, 500).s;
-    expect(act(closed, { type: 'bid.limit', limit: 1 }).state).toBe(closed);
+    expect(act(closed, { type: 'bid.limit', lotId: baseLot.id, limit: 1 }).state).toBe(closed);
   });
 });

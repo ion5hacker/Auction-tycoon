@@ -5,7 +5,7 @@ import { applyAction, tickAll } from '../game';
 import type { Lot } from '../lots/types';
 import { createInitialState, type GameState } from '../state';
 import { placeBlock } from './bidder';
-import { at, BUSY, hall, mkLot, QUIET, session } from '../testing/bidKit';
+import { at, BUSY, hall, mkLot, QUIET } from '../testing/bidKit';
 
 const DAY = balance.dayLengthMinutes * 60_000;
 const lotN = (n: number, o: Partial<Lot> = {}): Lot => mkLot({ ...QUIET, id: `t-0-${n}`, number: n, seconds: 60, ...o });
@@ -53,10 +53,11 @@ describe('исполнение', () => {
   it('результат такой же, как у ручной автоставки с тем же лимитом в то же время', () => {
     const lot = mkLot({ ...BUSY, id: 't-0-1', number: 1 });
     const viaBidder = tickAll(at(place(withBidder(), lot, 900_000), DAY)).state.bidding.results[lot.id]!;
+    expect(viaBidder.by).toBe('bidder');
     let m = applyAction(withBidder(), { type: 'bid.start', lot, hall, limit: 900_000 }).state;
     m = tickAll(at(m, DAY)).state;
     const manual = m.bidding.results[lot.id]!;
-    expect(viaBidder).toEqual(manual);
+    expect(viaBidder).toEqual({ ...manual, by: 'bidder' });
   });
   it('очередь: по номеру лота, каждый следующий начинается, когда закончился предыдущий', () => {
     let s = withBidder();
@@ -70,7 +71,7 @@ describe('исполнение', () => {
     let s = withBidder();
     for (const n of [1, 2]) s = place(s, lotN(n));
     const r = tickAll(at(s, DAY * 3 + 5)).state;
-    expect(r.bidding.session).toBeNull();
+    expect(r.bidding.sessions).toEqual([]);
     for (const n of [1, 2]) expect(r.bidding.results[`t-0-${n}`]!.endedAtMs).toBeLessThan(dayEndMs(0));
     expect(r.bidder.orders).toEqual([]);
   });
@@ -82,15 +83,23 @@ describe('исполнение', () => {
     expect(r.events).toContainEqual({ type: 'bidder.dropped', lotId: 't-0-5', reason: 'day_over' });
     expect(r.state.bidder.orders).toEqual([]);
   });
-  it('окно занято игроком: поручение ждёт и стартует, когда торги игрока закончились', () => {
+  it('торги игрока биддеру не мешают: его лот идёт параллельно', () => {
     let s = place(withBidder(), lotN(2));
     s = applyAction(s, { type: 'bid.start', lot: lotN(1, { seconds: 100 }), hall }).state;
     const mid = tickAll(at(s, 50_000)).state;
-    expect(session(mid).lot.id).toBe('t-0-1');
-    expect(ids(mid)).toEqual(['t-0-2']);
+    expect(mid.bidding.sessions.map((x) => [x.lot.id, x.by])).toEqual([['t-0-1', 'player'], ['t-0-2', 'bidder']]);
+    expect(ids(mid)).toEqual([]);
     const done = tickAll(at(mid, 400_000)).state;
-    expect(done.bidding.results['t-0-1']!.endedAtMs).toBe(100_000);
-    expect(done.bidding.results['t-0-2']!.endedAtMs).toBe(160_000); // 100 с + 60 с лота
+    expect(done.bidding.results['t-0-1']).toMatchObject({ endedAtMs: 100_000, by: 'player' });
+    expect(done.bidding.results['t-0-2']).toMatchObject({ endedAtMs: 60_000, by: 'bidder' });
+  });
+  it('лот, который торгует сам игрок, биддер не берёт: поручение снимается', () => {
+    let s = place(withBidder(), lotN(1));
+    s = applyAction(s, { type: 'bid.start', lot: lotN(1), hall }).state;
+    const r = tickAll(at(s, 1000));
+    expect(r.state.bidder.orders).toEqual([]);
+    expect(r.events).toContainEqual({ type: 'bidder.dropped', lotId: 't-0-1', reason: 'taken' });
+    expect(r.state.bidding.sessions.map((x) => x.by)).toEqual(['player']);
   });
   it('нет денег — лимит режется до доступного: торги идут, но покупки нет', () => {
     const s = place(withBidder({ ...{ ...createInitialState('bd', 0), rank: 3 }, money: 200_000 }), lotN(1));

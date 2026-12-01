@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { availableMoney, costParamsFor, maxAffordablePrice } from '../../core/bidding/cost';
+import { availableMoney, costParamsFor, maxAffordablePrice, sessionFor } from '../../core/bidding/cost';
 import type { Lot } from '../../core/lots/types';
 import { auctionById } from '../../data';
 import { t } from '../../i18n';
@@ -18,10 +18,10 @@ export function LimitControl({ lot, mode }: { lot: Lot; mode: 'enter' | 'live' }
   const game = useGame((s) => s.game);
   const startBid = useGame((s) => s.startBid);
   const setLimit = useGame((s) => s.setLimit);
-  const current = game.bidding.session?.autoBid?.limit ?? null;
+  const current = sessionFor(game, lot.id)?.autoBid?.limit ?? null;
   const [value, setValue] = useState(() => Math.ceil((current ?? lot.startPrice * 1.3) / hall.bidStep) * hall.bidStep);
 
-  const cap = maxAffordablePrice(availableMoney(game), costParamsFor(hall, game));
+  const cap = maxAffordablePrice(availableMoney(game, lot.id), costParamsFor(hall, game));
   const effective = Math.min(value, cap);
   const affordable = cap >= lot.startPrice;
 
@@ -39,14 +39,14 @@ export function LimitControl({ lot, mode }: { lot: Lot; mode: 'enter' | 'live' }
           <button
             class="bid-btn small"
             data-testid="limit-set"
-            onClick={() => (mode === 'enter' ? startBid(lot, hall, value) : setLimit(value))}
+            onClick={() => (mode === 'enter' ? startBid(lot, hall, value) : setLimit(lot.id, value))}
           >
             {t(mode === 'enter' ? 'limit.set' : 'limit.change', { amount: formatYen(effective) })}
           </button>
         </>
       )}
       {mode === 'live' && current !== null && (
-        <button class="btn" data-testid="limit-clear" onClick={() => setLimit(null)}>
+        <button class="btn" data-testid="limit-clear" onClick={() => setLimit(lot.id, null)}>
           {t('limit.clear')}
         </button>
       )}

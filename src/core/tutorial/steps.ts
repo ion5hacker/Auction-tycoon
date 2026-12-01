@@ -9,7 +9,7 @@ const soldBefore = (s: GameState): boolean => s.sales.stats.deals > 0;
 
 /** Шаг выполнен? Только чтение состояния: ничего не хранится, поэтому прогресс не может разойтись с игрой. */
 const predicates: Record<Done, (s: GameState) => boolean> = {
-  bidStarted: (s) => s.bidding.session !== null || Object.keys(s.bidding.results).length > 0 || s.purchases.length > 0 || s.garage.length > 0 || soldBefore(s),
+  bidStarted: (s) => s.bidding.sessions.length > 0 || Object.keys(s.bidding.results).length > 0 || s.purchases.length > 0 || s.garage.length > 0 || soldBefore(s),
   lotWon: (s) => s.purchases.length > 0 || s.garage.length > 0 || Object.values(s.bidding.results).some((r) => r.status === 'won') || soldBefore(s),
   paid: (s) => s.garage.length > 0 || soldBefore(s),
   shipped: (s) => s.garage.some((c) => c.shipment) || soldBefore(s),

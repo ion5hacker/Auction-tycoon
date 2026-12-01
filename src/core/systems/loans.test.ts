@@ -129,12 +129,12 @@ describe('просрочка и аккредитация', () => {
   it('приостановка блокирует торги, поручения и переговоры; погашение снимает', () => {
     const s = overdue(balance.loans.graceDays + 1);
     const lot = mkLot({ ...QUIET, id: 'x-0-1', number: 1, day: small.termDays + balance.loans.graceDays + 1 }); // лот сегодняшнего дня
-    expect(applyAction(s, { type: 'bid.start', lot, hall }).state.bidding.session).toBeNull();
+    expect(applyAction(s, { type: 'bid.start', lot, hall }).state.bidding.sessions).toEqual([]);
     expect(placeBlock(s, lot, 250_000)).toBe('suspended');
     expect(offerBlock(started(lot, 'x'), lot.id, 250_000)).toBe('none'); // нет переговоров по лоту — не путаем с приостановкой
     const cured = repay(s, s.loans.items[0]!.principal).state;
     expect(accreditationSuspended(cured)).toBe(false);
-    expect(applyAction(cured, { type: 'bid.start', lot, hall }).state.bidding.session).not.toBeNull();
+    expect(applyAction(cured, { type: 'bid.start', lot, hall }).state.bidding.sessions).not.toEqual([]);
   });
 });
 

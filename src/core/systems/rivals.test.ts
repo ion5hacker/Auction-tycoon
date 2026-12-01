@@ -24,7 +24,7 @@ describe('данные соперников', () => {
 
 describe('соперники за столом', () => {
   const lots = (cls: string) => [...Array(60).keys()].map((i) => mkLot({ id: `r${i}`, modelId: [...carById.values()].find((m) => m.class === cls)!.id, marketPrice: 1_000_000, startPrice: 500_000, reserve: null }));
-  const seats = (s: GameState, lot: ReturnType<typeof mkLot>) => act(s, { type: 'bid.start', lot, hall }).state.bidding.session!.npcs.filter((n) => n.id.startsWith('rival:'));
+  const seats = (s: GameState, lot: ReturnType<typeof mkLot>) => act(s, { type: 'bid.start', lot, hall }).state.bidding.sessions[0]!.npcs.filter((n) => n.id.startsWith('rival:'));
 
   it('на ранге 1 соперников нет', () => {
     for (const l of lots('suv')) expect(seats(fresh({ rank: 1 }), l)).toEqual([]);
@@ -41,7 +41,7 @@ describe('соперники за столом', () => {
     for (let i = 0; i < 80; i++) {
       const s0 = fresh({ seed: `d${i}` });
       const s = act(s0, { type: 'bid.start', lot, hall }).state;
-      if (!s.bidding.session!.npcs.some((n) => n.id.startsWith('rival:'))) continue;
+      if (!s.bidding.sessions[0]!.npcs.some((n) => n.id.startsWith('rival:'))) continue;
       const r = tickTo(s, 10 * 60_000);
       const res = r.state.bidding.results.duel!;
       const rid = rivalIdOf(res.leader);

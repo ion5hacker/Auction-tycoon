@@ -33,7 +33,7 @@ function mount() {
 }
 const $ = (root: Element, id: string) => root.querySelector(`[data-testid=${id}]`) as HTMLElement | null;
 const click = (el: Element | null) => (el as HTMLButtonElement).click();
-const session = () => useGame.getState().game.bidding.session;
+const session = () => useGame.getState().game.bidding.sessions[0];
 
 describe('лимит в интерфейсе', () => {
   beforeEach(() => setup());
@@ -65,7 +65,7 @@ describe('лимит в интерфейсе', () => {
     nowMs = T0 + 600_000; // игрок вернулся через 10 минут
     useGame.getState().tick(nowMs); // boot() делает то же
     await vi.waitFor(() => expect($(root, 'result')).not.toBeNull());
-    expect(useGame.getState().game.bidding.session).toBeNull();
+    expect(useGame.getState().game.bidding.sessions).toEqual([]);
   });
 
   it('смена игрового дня не убирает лот, по которому идут торги', async () => {

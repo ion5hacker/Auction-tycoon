@@ -86,7 +86,7 @@ export function tickAll(state: GameState): SystemResult {
     const due = dueBidderOrder(s);
     if (!due) break;
     const { lot, limit } = due.order;
-    run({ type: 'bid.start', lot, hall: auctionById.get(lot.hallId)!, limit, atMs: due.atMs });
+    run({ type: 'bid.start', lot, hall: auctionById.get(lot.hallId)!, limit, atMs: due.atMs, by: 'bidder' });
     run({ type: 'bidder.take', lotId: lot.id });
     run({ type: 'bid.tick' });
     run({ type: 'bidder.tick' });

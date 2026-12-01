@@ -23,12 +23,12 @@ export function AuctionScreen() {
   const game = useGame((s) => s.game);
   const hall = auctionById.get(hallId) ?? auctions[0]!;
   const joined = game.halls.joined.includes(hall.id);
-  const live = useGame((s) => s.game.bidding.session?.lot);
+  const live = useGame((s) => s.game.bidding.sessions);
   const kept = useGame((s) => {
     // A lot from a previous day stays reachable while its auction or negotiation is still open.
     const b = s.game.bidding;
-    if (b.session?.lot.id === selectedLotId) return b.session.lot;
-    return selectedLotId ? b.results[selectedLotId]?.negotiation?.lot : undefined;
+    if (!selectedLotId) return undefined;
+    return b.sessions.find((x) => x.lot.id === selectedLotId)?.lot ?? b.results[selectedLotId]?.negotiation?.lot;
   });
 
   const lots = useMemo(() => generateLots(hall, day, seed), [hall, day, seed]);
@@ -45,11 +45,11 @@ export function AuctionScreen() {
         <h2 class="hall-name">{t(hall.nameKey)}</h2>
         <p>{t('auction.today', { day: day + 1, weekday: t(`weekday.${weekdayOfDay(day)}`) })}</p>
       </div>
-      {live && (
-        <button class="btn live-banner" onClick={() => select(live.id)} data-testid="banner">
-          {t('bidding.banner', { n: live.number })}
+      {live.map((s) => (
+        <button key={s.lot.id} class="btn live-banner" onClick={() => select(s.lot.id)} data-testid="banner">
+          {t('bidding.banner', { n: s.lot.number })}
         </button>
-      )}
+      ))}
       {!joined ? (
         <JoinHall hallId={hall.id} />
       ) : hallClosed(game, hall.id) ? (

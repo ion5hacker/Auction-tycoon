@@ -19,21 +19,22 @@ export const BUSY = { marketPrice: 1_000_000, startPrice: 500_000, reserve: null
 export const act = (s: GameState, a: BiddingAction) => biddingSystem(s, a);
 export const at = (s: GameState, ms: number): GameState => ({ ...s, clock: { ...s.clock, gameMs: ms } });
 export const tickTo = (s: GameState, ms: number) => act(at(s, ms), { type: 'bid.tick' });
-export const session = (s: GameState) => s.bidding.session!;
+/** The only (or first) running auction. */
+export const session = (s: GameState) => s.bidding.sessions[0]!;
 
 export function started(lot: Lot, seed = 'w', money?: number, limit?: number): GameState {
   const s = createInitialState(seed, 0);
   return act(money === undefined ? s : { ...s, money }, { type: 'bid.start', lot, hall, limit }).state;
 }
 
-/** Plays the auction to the end in steps of dt; player(now, state) -> true to place a bid. */
+/** Plays the auctions to the end in steps of dt; player(now, state) -> true to bid in the first running one. */
 export function play(s0: GameState, dt: number, player: (now: number, s: GameState) => boolean = () => false) {
   let s = s0;
   const events: ReturnType<typeof biddingSystem>['events'] = [];
-  for (let now = 0; s.bidding.session && now < 1_000_000; now += dt) {
+  for (let now = 0; s.bidding.sessions.length > 0 && now < 1_000_000; now += dt) {
     s = at(s, now);
     if (player(now, s)) {
-      const r = act(s, { type: 'bid.place' });
+      const r = act(s, { type: 'bid.place', lotId: session(s).lot.id });
       s = r.state;
       events.push(...r.events);
     }

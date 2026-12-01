@@ -17,7 +17,7 @@ import { createClock, type ClockState } from './clock';
 import { seedToState, type RngState } from './rng';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 27;
+export const STATE_VERSION = 28;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -95,7 +95,7 @@ export function createInitialState(seed: string, nowMs: number): GameState {
     xp: 0,
     rank: 1,
     reputation: 0,
-    bidding: { session: null, results: {} },
+    bidding: { sessions: [], results: {} },
     purchases: [],
     garage: [],
     sales: { offers: {}, journal: [], stats: { deals: 0, profit: 0 } },

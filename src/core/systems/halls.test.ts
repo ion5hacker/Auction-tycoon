@@ -33,9 +33,9 @@ describe('залы', () => {
     const day = [...Array(14).keys()].find((d) => generateLots(hok, d, 'halls').length > 0)!;
     const lot = generateLots(hok, day, 'halls')[0]!;
     const s = fresh({ rank: hok.requires.rank! });
-    expect(applyAction(s, { type: 'bid.start', lot, hall: hok }).state.bidding.session).toBeNull();
+    expect(applyAction(s, { type: 'bid.start', lot, hall: hok }).state.bidding.sessions).toEqual([]);
     const joined = join(s).state;
-    expect(applyAction(joined, { type: 'bid.start', lot, hall: hok }).state.bidding.session).not.toBeNull();
+    expect(applyAction(joined, { type: 'bid.start', lot, hall: hok }).state.bidding.sessions).not.toEqual([]);
   });
   it('характер зала: региональный чаще даёт внедорожники и кей-кары, чем столичный', () => {
     const share = (hallId: string) => {

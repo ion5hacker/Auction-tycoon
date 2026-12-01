@@ -15,9 +15,10 @@ describe('старт торгов', () => {
     expect(session(s).npcs.length).toBeGreaterThanOrEqual(balance.bidding.npcCount.min);
     expect(session(s).npcs.length).toBeLessThanOrEqual(balance.bidding.npcCount.max);
   });
-  it('вторую сессию, закрытый лот и чужой зал не запускает', () => {
+  it('тот же лот второй раз, закрытый лот и чужой зал не запускает; другой лот — параллельно', () => {
     const s = started(mkLot(BUSY));
-    expect(act(s, { type: 'bid.start', lot: mkLot({ ...BUSY, id: 'other' }), hall }).state).toBe(s);
+    expect(act(s, { type: 'bid.start', lot: mkLot(BUSY), hall }).state).toBe(s);
+    expect(act(s, { type: 'bid.start', lot: mkLot({ ...BUSY, id: 'other' }), hall }).state.bidding.sessions.map((x) => x.lot.id)).toEqual([baseLot.id, 'other']);
     const closed = play(started(mkLot(QUIET)), 1000).s;
     expect(act(closed, { type: 'bid.start', lot: mkLot(QUIET), hall }).state).toBe(closed);
     const fresh = createInitialState('w', 0);
@@ -27,7 +28,7 @@ describe('старт торгов', () => {
     const s = createInitialState('w', 0);
     expect(run(s, null as never).state).toBe(s);
     expect(run(s, { type: 'bid.tick' }).state).toBe(s);
-    expect(run(s, { type: 'bid.place' }).state).toBe(s);
+    expect(run(s, { type: 'bid.place', lotId: baseLot.id }).state).toBe(s);
   });
   it('tick без событий не создаёт новое состояние', () => {
     const s = started(mkLot(QUIET));
@@ -39,25 +40,25 @@ describe('старт торгов', () => {
 describe('ставки игрока', () => {
   it('первая ставка — стартовая цена, дальше нельзя перебивать самого себя', () => {
     let s = started(mkLot(QUIET));
-    expect(bidStatus(s)).toEqual({ amount: 200_000, blocked: null });
-    s = act(at(s, 1000), { type: 'bid.place' }).state;
+    expect(bidStatus(s, baseLot.id)).toEqual({ amount: 200_000, blocked: null });
+    s = act(at(s, 1000), { type: 'bid.place', lotId: baseLot.id }).state;
     expect(session(s)).toMatchObject({ price: 200_000, leader: 'player', bids: 1 });
-    expect(bidStatus(s).blocked).toBe('leading');
-    expect(act(s, { type: 'bid.place' }).state).toBe(s);
+    expect(bidStatus(s, baseLot.id).blocked).toBe('leading');
+    expect(act(s, { type: 'bid.place', lotId: baseLot.id }).state).toBe(s);
   });
   it('каждая ставка продлевает таймер минимум до «сейчас + сброс»', () => {
     const lot = mkLot({ ...QUIET, seconds: 10 });
     let s = at(started(lot), 9000); // осталась 1 секунда
-    s = act(s, { type: 'bid.place' }).state;
+    s = act(s, { type: 'bid.place', lotId: baseLot.id }).state;
     expect(session(s).endsAtMs).toBe(9000 + hall.timerResetSeconds * 1000);
     // ранняя ставка дедлайн не сокращает
-    const early = act(at(started(lot), 1000), { type: 'bid.place' }).state;
+    const early = act(at(started(lot), 1000), { type: 'bid.place', lotId: baseLot.id }).state;
     expect(session(early).endsAtMs).toBe(10_000);
   });
   it('после дедлайна ставка невозможна, а лот закрывается', () => {
     const s = started(mkLot(QUIET));
-    const r = act(at(s, session(s).endsAtMs), { type: 'bid.place' });
-    expect(r.state.bidding.session).toBeNull();
+    const r = act(at(s, session(s).endsAtMs), { type: 'bid.place', lotId: baseLot.id });
+    expect(r.state.bidding.sessions).toEqual([]);
     expect(r.state.bidding.results[baseLot.id]!.status).toBe('unsold');
   });
 });
@@ -94,7 +95,7 @@ describe('исходы лота', () => {
   it('игрок перебивает всех, пока хватает денег, — выигрывает, когда NPC уже не могут перебить', () => {
     const s0 = started(mkLot(BUSY));
     const maxLimit = Math.max(...session(s0).npcs.map((n) => n.limit));
-    const { s } = play(s0, 250, (_n, st) => bidStatus(st).blocked === null);
+    const { s } = play(s0, 250, (_n, st) => bidStatus(st, baseLot.id).blocked === null);
     const r = s.bidding.results[baseLot.id]!;
     expect(r.status).toBe('won');
     expect(r.price + hall.bidStep).toBeGreaterThan(maxLimit); // следующая ставка NPC уже не по карману
@@ -159,7 +160,7 @@ describe('воспроизводимость и сохранение', () => {
     const s = started(mkLot(BUSY));
     const snap = structuredClone(s);
     tickTo(s, 5000);
-    act(at(s, 2000), { type: 'bid.place' });
+    act(at(s, 2000), { type: 'bid.place', lotId: baseLot.id });
     expect(s).toEqual(snap);
   });
 });
@@ -172,8 +173,8 @@ describe('деньги', () => {
   });
   it('ставка блокируется, если с полным сбором не хватает денег', () => {
     const s = started(mkLot(QUIET), 'w', 250_000); // старт 200k, с комиссиями > 250k
-    expect(bidStatus(s)).toEqual({ amount: 200_000, blocked: 'funds' });
-    expect(act(at(s, 1000), { type: 'bid.place' }).state).toEqual(at(s, 1000));
+    expect(bidStatus(s, baseLot.id)).toEqual({ amount: 200_000, blocked: 'funds' });
+    expect(act(at(s, 1000), { type: 'bid.place', lotId: baseLot.id }).state).toEqual(at(s, 1000));
   });
   it('неоплаченные покупки уменьшают доступные деньги', () => {
     const won = play(started(mkLot(QUIET)), 500, (now) => now === 1000).s;

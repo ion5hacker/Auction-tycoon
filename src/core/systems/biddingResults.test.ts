@@ -8,7 +8,7 @@ import { createInitialState, type GameState } from '../state';
 import { at, hall, mkLot, QUIET } from '../testing/bidKit';
 
 const DAY = balance.dayLengthMinutes * 60_000;
-const res = (endedAtMs: number, o: Partial<LotResult> = {}): LotResult => ({ status: 'lost', price: 300_000, leader: 'npc-1', endedAtMs, ...o });
+const res = (endedAtMs: number, o: Partial<LotResult> = {}): LotResult => ({ status: 'lost', by: 'player', price: 300_000, leader: 'npc-1', endedAtMs, ...o });
 const world = (results: Record<string, LotResult>, gameMs: number): GameState => {
   const s = createInitialState('prune', 0);
   return { ...s, rank: 3, clock: { ...s.clock, gameMs }, bidding: { ...s.bidding, results } };
@@ -53,6 +53,6 @@ describe('итоги торгов не копятся', () => {
     const s = world({}, DAY * 3);
     const old = lotN(1, { day: 1 });
     expect(applyAction(s, { type: 'bid.start', lot: old, hall }).state).toBe(s);
-    expect(applyAction(s, { type: 'bid.start', lot: lotN(2, { day: 2 }), hall }).state.bidding.session?.lot.id).toBe('t-0-2');
+    expect(applyAction(s, { type: 'bid.start', lot: lotN(2, { day: 2 }), hall }).state.bidding.sessions[0]?.lot.id).toBe('t-0-2');
   });
 });

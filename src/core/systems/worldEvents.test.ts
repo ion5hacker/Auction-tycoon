@@ -96,7 +96,7 @@ describe('действие событий', () => {
     const lot = generateLots(hall, day, 'ev')[0]!;
     const s = withActive(fresh({ seed: 'ev' }), 'tokyo_closed');
     expect(hallClosed(s, hall.id)).toBe(true);
-    expect(applyAction(s, { type: 'bid.start', lot, hall }).state.bidding.session).toBeNull();
+    expect(applyAction(s, { type: 'bid.start', lot, hall }).state.bidding.sessions).toEqual([]);
     const later = at(s, 11 * DAY);
     expect(hallClosed(later, hall.id)).toBe(false);
     expect(activeEvents(later)).toEqual([]);

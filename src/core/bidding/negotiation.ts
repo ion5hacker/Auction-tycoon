@@ -59,7 +59,7 @@ export function acceptBlock(state: GameState, lotId: string): AcceptBlock | null
 function deal(state: GameState, r: LotResult & { negotiation: Negotiation }, price: number): SystemResult {
   const n = r.negotiation;
   const now = state.clock.gameMs;
-  const won: LotResult = { status: 'won', price, leader: 'player', endedAtMs: now };
+  const won: LotResult = { status: 'won', by: r.by, price, leader: 'player', endedAtMs: now };
   return {
     state: {
       ...state,
