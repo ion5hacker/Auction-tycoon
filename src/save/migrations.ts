@@ -44,6 +44,11 @@ export const migrations: MigrationMap = {
   // v23 -> v24: свои склады в портах (нет).
   // v24 -> v25: свои суда (нет).
   // v25 -> v26: филиалы (нет).
+  // v28 -> v29: бесплатный лимит игрока убран (автоторги — услуга биддера): у торгов игрока автоставка снимается.
+  28: (d) => {
+    const b = d.bidding as { sessions: Rec[]; results: unknown };
+    return { ...d, bidding: { ...b, sessions: b.sessions.map((s) => (s.by === 'player' ? { ...s, autoBid: null } : s)) } };
+  },
   // v27 -> v28: несколько торгов сразу: идущая сессия → список из одной; у торгов и итогов — кто начал (до v28 — игрок).
   27: (d) => {
     const b = d.bidding as { session: Rec | null; results: Record<string, Rec> };

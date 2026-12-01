@@ -22,9 +22,10 @@ export const tickTo = (s: GameState, ms: number) => act(at(s, ms), { type: 'bid.
 /** The only (or first) running auction. */
 export const session = (s: GameState) => s.bidding.sessions[0]!;
 
+/** Auction started by the player; with `limit` — by the bidder on a standing order (only bidders auto-bid). */
 export function started(lot: Lot, seed = 'w', money?: number, limit?: number): GameState {
   const s = createInitialState(seed, 0);
-  return act(money === undefined ? s : { ...s, money }, { type: 'bid.start', lot, hall, limit }).state;
+  return act(money === undefined ? s : { ...s, money }, { type: 'bid.start', lot, hall, limit, by: limit === undefined ? 'player' : 'bidder' }).state;
 }
 
 /** Plays the auctions to the end in steps of dt; player(now, state) -> true to bid in the first running one. */

@@ -35,10 +35,8 @@ export interface GameStore {
   /** Двигает игровые часы до `nowMs` (с лимитом офлайн-прогресса из balance.json). */
   tick(nowMs: number): void;
   setSaveEnabled(on: boolean): void;
-  /** Входит в живые торги по лоту; с `limit` торги идут сами до этой суммы. */
-  startBid(lot: Lot, hall: AuctionHall, limit?: number): void;
-  /** Меняет или снимает лимит в идущих торгах. */
-  setLimit(lotId: string, limit: number | null): void;
+  /** Входит в живые торги по лоту (ставки — руками; автоторги — поручение биддеру). */
+  startBid(lot: Lot, hall: AuctionHall): void;
   /** Бросить лот: перестать торговать (лидирующая ставка остаётся в силе до итога). */
   dropBid(lotId: string): void;
   /** Предложение продавцу по непроданному лоту / принятие встречной цены. */
@@ -121,8 +119,7 @@ export const useGame = create<GameStore>((set) => ({
       return { game: tickAll({ ...s.game, clock }).state };
     }),
   setSaveEnabled: (saveEnabled) => set({ saveEnabled }),
-  startBid: (lot, hall, limit) => dispatch({ type: 'bid.start', lot, hall, limit }),
-  setLimit: (lotId, limit) => dispatch({ type: 'bid.limit', lotId, limit }),
+  startBid: (lot, hall) => dispatch({ type: 'bid.start', lot, hall }),
   dropBid: (lotId) => dispatch({ type: 'bid.drop', lotId }),
   offer: (lotId, offer) => dispatch({ type: 'neg.offer', lotId, offer }),
   acceptCounter: (lotId) => dispatch({ type: 'neg.accept', lotId }),

@@ -55,6 +55,20 @@
         "........"
       ]
     },
+    "worker_senior_bidder": {
+      "rows": [
+        "..kkkk..",
+        ".kxxxxk.",
+        ".kxkkxk.",
+        "..kxxk..",
+        ".kaggak.",
+        "kaaggaak",
+        "kaaggaak",
+        ".kaaaak.",
+        ".kkkkkk.",
+        "........"
+      ]
+    },
     "worker_translator": {
       "rows": [
         "..kkkk..",

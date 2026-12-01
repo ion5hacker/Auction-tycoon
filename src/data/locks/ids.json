@@ -48,6 +48,7 @@
   "staff.json": [
     "bidder",
     "lawyer",
+    "senior_bidder",
     "translator"
   ],
   "traits.json": [

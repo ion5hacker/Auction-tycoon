@@ -2,13 +2,13 @@ import { describe, it, expect } from 'vitest';
 import { balance } from '../../data';
 import { availableMoney, maxAffordablePrice, purchaseCost } from '../bidding/cost';
 import { gameStateSchema } from '../../schemas/gameState';
-import type { GameState } from '../state';
+import { createInitialState, type GameState } from '../state';
 import { act, at, baseLot, BUSY, hall, mkLot, play, QUIET, session, started, tickTo } from '../testing/bidKit';
 
 const res = (s: GameState) => s.bidding.results[baseLot.id]!;
 const D = balance.bidding.autoBidDelayMs;
 
-describe('лимит (автоставка)', () => {
+describe('лимит биддера (автоставка)', () => {
   it('отвечает через фиксированную задержку после старта', () => {
     const s = started(mkLot(QUIET), 'w', undefined, 400_000);
     expect(session(s).autoBid).toEqual({ limit: 400_000, nextBidAt: D });
@@ -78,18 +78,14 @@ describe('лимит (автоставка)', () => {
   });
 });
 
-describe('bid.limit в идущих торгах', () => {
-  it('включает, меняет и снимает лимит', () => {
-    let s = started(mkLot(QUIET));
-    expect(session(s).autoBid).toBeNull();
-    s = act(at(s, 1000), { type: 'bid.limit', lotId: baseLot.id, limit: 300_000 }).state;
-    expect(session(s).autoBid).toEqual({ limit: 300_000, nextBidAt: 1000 + D });
-    s = act(s, { type: 'bid.limit', lotId: baseLot.id, limit: null }).state;
-    expect(session(s).autoBid).toBeNull();
-    expect(session(tickTo(s, 4000).state).leader).toBeNull(); // без лимита ставки нет
+describe('автоставка — только у биддера', () => {
+  it('игрок с лимитом при старте автоставку не получает: ставит руками', () => {
+    const s = act(createInitialState('w', 0), { type: 'bid.start', lot: mkLot(QUIET), hall, limit: 400_000 }).state;
+    expect(session(s)).toMatchObject({ by: 'player', autoBid: null });
+    expect(session(tickTo(s, 5000).state).leader).toBeNull();
   });
 
-  it('ручная ставка не мешает лимиту: после перебивки он отвечает', () => {
+  it('ручная ставка игрока не мешает биддеру: после перебивки он отвечает', () => {
     let s = started(mkLot(BUSY), 'mix', undefined, 2_000_000);
     s = at(s, 100);
     s = act(s, { type: 'bid.place', lotId: baseLot.id }).state;
@@ -98,9 +94,9 @@ describe('bid.limit в идущих торгах', () => {
     expect(res(end).status).toBe('won');
   });
 
-  it('без сессии ничего не меняет', () => {
-    const s = at(started(mkLot(QUIET)), 0);
-    const closed = play(s, 500).s;
-    expect(act(closed, { type: 'bid.limit', lotId: baseLot.id, limit: 1 }).state).toBe(closed);
+  it('бросить лот биддера — отозвать его: автоставка снята', () => {
+    const s = act(started(mkLot(QUIET), 'w', undefined, 400_000), { type: 'bid.drop', lotId: baseLot.id }).state;
+    expect(session(s).autoBid).toBeNull();
+    expect(session(tickTo(s, 5000).state).leader).toBeNull();
   });
 });

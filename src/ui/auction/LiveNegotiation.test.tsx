@@ -7,8 +7,7 @@ import { useAuctionUi } from '../../store/auctionUi';
 import { createInitialState, type GameState } from '../../core/state';
 import { NO_FILTER } from '../../core/lots/filter';
 import { generateLots } from '../../core/lots/generate';
-import { purchaseCost } from '../../core/bidding/cost';
-import { costsAt, play, started } from '../../core/testing/bidKit';
+import { act, play, started } from '../../core/testing/bidKit';
 import { auctions } from '../../data';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
@@ -35,31 +34,26 @@ const $ = (root: Element, id: string) => root.querySelector(`[data-testid=${id}]
 const click = (el: Element | null) => (el as HTMLButtonElement).click();
 const session = () => useGame.getState().game.bidding.sessions[0];
 
-describe('лимит в интерфейсе', () => {
+describe('торги в интерфейсе: только руками, автоторги — у биддера', () => {
   beforeEach(() => setup());
 
-  it('до торгов есть ввод лимита; «Поставить лимит» запускает торги с автоставкой', async () => {
+  it('до торгов нет ввода лимита; «Участвовать» начинает торги без автоставки', async () => {
     const root = mount();
-    expect($(root, 'limit')).not.toBeNull();
-    click($(root, 'limit-set'));
+    expect($(root, 'limit')).toBeNull();
+    click($(root, 'enter'));
     await vi.waitFor(() => expect($(root, 'live')).not.toBeNull());
-    expect(session()!.autoBid!.limit).toBeGreaterThanOrEqual(lot.startPrice);
-    expect($(root, 'limit-active')!.textContent).toBe(t('limit.active', { amount: formatYen(session()!.autoBid!.limit) }));
-  });
-
-  it('автоставка ставит сама, без нажатия на кнопку ставки', async () => {
-    const root = mount();
-    click($(root, 'limit-set'));
-    await vi.waitFor(() => expect($(root, 'live')).not.toBeNull());
-    nowMs = T0 + 700; // чуть больше задержки автоставки, раньше первых NPC
+    expect(session()).toMatchObject({ by: 'player', autoBid: null });
+    expect($(root, 'bidder-live')).toBeNull();
+    nowMs = T0 + 5000;
     useGame.getState().tick(nowMs);
-    await vi.waitFor(() => expect(root.querySelector('.live-leader')!.getAttribute('data-leader')).toBe('player'));
+    expect(session()!.leader).not.toBe('player'); // сам игрок не ставит, пока не нажмёт
   });
 
   it('можно закрыть игру: на «следующем запуске» торги догоняются и показан итог', async () => {
     const root = mount();
-    click($(root, 'limit-set'));
+    click($(root, 'enter'));
     await vi.waitFor(() => expect($(root, 'live')).not.toBeNull());
+    click($(root, 'bid'));
     const saved = JSON.parse(JSON.stringify(useGame.getState().game)) as GameState; // сейв посреди торгов
     useGame.setState({ game: saved });
     nowMs = T0 + 600_000; // игрок вернулся через 10 минут
@@ -81,34 +75,11 @@ describe('лимит в интерфейсе', () => {
     await vi.waitFor(() => expect($(root, 'live')).not.toBeNull()); // плашка снова открывает лот
   });
 
-  it('лимит можно изменить и снять во время торгов', async () => {
+  it('лот ведёт биддер — в листе видно, до какой суммы он торгуется', async () => {
+    useGame.setState((s) => ({ game: act(s.game, { type: 'bid.start', lot, hall, limit: 400_000, by: 'bidder' }).state }));
     const root = mount();
-    click($(root, 'enter'));
-    await vi.waitFor(() => expect($(root, 'live')).not.toBeNull());
-    expect($(root, 'limit-clear')).toBeNull(); // лимита пока нет
-    click($(root, 'limit-set'));
-    await vi.waitFor(() => expect(session()!.autoBid).not.toBeNull());
-    expect($(root, 'limit-clear')).not.toBeNull();
-    click($(root, 'limit-clear'));
-    await vi.waitFor(() => expect(session()!.autoBid).toBeNull());
-  });
-
-  it('лимит ограничен бюджетом и это видно игроку', async () => {
-    const cost = purchaseCost(Math.round(lot.startPrice * 1.1), costsAt(1));
-    setup(cost); // хватает на ставку чуть выше старта, но не на лимит ×1.3
-    const root = mount();
-    await vi.waitFor(() => expect($(root, 'limit-capped')).not.toBeNull());
-    click($(root, 'limit-set'));
-    await vi.waitFor(() => expect(session()).not.toBeNull());
-    expect(session()!.autoBid!.limit).toBeLessThan(lot.startPrice * 1.3);
-    expect(purchaseCost(session()!.autoBid!.limit, session()!.costs)).toBeLessThanOrEqual(cost);
-  });
-
-  it('денег не хватает даже на старт — кнопки лимита нет, есть пояснение', () => {
-    setup(lot.startPrice);
-    const root = mount();
-    expect($(root, 'limit-set')).toBeNull();
-    expect($(root, 'limit')!.textContent).toContain(t('limit.noFunds'));
+    await vi.waitFor(() => expect($(root, 'bidder-live')).not.toBeNull());
+    expect($(root, 'bidder-live')!.textContent).toBe(t('bidder.live', { amount: formatYen(400_000) }));
   });
 });
 

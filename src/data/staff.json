@@ -5,9 +5,22 @@
     "descKey": "staff.bidder.desc",
     "salaryPerDay": 60000,
     "hireFee": 150000,
+    "parallelLots": 1,
     "effects": [],
     "requires": {
       "rank": 2
+    }
+  },
+  {
+    "id": "senior_bidder",
+    "nameKey": "staff.senior_bidder.name",
+    "descKey": "staff.senior_bidder.desc",
+    "salaryPerDay": 140000,
+    "hireFee": 400000,
+    "parallelLots": 2,
+    "effects": [],
+    "requires": {
+      "rank": 3
     }
   },
   {

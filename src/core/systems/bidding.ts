@@ -2,7 +2,7 @@ import { hallClosed } from '../worldEvents/info';
 import { balance, carById, rivals } from '../../data';
 import { meetsRequires } from '../requires';
 import type { AuctionHall } from '../../schemas/auctions';
-import { availableMoney, bidStatus, costParamsFor, maxAffordablePrice, nextBidAmount, sessionFor } from '../bidding/cost';
+import { availableMoney, bidStatus, costParamsFor, maxAffordablePrice, sessionFor } from '../bidding/cost';
 import { negotiate, type NegotiationAction } from '../bidding/negotiation';
 import { pruneResults, resultsHorizonDay } from '../bidding/results';
 import { applyBid, finishSession, runBidders } from '../bidding/session';
@@ -18,13 +18,13 @@ import { noop, type System, type SystemResult } from './types';
 
 export type BiddingAction =
   /**
-   * Начать торги по лоту (можно, пока идут другие). `atMs` — начать в прошлом (поручение биддера, исполняемое
-   * задним числом); по умолчанию «сейчас». `by` — кто начал (по умолчанию игрок).
+   * Начать торги по лоту (можно, пока идут другие). Игрок торгуется только руками; `limit` — поручение биддера
+   * (автоставка до этой суммы), учитывается только при `by: 'bidder'`. `atMs` — начать в прошлом (поручение,
+   * исполняемое задним числом); по умолчанию «сейчас».
    */
   | { type: 'bid.start'; lot: Lot; hall: AuctionHall; limit?: number; atMs?: number; by?: BidBy }
   | { type: 'bid.place'; lotId: string }
-  | { type: 'bid.limit'; lotId: string; limit: number | null }
-  /** Бросить лот: перестать торговать; лидирующая ставка игрока действует до итога. */
+  /** Бросить лот: перестать торговать (у биддера — отозвать его); лидирующая ставка игрока действует до итога. */
   | { type: 'bid.drop'; lotId: string }
   | { type: 'bid.tick' }
   /** Убирает устаревшие итоги лотов; роутер вызывает в начале `tickAll`, до догона поручений биддера. */
@@ -33,7 +33,7 @@ export type BiddingAction =
 
 const cfg = balance.bidding;
 
-/** Автоставка не может превышать то, что игрок способен оплатить со сборами (с учётом ставок в других лотах). */
+/** Лимит биддера не может превышать то, что игрок способен оплатить со сборами (с учётом ставок в других лотах). */
 const effectiveLimit = (state: GameState, s: Pick<LiveSession, 'costs'>, lotId: string, requested: number) =>
   Math.min(requested, maxAffordablePrice(availableMoney(state, lotId), s.costs));
 
@@ -79,7 +79,8 @@ function start(state: GameState, lot: Lot, hall: AuctionHall, by: BidBy, limit?:
     const carClass = carById.get(lot.modelId)?.class ?? '';
     npcs.push(...createRivals(lot, carClass, rivals, now, lot.startPrice, rng, cfg, { base: balance.rivals.baseChance, favoriteMult: balance.rivals.favoriteMult }));
   }
-  const cap = limit === undefined ? 0 : effectiveLimit(state, { costs }, lot.id, limit);
+  const auto = by === 'bidder' ? limit : undefined; // бесплатной автоставки у игрока нет: автоторги — услуга биддера
+  const cap = auto === undefined ? 0 : effectiveLimit(state, { costs }, lot.id, auto);
   const session: LiveSession = {
     lot,
     by,
@@ -93,25 +94,10 @@ function start(state: GameState, lot: Lot, hall: AuctionHall, by: BidBy, limit?:
     startedAtMs: now,
     endsAtMs: now + lot.seconds * 1000,
     npcs,
-    autoBid: limit === undefined ? null : { limit: cap, nextBidAt: cap >= lot.startPrice ? now + cfg.autoBidDelayMs : null },
+    autoBid: auto === undefined ? null : { limit: cap, nextBidAt: cap >= lot.startPrice ? now + cfg.autoBidDelayMs : null },
     rng: rng.state,
   };
   return { state: withSessions(state, [...state.bidding.sessions, session]), events: [] };
-}
-
-/** Меняет или снимает лимит в идущих торгах лота. */
-function setLimit(state: GameState, lotId: string, limit: number | null): SystemResult {
-  const ticked = tick(state);
-  const cur = ticked.state;
-  const s = sessionFor(cur, lotId);
-  if (!s || s.dropped) return ticked;
-  const now = cur.clock.gameMs;
-  let autoBid: LiveSession['autoBid'] = null;
-  if (limit !== null) {
-    const cap = effectiveLimit(cur, s, lotId, limit);
-    autoBid = { limit: cap, nextBidAt: s.leader !== 'player' && cap >= nextBidAmount(s) ? now + cfg.autoBidDelayMs : null };
-  }
-  return { state: replace(cur, { ...s, autoBid }), events: ticked.events };
 }
 
 function place(state: GameState, lotId: string): SystemResult {
@@ -139,8 +125,6 @@ export const biddingSystem: System<BiddingAction> = (state, action) => {
       return start(state, action.lot, action.hall, action.by ?? 'player', action.limit, action.atMs);
     case 'bid.place':
       return place(state, action.lotId);
-    case 'bid.limit':
-      return setLimit(state, action.lotId, action.limit);
     case 'bid.drop':
       return drop(state, action.lotId);
     case 'bid.tick':

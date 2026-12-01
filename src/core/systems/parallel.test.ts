@@ -6,7 +6,8 @@ import { act, at, BUSY, costsAt, hall, mkLot, QUIET } from '../testing/bidKit';
 
 const A = mkLot({ ...QUIET, id: 'p-0-1', number: 1, seconds: 60 });
 const B = mkLot({ ...QUIET, id: 'p-0-2', number: 2, seconds: 90 });
-const start = (s: GameState, lot: Lot, limit?: number) => act(s, { type: 'bid.start', lot, hall, limit }).state;
+/** With `limit` the lot is run by the bidder (auto-bids), without — by the player by hand. */
+const start = (s: GameState, lot: Lot, limit?: number) => act(s, { type: 'bid.start', lot, hall, limit, by: limit === undefined ? 'player' : 'bidder' }).state;
 const place = (s: GameState, lot: Lot) => act(s, { type: 'bid.place', lotId: lot.id }).state;
 const both = (money?: number) => {
   const s = createInitialState('par', 0);
@@ -54,7 +55,7 @@ describe('несколько торгов сразу', () => {
     expect(bidStatus(s, B.id).blocked).toBe('funds');
   });
 
-  it('автоставки в двух лотах не обещают больше, чем есть денег', () => {
+  it('автоставки биддера в двух лотах не обещают больше, чем есть денег', () => {
     const cost = purchaseCost(BUSY.startPrice, costsAt(1));
     let s = createInitialState('par', 0);
     s = { ...s, money: Math.round(cost * 1.5) };
@@ -68,14 +69,13 @@ describe('несколько торгов сразу', () => {
 });
 
 describe('бросить лот', () => {
-  it('не лидер: ставки и автоставка закрыты, торги доигрываются без игрока', () => {
+  it('не лидер: ставки закрыты, биддер отозван, торги доигрываются без игрока', () => {
     const lot = mkLot({ ...BUSY, id: 'p-0-1' });
     let s = start(createInitialState('par', 0), lot, 2_000_000);
     s = act(at(s, 100), { type: 'bid.drop', lotId: lot.id }).state;
     const sess = sessionFor(s, lot.id)!;
     expect(sess).toMatchObject({ dropped: true, autoBid: null });
     expect(bidStatus(s, lot.id).blocked).toBe('dropped');
-    expect(act(s, { type: 'bid.limit', lotId: lot.id, limit: 900_000 }).state.bidding.sessions[0]!.autoBid).toBeNull();
     s = run(s, 500, 400_000).s;
     expect(s.bidding.results[lot.id]!.leader).not.toBe('player');
     expect(s.purchases).toEqual([]);

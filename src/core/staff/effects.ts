@@ -13,6 +13,10 @@ export function staffEffects(state: GameState): Effect[] {
 /** Есть ли в штате сотрудник этой роли (биддер, переводчик… читают это в своих системах). */
 export const hasStaff = (state: GameState, roleId: string): boolean => state.staff.hired.some((e) => e.roleId === roleId);
 
+/** Сколько лотов биддеры ведут одновременно: сумма `parallelLots` ролей нанятых (0 — биддера нет). */
+export const bidderCapacity = (state: GameState): number =>
+  state.staff.hired.reduce((sum, e) => sum + (staffRoleById.get(e.roleId)?.parallelLots ?? 0), 0);
+
 /** Зарплата всех сотрудников за день. */
 export function payrollPerDay(state: GameState): number {
   return state.staff.hired.reduce((sum, e) => sum + (staffRoleById.get(e.roleId)?.salaryPerDay ?? 0), 0);

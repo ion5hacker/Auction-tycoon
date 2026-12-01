@@ -5,7 +5,7 @@ import { dayOf } from '../clock';
 import type { GameEvent } from '../events';
 import type { Lot } from '../lots/types';
 import { accreditationSuspended } from '../loans/info';
-import { hasStaff } from '../staff/effects';
+import { bidderCapacity } from '../staff/effects';
 import type { GameState } from '../state';
 import { noop, type System } from './types';
 
@@ -25,7 +25,7 @@ export function placeBlock(state: GameState, lot: Lot, limit: number): PlaceBloc
   const hall = auctionById.get(lot.hallId);
   if (hall?.mode === 'tender') return 'tender';
   if (accreditationSuspended(state)) return 'suspended';
-  if (!hasStaff(state, 'bidder') || !hall) return 'no_bidder';
+  if (bidderCapacity(state) === 0 || !hall) return 'no_bidder';
   if (state.bidder.orders.length >= balance.bidder.maxOrders) return 'full';
   const busy = state.bidding.sessions.some((s) => s.lot.id === lot.id);
   if (busy || state.bidding.results[lot.id] || state.bidder.orders.some((o) => o.lot.id === lot.id)) return 'taken';
@@ -53,7 +53,7 @@ export const bidderSystem: System<BidderAction> = (state, action) => {
     }
     case 'bidder.tick': {
       const events: GameEvent[] = [];
-      const bidder = hasStaff(state, 'bidder');
+      const bidder = bidderCapacity(state) > 0;
       // Лот уже закрыт или его торгует сам игрок — поручение снимается.
       const taken = (o: BidderOrder) => Boolean(state.bidding.results[o.lot.id]) || state.bidding.sessions.some((s) => s.lot.id === o.lot.id);
       const keep = state.bidder.orders.filter((o) => {

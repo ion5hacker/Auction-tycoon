@@ -1,5 +1,6 @@
 import { auctions, balance, carById, countryById, dealers } from '../data';
-import { availableMoney, costParamsFor, maxAffordablePrice } from '../core/bidding/cost';
+import { availableMoney, bidStatus, costParamsFor, maxAffordablePrice, sessionFor } from '../core/bidding/cost';
+import type { AuctionHall } from '../schemas/auctions';
 import { applyAction, tickAll, type GameAction } from '../core/game';
 import { generateLots, isAuctionDay } from '../core/lots/generate';
 import { localValue } from '../core/sales/pricing';
@@ -23,7 +24,6 @@ export interface Strategy {
 
 export const DEFAULT_STRATEGY: Strategy = { margin: 0.1, maxLotsPerDay: 6, askMarkup: 1.05, resaleShare: 0.93 };
 
-const STEP_MS = 1000;
 const hall = auctions[0]!;
 const country = countryById.get('russia')!;
 const dealer = dealers[0]!;
@@ -52,10 +52,17 @@ function shipReserve(s: GameState): number {
   return (cheapestRoute(s, hall.id, country.id)?.quote.total ?? 0) * (waiting + 1);
 }
 
-/** Торгует один лот до конца: автоставка до лимита, время идёт секунда за секундой. */
-function tradeLot(s0: GameState, lot: Lot, limit: number): GameState {
-  let s = apply(s0, { type: 'bid.start', lot, hall, limit });
-  for (let i = 0; s.bidding.sessions.length > 0 && i < 10_000; i++) s = advance(s, STEP_MS);
+/** Реакция бота на перебивку: как была у бесплатной автоставки (её больше нет — игрок ставит руками). */
+const REACT_MS = balance.bidding.autoBidDelayMs;
+
+/** Торгует один лот до конца руками: перебивает, пока следующая ставка не выше лимита и по карману. */
+export function tradeLot(s0: GameState, lot: Lot, at: AuctionHall, limit: number): GameState {
+  let s = apply(s0, { type: 'bid.start', lot, hall: at });
+  for (let i = 0; sessionFor(s, lot.id) && i < 100_000; i++) {
+    const { amount, blocked } = bidStatus(s, lot.id);
+    if (blocked === null && amount <= limit) s = apply(s, { type: 'bid.place', lotId: lot.id });
+    s = advance(s, REACT_MS);
+  }
   return s;
 }
 
@@ -73,7 +80,7 @@ function buyDay(s0: GameState, day: number, st: Strategy): GameState {
     const cap = Math.floor(maxAffordablePrice(availableMoney(s) - shipReserve(s), costParamsFor(hall, s)) / hall.bidStep) * hall.bidStep;
     const capped = Math.min(limit, cap);
     if (capped < lot.startPrice) continue;
-    s = tradeLot(s, lot, capped);
+    s = tradeLot(s, lot, hall, capped);
   }
   return s;
 }

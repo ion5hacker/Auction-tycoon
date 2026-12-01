@@ -50,14 +50,14 @@ describe('исполнение', () => {
     expect(r.state.purchases.map((p) => p.lot.id)).toEqual(['t-0-1']);
     expect(r.events).toContainEqual({ type: 'lot.won', lotId: 't-0-1', price: 200_000 });
   });
-  it('результат такой же, как у ручной автоставки с тем же лимитом в то же время', () => {
+  it('поручение = торги биддера, начатые с тем же лимитом в то же время', () => {
     const lot = mkLot({ ...BUSY, id: 't-0-1', number: 1 });
     const viaBidder = tickAll(at(place(withBidder(), lot, 900_000), DAY)).state.bidding.results[lot.id]!;
     expect(viaBidder.by).toBe('bidder');
-    let m = applyAction(withBidder(), { type: 'bid.start', lot, hall, limit: 900_000 }).state;
+    let m = applyAction(withBidder(), { type: 'bid.start', lot, hall, limit: 900_000, by: 'bidder' }).state;
     m = tickAll(at(m, DAY)).state;
     const manual = m.bidding.results[lot.id]!;
-    expect(viaBidder).toEqual({ ...manual, by: 'bidder' });
+    expect(viaBidder).toEqual(manual);
   });
   it('очередь: по номеру лота, каждый следующий начинается, когда закончился предыдущий', () => {
     let s = withBidder();

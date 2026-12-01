@@ -7,7 +7,6 @@ import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 import { TenderPanel } from './TenderPanel';
-import { LimitControl } from './LimitControl';
 import { NegotiationPanel } from './NegotiationPanel';
 import { useLiveTick } from './useLiveTick';
 
@@ -36,7 +35,6 @@ export function LiveBidPanel({ lot }: { lot: Lot }) {
     const { amount, blocked } = bidStatus(game, lot.id);
     const left = Math.max(0, Math.ceil((session.endsAtMs - game.clock.gameMs) / 1000));
     return (
-      <>
       <div class="panel live" data-testid="live">
         <p class="live-label">{session.leader === null ? t('bidding.start') : t('bidding.price')}</p>
         <p class="live-price" data-testid="price">{formatYen(session.price)}</p>
@@ -44,6 +42,7 @@ export function LiveBidPanel({ lot }: { lot: Lot }) {
         <p class="live-leader" data-leader={session.leader ?? ''}>
           {leaderLabel(session.leader)} · {t('bidding.bids', { count: session.bids })}
         </p>
+        {session.autoBid && <p class="live-note" data-testid="bidder-live">{t('bidder.live', { amount: formatYen(session.autoBid.limit) })}</p>}
         <button class="bid-btn" disabled={blocked !== null} onClick={() => placeBid(lot.id)} data-testid="bid">
           {t('bidding.bid', { amount: formatYen(amount) })}
         </button>
@@ -56,8 +55,6 @@ export function LiveBidPanel({ lot }: { lot: Lot }) {
           </button>
         )}
       </div>
-      {!session.dropped && <LimitControl lot={lot} mode="live" />}
-      </>
     );
   }
 
@@ -76,11 +73,8 @@ export function LiveBidPanel({ lot }: { lot: Lot }) {
   if (accreditationSuspended(game)) return <div class="panel" data-testid="suspended">{t('finance.suspended')}</div>;
 
   return (
-    <>
-      <button class="bid-btn" onClick={() => startBid(lot, hall)} data-testid="enter">
-        {t('bidding.enter')}
-      </button>
-      <LimitControl lot={lot} mode="enter" />
-    </>
+    <button class="bid-btn" onClick={() => startBid(lot, hall)} data-testid="enter">
+      {t('bidding.enter')}
+    </button>
   );
 }

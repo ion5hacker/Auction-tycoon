@@ -11,7 +11,7 @@ import { countryAccepts } from '../core/market/age';
 import { meetsRequires } from '../core/requires';
 import { bankRoom, totalDebt } from '../core/loans/info';
 import { dayOf } from '../core/clock';
-import { advance, type Strategy } from './bot';
+import { advance, tradeLot, type Strategy } from './bot';
 import type { Lot } from '../core/lots/types';
 import type { GameState } from '../core/state';
 import type { Country } from '../schemas/countries';
@@ -37,7 +37,6 @@ export interface SmartStrategy extends Strategy {
 
 export const SMART_STRATEGY: SmartStrategy = { margin: 0.1, maxLotsPerDay: 6, askMarkup: 1.05, resaleShare: 0.93, expand: true, halls: true, office: true, tenders: true, invest: true, borrow: true, cashTarget: 3_000_000 };
 
-const STEP_MS = 1000;
 const dayMs = balance.dayLengthMinutes * 60_000;
 const apply = (s: GameState, a: GameAction): GameState => applyAction(s, a).state;
 
@@ -135,12 +134,6 @@ function shipReserve(s: GameState, st: SmartStrategy, hallId: string): number {
   const waiting = s.purchases.length + s.garage.filter((c) => c.status === 'in_garage').length;
   const worst = Math.max(...openCountries(s, st).map((c) => cheapestRoute(s, hallId, c.id)?.quote.total ?? 0));
   return worst * (waiting + 1);
-}
-
-function tradeLot(s0: GameState, lot: Lot, hall: AuctionHall, limit: number): GameState {
-  let s = apply(s0, { type: 'bid.start', lot, hall, limit });
-  for (let i = 0; s.bidding.sessions.length > 0 && i < 10_000; i++) s = advance(s, STEP_MS);
-  return s;
 }
 
 function buyDay(s0: GameState, day: number, st: SmartStrategy): GameState {

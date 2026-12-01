@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { effectSchema, i18nKeySchema, idSchema, requiresSchema } from './common';
 
-/** Роль сотрудника. Способности роли (биддер ставит по лимитам, переводчик открывает замечания) читают её системы по id. */
+/** Роль сотрудника. Способности роли (биддер торгует по поручениям, переводчик открывает замечания) читают её системы по id или полям. */
 export const staffRoleSchema = z.object({
   id: idSchema,
   nameKey: i18nKeySchema,
@@ -10,6 +10,8 @@ export const staffRoleSchema = z.object({
   salaryPerDay: z.number().int().positive(),
   /** Разовая плата при найме, йены. */
   hireFee: z.number().int().min(0),
+  /** Сколько лотов роль ведёт одновременно по поручениям (биддеры); у нескольких биддеров складывается. Нет — 0. */
+  parallelLots: z.number().int().min(0).optional(),
   /** Постоянные бонусы роли (проходят через core/effects.ts). */
   effects: z.array(effectSchema),
   requires: requiresSchema,
