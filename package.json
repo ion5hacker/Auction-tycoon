@@ -12,7 +12,9 @@
     "sim": "node scripts/sim.mjs",
     "check:i18n-ui": "node scripts/check-ui-cyrillic.mjs",
     "check": "npm run typecheck && npm test && npm run check:i18n-ui",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "art:gen": "NODE_USE_ENV_PROXY=1 node scripts/art/generate.mjs",
+    "art:build": "node scripts/art/build.mjs"
   },
   "dependencies": {
     "@fontsource/pixelify-sans": "^5.3.0",
@@ -29,6 +31,7 @@
     "fake-indexeddb": "^6.2.8",
     "jsdom": "^31.0.1",
     "playwright": "1.63.0",
+    "pngjs": "^7.0.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vite-plugin-pwa": "^2.0.0",

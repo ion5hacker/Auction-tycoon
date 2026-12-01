@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { furniture, offices, staffRoles } from '../data';
 import { createInitialState, type GameState } from '../core/state';
-import { drawScene, type Painter } from './draw';
-import { palette, sceneData, spriteManifest } from './assets';
+import { color, drawScene, type Painter } from './draw';
+import { palette, palettes, sceneData, spriteManifest } from './assets';
 import { buildScene, SCENE_H, SCENE_W, type SceneItem } from './layout';
 
 const emp = (roleId: string, n: number) => ({ id: `${roleId}-${n}`, roleId, level: 1, traits: [], hiredAtMs: 0 , trainingUntilMs: null, fatigue: 0, restUntilMs: null});
@@ -20,7 +20,7 @@ const sprites = (items: SceneItem[]) => items.filter((i): i is Extract<SceneItem
 
 describe('ассеты сцены', () => {
   it('цвета спрайтов и фонов есть в палитре', () => {
-    for (const name of Object.values(spriteManifest.palette)) expect(palette, name).toHaveProperty([name]);
+    for (const name of Object.values(spriteManifest.palette)) if (!name.startsWith('#')) expect(palette, name).toHaveProperty([name]);
     for (const rects of Object.values(sceneData.backgrounds)) for (const r of rects) expect(palette, r.color).toHaveProperty([r.color]);
   });
   it('палитра канваса совпадает с CSS-переменными (один источник цветов)', () => {
@@ -97,14 +97,15 @@ describe('отрисовка', () => {
     };
     return { p, calls };
   };
-  it('очищает холст, рисует фон прямоугольниками и спрайты пикселями цветами палитры', () => {
+  it('очищает холст, рисует фон прямоугольниками и спрайты пикселями цветами палитры темы или арта', () => {
     const { p, calls } = record();
     drawScene(p, buildScene(world(1, { roles: ['bidder'] })), palette, spriteManifest, sceneData.size);
     expect(calls[0]).toBe(`clear 0,0 ${SCENE_W}x${SCENE_H}`);
     expect(calls).toContain(`${palette.dusk} 0,0 160x40`);
     const pixels = calls.filter((c) => c.endsWith(' 1x1'));
     expect(pixels.length).toBeGreaterThan(50);
-    for (const c of calls.slice(1)) expect(Object.values(palette).some((hex) => c.startsWith(hex)), c).toBe(true);
+    const allowed = [...Object.values(palette), ...Object.values(spriteManifest.palette).filter((v) => v.startsWith('#'))];
+    for (const c of calls.slice(1)) expect(allowed.some((hex) => c.startsWith(hex)), c).toBe(true);
   });
   it('прозрачные клетки (.) не рисуются; рисование идемпотентно', () => {
     const items: SceneItem[] = [{ kind: 'sprite', id: 'missing', x: 10, y: 10 }];
@@ -115,5 +116,22 @@ describe('отрисовка', () => {
     const opaque = spriteManifest.sprites.missing!.rows.join('').replaceAll('.', '').length;
     expect(a.calls.filter((c) => c.endsWith(' 1x1'))).toHaveLength(opaque);
     expect(a.calls).toEqual(b.calls);
+  });
+});
+
+describe('цвета арта', () => {
+  it('hex в палитре манифеста рисуется как есть в любой теме, имя — цветом темы', () => {
+    expect(color(palettes.paper, '#e8b796')).toBe('#e8b796');
+    expect(color(palettes.evening, '#e8b796')).toBe('#e8b796');
+    expect(color(palettes.paper, 'snow')).toBe(palettes.paper.snow);
+  });
+});
+
+describe('мебель', () => {
+  it('стоит на линии пола при любой высоте спрайта', () => {
+    const s = world(3, { furniture: ['second_monitor', 'phone_line', 'archive_cabinet'] });
+    for (const it of sprites(buildScene(s)).filter((i) => i.id.startsWith('furniture_'))) {
+      expect(it.y + spriteManifest.sprites[it.id]!.rows.length, it.id).toBe(40);
+    }
   });
 });

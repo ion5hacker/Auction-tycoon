@@ -15,7 +15,8 @@ const SEATS_X = 8;
 const SEATS_Y = 42;
 const FURNITURE_X = 8;
 const FURNITURE_STEP = 18;
-const FURNITURE_Y = 26;
+/** Линия пола: мебель стоит на ней (низ спрайта), какой бы высоты спрайт ни был. */
+const FLOOR_Y = 40;
 
 /** Спрайт по id; нет в манифесте — заметная заглушка `missing`, а не падение. */
 const spriteOr = (id: string): string => (id in spriteManifest.sprites ? id : 'missing');
@@ -29,7 +30,8 @@ export function buildScene(state: GameState): SceneItem[] {
   const items: SceneItem[] = (sceneData.backgrounds[office.id] ?? []).map((r) => ({ kind: 'rect' as const, ...r }));
 
   state.office.furniture.slice(0, office.furnitureSlots).forEach((id, i) => {
-    items.push({ kind: 'sprite', id: spriteOr(`furniture_${id}`), x: FURNITURE_X + i * FURNITURE_STEP, y: FURNITURE_Y });
+    const sprite = spriteOr(`furniture_${id}`);
+    items.push({ kind: 'sprite', id: sprite, x: FURNITURE_X + i * FURNITURE_STEP, y: FLOOR_Y - spriteManifest.sprites[sprite]!.rows.length });
   });
 
   for (let seat = 0; seat < office.seats; seat++) {

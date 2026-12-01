@@ -113,7 +113,7 @@ html, body {
   touch-action: manipulation;
   cursor: pointer;
 }
-.gear .icon { width: 24px; height: 24px; }
+.gear .icon { width: 32px; height: 32px; }
 .gear:active { color: var(--c-gold); }
 .link-hint { display: flex; align-items: center; gap: 8px; }
 .link-hint-open {
@@ -168,7 +168,7 @@ html, body {
 }
 .nav-btn[aria-current='page'] { color: var(--c-gold); background: var(--c-night); }
 .nav-btn:active { color: var(--c-white); }
-.icon { width: 24px; height: 24px; image-rendering: pixelated; }
+.icon { width: 32px; height: 32px; image-rendering: pixelated; }
 
 /* Portrait only: cover the game with a hint on short landscape screens. */
 .rotate-hint {

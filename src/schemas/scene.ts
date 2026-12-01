@@ -14,12 +14,12 @@ export const themesSchema = z
 const spriteSchema = z.object({ rows: z.array(z.string().min(1)).min(1) });
 
 /**
- * Манифест спрайтов (заглушки пиксельными строками; финальный арт заменит запись). `palette` — символ → имя цвета,
- * '.' — прозрачность. Все строки спрайта одной длины.
+ * Манифест спрайтов пиксельными строками. `palette` — символ → имя цвета темы (заглушки, элементы интерфейса: перекрашиваются
+ * с темой) или `#rrggbb` (арт на палитре Endesga 32 из scripts/art: в любой теме тот же). '.' — прозрачность. Все строки спрайта одной длины.
  */
 export const spritesSchema = z
   .object({
-    palette: z.record(z.string().length(1), z.string()),
+    palette: z.record(z.string().length(1), z.union([z.string().regex(/^[a-z]+$/), z.string().regex(/^#[0-9a-f]{6}$/)])),
     sprites: z.record(z.string(), spriteSchema),
   })
   .superRefine((m, ctx) => {

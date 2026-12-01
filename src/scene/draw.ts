@@ -8,7 +8,8 @@ export interface Painter {
   clearRect(x: number, y: number, w: number, h: number): void;
 }
 
-export const color = (palette: Palette, name: string): string => palette[name] ?? palette.ink ?? '#000000';
+/** Цвет по имени темы; `#rrggbb` — фиксированный цвет арта, тема его не меняет. */
+export const color = (palette: Palette, name: string): string => (name.startsWith('#') ? name : (palette[name] ?? palette.ink ?? '#000000'));
 
 /** Рисует сцену в логических пикселях (1 пиксель = 1 fillRect); масштаб делает CSS целым числом раз. */
 export function drawScene(ctx: Painter, items: readonly SceneItem[], palette: Palette, manifest: SpriteManifest, size: readonly [number, number]): void {
