@@ -194,8 +194,8 @@ html, body {
   touch-action: manipulation;
 }
 
-/* Crash panel: the save string can be selected and copied. */
-.crash-code {
+/* Save as a string (crash panel, saves panel): can be selected and copied. */
+.save-code {
   width: 100%;
   margin-top: 8px;
   padding: 8px;
@@ -208,3 +208,7 @@ html, body {
   -webkit-user-select: text;
   user-select: text;
 }
+
+/* Saves panel: a backup per line, its restore button on the right. */
+.save-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.save-row .live-note { flex: 1; }

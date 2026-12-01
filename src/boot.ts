@@ -1,7 +1,8 @@
 import { balance } from './data';
 import { createInitialState, type GameState } from './core/state';
 import { CloudController, setCloud } from './cloud/controller';
-import { IndexedDbBackend, MemoryBackend, SaveManager, type SaveBackend } from './save';
+import { Backups, IndexedDbBackend, isStandalone, MemoryBackend, requestPersistentStorage, SaveManager, setActiveBackups, type SaveBackend } from './save';
+import { useDevice } from './store/deviceStore';
 import { useGame } from './store/gameStore';
 
 /**
@@ -37,7 +38,11 @@ function pickBackend(): SaveBackend {
 export async function boot(): Promise<SaveManager> {
   const store = useGame.getState();
   const local = pickBackend();
-  const manager = new SaveManager(local, { throttleMs: balance.autosaveThrottleMs });
+  const backups = new Backups(local);
+  setActiveBackups(backups);
+  const manager = new SaveManager(local, { throttleMs: balance.autosaveThrottleMs, backups });
+  useDevice.getState().set({ standalone: isStandalone() });
+  void requestPersistentStorage().then((storagePersisted) => useDevice.getState().set({ storagePersisted }));
   const now = Date.now();
 
   try {

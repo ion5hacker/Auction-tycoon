@@ -1,16 +1,26 @@
-import type { GameState } from '../core/state';
+import { STATE_VERSION, type GameState } from '../core/state';
+import { isNewDay, type Backups } from './backups';
 import { parseSave } from './codec';
-import { DEFAULT_SLOT, type SaveBackend } from './types';
+import { DEFAULT_SLOT, type SaveBackend, type SaveRecord } from './types';
 
 export interface SaveManagerOptions {
   slot?: string;
   throttleMs: number;
   now?: () => number;
+  /** Резервные копии: дневное кольцо и снимок до миграции. Без них — только сам сейв. */
+  backups?: Backups;
 }
+
+/** Версия формата внутри записи (её читает миграция); у старых записей могла не совпадать с полем записи. */
+const versionOf = (rec: SaveRecord): number => {
+  const v = (rec.data as { version?: unknown } | null)?.version;
+  return typeof v === 'number' ? v : rec.version;
+};
 
 /**
  * Автосейв: requestSave() после важного действия (не чаще throttleMs),
- * flush() — немедленно (visibilitychange/pagehide).
+ * flush() — немедленно (visibilitychange/pagehide). Сменился игровой день — перед записью
+ * последнее состояние прошлого дня уходит в резервные копии.
  */
 export class SaveManager {
   private slot: string;
@@ -19,6 +29,8 @@ export class SaveManager {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private lastSaved = -Infinity;
   private chain: Promise<void> = Promise.resolve();
+  /** Последнее загруженное или записанное состояние: из него снимается дневная копия. */
+  private last: GameState | null = null;
 
   constructor(
     private backend: SaveBackend,
@@ -31,7 +43,10 @@ export class SaveManager {
   /** null — сейва нет. Бросает, если сейв повреждён или новее игры (решает UI). */
   async load(): Promise<GameState | null> {
     const rec = await this.backend.load(this.slot);
-    return rec ? parseSave(rec.data) : null;
+    if (!rec) return null;
+    if (versionOf(rec) < STATE_VERSION) await this.guard(this.opts.backups?.savePremigration(rec, this.now()));
+    this.last = parseSave(rec.data);
+    return this.last;
   }
 
   requestSave(state: GameState): void {
@@ -50,11 +65,24 @@ export class SaveManager {
     const state = this.pending;
     if (!state) return this.chain;
     this.pending = null;
-    this.lastSaved = this.now();
-    this.chain = this.chain.then(() =>
-      this.backend.save({ slot: this.slot, version: state.version, data: state, updatedAt: this.lastSaved }),
-    );
+    const savedAt = (this.lastSaved = this.now());
+    const prev = this.last;
+    this.last = state;
+    const backup = prev && isNewDay(prev, state) ? this.opts.backups : undefined;
+    this.chain = this.chain.then(async () => {
+      await this.guard(backup?.addDaily(prev!, savedAt));
+      await this.backend.save({ slot: this.slot, version: state.version, data: state, updatedAt: savedAt });
+    });
     return this.chain;
+  }
+
+  /** Копия не записалась — сам сейв всё равно пишем: резерв не должен мешать основному. */
+  private async guard(work: Promise<void> | undefined): Promise<void> {
+    try {
+      await work;
+    } catch (err) {
+      console.error('save backup failed', err);
+    }
   }
 
   /** Сохранить без троттлинга. */

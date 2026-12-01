@@ -32,6 +32,11 @@ export function formatDate(ms: number): string {
   return new Intl.DateTimeFormat(currentLocale(), { dateStyle: 'medium' }).format(ms);
 }
 
+/** Дата и время коротко («01.12.2026, 14:20»): когда снята копия или записан сейв — их может быть несколько за день. */
+export function formatDateTime(ms: number): string {
+  return new Intl.DateTimeFormat(currentLocale(), { dateStyle: 'short', timeStyle: 'short' }).format(ms);
+}
+
 /** m:ss (или h:mm:ss) — оставшееся время без единицы измерения. */
 export function formatDuration(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000));

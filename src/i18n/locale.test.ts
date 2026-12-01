@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, beforeAll, beforeEach } from 'vitest';
 import { currentLocale, loadLocale, onLocaleChange, setLocale, t } from './index';
-import { formatDate, formatYen } from './format';
+import { formatDate, formatDateTime, formatYen } from './format';
 import { chooseLocale, detectLocale, initLocale, storedLocale } from './locale';
 
 beforeAll(async () => void (await loadLocale('en')));
@@ -35,6 +35,7 @@ describe('английский', () => {
     setLocale('en');
     expect(formatYen(1234567)).toMatch(/1,234,567/);
     expect(formatDate(Date.UTC(2026, 0, 5, 12))).toMatch(/Jan/);
+    expect(formatDateTime(Date.UTC(2026, 0, 5, 12, 7))).toMatch(/1\/5\/26.*:07/);
   });
 });
 

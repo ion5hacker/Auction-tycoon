@@ -13,6 +13,7 @@
     6200
   ],
   "autosaveThrottleMs": 3000,
+  "saveBackups": 3,
   "lots": {
     "gradeWeights": {
       "S": 1,

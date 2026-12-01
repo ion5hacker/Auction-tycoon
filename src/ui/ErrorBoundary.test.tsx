@@ -83,10 +83,11 @@ describe('граница ошибок экрана', () => {
     broken.garage = true;
     const root = mount();
     navTo(root, 2);
-    await vi.waitFor(() => expect($(root, 'crash-export')).not.toBeNull());
-    $(root, 'crash-export')!.click();
-    await vi.waitFor(() => expect($(root, 'crash-code')).not.toBeNull());
-    const code = ($(root, 'crash-code') as HTMLTextAreaElement).value;
+    await vi.waitFor(() => expect($(root, 'crash')).not.toBeNull());
+    const crash = $(root, 'crash')!;
+    $(crash, 'save-export')!.click();
+    await vi.waitFor(() => expect($(crash, 'save-code')).not.toBeNull());
+    const code = ($(crash, 'save-code') as HTMLTextAreaElement).value;
     expect(code.startsWith('AT1.')).toBe(true);
     expect(importSave(code)).toEqual(useGame.getState().game);
   });

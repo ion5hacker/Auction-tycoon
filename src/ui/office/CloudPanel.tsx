@@ -2,13 +2,13 @@ import { useState } from 'preact/hooks';
 import { cloud } from '../../cloud/controller';
 import type { SaveSummary } from '../../cloud/sync';
 import { t } from '../../i18n';
-import { formatDate, formatYen } from '../../i18n/format';
+import { formatDateTime, formatYen } from '../../i18n/format';
 import { useCloud } from '../../store/cloudStore';
 
 const Summary = ({ s }: { s: SaveSummary | null }) =>
   s ? (
     <p class="live-note">
-      {t('cloud.summary', { money: formatYen(s.money), level: s.level, rank: s.rank, day: s.day + 1, deals: s.deals })} · {formatDate(s.updatedAt)}
+      {t('cloud.summary', { money: formatYen(s.money), level: s.level, rank: s.rank, day: s.day + 1, deals: s.deals })} · {formatDateTime(s.updatedAt)}
     </p>
   ) : (
     <p class="live-note">{t('cloud.unreadable')}</p>

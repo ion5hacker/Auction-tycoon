@@ -1,7 +1,4 @@
-import { dayOf } from '../core/clock';
 import { STATE_VERSION } from '../core/state';
-import { balance } from '../data';
-import { parseSave } from '../save/codec';
 import type { SaveBackend, SaveRecord } from '../save/types';
 
 export type SyncPlan = 'noop' | 'push' | 'pull' | 'conflict';
@@ -24,23 +21,7 @@ export function planSync(local: SaveRecord | null, cloud: SaveRecord | null, syn
   return localChanged ? 'push' : cloudChanged ? 'pull' : 'noop';
 }
 
-/** Краткая сводка сейва для окна выбора («у тебя ¥…, уровень…, день…»). null — сейв не читается. */
-export interface SaveSummary {
-  money: number;
-  level: number;
-  rank: number;
-  day: number;
-  deals: number;
-  updatedAt: number;
-}
-export function summarize(rec: SaveRecord): SaveSummary | null {
-  try {
-    const s = parseSave(rec.data);
-    return { money: s.money, level: s.level, rank: s.rank, day: dayOf(s.clock.gameMs, balance.dayLengthMinutes * 60_000), deals: s.sales.stats.deals, updatedAt: rec.updatedAt };
-  } catch {
-    return null;
-  }
-}
+export { summarize, type SaveSummary } from '../save/summary';
 
 export type SyncOutcome =
   | { kind: 'noop' }

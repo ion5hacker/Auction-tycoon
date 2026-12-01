@@ -27,6 +27,11 @@ export interface GameStore {
   /** Как `tick`, но если игрока не было достаточно долго — собирает сводку из событий догона. */
   catchUp(nowMs: number): void;
   setGame(game: GameState): void;
+  /**
+   * Заменить игру сохранённой копией (резервной или из строки): без офлайн-прогресса за время, пока копия лежала,
+   * автосейв снова включается (так лечится и повреждённый основной сейв).
+   */
+  restore(game: GameState): void;
   /** Двигает игровые часы до `nowMs` (с лимитом офлайн-прогресса из balance.json). */
   tick(nowMs: number): void;
   setSaveEnabled(on: boolean): void;
@@ -107,6 +112,7 @@ export const useGame = create<GameStore>((set) => ({
       return { game: r.state, report: away ? buildReport(before, r.state, r.events, adv.elapsedMs, adv.capped) : s.report };
     }),
   setGame: (game) => set({ game }),
+  restore: (game) => set({ game: { ...game, clock: { ...game.clock, lastRealMs: time.now() } }, saveEnabled: true, report: null }),
   tick: (nowMs) =>
     set((s) => {
       const clock = advanceClock(s.game.clock, nowMs, hoursToMs(balance.maxOfflineHours)).clock;
