@@ -1,10 +1,10 @@
 import { requirementText } from '../requirements';
-import { hireBlock } from '../../core/systems/staff';
-import { payrollPerDay } from '../../core/staff/effects';
+import { hireBlock, trainBlock } from '../../core/systems/staff';
+import { payrollPerDay, salaryOf, trainingQuote } from '../../core/staff/effects';
 import { officeSeats } from '../../core/office/info';
 import { staffRoleById, staffRoles, traitById } from '../../data';
 import { t } from '../../i18n';
-import { formatYen } from '../../i18n/format';
+import { formatDuration, formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 
 /** Office staff: seats, current employees with traits and salary, and who can be hired. */
@@ -12,6 +12,7 @@ export function StaffPanel() {
   const game = useGame((s) => s.game);
   const hire = useGame((s) => s.hireStaff);
   const fire = useGame((s) => s.fireStaff);
+  const train = useGame((s) => s.trainStaff);
   const { hired } = game.staff;
   return (
     <div class="panel" data-testid="staff">
@@ -20,18 +21,30 @@ export function StaffPanel() {
       {hired.length === 0 && <p class="live-note" data-testid="staff-empty">{t('staff.empty')}</p>}
       {hired.map((e) => {
         const role = staffRoleById.get(e.roleId)!;
+        const quote = trainingQuote(e);
+        const block = trainBlock(game, e.id);
         return (
           <div key={e.id} class="staff-row" data-testid={`emp-${e.id}`}>
-            <span class="lot-title">{t(role.nameKey)}</span>
+            <span class="lot-title">{t(role.nameKey)} · {t('staff.level', { level: e.level })}</span>
             <span class="lot-sub">{e.traits.map((id) => t(traitById.get(id)!.nameKey)).join(', ')}</span>
-            <span class="lot-sub">{t('staff.salary', { amount: formatYen(role.salaryPerDay) })}</span>
+            <span class="lot-sub">{t('staff.salary', { amount: formatYen(salaryOf(e)) })}</span>
+            {role.training && <span class="lot-sub">{t(`staff.${role.id}.levelUp`)}</span>}
+            {e.trainingUntilMs ? (
+              <span class="live-note" data-testid={`training-${e.id}`}>{t('staff.training', { time: formatDuration(Math.max(0, e.trainingUntilMs - game.clock.gameMs)), level: e.level + 1 })}</span>
+            ) : quote ? (
+              <button class="btn small" data-testid={`train-${e.id}`} disabled={block !== null} onClick={() => train(e.id)}>
+                {t('staff.train', { level: quote.toLevel, cost: formatYen(quote.cost), time: formatDuration(quote.ms) })}
+              </button>
+            ) : (
+              role.training && <span class="lot-sub" data-testid={`maxlevel-${e.id}`}>{t('staff.maxLevel')}</span>
+            )}
             <button class="btn" data-testid={`fire-${e.id}`} onClick={() => fire(e.id)}>{t('staff.fire')}</button>
           </div>
         );
       })}
       {hired.length > 0 && <p class="live-note" data-testid="staff-payroll">{t('staff.payroll', { amount: formatYen(payrollPerDay(game)) })}</p>}
       <h2 class="section-title">{t('staff.hire.title')}</h2>
-      {staffRoles.map((role) => {
+      {staffRoles.filter((role) => !role.retired).map((role) => {
         const block = hireBlock(game, role.id);
         return (
           <div key={role.id} class="staff-row" data-testid={`role-${role.id}`}>

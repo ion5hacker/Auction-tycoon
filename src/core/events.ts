@@ -32,6 +32,7 @@ export type GameEvent =
   | { type: 'office.changed'; level: number }
   | { type: 'bidder.dropped'; lotId: string; reason: 'day_over' | 'taken' }
   | { type: 'staff.hired'; employeeId: string; roleId: string }
+  | { type: 'staff.trained'; employeeId: string; level: number }
   | { type: 'staff.left'; employeeId: string; reason: 'fired' | 'unpaid' | 'office' }
   | { type: 'money.changed'; delta: number };
 

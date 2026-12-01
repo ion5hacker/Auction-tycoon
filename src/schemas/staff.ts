@@ -15,6 +15,17 @@ export const staffRoleSchema = z.object({
   /** Постоянные бонусы роли (проходят через core/effects.ts). */
   effects: z.array(effectSchema),
   requires: requiresSchema,
+  /**
+   * Обучение: до какого уровня, цена и срок (игровые дни) — умножаются на текущий уровень.
+   * Нет — роль не обучается. Пока учится, сотрудник не работает (эффекты и способности выключены), зарплата идёт.
+   */
+  training: z.object({ maxLevel: z.number().int().min(2), cost: z.number().int().min(0), days: z.number().positive() }).optional(),
+  /** Бонусы за каждый уровень выше первого: мод × (уровень − 1). */
+  perLevel: z.array(effectSchema).optional(),
+  /** Сколько лотов добавляет каждый уровень выше первого (биддер 2-го уровня ведёт два лота). */
+  parallelLotsPerLevel: z.number().int().min(0).optional(),
+  /** Роль больше не нанимается (заменена уровнями другой); уже нанятые работают как прежде. id не удаляются. */
+  retired: z.boolean().optional(),
 });
 export const staffSchema = z.array(staffRoleSchema).min(1);
 
@@ -39,6 +50,8 @@ export const employeeSchema = z.object({
   level: z.number().int().min(1),
   traits: z.array(idSchema),
   hiredAtMs: z.number(),
+  /** На обучении до этого момента (v34); null — работает. */
+  trainingUntilMs: z.number().nullable(),
 });
 export const staffStateSchema = z.object({
   hired: z.array(employeeSchema),

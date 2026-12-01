@@ -13,7 +13,7 @@ import { buyBlock } from './branches';
 const DAY = balance.dayLengthMinutes * 60_000;
 const ru = branchById.get('branch_russia')!;
 const mn = branchById.get('branch_mongolia')!;
-const lawyer = { id: 'l', roleId: 'lawyer', level: 1, traits: [], hiredAtMs: 0 };
+const lawyer = { id: 'l', roleId: 'lawyer', level: 1, traits: [], hiredAtMs: 0 , trainingUntilMs: null};
 const fresh = (over: Partial<GameState> = {}): GameState => ({
   ...createInitialState('br', 0), money: 200_000_000, rank: 5, events: { active: [], generatedThroughDay: 100_000 },
   staff: { hired: [lawyer], hiredTotal: 1, paidThroughDay: 100_000 }, ...over, // зарплата юриста не мешает проверкам аренды

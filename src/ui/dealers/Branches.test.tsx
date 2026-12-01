@@ -13,7 +13,7 @@ import { useNav } from '../../store/navStore';
 beforeEach(() => useNav.setState({ sections: { dealers: 'branches' } }));
 
 const b = branchById.get('branch_russia')!;
-const lawyer = { id: 'l', roleId: 'lawyer', level: 1, traits: [], hiredAtMs: 0 };
+const lawyer = { id: 'l', roleId: 'lawyer', level: 1, traits: [], hiredAtMs: 0 , trainingUntilMs: null};
 const $ = (root: Element, tid: string) => root.querySelector(`[data-testid="${tid}"]`) as HTMLElement | null;
 
 function mount(over = {}) {

@@ -122,6 +122,8 @@ export const balanceSchema = z.object({
   }),
   /** Штат и офис. */
   staff: z.object({
+    /** Зарплата растёт с уровнем: базовая × (1 + доля × (уровень − 1)). */
+    salaryGrowthPerLevel: z.number().min(0),
     /** Сколько черт у нового сотрудника. */
     traitsPerHire: range,
   }),

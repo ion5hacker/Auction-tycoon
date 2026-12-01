@@ -2,6 +2,7 @@ import { balance, staffRoleById, traits } from '../../data';
 import { dayOf } from '../clock';
 import { addLedger } from '../ledger';
 import { officeSeats } from '../office/info';
+import { salaryOf, trainingQuote } from '../staff/effects';
 import { meetsRequires } from '../requires';
 import { Rng } from '../rng';
 import type { Employee } from '../../schemas/staff';
@@ -12,19 +13,34 @@ import { noop, type System } from './types';
 export type StaffAction =
   | { type: 'staff.hire'; roleId: string }
   | { type: 'staff.fire'; employeeId: string }
+  /** Отправить на обучение до следующего уровня (платно; пока учится — не работает). */
+  | { type: 'staff.train'; employeeId: string }
   | { type: 'staff.tick' };
 
 const dayMs = (): number => balance.dayLengthMinutes * 60_000;
 
-export type HireBlock = 'unknown' | 'locked' | 'seats' | 'funds';
+export type HireBlock = 'unknown' | 'retired' | 'locked' | 'seats' | 'funds';
+export type TrainBlock = 'unknown' | 'max' | 'training' | 'funds';
 
 /** Почему найм невозможен (null — можно). Для UI и системы. */
 export function hireBlock(state: GameState, roleId: string): HireBlock | null {
   const role = staffRoleById.get(roleId);
   if (!role) return 'unknown';
+  if (role.retired) return 'retired';
   if (!meetsRequires(state, role.requires)) return 'locked';
   if (state.staff.hired.length >= officeSeats(state)) return 'seats';
   if (state.money < role.hireFee) return 'funds';
+  return null;
+}
+
+/** Почему обучение невозможно (null — можно). */
+export function trainBlock(state: GameState, employeeId: string): TrainBlock | null {
+  const e = state.staff.hired.find((x) => x.id === employeeId);
+  if (!e) return 'unknown';
+  if (e.trainingUntilMs) return 'training';
+  const q = trainingQuote(e);
+  if (!q) return 'max';
+  if (state.money < q.cost) return 'funds';
   return null;
 }
 
@@ -60,6 +76,7 @@ export const staffSystem: System<StaffAction> = (state, action) => {
         level: 1,
         traits: drawTraits(rng),
         hiredAtMs: state.clock.gameMs,
+        trainingUntilMs: null,
       };
       const next = addLedger(
         {
@@ -78,6 +95,17 @@ export const staffSystem: System<StaffAction> = (state, action) => {
       return { state: next, events: [{ type: 'money.changed', delta: -role.hireFee }, { type: 'staff.hired', employeeId: emp.id, roleId: emp.roleId }] };
     }
 
+    case 'staff.train': {
+      if (trainBlock(state, action.employeeId)) return noop(state);
+      const e = state.staff.hired.find((x) => x.id === action.employeeId)!;
+      const q = trainingQuote(e)!;
+      const until = state.clock.gameMs + q.ms;
+      const next = addLedger(
+        { ...state, money: state.money - q.cost, staff: { ...state.staff, hired: state.staff.hired.map((x) => (x === e ? { ...x, trainingUntilMs: until } : x)) } },
+        { atMs: state.clock.gameMs, kind: 'salary', amount: -q.cost, carId: e.id },
+      );
+      return { state: next, events: [{ type: 'money.changed', delta: -q.cost }] };
+    }
     case 'staff.fire': {
       if (!state.staff.hired.some((e) => e.id === action.employeeId)) return noop(state);
       return {
@@ -95,12 +123,21 @@ export const staffSystem: System<StaffAction> = (state, action) => {
         for (const e of s.staff.hired.slice(seats)) events.push({ type: 'staff.left', employeeId: e.id, reason: 'office' });
         s = { ...s, staff: { ...s.staff, hired: s.staff.hired.slice(0, seats) } };
       }
+      // Обучение закончилось — уровень растёт, сотрудник снова работает (в том числе задним числом при офлайн-догоне).
+      if (s.staff.hired.some((e) => e.trainingUntilMs && e.trainingUntilMs <= s.clock.gameMs)) {
+        const hired = s.staff.hired.map((e) => {
+          if (!e.trainingUntilMs || e.trainingUntilMs > s.clock.gameMs) return e;
+          events.push({ type: 'staff.trained', employeeId: e.id, level: e.level + 1 });
+          return { ...e, level: e.level + 1, trainingUntilMs: null };
+        });
+        s = { ...s, staff: { ...s.staff, hired } };
+      }
       const today = dayOf(s.clock.gameMs, dayMs());
       if (s.staff.hired.length === 0 || today <= s.staff.paidThroughDay) return events.length ? { state: s, events } : noop(state);
       for (let day = state.staff.paidThroughDay + 1; day <= today; day++) {
         const dayStart = day * dayMs();
         for (const emp of s.staff.hired.filter((e) => e.hiredAtMs < dayStart)) {
-          const pay = staffRoleById.get(emp.roleId)?.salaryPerDay ?? 0;
+          const pay = salaryOf(emp);
           if (s.money >= pay) {
             s = addLedger({ ...s, money: s.money - pay }, { atMs: dayStart, kind: 'salary', amount: -pay, carId: emp.id });
             events.push({ type: 'money.changed', delta: -pay });

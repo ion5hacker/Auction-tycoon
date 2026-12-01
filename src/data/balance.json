@@ -203,6 +203,7 @@
     "ledgerKeepDays": 14
   },
   "staff": {
+    "salaryGrowthPerLevel": 0.5,
     "traitsPerHire": {
       "min": 1,
       "max": 2

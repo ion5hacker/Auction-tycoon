@@ -77,6 +77,8 @@ export interface GameStore {
   /** Найм и увольнение сотрудника. */
   hireStaff(roleId: string): void;
   fireStaff(employeeId: string): void;
+  /** Отправить сотрудника на обучение до следующего уровня. */
+  trainStaff(employeeId: string): void;
   /** Ставка игрока: сначала догоняем время, потом ставим. */
   placeBid(lotId: string): void;
   /** Филиал в стране дилера: открыть / закрыть. */
@@ -183,6 +185,7 @@ export const useGame = create<GameStore>((set, get) => ({
   sellFurniture: (furnitureId) => dispatch({ type: 'office.sell', furnitureId }),
   hireStaff: (roleId) => dispatch({ type: 'staff.hire', roleId }),
   fireStaff: (employeeId) => dispatch({ type: 'staff.fire', employeeId }),
+  trainStaff: (employeeId) => dispatch({ type: 'staff.train', employeeId }),
   placeBid: (lotId) => dispatch({ type: 'bid.place', lotId }),
   openBranch: (branchId) => dispatch({ type: 'branch.buy', branchId }),
   closeBranch: (branchId) => dispatch({ type: 'branch.sell', branchId }),

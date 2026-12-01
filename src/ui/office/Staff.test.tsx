@@ -87,3 +87,22 @@ describe('штат на вкладке «Офис»', () => {
     expect($(root, 'need-bidder')!.textContent).toBe(t('requires.need', { need: t('requires.rank', { rank: 2 }) }));
   });
 });
+
+describe('обучение в интерфейсе', () => {
+  beforeEach(() => setup({ money: 10_000_000 }));
+
+  it('«старшего биддера» в найме нет; нанятый биддер: ур. 1, кнопка обучения → «учится» → ур. 2', async () => {
+    const root = mount();
+    expect($(root, 'role-senior_bidder')).toBeNull();
+    click($(root, 'hire-bidder'));
+    await vi.waitFor(() => expect(game().staff.hired).toHaveLength(1));
+    const e = game().staff.hired[0]!;
+    await vi.waitFor(() => expect($(root, `emp-${e.id}`)!.textContent).toContain(t('staff.level', { level: 1 })));
+    click($(root, `train-${e.id}`));
+    await vi.waitFor(() => expect($(root, `training-${e.id}`)).not.toBeNull());
+    time.now = () => T0 + 1e9; // much later: training long done
+    useGame.getState().tick(time.now());
+    await vi.waitFor(() => expect($(root, `maxlevel-${e.id}`)).not.toBeNull());
+    expect($(root, `emp-${e.id}`)!.textContent).toContain(t('staff.level', { level: 2 }));
+  });
+});

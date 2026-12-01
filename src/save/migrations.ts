@@ -47,6 +47,11 @@ export const migrations: MigrationMap = {
   // v23 -> v24: свои склады в портах (нет).
   // v24 -> v25: свои суда (нет).
   // v25 -> v26: филиалы (нет).
+  // v33 -> v34: обучение сотрудников — никто не учится.
+  33: (d) => {
+    const staff = d.staff as Rec;
+    return { ...d, staff: { ...staff, hired: ((staff.hired as Rec[]) ?? []).map((e) => ({ trainingUntilMs: null, ...e })) } };
+  },
   // v32 -> v33: арест на таможне — у машин на складе поле `seized` (никто не задержан).
   32: (d) => ({ ...d, garage: ((d.garage as Rec[]) ?? []).map((c) => ({ seized: null, ...c })) }),
   // v31 -> v32: у лотов — подвох (у старых нет), у рейсов — страховка (у старых нет).

@@ -17,7 +17,7 @@ describe('meetsRequires', () => {
   });
   it('сотрудники: нужна нанятая роль', () => {
     expect(meetsRequires(s, { staff: ['lawyer'] })).toBe(false);
-    const hired = { id: 'lawyer-1', roleId: 'lawyer', level: 1, traits: [], hiredAtMs: 0 };
+    const hired = { id: 'lawyer-1', roleId: 'lawyer', level: 1, traits: [], hiredAtMs: 0 , trainingUntilMs: null};
     const withLawyer = { ...s, staff: { ...s.staff, hired: [hired] } };
     expect(meetsRequires(withLawyer, { staff: ['lawyer'] })).toBe(true);
     expect(meetsRequires(withLawyer, { staff: ['lawyer', 'bidder'] })).toBe(false);

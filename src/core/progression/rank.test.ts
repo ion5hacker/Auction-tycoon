@@ -9,7 +9,7 @@ import { progressionSystem } from '../systems/progression';
 const fresh = (over: Partial<GameState> = {}): GameState => ({ ...createInitialState('rank', 0), ...over });
 const withDeals = (s: GameState, deals: number): GameState => ({ ...s, sales: { ...s.sales, stats: { ...s.sales.stats, deals } } });
 const ping = (s: GameState) => progressionSystem(s, { type: 'progress.events', events: [{ type: 'money.changed', delta: 0 }] });
-const lawyer = { id: 'l1', roleId: 'lawyer', level: 1, traits: [], hiredAtMs: 0 };
+const lawyer = { id: 'l1', roleId: 'lawyer', level: 1, traits: [], hiredAtMs: 0 , trainingUntilMs: null};
 
 describe('ранги из данных', () => {
   it('ранги идут 1..N, у первого условий нет', () => {
