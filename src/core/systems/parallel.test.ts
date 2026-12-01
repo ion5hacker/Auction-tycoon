@@ -94,4 +94,17 @@ describe('бросить лот', () => {
     const dropped = act(s, { type: 'bid.drop', lotId: A.id }).state;
     expect(act(dropped, { type: 'bid.drop', lotId: A.id }).state).toBe(dropped);
   });
+
+  it('в брошенный лот можно вернуться, пока торги идут: снова ставит руками (биддер не возвращается)', () => {
+    const lot = mkLot({ ...BUSY, id: 'p-0-1' });
+    let s = start(createInitialState('par', 0), lot, 2_000_000);
+    s = act(at(s, 100), { type: 'bid.drop', lotId: lot.id }).state;
+    const back = act(s, { type: 'bid.rejoin', lotId: lot.id }).state;
+    expect(sessionFor(back, lot.id)).toMatchObject({ dropped: false, autoBid: null });
+    expect(bidStatus(back, lot.id).blocked).not.toBe('dropped');
+    expect(act(back, { type: 'bid.rejoin', lotId: lot.id }).state).toBe(back); // не брошен — нечего возвращать
+    expect(act(s, { type: 'bid.rejoin', lotId: 'zzz' }).state).toBe(s);
+    const over = run(s, 500, 400_000).s; // торги кончились — возвращаться некуда
+    expect(act(over, { type: 'bid.rejoin', lotId: lot.id }).state).toBe(over);
+  });
 });

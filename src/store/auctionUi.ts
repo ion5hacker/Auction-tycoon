@@ -10,6 +10,9 @@ interface AuctionUi {
   selectedLotId: string | null;
   /** Режим «поручить несколько»: отмеченные лоты (null — режим выключен). */
   batch: string[] | null;
+  /** Показаны лоты ближайших следующих торгов зала (только поручения биддеру), а не сегодняшние. */
+  ahead: boolean;
+  setAhead(on: boolean): void;
   selectHall(id: string): void;
   /** Включить/выключить режим выбора лотов для биддера. */
   toggleBatch(): void;
@@ -24,7 +27,9 @@ export const useAuctionUi = create<AuctionUi>((set) => ({
   hallId: auctions[0]!.id,
   selectedLotId: null,
   batch: null,
-  selectHall: (hallId) => set({ hallId, selectedLotId: null, batch: null }),
+  ahead: false,
+  setAhead: (ahead) => set({ ahead, selectedLotId: null, batch: null }),
+  selectHall: (hallId) => set({ hallId, selectedLotId: null, batch: null, ahead: false }),
   toggleBatch: () => set((s) => ({ batch: s.batch ? null : [] })),
   pick: (id) => set((s) => (s.batch ? { batch: s.batch.includes(id) ? s.batch.filter((x) => x !== id) : [...s.batch, id] } : s)),
   setFilter: (patch) => set((s) => ({ filter: { ...s.filter, ...patch } })),

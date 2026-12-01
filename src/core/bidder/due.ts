@@ -25,9 +25,9 @@ export const bidderBusy = (state: GameState): boolean =>
 /** Время, с которого биддер мог бы начать это поручение: не раньше начала дня и освобождения дорожки. */
 export const startAtMs = (state: GameState, o: BidderOrder): number => Math.max(dayStartMs(o.lot.day), slotFreeAtMs(state));
 
-/** Поручения по порядку: по номеру лота, затем по времени постановки. */
+/** Поручения по порядку: по дню торгов (поручение на завтра не держит сегодняшние), номеру лота, времени постановки. */
 export const orderedOrders = (state: GameState): BidderOrder[] =>
-  [...state.bidder.orders].sort((a, b) => a.lot.number - b.lot.number || a.placedAtMs - b.placedAtMs);
+  [...state.bidder.orders].sort((a, b) => a.lot.day - b.lot.day || a.lot.number - b.lot.number || a.placedAtMs - b.placedAtMs);
 
 /**
  * Какое поручение пора исполнять (null — никакое): есть свободный биддер,

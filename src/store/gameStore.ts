@@ -41,6 +41,8 @@ export interface GameStore {
   startBid(lot: Lot, hall: AuctionHall): void;
   /** Бросить лот: перестать торговать (лидирующая ставка остаётся в силе до итога). */
   dropBid(lotId: string): void;
+  /** Вернуться в брошенный лот, пока торги идут. */
+  rejoinBid(lotId: string): void;
   /** Предложение продавцу по непроданному лоту / принятие встречной цены. */
   offer(lotId: string, offer: number): void;
   acceptCounter(lotId: string): void;
@@ -162,6 +164,7 @@ export const useGame = create<GameStore>((set, get) => ({
   setSaveEnabled: (saveEnabled) => set({ saveEnabled }),
   startBid: (lot, hall) => dispatch({ type: 'bid.start', lot, hall }),
   dropBid: (lotId) => dispatch({ type: 'bid.drop', lotId }),
+  rejoinBid: (lotId) => dispatch({ type: 'bid.rejoin', lotId }),
   offer: (lotId, offer) => dispatch({ type: 'neg.offer', lotId, offer }),
   acceptCounter: (lotId) => dispatch({ type: 'neg.accept', lotId }),
   pay: (lotId) => dispatch({ type: 'pay.purchase', lotId }),

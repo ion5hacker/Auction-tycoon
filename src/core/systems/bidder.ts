@@ -14,6 +14,8 @@ export type BidderAction =
   | { type: 'bidder.cancel'; lotId: string }
   /** Исполненное роутером поручение снимается с очереди. */
   | { type: 'bidder.take'; lotId: string }
+  /** Торги по поручению не начались (зал закрыт, аккредитация приостановлена): поручение снимается с причиной. */
+  | { type: 'bidder.fail'; lotId: string }
   | { type: 'bidder.tick' };
 
 export type PlaceBlock = 'tender' | 'suspended' | 'no_bidder' | 'full' | 'taken' | 'day' | 'low' | 'step';
@@ -28,7 +30,8 @@ export function placeBlock(state: GameState, lot: Lot, limit: number): PlaceBloc
   if (state.bidder.orders.length >= balance.bidder.maxOrders) return 'full';
   const busy = state.bidding.sessions.some((s) => s.lot.id === lot.id);
   if (busy || state.bidding.results[lot.id] || state.bidder.orders.some((o) => o.lot.id === lot.id)) return 'taken';
-  if (lot.day !== gameDay(state)) return 'day';
+  const today = gameDay(state);
+  if (lot.day < today || lot.day > today + balance.bidder.daysAhead) return 'day';
   if (!Number.isInteger(limit) || limit % hall.bidStep !== 0) return 'step';
   if (limit < lot.startPrice) return 'low';
   return null;
@@ -46,11 +49,15 @@ export const bidderSystem: System<BidderAction> = (state, action) => {
       return { state: { ...state, bidder: { orders: [...state.bidder.orders, order] } }, events: [] };
     }
     case 'bidder.cancel':
-    case 'bidder.take': {
+    case 'bidder.take':
+    case 'bidder.fail': {
       const taken = state.bidder.orders.find((o) => o.lot.id === action.lotId);
       if (!taken) return noop(state);
       const rest = state.bidder.orders.filter((o) => o !== taken);
-      const events: GameEvent[] = action.type === 'bidder.take' ? [{ type: 'bidder.took', lotId: taken.lot.id, day: taken.lot.day }] : [];
+      const { id } = taken.lot;
+      const { day } = taken.lot;
+      const events: GameEvent[] =
+        action.type === 'bidder.take' ? [{ type: 'bidder.took', lotId: id, day }] : action.type === 'bidder.fail' ? [{ type: 'bidder.dropped', lotId: id, reason: 'closed', day }] : [];
       return { state: { ...state, bidder: { orders: rest } }, events };
     }
     case 'bidder.tick': {

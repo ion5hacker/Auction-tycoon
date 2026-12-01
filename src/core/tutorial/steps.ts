@@ -17,8 +17,17 @@ const predicates: Record<Done, (s: GameState) => boolean> = {
   sold: soldBefore,
 };
 
-/** Текущий шаг обучения: первый невыполненный. null — обучение пропущено или пройдено. */
+/** Номер текущего шага: первый невыполненный среди тех, что ещё не пройдены (`tutorial.reached`). Равен длине — пройдено всё. */
+export function tutorialIndex(state: GameState): number {
+  for (let i = state.tutorial.reached; i < tutorial.length; i++) if (!predicates[tutorial[i]!.done](state)) return i;
+  return tutorial.length;
+}
+
+/**
+ * Текущий шаг обучения. null — обучение пропущено или пройдено. Пройденные шаги не возвращаются, даже если следов
+ * в состоянии уже нет (итоги проигранных лотов удаляются через два дня): их число запоминает тик обучения.
+ */
 export function currentTutorialStep(state: GameState): TutorialStep | null {
   if (state.tutorial.skipped) return null;
-  return tutorial.find((step) => !predicates[step.done](state)) ?? null;
+  return tutorial[tutorialIndex(state)] ?? null;
 }

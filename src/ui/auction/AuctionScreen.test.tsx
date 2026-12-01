@@ -31,7 +31,7 @@ const change = (el: Element, value: string) => {
 
 describe('экран аукциона', () => {
   beforeEach(() => {
-    useAuctionUi.setState({ filter: NO_FILTER, selectedLotId: null });
+    useAuctionUi.setState({ filter: NO_FILTER, selectedLotId: null, ahead: false, batch: null });
     setDay(0); // понедельник — зал торгует
   });
 
@@ -91,4 +91,26 @@ describe('экран аукциона', () => {
     useAuctionUi.setState({ filter: { ...NO_FILTER, maxPrice: 1 } });
     expect(mount().querySelector('.panel:last-child')!.textContent).toBe(t('auction.empty.filtered'));
   });
+
+  it('с биддером: лоты следующих торгов — только поручения; без биддера кнопки нет', () => {
+    expect(mount().querySelector('[data-testid=ahead-show]')).toBeNull();
+    const g = useGame.getState().game;
+    const bidder = { id: 'bidder-1', roleId: 'bidder', level: 1, traits: [], hiredAtMs: 0, trainingUntilMs: null, fatigue: 0, restUntilMs: null };
+    useGame.setState({ game: { ...g, staff: { ...g.staff, hired: [bidder] } } });
+    const root = mount();
+    (root.querySelector('[data-testid=ahead-show]') as HTMLButtonElement).click();
+    return vi.waitFor(() => {
+      expect(root.querySelector('[data-testid=ahead-note]')).not.toBeNull();
+      const next = generateLots(hall, 1, g.seed); // вторник — следующий день торгов зала
+      expect(root.querySelectorAll('.lot-card')).toHaveLength(next.length);
+      useAuctionUi.getState().select(next[0]!.id);
+    }).then(() =>
+      vi.waitFor(() => {
+        expect(root.querySelector('[data-testid=future]')!.textContent).toBe(t('bidding.future', { day: 2 }));
+        expect(root.querySelector('[data-testid=enter]')).toBeNull();
+        expect(root.querySelector('[data-testid=order-place]')).not.toBeNull();
+      }),
+    );
+  });
 });
+

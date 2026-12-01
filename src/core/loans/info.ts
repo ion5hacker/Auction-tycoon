@@ -1,4 +1,6 @@
-import { balance, bankById } from '../../data';
+import { balance, bankById, banks } from '../../data';
+import { meetsRequires } from '../requires';
+import { roundDown } from '../round';
 import type { Bank, Loan } from '../../schemas/banks';
 import type { GameState } from '../state';
 import { gameDay } from '../day';
@@ -16,6 +18,10 @@ export const totalDebt = (state: GameState): number => state.loans.items.reduce(
 
 /** Сколько ещё можно занять в банке. */
 export const bankRoom = (bank: Bank, state: GameState): number => Math.max(0, bankLimit(bank, state) - owedTo(state, bank.id));
+
+/** Сколько сейчас можно занять во всех открытых банках (с шагом кредита). Подсказка «не хватает денег — займи». */
+export const borrowable = (state: GameState): number =>
+  banks.filter((b) => meetsRequires(state, b.requires)).reduce((s, b) => s + roundDown(bankRoom(b, state), balance.loans.step), 0);
 
 /** Дней просрочки (0 — кредит в срок). */
 export const overdueDays = (state: GameState, loan: Loan): number => Math.max(0, gameDay(state) - loan.dueDay);

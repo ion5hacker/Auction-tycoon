@@ -30,7 +30,8 @@ export type GameEvent =
   | { type: 'level.up'; level: number }
   | { type: 'perk.bought'; perkId: string }
   | { type: 'office.changed'; level: number }
-  | { type: 'bidder.dropped'; lotId: string; reason: 'day_over' | 'taken'; day: number }
+  /** Поручение снято: день кончился, лот уже торгуется/закрыт или торги не начались (зал закрыт событием, аккредитация приостановлена). */
+  | { type: 'bidder.dropped'; lotId: string; reason: 'day_over' | 'taken' | 'closed'; day: number }
   /** Биддер взял поручение в работу (игровой день лота) — источник нагрузки штата. */
   | { type: 'bidder.took'; lotId: string; day: number }
   | { type: 'staff.hired'; employeeId: string; roleId: string }

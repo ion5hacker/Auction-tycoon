@@ -214,6 +214,8 @@ export const balanceSchema = z.object({
   bidder: z.object({
     /** Сколько поручений может ждать в очереди. */
     maxOrders: z.number().int().positive(),
+    /** На сколько игровых дней вперёд можно поручить лот (ближайшие торги зала); 0 — только сегодня. */
+    daysAhead: z.number().int().min(0),
   }),
   /** Соперники: с какого момента и как часто садятся за торги. */
   rivals: z.object({ requires: requiresSchema, baseChance: z.number().min(0).max(1), favoriteMult: z.number().min(1) }),

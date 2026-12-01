@@ -14,6 +14,7 @@ import type { Lot } from '../lots/types';
 import { Rng, seedToState } from '../rng';
 import type { GameState } from '../state';
 import { noop, type System, type SystemResult } from './types';
+import { dayAt } from '../day';
 
 export type BiddingAction =
   /**
@@ -25,6 +26,8 @@ export type BiddingAction =
   | { type: 'bid.place'; lotId: string }
   /** Бросить лот: перестать торговать (у биддера — отозвать его); лидирующая ставка игрока действует до итога. */
   | { type: 'bid.drop'; lotId: string }
+  /** Вернуться в брошенный лот, пока торги идут: дальше игрок ставит руками (поручение биддеру не восстанавливается). */
+  | { type: 'bid.rejoin'; lotId: string }
   | { type: 'bid.tick' }
   /** Убирает устаревшие итоги лотов; роутер вызывает в начале `tickAll`, до догона поручений биддера. */
   | { type: 'bid.prune' }
@@ -71,6 +74,7 @@ function start(state: GameState, lot: Lot, hall: AuctionHall, by: BidBy, limit?:
   if (sessionFor(state, lot.id) || state.bidding.results[lot.id] || lot.hallId !== hall.id || hall.mode === 'tender' || !state.halls.joined.includes(hall.id) || hallClosed(state, hall.id) || accreditationSuspended(state)) return { state, events: [] };
   if (lot.day < resultsHorizonDay(state)) return { state, events: [] }; // итог такого лота мог быть уже убран: повторно не торгуем
   const now = atMs ?? state.clock.gameMs;
+  if (lot.day > dayAt(now)) return { state, events: [] }; // торги лота — в его день; заранее можно только поручить биддеру
   const rng = new Rng(seedToState(`${state.seed}:${lot.id}:buyers`));
   const costs = costParamsFor(hall, state);
   const npcs = seatBidders(state, lot, now, rng);
@@ -113,6 +117,14 @@ function drop(state: GameState, lotId: string): SystemResult {
   return { state: replace(ticked.state, { ...s, dropped: true, autoBid: null }), events: ticked.events };
 }
 
+/** Вернуться в брошенный лот: сначала догоняем время — закончившиеся торги вернуть нельзя. */
+function rejoin(state: GameState, lotId: string): SystemResult {
+  const ticked = tick(state);
+  const s = sessionFor(ticked.state, lotId);
+  if (!s || !s.dropped) return ticked;
+  return { state: replace(ticked.state, { ...s, dropped: false }), events: ticked.events };
+}
+
 /** Торги и переговоры: (state, action) → { state, events }. Время берётся из state.clock.gameMs. */
 export const biddingSystem: System<BiddingAction> = (state, action) => {
   switch (action?.type) {
@@ -122,6 +134,8 @@ export const biddingSystem: System<BiddingAction> = (state, action) => {
       return place(state, action.lotId);
     case 'bid.drop':
       return drop(state, action.lotId);
+    case 'bid.rejoin':
+      return rejoin(state, action.lotId);
     case 'bid.tick':
       return tick(state);
     case 'bid.prune':

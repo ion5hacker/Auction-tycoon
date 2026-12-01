@@ -43,7 +43,7 @@ export const gameStateSchema = z.object({
   events: eventsStateSchema,
   quests: questsStateSchema,
   rivals: rivalsStateSchema,
-  tutorial: z.object({ skipped: z.boolean() }),
+  tutorial: z.object({ skipped: z.boolean(), reached: z.number().int().min(0) }),
   tenders: tendersStateSchema,
   warehouses: ownedStateSchema,
   fleet: ownedStateSchema,

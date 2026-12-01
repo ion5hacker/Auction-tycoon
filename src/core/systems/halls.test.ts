@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { auctionById, auctions, cars } from '../../data';
+import { auctionById, auctions, balance, cars } from '../../data';
 import { applyAction } from '../game';
 import { generateLots } from '../lots/generate';
 import { createInitialState, type GameState } from '../state';
@@ -32,7 +32,9 @@ describe('залы', () => {
   it('торги в зале, в который не вступил, не начинаются; после вступления — начинаются', () => {
     const day = [...Array(14).keys()].find((d) => generateLots(hok, d, 'halls').length > 0)!;
     const lot = generateLots(hok, day, 'halls')[0]!;
-    const s = fresh({ rank: hok.requires.rank! });
+    // Часы — в день торгов лота: живые торги идут только в свой день.
+    const s0 = fresh({ rank: hok.requires.rank! });
+    const s = { ...s0, clock: { ...s0.clock, gameMs: day * balance.dayLengthMinutes * 60_000 }, events: { active: [], generatedThroughDay: 99 } };
     expect(applyAction(s, { type: 'bid.start', lot, hall: hok }).state.bidding.sessions).toEqual([]);
     const joined = join(s).state;
     expect(applyAction(joined, { type: 'bid.start', lot, hall: hok }).state.bidding.sessions).not.toEqual([]);

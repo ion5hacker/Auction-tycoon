@@ -3,6 +3,7 @@ import { formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 import { CarRow } from './CarRow';
 import { ShipPanel } from './ShipPanel';
+import { LoanHint } from '../LoanHint';
 
 /** Garage: purchases waiting for payment and paid cars ready to ship. */
 export function GarageScreen() {
@@ -23,6 +24,7 @@ export function GarageScreen() {
           <button class="bid-btn small" data-testid={`pay-${p.lot.id}`} disabled={game.money < p.cost} onClick={() => pay(p.lot.id)}>
             {game.money < p.cost ? t('garage.pay.noFunds') : t('garage.pay', { amount: formatYen(p.cost) })}
           </button>
+          <LoanHint need={p.cost} testId={`pay-loan-hint-${p.lot.id}`} />
         </CarRow>
       ))}
       {stock.length > 0 && <h2 class="section-title">{t('garage.stock.title')}</h2>}

@@ -6,6 +6,7 @@ import { t } from '../../i18n';
 import { formatDuration, formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 import { insurancePremium } from '../../core/systems/logistics';
+import { LoanHint } from '../LoanHint';
 
 /** Shipping route for a car in stock: pick the port and the carrier, see the live quote, send. */
 export function RoutePicker({ car, countryId }: { car: Car; countryId: string }) {
@@ -73,7 +74,7 @@ export function RoutePicker({ car, countryId }: { car: Car; countryId: string })
       <button class="bid-btn small" data-testid={`ship-${id}`} disabled={poor} onClick={() => quote && shipCar(id, countryId, portId, carrierId, insured)}>
         {full ? t('garage.ship.full') : !quote || game.money < total ? t('garage.ship.noFunds') : t('garage.ship', { to: t(country.nameToKey) })}
       </button>
-      {quote && !full && game.money < total && <p class="live-note" data-testid={`ship-loan-hint-${id}`}>{t('garage.ship.loanHint')}</p>}
+      {quote && !full && <LoanHint need={total} testId={`ship-loan-hint-${id}`} />}
     </div>
   );
 }

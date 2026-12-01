@@ -221,7 +221,8 @@
     }
   },
   "bidder": {
-    "maxOrders": 8
+    "maxOrders": 8,
+    "daysAhead": 6
   },
   "remarks": {
     "hintChance": 0.7,

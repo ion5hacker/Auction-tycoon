@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render } from 'preact';
 import { App } from '../App';
+import { useNav } from '../../store/navStore';
 import { useGame, time } from '../../store/gameStore';
 import { createInitialState } from '../../core/state';
 import { shippingQuote } from '../../core/logistics/quote';
@@ -82,7 +83,12 @@ describe('выбор маршрута на «Складе»', () => {
     return vi.waitFor(() => {
       expect($(root, `ship-${id}`)!.disabled).toBe(true);
       expect($(root, `ship-${id}`)!.textContent).toBe(t('garage.ship.noFunds'));
-      expect($(root, `ship-loan-hint-${id}`)!.textContent).toBe(t('garage.ship.loanHint'));
+      expect($(root, `ship-loan-hint-${id}`)!.textContent).toContain(t('loanHint.open'));
+    }).then(() => {
+      // Кнопка подсказки ведёт прямо в «Финансы и кредиты».
+      $(root, `ship-loan-hint-${id}-open`)!.click();
+      expect(useGame.getState().tab).toBe('office');
+      expect(useNav.getState().sections.office).toBe('finance');
     });
   });
 

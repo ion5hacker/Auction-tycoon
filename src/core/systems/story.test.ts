@@ -36,7 +36,7 @@ describe('система story', () => {
   });
 
   it('обучение пропущено или пройдено — сцен обучения нет', () => {
-    const skipped = tick({ ...fresh(), tutorial: { skipped: true } });
+    const skipped = tick({ ...fresh(), tutorial: { skipped: true, reached: 0 } });
     expect(skipped.story.queue).toEqual(['prologue']);
     expect(tick(soldOnce(fresh())).story.queue).toEqual(['prologue']);
   });

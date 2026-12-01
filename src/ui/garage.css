@@ -33,3 +33,4 @@
 .fx-row p, .fx-row span { margin: 0; }
 .portrait { width: 64px; height: 64px; image-rendering: pixelated; flex: none; }
 .seized { display: flex; flex-direction: column; gap: 4px; }
+.loan-hint { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }

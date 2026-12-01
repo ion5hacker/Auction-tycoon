@@ -9,7 +9,7 @@ import { useGame } from '../../store/gameStore';
 import { TenderPanel } from './TenderPanel';
 import { NegotiationPanel } from './NegotiationPanel';
 import { useLiveTick } from './useLiveTick';
-
+import { gameDay } from '../../core/day';
 
 /** Live bidding block of the auction sheet: enter, price, timer, bid button, result. */
 export function LiveBidPanel({ lot }: { lot: Lot }) {
@@ -19,6 +19,7 @@ export function LiveBidPanel({ lot }: { lot: Lot }) {
   const startBid = useGame((s) => s.startBid);
   const placeBid = useGame((s) => s.placeBid);
   const dropBid = useGame((s) => s.dropBid);
+  const rejoinBid = useGame((s) => s.rejoinBid);
   const session = sessionFor(game, lot.id);
   const result = game.bidding.results[lot.id];
 
@@ -40,7 +41,11 @@ export function LiveBidPanel({ lot }: { lot: Lot }) {
         <p class="live-note">
           {blocked && blocked !== 'no_session' ? t(`bidding.blocked.${blocked}`) : t('bidding.cost', { amount: formatYen(purchaseCost(amount, session.costs)) })}
         </p>
-        {!session.dropped && (
+        {session.dropped ? (
+          <button class="btn small" data-testid="rejoin" onClick={() => rejoinBid(lot.id)}>
+            {t('bidding.rejoin')}
+          </button>
+        ) : (
           <button class="btn small" data-testid="drop" onClick={() => dropBid(lot.id)}>
             {t('bidding.drop')}
           </button>
@@ -61,6 +66,7 @@ export function LiveBidPanel({ lot }: { lot: Lot }) {
   }
 
   if (hall.mode === 'tender') return <TenderPanel lot={lot} />;
+  if (lot.day > gameDay(game)) return <div class="panel" data-testid="future">{t('bidding.future', { day: lot.day + 1 })}</div>;
   if (accreditationSuspended(game)) return <div class="panel" data-testid="suspended">{t('finance.suspended')}</div>;
 
   return (

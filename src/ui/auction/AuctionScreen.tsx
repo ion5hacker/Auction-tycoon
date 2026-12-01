@@ -2,7 +2,7 @@ import { useMemo } from 'preact/hooks';
 import { daysUntilAuction, generateLots, isAuctionDay, weekdayOfDay } from '../../core/lots/generate';
 import { filterLots } from '../../core/lots/filter';
 import { hallClosed } from '../../core/worldEvents/info';
-import { auctionById, auctions } from '../../data';
+import { auctionById, auctions, balance } from '../../data';
 import { t } from '../../i18n';
 import { useAuctionUi } from '../../store/auctionUi';
 import { useGame } from '../../store/gameStore';
@@ -17,11 +17,10 @@ import { BatchOrder, pickable, queueRoom } from './BatchOrder';
 import { bidderCapacity } from '../../core/staff/effects';
 import { gameDay } from '../../core/day';
 
-
 export function AuctionScreen() {
   const day = useGame((s) => gameDay(s.game));
   const seed = useGame((s) => s.game.seed);
-  const { filter, selectedLotId, select, hallId, batch, toggleBatch, pick } = useAuctionUi();
+  const { filter, selectedLotId, select, hallId, batch, toggleBatch, pick, ahead, setAhead } = useAuctionUi();
   const game = useGame((s) => s.game);
   const hall = auctionById.get(hallId) ?? auctions[0]!;
   const joined = game.halls.joined.includes(hall.id);
@@ -32,7 +31,12 @@ export function AuctionScreen() {
     return b.sessions.find((x) => x.lot.id === selectedLotId)?.lot ?? b.results[selectedLotId]?.negotiation?.lot;
   });
 
-  const lots = useMemo(() => generateLots(hall, day, seed), [hall, day, seed]);
+  // Next auction of the hall: its lots can be given to the bidder in advance (live bidding only on the day itself).
+  const nextDay = day + 1 + daysUntilAuction(hall, day + 1);
+  const canAhead = joined && hall.mode === 'live' && bidderCapacity(game) > 0 && nextDay - day <= balance.bidder.daysAhead;
+  const viewAhead = ahead && canAhead;
+  const viewDay = viewAhead ? nextDay : day;
+  const lots = useMemo(() => generateLots(hall, viewDay, seed), [hall, viewDay, seed]);
   const shown = useMemo(() => filterLots(lots, filter), [lots, filter]);
   const selected = lots.find((l) => l.id === selectedLotId) ?? kept;
 
@@ -55,11 +59,23 @@ export function AuctionScreen() {
         <p>{t('auction.today', { day: day + 1, weekday: t(`weekday.${weekdayOfDay(day)}`) })}</p>
       </div>
       <ActiveAuctions />
+      {viewAhead ? (
+        <div class="panel" data-testid="ahead-note">
+          <p class="live-note">{t('auction.ahead.note', { day: nextDay + 1, weekday: t(`weekday.${weekdayOfDay(nextDay)}`) })}</p>
+          <button class="btn small" data-testid="ahead-back" onClick={() => setAhead(false)}>{t('auction.ahead.back')}</button>
+        </div>
+      ) : (
+        canAhead && (
+          <button class="btn" data-testid="ahead-show" onClick={() => setAhead(true)}>
+            {t('auction.ahead.show', { day: nextDay + 1, weekday: t(`weekday.${weekdayOfDay(nextDay)}`) })}
+          </button>
+        )
+      )}
       {!joined ? (
         <JoinHall hallId={hall.id} />
-      ) : hallClosed(game, hall.id) ? (
+      ) : !viewAhead && hallClosed(game, hall.id) ? (
         <div class="panel" data-testid="hall-closed">{t('hall.closedNow')}</div>
-      ) : !isAuctionDay(hall, day) ? (
+      ) : !isAuctionDay(hall, viewDay) ? (
         <div class="panel" data-testid="closed">
           {t('auction.closed', { when: t('auction.in', { count: daysUntilAuction(hall, day) }) })}
         </div>

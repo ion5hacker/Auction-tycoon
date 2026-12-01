@@ -20,7 +20,7 @@ import { seedToState, type RngState } from './rng';
 import { storyTick } from './story/queue';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 36;
+export const STATE_VERSION = 37;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -72,8 +72,8 @@ export interface GameState {
   quests: QuestsState;
   /** Соперники: сколько лотов у вас увели и на какую сумму, по id (v21). */
   rivals: Record<string, RivalStat>;
-  /** Обучение: игрок отказался или уже умеет (v22). Прогресс шагов считается по состоянию. */
-  tutorial: { skipped: boolean };
+  /** Обучение: игрок отказался (v22); сколько шагов уже пройдено (v37) — пройденный шаг не возвращается. */
+  tutorial: { skipped: boolean; reached: number };
   /** Заявки игрока в тендерных залах (v23). */
   tenders: TendersState;
   /** Свои склады в портах: купленные и день, по который аренда оплачена (v24). */
@@ -125,7 +125,7 @@ function blankState(seed: string, nowMs: number): GameState {
     events: { active: [], generatedThroughDay: -1 },
     quests: { day: -1, active: [] },
     rivals: {},
-    tutorial: { skipped: false },
+    tutorial: { skipped: false, reached: 0 },
     tenders: { bids: [] },
     warehouses: { owned: [], paidThroughDay: -1 },
     fleet: { owned: [], paidThroughDay: -1 },

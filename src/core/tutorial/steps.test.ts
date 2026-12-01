@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { tutorial } from '../../data';
-import { applyAction } from '../game';
+import { applyAction, tickAll } from '../game';
 import type { Car } from '../logistics/types';
 import { createInitialState, type GameState } from '../state';
 import { mkLot } from '../testing/bidKit';
@@ -34,4 +34,14 @@ describe('обучение первой машины', () => {
     expect(id(r.state)).toBeNull();
     expect(applyAction(r.state, { type: 'tutorial.skip' }).state).toBe(r.state);
   });
+
+  it('пройденный шаг не возвращается, когда старые итоги торгов удалены (запоминается достигнутый шаг)', () => {
+    const lost = fresh({ bidding: { sessions: [], results: { a: { status: 'lost', by: 'player', price: 1, leader: 'npc1', endedAtMs: 0 } } } });
+    expect(id(lost)).toBe('win_lot');
+    const ticked = tickAll(lost).state;
+    // Через пару дней итог проигранного лота удалён (bid.prune): по состоянию торгов «первой ставки» как будто не было.
+    const pruned = { ...ticked, bidding: { sessions: [], results: {} } };
+    expect(id(pruned)).toBe('win_lot');
+  });
 });
+

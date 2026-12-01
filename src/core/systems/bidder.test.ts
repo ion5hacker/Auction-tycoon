@@ -27,7 +27,8 @@ describe('постановка поручения', () => {
     expect(placeBlock(s, lotN(1), 250_000)).toBe('taken');
     expect(placeBlock(s, lotN(2), 250_001)).toBe('step');
     expect(placeBlock(s, lotN(2), 25_000)).toBe('low');
-    expect(placeBlock(s, lotN(2, { day: 1 }), 250_000)).toBe('day');
+    expect(placeBlock(s, lotN(2, { day: balance.bidder.daysAhead + 1 }), 250_000)).toBe('day');
+    expect(placeBlock(at(s, DAY * 2), lotN(2, { day: 1 }), 250_000)).toBe('day'); // прошедший день
     const live = applyAction(s, { type: 'bid.start', lot: lotN(2), hall }).state;
     expect(placeBlock(live, lotN(2), 250_000)).toBe('taken');
     let full = withBidder();
@@ -143,3 +144,43 @@ describe('детерминизм и сейв', () => {
     expect(play()).toEqual(play());
   });
 });
+
+/** Без мировых событий: на сиде теста завтра Токио закрыт («tokyo_closed»), это проверяется отдельно. */
+const calm = (s: GameState): GameState => ({ ...s, events: { active: [], generatedThroughDay: 99 } });
+
+describe('поручения на будущие торги', () => {
+  it('лот следующего дня можно поручить; торги начнутся в начале его дня, не раньше', () => {
+    const tomorrow = lotN(1, { id: 't-1-1', day: 1 });
+    let s = place(calm(withBidder()), tomorrow);
+    expect(ids(s)).toEqual(['t-1-1']);
+    s = tickAll(at(s, DAY - 1000)).state;
+    expect(s.bidding.sessions).toEqual([]);
+    expect(ids(s)).toEqual(['t-1-1']);
+    s = tickAll(at(s, DAY + 1000)).state;
+    expect(s.bidding.sessions.map((x) => x.lot.id)).toEqual(['t-1-1']);
+    expect(s.bidding.sessions[0]!.startedAtMs).toBe(DAY);
+  });
+  it('поручение на завтра не задерживает сегодняшнее, даже с меньшим номером лота', () => {
+    const s = place(place(withBidder(), lotN(1, { id: 't-1-1', day: 1 })), lotN(5));
+    const r = tickAll(at(s, 1000)).state;
+    expect(r.bidding.sessions.map((x) => x.lot.id)).toEqual(['t-0-5']);
+  });
+  it('игрок не может начать живые торги по лоту будущего дня', () => {
+    const s = withBidder();
+    const lot = lotN(1, { id: 't-1-1', day: 1 });
+    expect(applyAction(s, { type: 'bid.start', lot, hall }).state.bidding.sessions).toEqual([]);
+  });
+});
+
+describe('торги по поручению не начались', () => {
+  it('зал закрыт событием: поручение снимается с причиной, биддер его не «берёт» (нагрузки нет)', () => {
+    let s = place(withBidder(), lotN(1));
+    s = { ...s, events: { active: [{ id: 'tokyo_closed', startMs: 0, endMs: DAY }], generatedThroughDay: 99 } };
+    const r = tickAll(at(s, 1000));
+    expect(r.state.bidding.sessions).toEqual([]);
+    expect(ids(r.state)).toEqual([]);
+    expect(r.events).toContainEqual({ type: 'bidder.dropped', lotId: 't-0-1', reason: 'closed', day: 0 });
+    expect(r.events.some((e) => e.type === 'bidder.took')).toBe(false);
+  });
+});
+

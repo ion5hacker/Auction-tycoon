@@ -12,6 +12,7 @@ function ActiveCard({ s }: { s: LiveSession }) {
   const game = useGame((st) => st.game);
   const placeBid = useGame((st) => st.placeBid);
   const dropBid = useGame((st) => st.dropBid);
+  const rejoinBid = useGame((st) => st.rejoinBid);
   const select = useAuctionUi((st) => st.select);
   const { amount, blocked } = bidStatus(game, s.lot.id);
   const left = Math.max(0, Math.ceil((s.endsAtMs - game.clock.gameMs) / 1000));
@@ -34,7 +35,11 @@ function ActiveCard({ s }: { s: LiveSession }) {
           </button>
         )}
         <button class="btn small" data-testid="active-watch" onClick={() => select(s.lot.id)}>{t('active.watch')}</button>
-        {!s.dropped && <button class="btn small" data-testid="active-drop" onClick={() => dropBid(s.lot.id)}>{t('active.drop')}</button>}
+        {s.dropped ? (
+          <button class="btn small" data-testid="active-rejoin" onClick={() => rejoinBid(s.lot.id)}>{t('active.rejoin')}</button>
+        ) : (
+          <button class="btn small" data-testid="active-drop" onClick={() => dropBid(s.lot.id)}>{t('active.drop')}</button>
+        )}
       </div>
     </div>
   );
