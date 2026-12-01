@@ -4,6 +4,13 @@ import { z } from 'zod';
 export const paletteSchema = z.record(z.string(), z.string().regex(/^#[0-9a-f]{6}$/));
 export type Palette = z.infer<typeof paletteSchema>;
 
+/** Темы оформления: у каждой своя палитра с одними и теми же именами цветов (CSS `--c-*` и канвас). Первая — по умолчанию. */
+export const THEMES = ['evening', 'paper', 'neon'] as const;
+export type Theme = (typeof THEMES)[number];
+export const themesSchema = z
+  .object({ evening: paletteSchema, paper: paletteSchema, neon: paletteSchema })
+  .refine((t) => THEMES.every((n) => Object.keys(t[n]).sort().join() === Object.keys(t.evening).sort().join()), { message: 'у всех тем одинаковые имена цветов' });
+
 const spriteSchema = z.object({ rows: z.array(z.string().min(1)).min(1) });
 
 /**

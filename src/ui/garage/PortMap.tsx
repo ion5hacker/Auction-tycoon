@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { carriers } from '../../data';
 import { t } from '../../i18n';
-import { mapData, palette, spriteManifest } from '../../scene/assets';
+import { mapData, spriteManifest } from '../../scene/assets';
+import { usePalette } from '../../store/themeStore';
 import { buildMap, MAP_H, MAP_W } from '../../scene/mapLayout';
 import { drawMap } from '../../scene/mapDraw';
 import { useGame } from '../../store/gameStore';
@@ -10,13 +11,14 @@ import { useGame } from '../../store/gameStore';
 export function PortMap() {
   const game = useGame((s) => s.game);
   const ref = useRef<HTMLCanvasElement>(null);
+  const palette = usePalette();
   const items = buildMap(game);
   const key = JSON.stringify(items);
 
   useEffect(() => {
     const ctx = ref.current?.getContext('2d');
     if (ctx) drawMap(ctx, items, palette, spriteManifest, mapData.size);
-  }, [key]);
+  }, [key, palette]);
 
   return (
     <div class="panel scene-panel map-panel">

@@ -1,14 +1,44 @@
 {
-  "ink": "#181425",
-  "night": "#262b44",
-  "dusk": "#3a4466",
-  "slate": "#5a6988",
-  "mist": "#8b9bb4",
-  "snow": "#c0cbdc",
-  "white": "#ffffff",
-  "gold": "#fee761",
-  "amber": "#feae34",
-  "red": "#e43b44",
-  "neon": "#2ce8f5",
-  "green": "#63c74d"
+  "evening": {
+    "ink": "#181425",
+    "night": "#262b44",
+    "dusk": "#3a4466",
+    "slate": "#5a6988",
+    "mist": "#8b9bb4",
+    "snow": "#c0cbdc",
+    "white": "#ffffff",
+    "gold": "#fee761",
+    "amber": "#feae34",
+    "red": "#e43b44",
+    "neon": "#2ce8f5",
+    "green": "#63c74d"
+  },
+  "paper": {
+    "ink": "#f7f0e1",
+    "night": "#efe5cf",
+    "dusk": "#e4d6b8",
+    "slate": "#b5a382",
+    "mist": "#585b6e",
+    "snow": "#1f2d55",
+    "white": "#0e1630",
+    "gold": "#a3201c",
+    "amber": "#8a4b00",
+    "red": "#e8736b",
+    "neon": "#006570",
+    "green": "#2c6a2c"
+  },
+  "neon": {
+    "ink": "#07060c",
+    "night": "#100e1c",
+    "dusk": "#1e1a33",
+    "slate": "#3d3663",
+    "mist": "#a39bd0",
+    "snow": "#dcd8f2",
+    "white": "#ffffff",
+    "gold": "#ff5fae",
+    "amber": "#ffb547",
+    "red": "#ff4060",
+    "neon": "#19f0e0",
+    "green": "#5cff8a"
+  }
 }

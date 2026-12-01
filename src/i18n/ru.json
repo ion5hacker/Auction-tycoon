@@ -805,5 +805,10 @@
   "story.enabled": "Сюжетные сцены",
   "story.on": "Вкл",
   "story.off": "Выкл",
-  "story.replayPrologue": "Показать пролог снова"
+  "story.replayPrologue": "Показать пролог снова",
+  "theme.title": "Тема",
+  "theme.evening": "Вечерняя Япония",
+  "theme.paper": "Светлая бумага",
+  "theme.neon": "Ночной неон",
+  "cloud.linkHint": "Прогресс хранится только на этом устройстве. Привяжи почту в Настройках →"
 }

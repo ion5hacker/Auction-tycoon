@@ -771,5 +771,10 @@
   "story.enabled": "Story scenes",
   "story.on": "On",
   "story.off": "Off",
-  "story.replayPrologue": "Replay the prologue"
+  "story.replayPrologue": "Replay the prologue",
+  "theme.title": "Theme",
+  "theme.evening": "Evening Japan",
+  "theme.paper": "Light paper",
+  "theme.neon": "Night neon",
+  "cloud.linkHint": "Progress lives only on this device. Link an e-mail in Settings →"
 }

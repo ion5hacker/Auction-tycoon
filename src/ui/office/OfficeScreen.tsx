@@ -15,6 +15,8 @@ import { RankPanel } from './RankPanel';
 import { RivalsPanel } from './RivalsPanel';
 import { SavesPanel } from './SavesPanel';
 import { StoryPanel } from './StoryPanel';
+import { ThemePanel } from './ThemePanel';
+import { LinkHint } from './LinkHint';
 import { StaffPanel } from './StaffPanel';
 import { StorageHint } from './StorageHint';
 
@@ -29,6 +31,7 @@ export function OfficeScreen() {
       head={
         <>
           <OfficeScene />
+          <LinkHint />
           <StorageHint />
           <NewsPanel />
         </>
@@ -49,6 +52,7 @@ export function OfficeScreen() {
             <>
               <CloudPanel />
               <LanguagePanel />
+              <ThemePanel />
               <StoryPanel />
               <SavesPanel />
             </>

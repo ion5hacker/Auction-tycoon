@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef } from 'preact/hooks';
 import type { SceneItem } from '../../scene/layout';
 import { t } from '../../i18n';
-import { palette, sceneData, spriteManifest } from '../../scene/assets';
+import { sceneData, spriteManifest } from '../../scene/assets';
+import { usePalette } from '../../store/themeStore';
 import { drawScene } from '../../scene/draw';
 import { buildScene, SCENE_H, SCENE_W } from '../../scene/layout';
 import { useGame } from '../../store/gameStore';
@@ -12,11 +13,12 @@ export function OfficeScene() {
   const key = useGame((s) => JSON.stringify(buildScene(s.game)));
   const items = useMemo(() => JSON.parse(key) as SceneItem[], [key]);
   const ref = useRef<HTMLCanvasElement>(null);
+  const palette = usePalette();
 
   useEffect(() => {
     const ctx = ref.current?.getContext('2d');
     if (ctx) drawScene(ctx, items, palette, spriteManifest, sceneData.size);
-  }, [key]);
+  }, [key, palette]);
 
   return (
     <div class="panel scene-panel">
