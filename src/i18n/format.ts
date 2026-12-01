@@ -24,6 +24,11 @@ export function formatRate(rate: number): string {
   return new Intl.NumberFormat(currentLocale(), { maximumSignificantDigits: 3 }).format(rate);
 }
 
+/** Short number for tight buttons: «25 тыс.», «1 млн» / "25K", "1M". */
+export function formatCompact(n: number): string {
+  return new Intl.NumberFormat(currentLocale(), { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+}
+
 export function formatNumber(n: number): string {
   return new Intl.NumberFormat(currentLocale()).format(n);
 }

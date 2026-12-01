@@ -1,3 +1,9 @@
+@font-face {
+  font-family: 'VMV Tzar Cari';
+  src: url('../assets/fonts/vmv-tzar-cari/vmv-tzar-cari.woff2') format('woff2');
+  font-display: swap;
+}
+
 /* Endesga 32 palette: the only source of colors (see PLAN, graphics section). */
 :root {
   --c-ink: #181425;
@@ -16,7 +22,11 @@
   --px: 2px; /* UI pixel; scale by integers only */
   --tap: 44px;
   --nav-h: 64px;
-  --font-body: 'Pixelify Sans', monospace;
+  /* VMV Tzar Cari: 7px pixel grid — sharp only at 7/14/21px. Pixelify Sans fills in the few glyphs it lacks (₽ € …). */
+  --font-body: 'VMV Tzar Cari', 'Pixelify Sans', monospace;
+  --fs-body: 14px; /* ×2 */
+  --fs-big: 21px; /* ×3 */
+  --fs-tiny: 7px; /* ×1: nav labels and badges */
   --font-head: 'Press Start 2P', monospace;
 
   /* 9-slice panel: one SVG for all frames, no shadows or rounding. */
@@ -31,7 +41,7 @@ html, body {
   background: var(--c-ink);
   color: var(--c-snow);
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: var(--fs-body);
   line-height: 1.3;
   image-rendering: pixelated;
   touch-action: manipulation; /* no tap delay, no double-tap zoom */
@@ -68,7 +78,7 @@ html, body {
 }
 .money-label { color: var(--c-mist); }
 .money-value { font-family: var(--font-head); font-size: 14px; color: var(--c-gold); }
-.banner { flex-basis: 100%; color: var(--c-amber); font-size: 14px; }
+.banner { flex-basis: 100%; color: var(--c-amber); font-size: var(--fs-body); }
 
 .screen { flex: 1; overflow-y: auto; padding: 16px; }
 
@@ -102,7 +112,7 @@ html, body {
   border-radius: 0;
   background: none;
   color: var(--c-mist);
-  font: 12px/1 var(--font-body);
+  font: var(--fs-tiny)/1 var(--font-body);
   touch-action: manipulation;
 }
 .nav-btn[aria-current='page'] { color: var(--c-gold); background: var(--c-night); }
@@ -137,7 +147,7 @@ html, body {
   padding: 2px 3px;
   background: var(--c-gold);
   color: var(--c-ink);
-  font: 10px/1 var(--font-body);
+  font: var(--fs-tiny)/1 var(--font-body);
   text-align: center;
 }
 
@@ -149,7 +159,7 @@ html, body {
   border: var(--px) solid var(--c-slate);
   background: var(--c-night);
   color: var(--c-white);
-  font: 16px var(--font-body);
+  font: var(--fs-body) var(--font-body);
 }
 
 .modal {
@@ -167,13 +177,15 @@ html, body {
 .tutorial {
   flex: none;
   display: flex;
+  flex-wrap: wrap; /* "Skip" drops under the text when the line is too narrow */
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
   padding: 8px 12px;
   background: var(--c-dusk);
   border-bottom: var(--px) solid var(--c-gold);
 }
-.tutorial-text { flex: 1; margin: 0; font-size: 14px; line-height: 1.3; }
+.tutorial-text { flex: 1 1 200px; margin: 0; font-size: var(--fs-body); line-height: 1.3; }
 .tutorial-n { color: var(--c-gold); }
 .nav-btn.nav-hint { color: var(--c-gold); animation: nav-pulse 1s steps(2) infinite; }
 @keyframes nav-pulse { 50% { background: var(--c-dusk); } }
@@ -189,7 +201,7 @@ html, body {
   border-top: var(--px) solid var(--c-red);
   background: var(--c-ink);
   color: var(--c-snow);
-  font: 13px/1.3 var(--font-body);
+  font: var(--fs-body)/1.3 var(--font-body);
   text-align: left;
   touch-action: manipulation;
 }
@@ -214,7 +226,7 @@ html, body {
 .save-row .live-note { flex: 1; }
 
 /* Game day in the header: label left, time left right, a thin bar under them. */
-.day-bar { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; font-size: 13px; color: var(--c-mist); }
+.day-bar { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; font-size: var(--fs-body); color: var(--c-mist); }
 .day-track { flex-basis: 100%; height: calc(var(--px) * 2); background: var(--c-dusk); }
 .day-fill { height: 100%; background: var(--c-neon); }
 .day-ending { color: var(--c-amber); }
@@ -233,7 +245,7 @@ html, body {
   border-top: var(--px) solid var(--c-neon);
   background: var(--c-ink);
   color: var(--c-snow);
-  font: 13px/1.3 var(--font-body);
+  font: var(--fs-body)/1.3 var(--font-body);
   text-align: left;
   touch-action: manipulation;
 }
@@ -241,7 +253,7 @@ html, body {
 .update-bar:disabled { opacity: 0.7; }
 
 /* Hub screens: a grid of section buttons; an open section has a "Back" bar. */
-.hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .hub-btn { position: relative; align-self: stretch; min-height: 56px; padding: 8px; justify-content: center; text-align: center; }
 .hub-badge { top: 4px; right: 4px; }
 .hub-bar { display: flex; align-items: center; gap: 12px; }
