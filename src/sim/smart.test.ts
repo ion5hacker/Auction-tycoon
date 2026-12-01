@@ -43,9 +43,15 @@ describe('умный бот симуляции', { timeout: 30_000 }, () => {
     expect(smart.deals).toBeGreaterThan(noTender.deals * 1.1);
   });
 
-  it('инвестиции только по расчёту: склады и судно по текущим ценам не покупаются, деньги не уходят в минус', () => {
-    expect(smart.owned.filter((id) => id.startsWith('warehouse_') || id === 'blue_marlin')).toEqual([]);
-    for (const r of run({ invest: false }).rows) expect(r.money).toBeGreaterThanOrEqual(0);
+  it('инвестиции окупаются: склад на своём маршруте бот покупает, капитал с ними не меньше, деньги не уходят в минус', () => {
+    expect(smart.owned).toContain('warehouse_toyama');
+    const noInvest = run({ invest: false });
+    expect(smart.rows.at(-1)!.netWorth).toBeGreaterThanOrEqual(noInvest.rows.at(-1)!.netWorth);
+    for (const r of noInvest.rows) expect(r.money).toBeGreaterThanOrEqual(0);
+  });
+
+  it('своё судно на ранге 6 окупается за срок расчёта бота — бот его покупает', () => {
+    expect(runSim('sim', 150, SMART_STRATEGY, playSmartDay).owned).toContain('blue_marlin');
   });
 
   it('экономия склада/судна считается как неотрицательная величина', () => {

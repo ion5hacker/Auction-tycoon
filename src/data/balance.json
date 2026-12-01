@@ -306,7 +306,7 @@
       "4",
       "3.5"
     ],
-    "priceFactor": 0.62,
+    "priceFactor": 0.7,
     "trustGain": 4,
     "trustLossExpired": 5,
     "trustLossWrong": 10,

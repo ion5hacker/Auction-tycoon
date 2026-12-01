@@ -49,7 +49,7 @@
     "id": "blue_marlin",
     "nameKey": "carrier.blue_marlin.name",
     "descKey": "carrier.blue_marlin.desc",
-    "freightMult": 0.4,
+    "freightMult": 0.3,
     "timeMult": 0.8,
     "ports": [
       "toyama",
@@ -62,8 +62,8 @@
     "departEveryMinutes": 1,
     "damageRisk": 0.03,
     "own": {
-      "buyCost": 60000000,
-      "upkeepPerDay": 150000,
+      "buyCost": 10000000,
+      "upkeepPerDay": 50000,
       "capacity": 4,
       "requires": {
         "rank": 6

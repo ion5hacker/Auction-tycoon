@@ -5,7 +5,7 @@
     "event": "lot.won",
     "goal": 2,
     "reward": {
-      "money": 100000,
+      "money": 40000,
       "xp": 15
     }
   },
@@ -15,7 +15,7 @@
     "event": "lot.won",
     "goal": 4,
     "reward": {
-      "money": 250000,
+      "money": 100000,
       "xp": 30
     }
   },
@@ -25,7 +25,7 @@
     "event": "car.sold",
     "goal": 1,
     "reward": {
-      "money": 150000,
+      "money": 60000,
       "xp": 10
     }
   },
@@ -35,7 +35,7 @@
     "event": "car.sold",
     "goal": 3,
     "reward": {
-      "money": 400000,
+      "money": 160000,
       "xp": 30
     }
   },
@@ -46,7 +46,7 @@
     "profitable": true,
     "goal": 2,
     "reward": {
-      "money": 300000,
+      "money": 120000,
       "xp": 25
     }
   },
@@ -56,7 +56,7 @@
     "event": "order.done",
     "goal": 1,
     "reward": {
-      "money": 300000,
+      "money": 150000,
       "xp": 40
     },
     "requires": {

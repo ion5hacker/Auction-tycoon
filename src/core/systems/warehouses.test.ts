@@ -77,12 +77,13 @@ describe('аренда', () => {
 describe('скидки действуют только в своём порту', () => {
   const sBare = fresh();
   const sOwn = buy(fresh()).state;
-  it('порт склада: сбор отменён, перегон −30%, фрахт −8%; общие множители не затронуты', () => {
+  it('порт склада: сбор отменён, перегон −30%, фрахт — скидка из данных; общие множители не затронуты', () => {
     const a = shippingQuote(sBare, route('yokohama'))!;
     const b = shippingQuote(sOwn, route('yokohama'))!;
     expect(b.portFee).toBe(0);
     expect(b.transfer).toBe(Math.round(a.transfer * 0.7));
-    expect(b.freight).toBe(Math.round(a.freight * 0.92));
+    const freightMod = warehouseById.get('warehouse_yokohama')!.effects.find((e) => e.stat === 'freight')!.mod;
+    expect(b.freight).toBe(Math.round(a.freight * (1 + freightMod)));
     expect(b.total).toBeLessThan(a.total);
     expect(statMod(sOwn, 'freight')).toBe(1);
     expect(statMod(sOwn, 'portFee')).toBe(1);
