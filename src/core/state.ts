@@ -12,12 +12,14 @@ import type { LoansState } from '../schemas/banks';
 import type { PerksState } from '../schemas/perks';
 import type { OfficeState } from '../schemas/offices';
 import type { StaffState } from '../schemas/staff';
+import type { StoryState } from '../schemas/story';
 import type { LedgerEntry, OrdersState, Receivable, SalesState } from './sales/types';
 import { createClock, type ClockState } from './clock';
 import { seedToState, type RngState } from './rng';
+import { storyTick } from './story/queue';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 29;
+export const STATE_VERSION = 30;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -79,12 +81,19 @@ export interface GameState {
   fleet: WarehousesState;
   /** Филиалы в странах дилеров: открытые и день, по который аренда оплачена (v26). */
   branches: WarehousesState;
+  /** Сюжет: сыгранные сцены и очередь на показ (v30). */
+  story: StoryState;
 }
 
 /** Базовые курсы всех валют: стартовые значения. */
 export const baseRates = (): Record<string, number> => Object.fromEntries(currencies.map((c) => [c.id, c.baseRate]));
 
+/** Новая игра: сюжетная очередь уже собрана (пролог и первый шаг обучения), поэтому тик без действий её не меняет. */
 export function createInitialState(seed: string, nowMs: number): GameState {
+  return storyTick(blankState(seed, nowMs));
+}
+
+function blankState(seed: string, nowMs: number): GameState {
   return {
     version: STATE_VERSION,
     seed,
@@ -118,5 +127,6 @@ export function createInitialState(seed: string, nowMs: number): GameState {
     warehouses: { owned: [], paidThroughDay: -1 },
     fleet: { owned: [], paidThroughDay: -1 },
     branches: { owned: [], paidThroughDay: -1 },
+    story: { seen: [], queue: [] },
   };
 }

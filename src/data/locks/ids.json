@@ -178,5 +178,17 @@
     "branch_new_zealand",
     "branch_usa",
     "branch_uk"
+  ],
+  "characters.json": [
+    "gen"
+  ],
+  "story.json": [
+    "prologue",
+    "tutorial_first_bid",
+    "tutorial_pay_lot",
+    "tutorial_sell_car",
+    "tutorial_ship_car",
+    "tutorial_wait_ship",
+    "tutorial_win_lot"
   ]
 }

@@ -1,5 +1,8 @@
 import { STATE_VERSION } from '../core/state';
 
+/** Сцены шагов обучения на момент v30 (миграция не должна зависеть от будущих данных). */
+const TUTORIAL_SCENES = ['tutorial_first_bid', 'tutorial_win_lot', 'tutorial_pay_lot', 'tutorial_ship_car', 'tutorial_wait_ship', 'tutorial_sell_car'];
+
 /**
  * Миграции сейвов. Ключ — версия, ИЗ которой мигрируем: migrations[1] делает v1 → v2.
  * Изменил GameState → подними STATE_VERSION, добавь миграцию и тест. Старые функции не трогай.
@@ -44,6 +47,14 @@ export const migrations: MigrationMap = {
   // v23 -> v24: свои склады в портах (нет).
   // v24 -> v25: свои суда (нет).
   // v25 -> v26: филиалы (нет).
+  // v29 -> v30: сюжет. Начатая игра пролог не показывает (он для новой); обучение — как раньше: отказался — без сцен,
+  // иначе сцену получит только текущий шаг (пройденные шаги уже не текущие, а событийные сцены ловят только новые события).
+  29: (d) => {
+    const tutorialSkipped = (d.tutorial as { skipped?: boolean } | undefined)?.skipped === true;
+    const started = ((d.clock as { gameMs?: number } | undefined)?.gameMs ?? 0) > 0;
+    const seen = [...(started ? ['prologue'] : []), ...(tutorialSkipped ? TUTORIAL_SCENES : [])];
+    return { ...d, story: { seen, queue: [] } };
+  },
   // v28 -> v29: бесплатный лимит игрока убран (автоторги — услуга биддера): у торгов игрока автоставка снимается.
   28: (d) => {
     const b = d.bidding as { sessions: Rec[]; results: unknown };

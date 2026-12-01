@@ -15,6 +15,7 @@ import { warehousesSystem, type WarehouseAction } from './systems/warehouses';
 import { tenderSystem, type TenderAction } from './systems/tender';
 import { tutorialSystem, type TutorialAction } from './systems/tutorial';
 import { rivalsSystem } from './systems/rivals';
+import { storySystem, type StoryAction } from './systems/story';
 import { questsSystem, type QuestAction } from './systems/quests';
 import { eventsSystem, type WorldEventAction } from './systems/events';
 import { auctionSystem, type HallAction } from './systems/auction';
@@ -25,7 +26,7 @@ import type { GameEvent } from './events';
 import type { GameState } from './state';
 import type { SystemResult } from './systems/types';
 
-export type GameAction = BiddingAction | FinanceAction | LogisticsAction | DealerAction | StaffAction | BidderAction | OfficeAction | PerkAction | LoanAction | FxAction | OrderAction | HallAction | WorldEventAction | QuestAction | TutorialAction | TenderAction | WarehouseAction | FleetAction | BranchAction;
+export type GameAction = BiddingAction | FinanceAction | LogisticsAction | DealerAction | StaffAction | BidderAction | OfficeAction | PerkAction | LoanAction | FxAction | OrderAction | HallAction | WorldEventAction | QuestAction | TutorialAction | TenderAction | WarehouseAction | FleetAction | BranchAction | StoryAction;
 
 /** Маршрутизация действия в систему по префиксу типа. Системы друг друга не знают. */
 export function applyAction(state: GameState, action: GameAction): SystemResult {
@@ -38,7 +39,10 @@ export function applyAction(state: GameState, action: GameAction): SystemResult 
   const q = isQuest ? { state: rv.state, events: [] } : questsSystem(rv.state, { type: 'quest.events', events: r.events });
   const all = [...r.events, ...q.events];
   const p = progressionSystem(q.state, { type: 'progress.events', events: all });
-  return p.events.length || p.state !== r.state ? { state: p.state, events: [...all, ...p.events] } : q.events.length || q.state !== r.state ? { state: q.state, events: all } : r;
+  const done = [...all, ...p.events];
+  // Сюжет — последний: видит и события прогрессии (`rank.up`), сам событий не порождает.
+  const st = storySystem(p.state, { type: 'story.events', events: done });
+  return st.state !== r.state || done.length !== r.events.length ? { state: st.state, events: done } : r;
 }
 
 function route(state: GameState, action: GameAction): SystemResult {
@@ -51,6 +55,7 @@ function route(state: GameState, action: GameAction): SystemResult {
   if (type.startsWith('fleet.')) return fleetSystem(state, action as FleetAction);
   if (type.startsWith('warehouse.')) return warehousesSystem(state, action as WarehouseAction);
   if (type.startsWith('tender.')) return tenderSystem(state, action as TenderAction);
+  if (type.startsWith('story.')) return storySystem(state, action as StoryAction);
   if (type.startsWith('tutorial.')) return tutorialSystem(state, action as TutorialAction);
   if (type.startsWith('quest.')) return questsSystem(state, action as QuestAction);
   if (type.startsWith('event.')) return eventsSystem(state, action as WorldEventAction);
@@ -91,6 +96,6 @@ export function tickAll(state: GameState): SystemResult {
     run({ type: 'bid.tick' });
     run({ type: 'bidder.tick' });
   }
-  for (const type of ['ship.tick', 'fx.tick', 'event.tick', 'quest.tick', 'sale.tick', 'order.tick', 'office.tick', 'warehouse.tick', 'fleet.tick', 'branch.tick', 'loan.tick', 'staff.tick'] as const) run({ type });
+  for (const type of ['ship.tick', 'fx.tick', 'event.tick', 'quest.tick', 'sale.tick', 'order.tick', 'office.tick', 'warehouse.tick', 'fleet.tick', 'branch.tick', 'loan.tick', 'staff.tick', 'story.tick'] as const) run({ type });
   return { state: s, events };
 }

@@ -246,3 +246,35 @@ html, body {
 .hub-badge { top: 4px; right: 4px; }
 .hub-bar { display: flex; align-items: center; gap: 12px; }
 .hub-bar .section-title { margin: 0; }
+
+/* Story dialogue: a panel above the navigation (never over a live auction); tap for the next line. */
+.story {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  background: var(--c-night);
+  border-top: var(--px) solid var(--c-gold);
+}
+.story-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 64px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.story-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-height: 64px; }
+.story-name { color: var(--c-gold); font-size: 14px; }
+.story-line { font-size: 14px; line-height: 1.3; white-space: pre-wrap; }
+.story-more { align-self: flex-end; color: var(--c-gold); font-size: 10px; animation: nav-pulse 1s steps(2) infinite; }
+.story-skip { align-self: flex-end; margin-left: auto; min-height: 44px; }
+.portrait.portrait-small { width: 32px; height: 32px; }
+@media (prefers-reduced-motion: reduce) { .story-more { animation: none; } }

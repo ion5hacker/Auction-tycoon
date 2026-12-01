@@ -196,6 +196,8 @@ export const balanceSchema = z.object({
   /** Соперники: с какого момента и как часто садятся за торги. */
   rivals: z.object({ requires: requiresSchema, baseChance: z.number().min(0).max(1), favoriteMult: z.number().min(1) }),
   /** Ежедневные задания: с какого момента и сколько в день. */
+  /** Сюжет: сколько сцен может ждать показа (офлайн-догон не высыпает весь сюжет; лишние, менее важные, пропускаются). */
+  story: z.object({ maxQueue: z.number().int().min(1) }),
   quests: z.object({ requires: requiresSchema, perDay: z.number().int().positive() }),
   /** Сводка «пока тебя не было»: показывать, если игрока не было дольше этого, минуты. */
   offlineReport: z.object({ minAwayMinutes: z.number().positive() }),

@@ -9,6 +9,7 @@ import { ErrorBoundary } from './ErrorBoundary';
 import { MoneyBar } from './MoneyBar';
 import { Toast } from './Toast';
 import { UpdateBar } from './UpdateBar';
+import { StoryDialog } from './story/StoryDialog';
 import { AuctionScreen } from './auction/AuctionScreen';
 import { GarageScreen } from './garage/GarageScreen';
 import { DealersScreen } from './dealers/DealersScreen';
@@ -58,6 +59,7 @@ function Shell() {
           <Screen tab={tab} />
         </ErrorBoundary>
       </main>
+      <StoryDialog />
       <UpdateBar />
       <Toast />
       <BottomNav />

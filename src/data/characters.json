@@ -1,0 +1,7 @@
+[
+  {
+    "id": "gen",
+    "nameKey": "character.gen.name",
+    "emotions": ["neutral", "happy", "stern"]
+  }
+]

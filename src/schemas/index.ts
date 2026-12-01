@@ -21,6 +21,7 @@ import { remarksSchema } from './remarks';
 import { staffSchema, traitsSchema } from './staff';
 
 /** Реестр: имя файла в src/data → схема. Тест проверяет, что все файлы валидны. */
+import { charactersSchema, storySchema } from './story';
 export const dataSchemas: Record<string, ZodType> = {
   'balance.json': balanceSchema,
   'makers.json': makersSchema,
@@ -39,6 +40,8 @@ export const dataSchemas: Record<string, ZodType> = {
   'branches.json': branchesSchema,
   'warehouses.json': warehousesSchema,
   'tutorial.json': tutorialSchema,
+  'characters.json': charactersSchema,
+  'story.json': storySchema,
   'rivals.json': rivalsSchema,
   'quests.json': questsSchema,
   'events.json': eventsSchema,

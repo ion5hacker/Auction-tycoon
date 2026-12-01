@@ -89,6 +89,8 @@ export interface GameStore {
   cancelTender(lotId: string): void;
   /** Отказаться от обучения. */
   skipTutorial(): void;
+  /** Сюжетная сцена досмотрена или пропущена. */
+  closeScene(sceneId: string): void;
 }
 
 /** Сначала догоняем реальное время, потом применяем действие. */
@@ -157,4 +159,5 @@ export const useGame = create<GameStore>((set) => ({
   placeTender: (lot, hall, amount) => dispatch({ type: 'tender.bid', lot, hall, amount }),
   cancelTender: (lotId) => dispatch({ type: 'tender.cancel', lotId }),
   skipTutorial: () => dispatch({ type: 'tutorial.skip' }),
+  closeScene: (sceneId) => dispatch({ type: 'story.close', sceneId }),
 }));

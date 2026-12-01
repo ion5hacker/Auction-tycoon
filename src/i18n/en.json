@@ -698,5 +698,18 @@
   "hub.warehouses": "Port warehouses",
   "hub.fleet": "Own ship",
   "quests.none": "No quests yet: they appear after your first deal",
-  "rivals.none": "You have not met any rivals yet: they show up at auctions"
+  "rivals.none": "You have not met any rivals yet: they show up at auctions",
+  "character.gen.name": "Old Gen",
+  "story.skip": "Skip scene",
+  "story.next": "Next",
+  "story.prologue.l1": "So you're the one who wrote to me about Japanese cars? Hm. Quick hands, empty head. That can be fixed.",
+  "story.prologue.l2": "I'm an auction member. Fifty years. You can only trade in the hall through someone like me. You bid, I sign. I take a cut for the signature — tea money.",
+  "story.prologue.l3": "Rule one, and there won't be another: the car doesn't lie. The sheet does. Read it like a letter from your ex.",
+  "story.prologue.l4": "(Nods at the car under the tarp.) That? None of your business. Yet.",
+  "story.tutorial_first_bid.l1": "The Auction tab. Pick a lot and join the bidding. Look at the grade, the mileage, the body chart. Not the colour. Colour is for weddings.",
+  "story.tutorial_win_lot.l1": "Outbid them, but keep your own price in your head. Bid with your heart, pay with your wallet.",
+  "story.tutorial_pay_lot.l1": "Bought it — pay for it. In the Garage. Hall fee, recycling — that's money too. Remember what the car really cost, not what the hammer said.",
+  "story.tutorial_ship_car.l1": "Now, to the port. Port, carrier, country. Cheap is slow and risky, expensive is fast. Like life.",
+  "story.tutorial_wait_ship.l1": "The ship's at sea. Go to the Port, look at the little boat. At your age I sat on the pier with a thermos.",
+  "story.tutorial_sell_car.l1": "She's here. Show her to a dealer. He'll cry it's too expensive. He always cries. Ask for more — but don't get greedy."
 }

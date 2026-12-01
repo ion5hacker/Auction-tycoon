@@ -1,0 +1,115 @@
+[
+  {
+    "id": "prologue",
+    "trigger": {
+      "on": "start"
+    },
+    "priority": 100,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.prologue.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.prologue.l2"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.prologue.l3"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.prologue.l4"
+      }
+    ]
+  },
+  {
+    "id": "tutorial_first_bid",
+    "trigger": {
+      "on": "tutorial:first_bid"
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.tutorial_first_bid.l1"
+      }
+    ]
+  },
+  {
+    "id": "tutorial_win_lot",
+    "trigger": {
+      "on": "tutorial:win_lot"
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.tutorial_win_lot.l1"
+      }
+    ]
+  },
+  {
+    "id": "tutorial_pay_lot",
+    "trigger": {
+      "on": "tutorial:pay_lot"
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.tutorial_pay_lot.l1"
+      }
+    ]
+  },
+  {
+    "id": "tutorial_ship_car",
+    "trigger": {
+      "on": "tutorial:ship_car"
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.tutorial_ship_car.l1"
+      }
+    ]
+  },
+  {
+    "id": "tutorial_wait_ship",
+    "trigger": {
+      "on": "tutorial:wait_ship"
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "happy",
+        "textKey": "story.tutorial_wait_ship.l1"
+      }
+    ]
+  },
+  {
+    "id": "tutorial_sell_car",
+    "trigger": {
+      "on": "tutorial:sell_car"
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "happy",
+        "textKey": "story.tutorial_sell_car.l1"
+      }
+    ]
+  }
+]

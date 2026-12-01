@@ -20,6 +20,8 @@ import branchesRaw from './branches.json';
 import ranksRaw from './ranks.json';
 import remarksRaw from './remarks.json';
 import staffRaw from './staff.json';
+import charactersRaw from './characters.json';
+import storyRaw from './story.json';
 import traitsRaw from './traits.json';
 import { auctionsSchema } from '../schemas/auctions';
 import { balanceSchema } from '../schemas/balance';
@@ -41,6 +43,7 @@ import { branchesSchema } from '../schemas/branches';
 import { ranksSchema } from '../schemas/ranks';
 import { remarksSchema } from '../schemas/remarks';
 import { staffSchema, traitsSchema } from '../schemas/staff';
+import { charactersSchema, storySchema } from '../schemas/story';
 
 /** Данные парсятся через zod при загрузке: битый JSON падает сразу и виден в тестах. */
 export const balance = balanceSchema.parse(balanceRaw);
@@ -66,6 +69,8 @@ export const ranks = ranksSchema.parse(ranksRaw);
 export const remarks = remarksSchema.parse(remarksRaw);
 export const staffRoles = staffSchema.parse(staffRaw);
 export const traits = traitsSchema.parse(traitsRaw);
+export const characters = charactersSchema.parse(charactersRaw);
+export const story = storySchema.parse(storyRaw);
 
 const byId = <T extends { id: string }>(list: readonly T[]) => new Map(list.map((x) => [x.id, x] as const));
 export const worldEventById = new Map(worldEvents.map((e) => [e.id, e] as const));
@@ -86,3 +91,5 @@ export const bankById = byId(banks);
 export const portById = byId(ports);
 export const carrierById = byId(carriers);
 export const currencyById = byId(currencies);
+export const characterById = byId(characters);
+export const sceneById = byId(story);
