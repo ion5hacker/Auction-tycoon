@@ -6,7 +6,7 @@ import type { EventsState } from '../schemas/events';
 import type { QuestsState } from '../schemas/quests';
 import type { RivalStat } from '../schemas/rivals';
 import type { TendersState } from '../schemas/tenders';
-import type { WarehousesState } from '../schemas/warehouses';
+import type { OwnedState } from '../schemas/common';
 import type { FxState } from '../schemas/currencies';
 import type { LoansState } from '../schemas/banks';
 import type { PerksState } from '../schemas/perks';
@@ -77,11 +77,11 @@ export interface GameState {
   /** Заявки игрока в тендерных залах (v23). */
   tenders: TendersState;
   /** Свои склады в портах: купленные и день, по который аренда оплачена (v24). */
-  warehouses: WarehousesState;
+  warehouses: OwnedState;
   /** Свои суда: купленные (id перевозчиков с `own`) и день, по который содержание оплачено (v25). */
-  fleet: WarehousesState;
+  fleet: OwnedState;
   /** Филиалы в странах дилеров: открытые и день, по который аренда оплачена (v26). */
-  branches: WarehousesState;
+  branches: OwnedState;
   /** Сюжет: сыгранные сцены и очередь на показ (v30). */
   story: StoryState;
   /** Насыщение рынка: недавно завезённые модели по странам (v31). */

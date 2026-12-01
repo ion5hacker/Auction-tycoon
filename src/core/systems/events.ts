@@ -1,13 +1,12 @@
 import { balance, currencyById, worldEvents } from '../../data';
-import { dayOf } from '../clock';
 import { meetsRequires } from '../requires';
 import { Rng } from '../rng';
 import type { GameState } from '../state';
 import { noop, type System, type SystemResult } from './types';
+import { DAY_MS, dayAt } from '../day';
 
 export type WorldEventAction = { type: 'event.tick' };
 
-const dayMs = (): number => balance.dayLengthMinutes * 60_000;
 
 /** Курс после скачка: не дальше `maxDeviation` от базового, как и у обычного дрейфа. */
 function shock(state: GameState, code: string, mult: number): GameState {
@@ -32,7 +31,7 @@ export const eventsSystem: System<WorldEventAction> = (state, action) => {
     s = { ...s, events: { ...s.events, active: s.events.active.filter((a) => a.endMs > now) } };
     for (const a of ended) events.push({ type: 'world.ended', eventId: a.id });
   }
-  const day = dayOf(now, dayMs());
+  const day = dayAt(now);
   if (day > s.events.generatedThroughDay && meetsRequires(s, balance.events.requires)) {
     const rng = Rng.from(`${s.seed}:events:${day}`);
     const roll = rng.float();
@@ -44,7 +43,7 @@ export const eventsSystem: System<WorldEventAction> = (state, action) => {
       let left = pickRoll * free.reduce((sum, e) => sum + e.weight, 0);
       const e = free.find((x) => (left -= x.weight) < 0) ?? free[free.length - 1]!;
       const days = e.days.min + Math.floor(daysRoll * (e.days.max - e.days.min + 1));
-      s = { ...s, events: { ...s.events, active: [...s.events.active, { id: e.id, startMs: now, endMs: now + days * dayMs() }] } };
+      s = { ...s, events: { ...s.events, active: [...s.events.active, { id: e.id, startMs: now, endMs: now + days * DAY_MS }] } };
       if (e.fxShock) s = shock(s, e.fxShock.currency, e.fxShock.mult);
       events.push({ type: 'world.started', eventId: e.id });
     }

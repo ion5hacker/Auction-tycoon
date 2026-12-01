@@ -5,11 +5,12 @@ import type { Car } from '../logistics/types';
 import { Rng } from '../rng';
 import type { GameState } from '../state';
 import { carrierFull, shippingQuote } from '../logistics/quote';
-import { addLedger } from '../ledger';
+import { book } from '../ledger';
 import type { GameEvent } from '../events';
 import { meetsRequires } from '../requires';
 import { hasStaff } from '../staff/effects';
 import { noop, type System } from './types';
+import { DAY_MS } from '../day';
 
 export type LogisticsAction =
   | { type: 'ship.dispatch'; carId: string; countryId: string; portId: string; carrierId: string; insured?: boolean }
@@ -41,8 +42,7 @@ function rollSeizure(state: GameState, car: Car, now: number): Car['seized'] {
   const c = balance.customs;
   if (Rng.from(`${state.seed}:${car.id}:customs`).float() >= Math.min(1, c.seizeChance * statMod(state, 'customsRisk'))) return null;
   const mult = hasStaff(state, 'lawyer') ? c.lawyerMult : 1;
-  const dayMs = balance.dayLengthMinutes * 60_000;
-  return { untilMs: now + Math.round(c.holdDays * mult * dayMs), fine: Math.round(car.cost * c.fineShare * mult) };
+  return { untilMs: now + Math.round(c.holdDays * mult * DAY_MS), fine: Math.round(car.cost * c.fineShare * mult) };
 }
 
 /**
@@ -59,15 +59,10 @@ export const logisticsSystem: System<LogisticsAction> = (state, action) => {
     const insured = action.insured === true;
     const total = quote.total + (insured ? insurancePremium(car.cost) : 0);
     if (state.money < total) return noop(state);
-    const now = state.clock.gameMs;
     // Машина ждёт ближайший рейс перевозчика: `departedAtMs` — время вылета (может быть в будущем).
     const shipment = { countryId: country.id, portId: action.portId, carrierId: action.carrierId, departedAtMs: quote.departsAtMs, arrivesAtMs: quote.arrivesAtMs, fee: total, insured };
     return {
-      state: addLedger({
-        ...state,
-        money: state.money - total,
-        garage: state.garage.map((c) => (c === car ? { ...c, status: 'shipping', shipment } : c)),
-      }, { atMs: now, kind: 'freight', amount: -total, carId: car.id }),
+      state: book({ ...state, garage: state.garage.map((c) => (c === car ? { ...c, status: 'shipping', shipment } : c)) }, 'freight', -total, car.id),
       events: [{ type: 'money.changed', delta: -total }, { type: 'ship.sent', carId: car.id, countryId: country.id }],
     };
   }
@@ -98,7 +93,7 @@ export const logisticsSystem: System<LogisticsAction> = (state, action) => {
     if (!events.length) return noop(state);
     let s: GameState = { ...state, garage: released };
     for (const p of payouts) {
-      s = addLedger({ ...s, money: s.money + p.amount }, { atMs: now, kind: 'sale', amount: p.amount, carId: p.carId });
+      s = book(s, 'sale', p.amount, p.carId);
       events.push({ type: 'ship.insured', shipId: p.carId, amount: p.amount }, { type: 'money.changed', delta: p.amount });
     }
     return { state: s, events };
@@ -108,10 +103,7 @@ export const logisticsSystem: System<LogisticsAction> = (state, action) => {
     const car = state.garage.find((c) => c.id === action.carId);
     if (!car?.seized || state.money < car.seized.fine) return noop(state);
     const fine = car.seized.fine;
-    const s = addLedger(
-      { ...state, money: state.money - fine, garage: state.garage.map((c) => (c === car ? { ...c, seized: null } : c)) },
-      { atMs: state.clock.gameMs, kind: 'freight', amount: -fine, carId: car.id },
-    );
+    const s = book({ ...state, garage: state.garage.map((c) => (c === car ? { ...c, seized: null } : c)) }, 'freight', -fine, car.id);
     return { state: s, events: [{ type: 'ship.released', shipId: car.id, paid: fine }, { type: 'money.changed', delta: -fine }] };
   }
 

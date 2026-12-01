@@ -1,6 +1,5 @@
 import { balance, cars, countryById, dealers } from '../../data';
 import type { Dealer } from '../../schemas/dealers';
-import { dayOf } from '../clock';
 import { trustLevel } from '../dealers/trust';
 import { statMod } from '../effects';
 import { marketPrice, normalMileagePerYear } from '../lots/pricing';
@@ -11,6 +10,7 @@ import { Rng } from '../rng';
 import type { GameState } from '../state';
 import { localValue } from './pricing';
 import { saturationFactor } from '../market/saturation';
+import { gameDay } from '../day';
 
 /** Объявление дилера «куплю» на один игровой день. Без обязательств: это подсказка, что ему сейчас нужно и почём. */
 export interface Want {
@@ -66,7 +66,7 @@ function wantOf(state: GameState, dealer: Dealer, day: number): Want | null {
  * Доска объявлений на игровой день: по одному «куплю» от каждого дилера открытых стран. Чистая функция от (сид, день, состояние):
  * в сейве не хранится и от частоты тиков не зависит. Цена — по той же формуле, что справочник цен и потолок дилера.
  */
-export function dealerBoard(state: GameState, day = dayOf(state.clock.gameMs, balance.dayLengthMinutes * 60_000)): Want[] {
+export function dealerBoard(state: GameState, day = gameDay(state)): Want[] {
   return dealers.map((d) => wantOf(state, d, day)).filter((w): w is Want => w !== null);
 }
 

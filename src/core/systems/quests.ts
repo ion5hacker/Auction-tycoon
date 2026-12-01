@@ -1,15 +1,14 @@
 import { balance, quests } from '../../data';
-import { dayOf } from '../clock';
 import type { GameEvent } from '../events';
-import { addLedger } from '../ledger';
+import { book } from '../ledger';
 import { meetsRequires } from '../requires';
 import { Rng } from '../rng';
 import type { GameState } from '../state';
 import { noop, type System, type SystemResult } from './types';
+import { gameDay } from '../day';
 
 export type QuestAction = { type: 'quest.tick' } | { type: 'quest.events'; events: readonly GameEvent[] };
 
-const dayMs = (): number => balance.dayLengthMinutes * 60_000;
 
 /** Набор на день: детерминирован от (сид, день); задания, чьи условия не выполнены, не выпадают. */
 function pickQuests(state: GameState, day: number) {
@@ -22,7 +21,7 @@ function pickQuests(state: GameState, day: number) {
 
 /** Новый день — новый набор (невыполненное сгорает). Пока не открыты по условию из данных — набора нет и состояние не меняется. */
 function ensureDay(state: GameState): GameState {
-  const day = dayOf(state.clock.gameMs, dayMs());
+  const day = gameDay(state);
   if (day === state.quests.day || !meetsRequires(state, balance.quests.requires)) return state;
   return { ...state, quests: { day, active: pickQuests(state, day) } };
 }
@@ -43,7 +42,7 @@ export const questsSystem: System<QuestAction> = (state, action) => {
   }
   if (action?.type !== 'quest.events') return noop(state);
   // Набор создаёт только тик (`quest.tick`): событие устаревшего дня не засчитывается, первая продажа — не в зачёт.
-  if (state.quests.day !== dayOf(state.clock.gameMs, dayMs())) return noop(state);
+  if (state.quests.day !== gameDay(state)) return noop(state);
   let s = state;
   const events: SystemResult['events'] = [];
   const active = s.quests.active.map((p) => {
@@ -53,8 +52,7 @@ export const questsSystem: System<QuestAction> = (state, action) => {
     if (n === 0) return p;
     const progress = Math.min(q.goal, p.progress + n);
     if (progress < q.goal) return { ...p, progress };
-    s = { ...s, money: s.money + q.reward.money };
-    if (q.reward.money > 0) s = addLedger(s, { atMs: s.clock.gameMs, kind: 'sale', amount: q.reward.money, carId: q.id });
+    s = book(s, 'sale', q.reward.money, q.id);
     events.push({ type: 'quest.done', questId: q.id, money: q.reward.money, xp: q.reward.xp });
     if (q.reward.money > 0) events.push({ type: 'money.changed', delta: q.reward.money });
     return { ...p, progress, done: true };

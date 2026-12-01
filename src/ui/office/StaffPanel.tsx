@@ -6,6 +6,7 @@ import { balance, staffRoleById, staffRoles, traitById } from '../../data';
 import { t } from '../../i18n';
 import { formatDuration, formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
+import { DAY_MS } from '../../core/day';
 
 /** Office staff: seats, current employees with traits and salary, and who can be hired. */
 export function StaffPanel() {
@@ -47,7 +48,7 @@ export function StaffPanel() {
             ) : (
               restBlock(game, e.id) === null && (
                 <button class="btn small" data-testid={`rest-${e.id}`} onClick={() => rest(e.id)}>
-                  {t('staff.rest', { time: formatDuration(balance.staff.burnout.restDays * balance.dayLengthMinutes * 60_000) })}
+                  {t('staff.rest', { time: formatDuration(balance.staff.burnout.restDays * DAY_MS) })}
                 </button>
               )
             )}

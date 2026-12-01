@@ -1,7 +1,7 @@
 import { countryAccepts } from '../market/age';
 import { balance, carById, countryById, dealerById } from '../../data';
 import { statMod } from '../effects';
-import { addLedger } from '../ledger';
+import { book } from '../ledger';
 import { closeDeal } from '../sales/deal';
 import { Rng } from '../rng';
 import { trustLevel } from '../dealers/trust';
@@ -121,7 +121,7 @@ export const dealersSystem: System<DealerAction> = (state, action) => {
         // Дилер заплатил: деньги приходят, продажа записывается в книгу учёта в день оплаты (кассовый учёт).
         s = { ...s, receivables: s.receivables.filter((r) => r.dueAtMs > now) };
         for (const r of due) {
-          s = addLedger({ ...s, money: s.money + r.amount }, { atMs: r.dueAtMs, kind: 'sale', amount: r.amount, carId: r.carId });
+          s = book(s, 'sale', r.amount, r.carId, r.dueAtMs);
           events.push({ type: 'money.changed', delta: r.amount });
         }
       }

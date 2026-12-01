@@ -1,7 +1,7 @@
-import { dayOf } from '../core/clock';
 import type { GameState } from '../core/state';
 import { balance } from '../data';
 import { DEFAULT_SLOT, type SaveBackend, type SaveRecord } from './types';
+import { dayAt, gameDay } from '../core/day';
 
 /**
  * Резервная копия сейва на устройстве. `daily` — состояние на конец прошлого игрового дня (кольцо последних N),
@@ -21,11 +21,10 @@ export interface Snapshot {
 /** Формат контейнера копий в хранилище. */
 const FORMAT = 1;
 
-const dayOfState = (s: GameState): number => dayOf(s.clock.gameMs, balance.dayLengthMinutes * 60_000);
 
 function dayOfRaw(data: unknown): number {
   const ms = (data as { clock?: { gameMs?: unknown } } | null)?.clock?.gameMs;
-  return typeof ms === 'number' ? dayOf(ms, balance.dayLengthMinutes * 60_000) : -1;
+  return typeof ms === 'number' ? dayAt(ms) : -1;
 }
 
 /**
@@ -66,7 +65,7 @@ export class Backups {
 
   /** Добавляет дневную копию; старше `limit` — уходят. */
   async addDaily(state: GameState, savedAt: number): Promise<void> {
-    const snap: Snapshot = { kind: 'daily', day: dayOfState(state), version: state.version, savedAt, data: state };
+    const snap: Snapshot = { kind: 'daily', day: gameDay(state), version: state.version, savedAt, data: state };
     const snapshots = [snap, ...(await this.daily())].slice(0, this.limit);
     await this.backend.save(this.record(this.ringKey, { snapshots }, savedAt));
   }
@@ -83,7 +82,7 @@ export class Backups {
 }
 
 /** Наступил новый игровой день — пора снять копию прошлого состояния. */
-export const isNewDay = (prev: GameState, next: GameState): boolean => dayOfState(next) > dayOfState(prev);
+export const isNewDay = (prev: GameState, next: GameState): boolean => gameDay(next) > gameDay(prev);
 
 /** Копии текущей игры для UI (создаются в boot; null — хранилища нет). */
 export let activeBackups: Backups | null = null;

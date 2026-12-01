@@ -9,7 +9,7 @@ import { askStepOf } from '../core/fx/rates';
 import { cheapestRoute } from '../core/logistics/quote';
 import type { Lot } from '../core/lots/types';
 import type { GameState } from '../core/state';
-import { dayOf } from '../core/clock';
+import { dayStartMs, gameDay } from '../core/day';
 
 /** Параметры стратегии бота-игрока. Всё, что бот «знает», игрок тоже видит: лист лота, не скрытое. */
 export interface Strategy {
@@ -28,7 +28,6 @@ export const DEFAULT_STRATEGY: Strategy = { margin: 0.1, maxLotsPerDay: 6, askMa
 const hall = auctions[0]!;
 const country = countryById.get('russia')!;
 const dealer = dealers[0]!;
-const dayMs = balance.dayLengthMinutes * 60_000;
 
 const apply = (s: GameState, a: GameAction): GameState => applyAction(s, a).state;
 
@@ -76,7 +75,7 @@ function buyDay(s0: GameState, day: number, st: Strategy): GameState {
     .sort((a, b) => b.limit / b.lot.startPrice - a.limit / a.lot.startPrice)
     .slice(0, st.maxLotsPerDay);
   for (const { lot, limit } of picks) {
-    if (dayOf(s.clock.gameMs, dayMs) !== day) break;
+    if (gameDay(s) !== day) break;
     // Не тратим деньги, которых потом не хватит отправить машину: иначе она стоит на складе без выручки.
     const cap = Math.floor(maxAffordablePrice(availableMoney(s) - shipReserve(s), costParamsFor(hall, s)) / hall.bidStep) * hall.bidStep;
     const capped = Math.min(limit, cap);
@@ -112,7 +111,7 @@ export function manage(s0: GameState, st: Strategy): GameState {
 export function playDay(s0: GameState, day: number, st: Strategy): GameState {
   let s = manage(s0, st);
   if (isAuctionDay(hall, day)) s = buyDay(s, day, st);
-  const end = (day + 1) * dayMs;
+  const end = dayStartMs(day + 1);
   while (s.clock.gameMs < end) {
     s = manage(s, st);
     s = advance(s, Math.min(30_000, end - s.clock.gameMs));

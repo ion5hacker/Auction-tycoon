@@ -1,11 +1,11 @@
 import { balance, furnitureById, offices } from '../../data';
-import { dayOf } from '../clock';
 import type { GameEvent } from '../events';
-import { addLedger } from '../ledger';
+import { book } from '../ledger';
 import { currentOffice, nextOffice } from '../office/info';
 import { meetsRequires } from '../requires';
 import type { GameState } from '../state';
 import { noop, type System } from './types';
+import { dayAt, dayStartMs } from '../day';
 
 export type OfficeAction =
   | { type: 'office.upgrade' }
@@ -13,9 +13,7 @@ export type OfficeAction =
   | { type: 'office.sell'; furnitureId: string }
   | { type: 'office.tick' };
 
-const dayMs = (): number => balance.dayLengthMinutes * 60_000;
-const charge = (s: GameState, amount: number, atMs: number, ref: string): GameState =>
-  addLedger({ ...s, money: s.money - amount }, { atMs, kind: 'office', amount: -amount, carId: ref });
+const charge = (s: GameState, amount: number, atMs: number, ref: string): GameState => book(s, 'office', -amount, ref, atMs);
 
 export type UpgradeBlock = 'max' | 'locked' | 'funds';
 export type BuyBlock = 'unknown' | 'owned' | 'locked' | 'slots' | 'funds';
@@ -49,7 +47,7 @@ export const officeSystem: System<OfficeAction> = (state, action) => {
     case 'office.upgrade': {
       if (upgradeBlock(state)) return noop(state);
       const next = nextOffice(state)!;
-      const s = charge({ ...state, office: { ...state.office, level: next.level, paidThroughDay: Math.max(state.office.paidThroughDay, dayOf(now, dayMs())) } }, next.upgradeCost, now, next.id);
+      const s = charge({ ...state, office: { ...state.office, level: next.level, paidThroughDay: Math.max(state.office.paidThroughDay, dayAt(now)) } }, next.upgradeCost, now, next.id);
       return { state: s, events: [{ type: 'money.changed', delta: -next.upgradeCost }, { type: 'office.changed', level: next.level }] };
     }
     case 'office.buy': {
@@ -66,7 +64,7 @@ export const officeSystem: System<OfficeAction> = (state, action) => {
       return { state: s, events: [{ type: 'money.changed', delta: refund }] };
     }
     case 'office.tick': {
-      const today = dayOf(now, dayMs());
+      const today = dayAt(now);
       if (today <= state.office.paidThroughDay) return noop(state);
       let s = state;
       const events: GameEvent[] = [];
@@ -74,7 +72,7 @@ export const officeSystem: System<OfficeAction> = (state, action) => {
         const rent = currentOffice(s).rentPerDay;
         if (rent === 0) continue;
         if (s.money >= rent) {
-          s = charge(s, rent, day * dayMs(), currentOffice(s).id);
+          s = charge(s, rent, dayStartMs(day), currentOffice(s).id);
           events.push({ type: 'money.changed', delta: -rent });
         } else {
           const level = Math.max(1, s.office.level - 1);

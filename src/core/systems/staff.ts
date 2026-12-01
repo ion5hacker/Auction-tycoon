@@ -1,6 +1,5 @@
 import { balance, staffRoleById, traits } from '../../data';
-import { dayOf } from '../clock';
-import { addLedger } from '../ledger';
+import { book } from '../ledger';
 import { officeSeats } from '../office/info';
 import { closeDaysUntil, countLoad } from '../staff/burnout';
 import { salaryOf, trainingQuote } from '../staff/effects';
@@ -10,6 +9,7 @@ import type { Employee } from '../../schemas/staff';
 import type { GameEvent } from '../events';
 import type { GameState } from '../state';
 import { noop, type System } from './types';
+import { DAY_MS, dayStartMs, gameDay } from '../day';
 
 export type StaffAction =
   | { type: 'staff.hire'; roleId: string }
@@ -22,7 +22,6 @@ export type StaffAction =
   | { type: 'staff.events'; events: readonly GameEvent[] }
   | { type: 'staff.tick' };
 
-const dayMs = (): number => balance.dayLengthMinutes * 60_000;
 
 export type HireBlock = 'unknown' | 'retired' | 'locked' | 'seats' | 'funds';
 export type TrainBlock = 'unknown' | 'max' | 'training' | 'resting' | 'funds';
@@ -96,21 +95,14 @@ export const staffSystem: System<StaffAction> = (state, action) => {
         fatigue: 0,
         restUntilMs: null,
       };
-      const next = addLedger(
-        {
-          ...state,
-          rng: rng.state,
-          money: state.money - role.hireFee,
-          staff: {
-            ...state.staff,
-            hired: [...state.staff.hired, emp],
-            hiredTotal: state.staff.hiredTotal + 1,
-            // новичок получает первую зарплату со следующего дня, прошлые дни без штата не считаются
-            paidThroughDay: Math.max(state.staff.paidThroughDay, dayOf(state.clock.gameMs, dayMs())),
-          },
-        },
-        { atMs: state.clock.gameMs, kind: 'salary', amount: -role.hireFee, carId: emp.id },
-      );
+      const staff = {
+        ...state.staff,
+        hired: [...state.staff.hired, emp],
+        hiredTotal: state.staff.hiredTotal + 1,
+        // новичок получает первую зарплату со следующего дня, прошлые дни без штата не считаются
+        paidThroughDay: Math.max(state.staff.paidThroughDay, gameDay(state)),
+      };
+      const next = book({ ...state, rng: rng.state, staff }, 'salary', -role.hireFee, emp.id);
       return { state: next, events: [{ type: 'money.changed', delta: -role.hireFee }, { type: 'staff.hired', employeeId: emp.id, roleId: emp.roleId }] };
     }
 
@@ -119,15 +111,13 @@ export const staffSystem: System<StaffAction> = (state, action) => {
       const e = state.staff.hired.find((x) => x.id === action.employeeId)!;
       const q = trainingQuote(e)!;
       const until = state.clock.gameMs + q.ms;
-      const next = addLedger(
-        { ...state, money: state.money - q.cost, staff: { ...state.staff, hired: state.staff.hired.map((x) => (x === e ? { ...x, trainingUntilMs: until } : x)) } },
-        { atMs: state.clock.gameMs, kind: 'salary', amount: -q.cost, carId: e.id },
-      );
+      const hired = state.staff.hired.map((x) => (x === e ? { ...x, trainingUntilMs: until } : x));
+      const next = book({ ...state, staff: { ...state.staff, hired } }, 'salary', -q.cost, e.id);
       return { state: next, events: [{ type: 'money.changed', delta: -q.cost }] };
     }
     case 'staff.rest': {
       if (restBlock(state, action.employeeId)) return noop(state);
-      const until = state.clock.gameMs + Math.round(balance.staff.burnout.restDays * dayMs());
+      const until = state.clock.gameMs + Math.round(balance.staff.burnout.restDays * DAY_MS);
       const hired = state.staff.hired.map((x) => (x.id === action.employeeId ? { ...x, restUntilMs: until } : x));
       return { state: { ...state, staff: { ...state.staff, hired } }, events: [] };
     }
@@ -171,16 +161,16 @@ export const staffSystem: System<StaffAction> = (state, action) => {
         });
         s = { ...s, staff: { ...s.staff, hired } };
       }
-      const today = dayOf(s.clock.gameMs, dayMs());
+      const today = gameDay(s);
       // Нагрузка прошедших дней раздаётся биддерам (усталость, уход от выгорания), открывается сегодняшний день.
       s = closeDaysUntil(s, today, events);
       if (s.staff.hired.length === 0 || today <= s.staff.paidThroughDay) return s !== state ? { state: s, events } : noop(state);
       for (let day = state.staff.paidThroughDay + 1; day <= today; day++) {
-        const dayStart = day * dayMs();
+        const dayStart = dayStartMs(day);
         for (const emp of s.staff.hired.filter((e) => e.hiredAtMs < dayStart)) {
           const pay = salaryOf(emp);
           if (s.money >= pay) {
-            s = addLedger({ ...s, money: s.money - pay }, { atMs: dayStart, kind: 'salary', amount: -pay, carId: emp.id });
+            s = book(s, 'salary', -pay, emp.id, dayStart);
             events.push({ type: 'money.changed', delta: -pay });
           } else {
             s = { ...s, staff: { ...s.staff, hired: s.staff.hired.filter((e) => e.id !== emp.id) } };

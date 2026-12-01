@@ -1,16 +1,15 @@
 import { balance } from '../../data';
-import { dayOf } from '../clock';
 import type { GameState } from '../state';
+import { gameDay } from '../day';
 
 const cfg = () => balance.market.saturation;
-const today = (s: GameState): number => dayOf(s.clock.gameMs, balance.dayLengthMinutes * 60_000);
 const key = (countryId: string, modelId: string): string => `${countryId}:${modelId}`;
 
 /** Сколько машин модели «висит» на рынке страны сейчас: записанный запас, растаявший за прошедшие дни. */
 export function marketStock(state: GameState, countryId: string, modelId: string): number {
   const e = state.market.stock[key(countryId, modelId)];
   if (!e) return 0;
-  return e.v * Math.pow(1 - cfg().decayPerDay, Math.max(0, today(state) - e.day));
+  return e.v * Math.pow(1 - cfg().decayPerDay, Math.max(0, gameDay(state) - e.day));
 }
 
 /** Множитель цены от насыщения: 1 − шаг × запас, но не ниже пола. Общий для дилера, справочника и доски. */
@@ -31,7 +30,7 @@ export function saturationAhead(state: GameState, countryId: string, modelId: st
 
 /** Продажа модели в страну: запас растёт на машину (сначала тает до сегодняшнего дня). Почти растаявшие записи удаляются. */
 export function addToMarket(state: GameState, countryId: string, modelId: string): GameState {
-  const day = today(state);
+  const day = gameDay(state);
   const stock: GameState['market']['stock'] = {};
   for (const [k, e] of Object.entries(state.market.stock)) {
     const v = e.v * Math.pow(1 - cfg().decayPerDay, Math.max(0, day - e.day));

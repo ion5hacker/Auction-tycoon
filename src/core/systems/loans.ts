@@ -1,17 +1,17 @@
 import { balance, bankById } from '../../data';
 import type { GameEvent } from '../events';
-import { addLedger } from '../ledger';
-import { bankRoom, dailyRate, gameDay } from '../loans/info';
+import { book } from '../ledger';
+import { bankRoom, dailyRate } from '../loans/info';
 import { meetsRequires } from '../requires';
 import type { GameState } from '../state';
 import { noop, type System } from './types';
+import { dayStartMs, gameDay } from '../day';
 
 export type LoanAction =
   | { type: 'loan.take'; bankId: string; amount: number }
   | { type: 'loan.repay'; loanId: string; amount: number }
   | { type: 'loan.tick' };
 
-const dayMs = (): number => balance.dayLengthMinutes * 60_000;
 const step = balance.loans.step;
 
 export type TakeBlock = 'unknown' | 'locked' | 'step' | 'limit';
@@ -50,18 +50,12 @@ export const loansSystem: System<LoanAction> = (state, action) => {
       const bank = bankById.get(action.bankId)!;
       const id = `loan-${state.loans.taken + 1}`;
       const today = gameDay(state);
-      const s = addLedger(
-        {
-          ...state,
-          money: state.money + action.amount,
-          loans: {
-            items: [...state.loans.items, { id, bankId: bank.id, principal: action.amount, takenAtMs: now, dueDay: today + bank.termDays }],
-            taken: state.loans.taken + 1,
-            paidThroughDay: Math.max(state.loans.paidThroughDay, today),
-          },
-        },
-        { atMs: now, kind: 'loan', amount: action.amount, carId: id },
-      );
+      const loans = {
+        items: [...state.loans.items, { id, bankId: bank.id, principal: action.amount, takenAtMs: now, dueDay: today + bank.termDays }],
+        taken: state.loans.taken + 1,
+        paidThroughDay: Math.max(state.loans.paidThroughDay, today),
+      };
+      const s = book({ ...state, loans }, 'loan', action.amount, id);
       return { state: s, events: [{ type: 'money.changed', delta: action.amount }, { type: 'loan.taken', loanId: id, amount: action.amount }] };
     }
     case 'loan.repay': {
@@ -71,7 +65,7 @@ export const loansSystem: System<LoanAction> = (state, action) => {
       const items = closed
         ? state.loans.items.filter((l) => l.id !== loan.id)
         : state.loans.items.map((l) => (l.id === loan.id ? { ...l, principal: l.principal - action.amount } : l));
-      const s = addLedger({ ...state, money: state.money - action.amount, loans: { ...state.loans, items } }, { atMs: now, kind: 'loan', amount: -action.amount, carId: loan.id });
+      const s = book({ ...state, loans: { ...state.loans, items } }, 'loan', -action.amount, loan.id);
       return { state: s, events: [{ type: 'money.changed', delta: -action.amount }, { type: 'loan.repaid', loanId: loan.id, amount: action.amount, closed }] };
     }
     case 'loan.tick': {
@@ -80,13 +74,13 @@ export const loansSystem: System<LoanAction> = (state, action) => {
       let s = state;
       const events: GameEvent[] = [];
       for (let day = state.loans.paidThroughDay + 1; day <= today; day++) {
-        const dayStart = day * dayMs();
+        const dayStart = dayStartMs(day);
         // На момент `day` просрочка считается по этому дню, а не по «сейчас»: офлайн-догон честный.
         const at = { ...s, clock: { ...s.clock, gameMs: dayStart } };
         for (const loan of s.loans.items.filter((l) => l.takenAtMs < dayStart)) {
           const interest = Math.max(1, Math.round(loan.principal * dailyRate(at, loan)));
           if (s.money >= interest) {
-            s = addLedger({ ...s, money: s.money - interest }, { atMs: dayStart, kind: 'interest', amount: -interest, carId: loan.id });
+            s = book(s, 'interest', -interest, loan.id, dayStart);
             events.push({ type: 'money.changed', delta: -interest });
           } else {
             s = { ...s, loans: { ...s.loans, items: s.loans.items.map((l) => (l.id === loan.id ? { ...l, principal: l.principal + interest } : l)) } };

@@ -1,12 +1,13 @@
 import { balance } from '../../data';
 import { trustAfterPenalty, trustOf } from '../dealers/trust';
-import { anyoneOrders, newOrders, today } from '../orders/generate';
-import { addLedger } from '../ledger';
+import { anyoneOrders, newOrders } from '../orders/generate';
+import { book } from '../ledger';
 import { advanceShare, isWrongCar, matchesOrder, orderPayout } from '../orders/match';
 import { closeDeal } from '../sales/deal';
 import type { GameState } from '../state';
 import type { Order } from '../sales/types';
 import { noop, type System, type SystemResult } from './types';
+import { gameDay } from '../day';
 
 export type OrderAction = { type: 'order.fulfill'; orderId: string; carId: string } | { type: 'order.accept'; orderId: string } | { type: 'order.tick' };
 
@@ -18,7 +19,7 @@ function fail(state: GameState, o: Order, loss: number, reason: 'expired' | 'wro
   let s = penalize(withoutOrder(state, o.id), o.dealerId, loss);
   const events: SystemResult['events'] = [{ type: 'order.failed', orderId: o.id, reason }];
   if (o.advance > 0) {
-    s = addLedger({ ...s, money: s.money - o.advance }, { atMs: s.clock.gameMs, kind: 'sale', amount: -o.advance, carId: o.id });
+    s = book(s, 'sale', -o.advance, o.id);
     events.push({ type: 'money.changed', delta: -o.advance });
   }
   return { state: s, events };
@@ -53,9 +54,8 @@ export const ordersSystem: System<OrderAction> = (state, action) => {
       // Аванс: чем выше доверие, тем большую долю будущей выплаты дилер переводит вперёд (оценка по бюджету).
       const advance = Math.round(o.budget * (1 + o.commission) * advanceShare(trustOf(state, o.dealerId)));
       const open = state.orders.open.map((x) => (x.id === o.id ? { ...x, accepted: true, advance } : x));
-      const next = { ...state, orders: { ...state.orders, open }, money: state.money + advance };
-      if (advance === 0) return { state: next, events: [] };
-      return { state: addLedger(next, { atMs: state.clock.gameMs, kind: 'sale', amount: advance, carId: o.id }), events: [{ type: 'money.changed', delta: advance }] };
+      const next = book({ ...state, orders: { ...state.orders, open } }, 'sale', advance, o.id);
+      return { state: next, events: advance === 0 ? [] : [{ type: 'money.changed', delta: advance }] };
     }
 
     case 'order.tick': {
@@ -70,7 +70,7 @@ export const ordersSystem: System<OrderAction> = (state, action) => {
           events.push(...r.events);
         }
       }
-      const day = today(s);
+      const day = gameDay(s);
       if (day > s.orders.generatedThroughDay && anyoneOrders(s)) {
         const made = newOrders(s, day);
         s = { ...s, orders: { open: [...s.orders.open, ...made], nextId: s.orders.nextId + made.length, generatedThroughDay: day } };

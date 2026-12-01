@@ -1,17 +1,17 @@
-import { dayOf } from '../../core/clock';
 import { daySummary } from '../../core/ledger';
-import { balance, carById } from '../../data';
+import { carById } from '../../data';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 import { ShareDealButton } from '../share/ShareDealButton';
+import { gameDay } from '../../core/day';
 
 /** Office home: summary of the current game day, totals and the latest deals. */
 export function DaySummary() {
   // Narrow slices: the ledger, the day number and sales — not the whole game (auction ticks leave them alone).
   const ledger = useGame((s) => s.game.ledger);
   const sales = useGame((s) => s.game.sales);
-  const day = useGame((s) => dayOf(s.game.clock.gameMs, balance.dayLengthMinutes * 60_000));
+  const day = useGame((s) => gameDay(s.game));
   const sum = daySummary(ledger, day);
   const { deals, profit } = sales.stats;
   const neg = (x: number): number => (x === 0 ? 0 : -x); // expenses shown as negative, but never as "-0"

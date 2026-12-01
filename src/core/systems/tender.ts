@@ -1,7 +1,6 @@
 import { auctionById, balance } from '../../data';
 import type { AuctionHall } from '../../schemas/auctions';
 import { availableMoney, costParamsFor, purchaseCost } from '../bidding/cost';
-import { dayOf } from '../clock';
 import type { GameEvent } from '../events';
 import { accreditationSuspended } from '../loans/info';
 import type { Lot } from '../lots/types';
@@ -9,6 +8,7 @@ import type { GameState } from '../state';
 import { tenderOutcome } from '../tender/resolve';
 import { hallClosed } from '../worldEvents/info';
 import { noop, type System } from './types';
+import { dayStartMs, gameDay } from '../day';
 
 export type TenderAction =
   | { type: 'tender.bid'; lot: Lot; hall: AuctionHall; amount: number }
@@ -17,8 +17,6 @@ export type TenderAction =
 
 export type TenderBlock = 'no_hall' | 'not_joined' | 'closed' | 'suspended' | 'day' | 'taken' | 'step' | 'low' | 'full' | 'funds';
 
-const dayMs = (): number => balance.dayLengthMinutes * 60_000;
-const today = (s: GameState): number => dayOf(s.clock.gameMs, dayMs());
 
 /** Почему заявку нельзя подать (null — можно). Для UI и системы. Замена своей заявки на тот же лот — разрешена. */
 export function tenderBlock(state: GameState, lot: Lot, hall: AuctionHall | undefined, amount: number): TenderBlock | null {
@@ -26,7 +24,7 @@ export function tenderBlock(state: GameState, lot: Lot, hall: AuctionHall | unde
   if (!state.halls.joined.includes(hall.id)) return 'not_joined';
   if (hallClosed(state, hall.id)) return 'closed';
   if (accreditationSuspended(state)) return 'suspended';
-  if (lot.day !== today(state)) return 'day';
+  if (lot.day !== gameDay(state)) return 'day';
   if (state.bidding.results[lot.id]) return 'taken';
   const mine = state.tenders.bids.find((b) => b.lot.id === lot.id);
   if (!mine && state.tenders.bids.length >= balance.tender.maxBids) return 'full';
@@ -58,14 +56,14 @@ export const tenderSystem: System<TenderAction> = (state, action) => {
     }
 
     case 'tender.tick': {
-      const day = today(state);
+      const day = gameDay(state);
       const due = state.tenders.bids.filter((b) => b.lot.day < day).sort((a, b) => a.lot.day - b.lot.day || a.lot.number - b.lot.number);
       if (due.length === 0) return noop(state);
       let s = state;
       const events: GameEvent[] = [];
       for (const bid of due) {
         const out = tenderOutcome(s, bid.lot, bid.amount);
-        const endedAtMs = (bid.lot.day + 1) * dayMs();
+        const endedAtMs = dayStartMs(bid.lot.day + 1);
         const results = { ...s.bidding.results, [bid.lot.id]: { status: out.status, by: 'player' as const, price: out.price, leader: out.leader, endedAtMs } };
         const purchases = out.status === 'won' ? [...s.purchases, { lot: bid.lot, price: out.price, cost: purchaseCost(out.price, bid.costs), wonAtMs: endedAtMs }] : s.purchases;
         s = { ...s, purchases, bidding: { ...s.bidding, results }, tenders: { bids: s.tenders.bids.filter((b) => b.lot.id !== bid.lot.id) } };

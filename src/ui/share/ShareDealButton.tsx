@@ -1,14 +1,13 @@
 import { useState } from 'preact/hooks';
-import { dayOf } from '../../core/clock';
 import { shareReason } from '../../core/sales/share';
 import type { Deal } from '../../core/sales/types';
-import { balance } from '../../data';
 import { t } from '../../i18n';
 import { spriteManifest } from '../../scene/assets';
 import { usePalette } from '../../store/themeStore';
 import { useToast } from '../../store/toastStore';
 import { dealCardOps } from './card';
 import { renderCard, shareImage } from './shareImage';
+import { dayAt } from '../../core/day';
 
 /** "Share" for a notable deal (record or big profit): a pixel card in the current theme, shared or saved as PNG. */
 export function ShareDealButton({ deal, journal }: { deal: Deal; journal: readonly Deal[] }) {
@@ -20,7 +19,7 @@ export function ShareDealButton({ deal, journal }: { deal: Deal; journal: readon
   const onShare = async () => {
     setBusy(true);
     try {
-      const day = dayOf(deal.soldAtMs, balance.dayLengthMinutes * 60_000);
+      const day = dayAt(deal.soldAtMs);
       const blob = await renderCard(dealCardOps(deal, reason, day), palette, spriteManifest);
       const outcome = blob ? await shareImage(blob, `auction-tycoon-${deal.carId}.png`, t('app.title')) : 'failed';
       if (outcome === 'downloaded' || outcome === 'failed') toast(`share.${outcome}`);

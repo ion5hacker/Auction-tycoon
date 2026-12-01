@@ -74,3 +74,7 @@ export const requiresSchema = z.object({
 
 export type Effect = z.infer<typeof effectSchema>;
 export type Requires = z.infer<typeof requiresSchema>;
+
+/** Собственность с ежедневным содержанием (склады, свои суда, филиалы): что куплено и по какой день оплачено. */
+export const ownedStateSchema = z.object({ owned: z.array(z.string()), paidThroughDay: z.number().int() });
+export type OwnedState = z.infer<typeof ownedStateSchema>;

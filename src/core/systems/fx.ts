@@ -1,11 +1,10 @@
-import { balance, currencies } from '../../data';
-import { dayOf } from '../clock';
+import { currencies } from '../../data';
 import { nextRate } from '../fx/rates';
 import { noop, type System } from './types';
+import { gameDay } from '../day';
 
 export type FxAction = { type: 'fx.tick' };
 
-const dayMs = (): number => balance.dayLengthMinutes * 60_000;
 
 /**
  * Курсы валют: раз в игровой день каждая валюта делает шаг дрейфа к/от базового курса (офлайн-дни догоняются
@@ -13,7 +12,7 @@ const dayMs = (): number => balance.dayLengthMinutes * 60_000;
  */
 export const fxSystem: System<FxAction> = (state, action) => {
   if (action?.type !== 'fx.tick') return noop(state);
-  const today = dayOf(state.clock.gameMs, dayMs());
+  const today = gameDay(state);
   if (today <= state.fx.paidThroughDay) return noop(state);
   let rates = state.fx.rates;
   let prev = state.fx.prev;

@@ -1,11 +1,10 @@
-import { auctionById, balance } from '../../data';
+import { auctionById } from '../../data';
 import { bidderCapacity } from '../staff/effects';
 import type { GameState } from '../state';
 import type { BidderOrder } from './types';
+import { dayStartMs } from '../day';
 
-const dayMs = (): number => balance.dayLengthMinutes * 60_000;
-export const dayStartMs = (day: number): number => day * dayMs();
-export const dayEndMs = (day: number): number => (day + 1) * dayMs();
+export const dayEndMs = (day: number): number => dayStartMs(day + 1);
 
 /**
  * Когда освободилась «дорожка» биддеров (их лотов сразу — `bidderCapacity`): k-е по позднести окончание среди

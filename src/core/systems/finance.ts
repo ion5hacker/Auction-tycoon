@@ -1,4 +1,4 @@
-import { addLedger } from '../ledger';
+import { book } from '../ledger';
 import type { GameEvent } from '../events';
 import { noop, type System } from './types';
 
@@ -16,15 +16,16 @@ export const financeSystem: System<FinanceAction> = (state, action) => {
   const events: GameEvent[] = [{ type: 'money.changed', delta: -p.cost }];
   const now = state.clock.gameMs;
   return {
-    state: addLedger({
-      ...state,
-      money: state.money - p.cost,
-      purchases: state.purchases.filter((x) => x !== p),
-      garage: [
-        ...state.garage,
-        { id: p.lot.id, lot: p.lot, price: p.price, cost: p.cost, boughtAtMs: now, damage: 0, seized: null, status: 'in_garage', shipment: null },
-      ],
-    }, { atMs: now, kind: 'purchase', amount: -p.cost, carId: p.lot.id }),
+    state: book(
+      {
+        ...state,
+        purchases: state.purchases.filter((x) => x !== p),
+        garage: [...state.garage, { id: p.lot.id, lot: p.lot, price: p.price, cost: p.cost, boughtAtMs: now, damage: 0, seized: null, status: 'in_garage', shipment: null }],
+      },
+      'purchase',
+      -p.cost,
+      p.lot.id,
+    ),
     events,
   };
 };

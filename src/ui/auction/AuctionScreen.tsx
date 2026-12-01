@@ -1,9 +1,8 @@
 import { useMemo } from 'preact/hooks';
-import { dayOf } from '../../core/clock';
 import { daysUntilAuction, generateLots, isAuctionDay, weekdayOfDay } from '../../core/lots/generate';
 import { filterLots } from '../../core/lots/filter';
 import { hallClosed } from '../../core/worldEvents/info';
-import { auctionById, auctions, balance } from '../../data';
+import { auctionById, auctions } from '../../data';
 import { t } from '../../i18n';
 import { useAuctionUi } from '../../store/auctionUi';
 import { useGame } from '../../store/gameStore';
@@ -16,11 +15,11 @@ import { LotSheet } from './LotSheet';
 import { ActiveAuctions } from './ActiveAuctions';
 import { BatchOrder, pickable, queueRoom } from './BatchOrder';
 import { bidderCapacity } from '../../core/staff/effects';
+import { gameDay } from '../../core/day';
 
-const DAY_MS = balance.dayLengthMinutes * 60_000;
 
 export function AuctionScreen() {
-  const day = useGame((s) => dayOf(s.game.clock.gameMs, DAY_MS));
+  const day = useGame((s) => gameDay(s.game));
   const seed = useGame((s) => s.game.seed);
   const { filter, selectedLotId, select, hallId, batch, toggleBatch, pick } = useAuctionUi();
   const game = useGame((s) => s.game);

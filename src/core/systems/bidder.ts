@@ -1,13 +1,13 @@
 import { auctionById, balance } from '../../data';
 import { dayEndMs, startAtMs } from '../bidder/due';
 import type { BidderOrder } from '../bidder/types';
-import { dayOf } from '../clock';
 import type { GameEvent } from '../events';
 import type { Lot } from '../lots/types';
 import { accreditationSuspended } from '../loans/info';
 import { bidderCapacity } from '../staff/effects';
 import type { GameState } from '../state';
 import { noop, type System } from './types';
+import { gameDay } from '../day';
 
 export type BidderAction =
   | { type: 'bidder.place'; lot: Lot; limit: number }
@@ -18,7 +18,6 @@ export type BidderAction =
 
 export type PlaceBlock = 'tender' | 'suspended' | 'no_bidder' | 'full' | 'taken' | 'day' | 'low' | 'step';
 
-const dayMs = (): number => balance.dayLengthMinutes * 60_000;
 
 /** Почему поручение нельзя поставить (null — можно). Для UI и системы. */
 export function placeBlock(state: GameState, lot: Lot, limit: number): PlaceBlock | null {
@@ -29,7 +28,7 @@ export function placeBlock(state: GameState, lot: Lot, limit: number): PlaceBloc
   if (state.bidder.orders.length >= balance.bidder.maxOrders) return 'full';
   const busy = state.bidding.sessions.some((s) => s.lot.id === lot.id);
   if (busy || state.bidding.results[lot.id] || state.bidder.orders.some((o) => o.lot.id === lot.id)) return 'taken';
-  if (lot.day !== dayOf(state.clock.gameMs, dayMs())) return 'day';
+  if (lot.day !== gameDay(state)) return 'day';
   if (!Number.isInteger(limit) || limit % hall.bidStep !== 0) return 'step';
   if (limit < lot.startPrice) return 'low';
   return null;

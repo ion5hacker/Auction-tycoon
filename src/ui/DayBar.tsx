@@ -5,8 +5,8 @@ import { balance } from '../data';
 import { t } from '../i18n';
 import { formatDuration } from '../i18n/format';
 import { time, useGame } from '../store/gameStore';
+import { DAY_MS } from '../core/day';
 
-const DAY_MS = balance.dayLengthMinutes * 60_000;
 const WARN_MS = balance.dayEndWarnMinutes * 60_000;
 
 /**

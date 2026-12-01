@@ -1,18 +1,16 @@
 import { auctions, branches, carriers, countries, warehouses } from '../data';
 import { applyAction } from '../core/game';
-import { dayOf } from '../core/clock';
-import { balance } from '../data';
 import { meetsRequires } from '../core/requires';
 import { cheapestFree } from './smartRoutes';
 import type { GameState } from '../core/state';
 import type { SmartStrategy } from './smart';
+import { dayAt, gameDay } from '../core/day';
 
 /** За сколько игровых дней покупка должна окупиться, чтобы бот её сделал. */
 export const PAYBACK_DAYS = 60;
-const dayMs = balance.dayLengthMinutes * 60_000;
 
 /** Сделок в день за всё время игры (по статистике). */
-const dealsPerDay = (s: GameState): number => s.sales.stats.deals / Math.max(1, dayOf(s.clock.gameMs, dayMs));
+const dealsPerDay = (s: GameState): number => s.sales.stats.deals / Math.max(1, gameDay(s));
 
 /** Доля сделок по странам по журналу последних сделок (пусто — равные доли по открытым). */
 function countryShares(s: GameState): Map<string, number> {
@@ -40,7 +38,7 @@ export function freightSaving(before: GameState, after: GameState): number {
 function revenuePerDay(s: GameState, countryId: string): number {
   const deals = s.sales.journal.filter((d) => d.countryId === countryId);
   if (!deals.length) return 0;
-  const span = Math.max(1, dayOf(s.clock.gameMs, dayMs) - dayOf(s.sales.journal.at(-1)!.soldAtMs, dayMs));
+  const span = Math.max(1, gameDay(s) - dayAt(s.sales.journal.at(-1)!.soldAtMs));
   return deals.reduce((sum, d) => sum + d.salePrice, 0) / span;
 }
 

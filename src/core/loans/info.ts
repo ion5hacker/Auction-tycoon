@@ -1,10 +1,8 @@
 import { balance, bankById, banks } from '../../data';
 import type { Bank, Loan } from '../../schemas/banks';
-import { dayOf } from '../clock';
 import type { GameState } from '../state';
+import { gameDay } from '../day';
 
-const dayMs = (): number => balance.dayLengthMinutes * 60_000;
-export const gameDay = (state: GameState): number => dayOf(state.clock.gameMs, dayMs());
 
 /** Лимит долга в банке для текущего уровня игрока. */
 export const bankLimit = (bank: Bank, state: GameState): number => bank.limitBase + bank.limitPerLevel * (state.level - 1);

@@ -2,7 +2,7 @@ import { balance, dealerById } from '../../data';
 import { statMod } from '../effects';
 import { dealerPayDelayMs, trustAfterSale, trustOf } from '../dealers/trust';
 import { rateOf, toYen, baseRateOf } from '../fx/rates';
-import { addLedger } from '../ledger';
+import { book } from '../ledger';
 import { addToMarket } from '../market/saturation';
 import type { GameState } from '../state';
 import type { SystemResult } from '../systems/types';
@@ -54,6 +54,6 @@ export function closeDeal(state: GameState, carId: string, dealerId: string, cur
     return { state: { ...sold, receivables: [...sold.receivables, receivable] }, events: [sale] };
   }
   const due = price - prepaid;
-  const next = addLedger({ ...sold, money: sold.money + due }, { atMs: deal.soldAtMs, kind: 'sale', amount: due, carId: car.id });
+  const next = book(sold, 'sale', due, car.id, deal.soldAtMs);
   return { state: next, events: [{ type: 'money.changed', delta: due }, sale] };
 }

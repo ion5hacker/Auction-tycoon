@@ -1,16 +1,15 @@
 import { auctions, balance, carById, cars, countryById, dealers } from '../../data';
 import { hallClosed } from '../worldEvents/info';
 import { generateLots } from '../lots/generate';
-import { dayOf } from '../clock';
 import { trustOf } from '../dealers/trust';
 import { meetsRequires } from '../requires';
 import { Rng } from '../rng';
 import type { Dealer } from '../../schemas/dealers';
 import type { Order } from '../sales/types';
 import type { GameState } from '../state';
+import { DAY_MS, dayStartMs } from '../day';
 
 const cfg = () => balance.orders;
-const dayMs = (): number => balance.dayLengthMinutes * 60_000;
 
 /** Типовая цена класса: средняя базовая цена моделей × множитель оценки × `priceFactor`. */
 export function orderPrice(carClass: string, minGrade: string): number {
@@ -68,14 +67,14 @@ export function newOrders(state: GameState, day: number): Order[] {
       minGrade,
       price: orderPrice(carClass, minGrade),
       createdAtMs: now,
-      deadlineMs: (day + days) * dayMs(),
+      deadlineMs: dayStartMs(day + days),
       kind: 'desc',
       lot: null,
       budget: 0,
       commission: 0,
       accepted: true,
       advance: 0,
-      buyByMs: (day + days) * dayMs(),
+      buyByMs: dayStartMs(day + days),
     });
     open++;
   }
@@ -102,7 +101,7 @@ function newLotOrder(state: GameState, dealer: Dealer, day: number, n: number): 
   if (pool.length === 0) return null;
   const lot = pool[Math.floor(rng.float() * pool.length)]!;
   const model = carById.get(lot.modelId)!;
-  const end = (day + 1) * dayMs();
+  const end = dayStartMs(day + 1);
   return {
     id: `ord${n}`,
     dealerId: dealer.id,
@@ -110,7 +109,7 @@ function newLotOrder(state: GameState, dealer: Dealer, day: number, n: number): 
     minGrade: lot.grade,
     price: 0,
     createdAtMs: state.clock.gameMs,
-    deadlineMs: end + c.deliveryDays * dayMs(),
+    deadlineMs: end + c.deliveryDays * DAY_MS,
     kind: 'lot',
     lot: { id: lot.id, hallId: lot.hallId, number: lot.number, modelId: lot.modelId },
     budget: Math.round((lot.marketPrice * c.budgetFactor) / 1000) * 1000,
@@ -121,4 +120,3 @@ function newLotOrder(state: GameState, dealer: Dealer, day: number, n: number): 
   };
 }
 
-export const today = (state: GameState): number => dayOf(state.clock.gameMs, dayMs());

@@ -17,6 +17,3 @@ export const warehouseSchema = z.object({
 });
 export const warehousesSchema = z.array(warehouseSchema).min(1);
 export type Warehouse = z.infer<typeof warehouseSchema>;
-
-export const warehousesStateSchema = z.object({ owned: z.array(z.string()), paidThroughDay: z.number().int() });
-export type WarehousesState = z.infer<typeof warehousesStateSchema>;

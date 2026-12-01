@@ -2,6 +2,7 @@ import { balance, staffRoleById, traitById } from '../../data';
 import type { Effect } from '../../schemas/common';
 import type { Employee } from '../../schemas/staff';
 import type { GameState } from '../state';
+import { DAY_MS } from '../day';
 
 /** Сотрудники, которые сейчас работают: кто на обучении или в отпуске — не работает (эффекты и способности выключены). */
 export const workingStaff = (state: GameState): Employee[] => state.staff.hired.filter((e) => !e.trainingUntilMs && !e.restUntilMs);
@@ -54,5 +55,5 @@ export function payrollPerDay(state: GameState): number {
 export function trainingQuote(e: Pick<Employee, 'roleId' | 'level'>): { cost: number; ms: number; toLevel: number } | null {
   const t = staffRoleById.get(e.roleId)?.training;
   if (!t || e.level >= t.maxLevel) return null;
-  return { cost: t.cost * e.level, ms: Math.round(t.days * e.level * balance.dayLengthMinutes * 60_000), toLevel: e.level + 1 };
+  return { cost: t.cost * e.level, ms: Math.round(t.days * e.level * DAY_MS), toLevel: e.level + 1 };
 }
