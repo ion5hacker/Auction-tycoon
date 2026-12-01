@@ -41,7 +41,6 @@ export const sceneSchema = z.object({
   size: z.tuple([z.number().int().positive(), z.number().int().positive()]),
   backgrounds: z.record(z.string(), z.array(rectSchema).min(1)),
 });
-export type SceneData = z.infer<typeof sceneSchema>;
 
 const pointSchema = z.tuple([z.number(), z.number()]);
 
@@ -56,4 +55,3 @@ export const mapSchema = z.object({
   carrierColors: z.record(z.string(), z.string()),
   land: z.array(z.array(pointSchema).min(3)).min(1),
 });
-export type MapData = z.infer<typeof mapSchema>;

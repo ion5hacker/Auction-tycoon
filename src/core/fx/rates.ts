@@ -1,4 +1,4 @@
-import { balance, currencies, currencyById } from '../../data';
+import { balance, currencyById } from '../../data';
 import type { Currency } from '../../schemas/currencies';
 import { Rng } from '../rng';
 import type { GameState } from '../state';
@@ -34,5 +34,3 @@ export const deviation = (state: GameState, code: string): number => rateOf(stat
 
 /** Тренд за последний день: +1 вырос, −1 упал, 0 без изменений. */
 export const trend = (state: GameState, code: string): -1 | 0 | 1 => Math.sign(rateOf(state, code) - (state.fx.prev[code] ?? rateOf(state, code))) as -1 | 0 | 1;
-
-export const allCurrencies = currencies;

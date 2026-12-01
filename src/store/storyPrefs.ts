@@ -1,14 +1,7 @@
 import { create } from 'zustand';
+import { readPref, writePref } from '../prefs';
 
 const KEY = 'at.story.enabled';
-
-function read(): boolean {
-  try {
-    return localStorage.getItem(KEY) !== 'off';
-  } catch {
-    return true;
-  }
-}
 
 /** Сюжетные сцены вкл/выкл: настройка устройства (не часть сейва). Выключено — диалог не показывается, очередь ждёт. */
 interface StoryPrefs {
@@ -17,13 +10,9 @@ interface StoryPrefs {
 }
 
 export const useStoryPrefs = create<StoryPrefs>((set) => ({
-  enabled: read(),
+  enabled: readPref(KEY) !== 'off',
   setEnabled: (enabled) => {
-    try {
-      localStorage.setItem(KEY, enabled ? 'on' : 'off');
-    } catch {
-      // storage unavailable (private mode): the choice lasts for this session
-    }
+    writePref(KEY, enabled ? 'on' : 'off');
     set({ enabled });
   },
 }));

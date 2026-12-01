@@ -27,4 +27,3 @@ export const carModelSchema = z
 export const carsSchema = z.array(carModelSchema).min(1);
 
 export type CarModel = z.infer<typeof carModelSchema>;
-export type CarClass = z.infer<typeof carClassSchema>;

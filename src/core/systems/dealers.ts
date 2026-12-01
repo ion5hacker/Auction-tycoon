@@ -74,9 +74,9 @@ export const dealersSystem: System<DealerAction> = (state, action) => {
       const market = saturationFactor(state, country.id, model.id);
       const ceilingYen = dealerCeiling(car.lot, model, country, trusted, found, noise) * statMod(state, 'salePrice', scope) * market * (1 - car.damage);
       const ceiling = roundTo(ceilingYen / baseRateOf(country.currency), step);
+      if (ceiling <= 0) return noop(state);
       const share = Math.min(0.99, cfg.opening.min + rng.float() * (cfg.opening.max - cfg.opening.min) + lvl.openingBonus);
       const offer = Math.min(ceiling, roundTo(ceiling * share, step));
-      if (ceiling <= 0) return noop(state);
       const o: SaleOffer = {
         carId: car.id,
         dealerId: dealer.id,

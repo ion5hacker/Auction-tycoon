@@ -1,3 +1,4 @@
+import { readPref, writePref } from '../prefs';
 import { currentLocale, loadLocale, LOCALES, setLocale, t, type Locale } from './index';
 
 const KEY = 'at.locale';
@@ -10,14 +11,10 @@ export function detectLocale(languages: readonly string[] = typeof navigator ===
   return first.startsWith('ru') ? 'ru' : first.startsWith('en') ? 'en' : languages.length ? 'en' : 'ru';
 }
 
-/** Сохранённый выбор игрока (localStorage может быть недоступен: приватный режим, отключённые данные). */
+/** Сохранённый выбор игрока (null — не выбирал или хранилища нет). */
 export function storedLocale(): Locale | null {
-  try {
-    const v = localStorage.getItem(KEY);
-    return isLocale(v) ? v : null;
-  } catch {
-    return null;
-  }
+  const v = readPref(KEY);
+  return isLocale(v) ? v : null;
 }
 
 /** Подставляет язык в документ: атрибут lang и заголовок вкладки. */
@@ -46,10 +43,6 @@ export function initLocale(): Promise<Locale> {
 
 /** Выбор игрока: запоминаем и применяем, как только словарь загрузится. */
 export function chooseLocale(l: Locale): Promise<Locale> {
-  try {
-    localStorage.setItem(KEY, l);
-  } catch {
-    /* выбор живёт до перезагрузки */
-  }
+  writePref(KEY, l);
   return apply(l);
 }

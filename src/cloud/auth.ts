@@ -31,7 +31,3 @@ export async function signInWithEmail(c: SupabaseClient, email: string, redirect
   const { error } = await c.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo, shouldCreateUser: false } });
   return error ? { ok: false, error: error.message } : { ok: true };
 }
-
-export async function signOut(c: SupabaseClient): Promise<void> {
-  await c.auth.signOut();
-}

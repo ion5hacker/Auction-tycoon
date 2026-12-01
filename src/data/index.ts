@@ -76,11 +76,10 @@ export const story = storySchema.parse(storyRaw);
 export const help = helpSchema.parse(helpRaw);
 
 const byId = <T extends { id: string }>(list: readonly T[]) => new Map(list.map((x) => [x.id, x] as const));
-export const worldEventById = new Map(worldEvents.map((e) => [e.id, e] as const));
-export const rivalById = new Map(rivals.map((r) => [r.id, r] as const));
-export const warehouseById = new Map(warehouses.map((w) => [w.id, w] as const));
-export const branchById = new Map(branches.map((b) => [b.id, b] as const));
-export const makerById = byId(makers);
+export const worldEventById = byId(worldEvents);
+export const rivalById = byId(rivals);
+export const warehouseById = byId(warehouses);
+export const branchById = byId(branches);
 export const carById = byId(cars);
 export const auctionById = byId(auctions);
 export const countryById = byId(countries);

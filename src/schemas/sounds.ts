@@ -24,5 +24,4 @@ const soundSchema = z.object({
 });
 
 export const soundsSchema = z.object(Object.fromEntries(SOUND_IDS.map((id) => [id, soundSchema])) as Record<SoundId, typeof soundSchema>);
-export type SoundDef = z.infer<typeof soundSchema>;
 export type SoundManifest = z.infer<typeof soundsSchema>;

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { readPref, writePref } from '../prefs';
 
 const KEY = 'at.sound';
 
@@ -16,7 +17,7 @@ const clamp01 = (v: unknown, d: number): number => (typeof v === 'number' && Num
 
 function read(): SoundSettings {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<SoundSettings> | null;
+    const raw = JSON.parse(readPref(KEY) ?? 'null') as Partial<SoundSettings> | null;
     if (!raw || typeof raw !== 'object') return DEFAULT_SOUND;
     return {
       muted: raw.muted === true,
@@ -39,10 +40,6 @@ export const useSoundPrefs = create<SoundPrefs>((set, get) => ({
   update: (patch) => {
     set(patch);
     const { muted, master, sfx, vibration } = get();
-    try {
-      localStorage.setItem(KEY, JSON.stringify({ muted, master, sfx, vibration }));
-    } catch {
-      // storage unavailable: the choice lasts for this session
-    }
+    writePref(KEY, JSON.stringify({ muted, master, sfx, vibration }));
   },
 }));

@@ -13,9 +13,7 @@ export const questSchema = z.object({
   requires: requiresSchema.optional(),
 });
 export const questsSchema = z.array(questSchema).min(1);
-export type Quest = z.infer<typeof questSchema>;
 
 export const questProgressSchema = z.object({ id: z.string(), progress: z.number().int().min(0), done: z.boolean() });
 export const questsStateSchema = z.object({ day: z.number().int(), active: z.array(questProgressSchema) });
-export type QuestProgress = z.infer<typeof questProgressSchema>;
 export type QuestsState = z.infer<typeof questsStateSchema>;

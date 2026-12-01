@@ -12,4 +12,3 @@ export const ranksSchema = z
   .array(rankSchema)
   .min(1)
   .refine((l) => l.every((r, i) => r.rank === i + 1), { message: 'ranks must go 1..N without gaps, in order' });
-export type Rank = z.infer<typeof rankSchema>;

@@ -16,7 +16,6 @@ export const characterSchema = z.object({
   sprites: z.partialRecord(emotionSchema, z.string()).optional(),
 });
 export const charactersSchema = z.array(characterSchema).min(1);
-export type Character = z.infer<typeof characterSchema>;
 
 /** События систем, на которые может откликнуться сцена (типы из core/events.ts; сверяет тест). */
 export const STORY_EVENTS = [

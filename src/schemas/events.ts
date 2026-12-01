@@ -25,5 +25,4 @@ export type WorldEvent = z.infer<typeof eventSchema>;
 
 export const activeEventSchema = z.object({ id: z.string(), startMs: z.number(), endMs: z.number() });
 export const eventsStateSchema = z.object({ active: z.array(activeEventSchema), generatedThroughDay: z.number().int() });
-export type ActiveEvent = z.infer<typeof activeEventSchema>;
 export type EventsState = z.infer<typeof eventsStateSchema>;

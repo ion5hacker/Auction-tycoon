@@ -41,4 +41,3 @@ export const carrierSchema = z.object({
 export const carriersSchema = z.array(carrierSchema).min(1);
 
 export type Port = z.infer<typeof portSchema>;
-export type Carrier = z.infer<typeof carrierSchema>;

@@ -18,7 +18,7 @@ export function applyAction(state: GameState, action: GameAction): SystemResult 
   if (r.events.length === 0) return r;
   // События систем награждаются опытом: прогрессия общается с остальными только через них.
   // Задания видят события систем и сами порождают `quest.done` (опыт и деньги); прогрессия — последняя, она награждает опытом всё.
-  const isQuest = (action as { type?: string } | null)?.type?.startsWith('quest.');
+  const isQuest = action.type.startsWith('quest.');
   // Штат первым считает по событиям нагрузку биддеров (выгорание); его события («устал», «ушёл») видят все дальше.
   const sf = staffSystem(r.state, { type: 'staff.events', events: r.events });
   const own = [...r.events, ...sf.events];
@@ -31,7 +31,6 @@ export function applyAction(state: GameState, action: GameAction): SystemResult 
   const st = storySystem(p.state, { type: 'story.events', events: done });
   return st.state !== r.state || done.length !== r.events.length ? { state: st.state, events: done } : r;
 }
-
 
 /**
  * Один шаг игрового времени: торги, поручения биддера, доставка и зарплаты догоняют `state.clock.gameMs`.

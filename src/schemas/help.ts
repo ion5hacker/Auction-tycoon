@@ -15,5 +15,3 @@ export const helpArticleSchema = z.object({
   blocks: z.array(blockSchema).min(1),
 });
 export const helpSchema = z.array(helpArticleSchema).min(1);
-export type HelpArticle = z.infer<typeof helpArticleSchema>;
-export type HelpBlock = z.infer<typeof blockSchema>;

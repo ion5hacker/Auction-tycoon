@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { readPref, writePref } from '../prefs';
 import { paletteFor } from '../scene/assets';
 import { THEMES, type Theme } from '../schemas/scene';
 
@@ -6,14 +7,10 @@ const KEY = 'at.theme';
 
 const isTheme = (v: unknown): v is Theme => (THEMES as readonly unknown[]).includes(v);
 
-/** Сохранённый выбор (localStorage может быть недоступен: приватный режим). Нет выбора — тема по умолчанию. */
-export function storedTheme(): Theme {
-  try {
-    const v = localStorage.getItem(KEY);
-    return isTheme(v) ? v : THEMES[0];
-  } catch {
-    return THEMES[0];
-  }
+/** Сохранённый выбор; нет выбора (или хранилища) — тема по умолчанию. */
+function storedTheme(): Theme {
+  const v = readPref(KEY);
+  return isTheme(v) ? v : THEMES[0];
 }
 
 /** Тема в документе: атрибут для CSS-переменных и цвет панели браузера. */
@@ -32,11 +29,7 @@ interface ThemeStore {
 export const useTheme = create<ThemeStore>((set) => ({
   theme: storedTheme(),
   setTheme: (theme) => {
-    try {
-      localStorage.setItem(KEY, theme);
-    } catch {
-      // storage unavailable: the choice lasts for this session
-    }
+    writePref(KEY, theme);
     applyThemeToDocument(theme);
     set({ theme });
   },

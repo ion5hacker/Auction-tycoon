@@ -1,15 +1,21 @@
 import { describe, it, expect } from 'vitest';
-import * as systems from './index';
+import { ROUTES } from '../router';
 import { createInitialState } from '../state';
+import { progressionSystem } from './progression';
+import { rivalsSystem } from './rivals';
+import type { System } from './types';
 
-describe('заготовки систем', () => {
+describe('системы', () => {
   const state = createInitialState('t', 0);
-  const all = Object.entries(systems).filter(([k]) => k.endsWith('System'));
+  // Все системы таблицы маршрутов и те, кому роутер раздаёт события напрямую.
+  const all: [string, System<never>][] = [
+    ...ROUTES.map((r): [string, System<never>] => [r.prefixes.join('/'), r.system as System<never>]),
+    ['progress', progressionSystem as System<never>],
+    ['rival', rivalsSystem as System<never>],
+  ];
 
-  it('зарегистрированы все 12 систем', () => expect(all).toHaveLength(12));
-
-  it.each(all)('%s не меняет состояние', (_name, sys) => {
-    const r = (sys as systems.System)(state, null);
+  it.each(all)('%s: незнакомое действие не меняет состояние', (_name, sys) => {
+    const r = sys(state, { type: 'unknown.action' } as never);
     expect(r.state).toBe(state);
     expect(r.events).toEqual([]);
   });

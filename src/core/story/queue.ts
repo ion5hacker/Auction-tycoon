@@ -92,4 +92,3 @@ export function storyTick(state: GameState): GameState {
     .map((sc) => sc.id);
   return enqueue(s, due);
 }
-

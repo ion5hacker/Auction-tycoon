@@ -5,7 +5,7 @@ import { applyAction, tickAll } from '../game';
 import { shippingQuote } from '../logistics/quote';
 import { daySummary } from '../ledger';
 import { createInitialState, type GameState } from '../state';
-import { hasWarehouseAt, warehouseRentPerDay } from '../warehouses/info';
+import { warehouseRentPerDay } from '../warehouses/info';
 
 const DAY = balance.dayLengthMinutes * 60_000;
 const w = warehouseById.get('warehouse_yokohama')!;
@@ -66,7 +66,6 @@ describe('аренда', () => {
     const r = tickAll(broke);
     expect(r.state.warehouses.owned).toEqual([]);
     expect(r.events).toContainEqual({ type: 'warehouse.closed', warehouseId: w.id, reason: 'unpaid' });
-    expect(hasWarehouseAt(r.state, w.portId)).toBe(false);
   });
   it('без складов тик состояния не меняет', () => {
     const s = at(fresh(), 10);

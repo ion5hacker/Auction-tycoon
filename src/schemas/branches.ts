@@ -17,4 +17,3 @@ export const branchSchema = z.object({
   requires: requiresSchema,
 });
 export const branchesSchema = z.array(branchSchema).min(1);
-export type Branch = z.infer<typeof branchSchema>;

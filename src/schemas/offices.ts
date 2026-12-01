@@ -33,7 +33,6 @@ export const furnitureSchema = z.object({
 export const furnitureListSchema = z.array(furnitureSchema).min(1);
 
 export type OfficeLevel = z.infer<typeof officeLevelSchema>;
-export type Furniture = z.infer<typeof furnitureSchema>;
 
 export const officeStateSchema = z.object({
   level: z.number().int().min(1),

@@ -19,8 +19,6 @@ export const perkSchema = z.object({
 });
 export const perksSchema = z.array(perkSchema).min(1);
 
-export type Perk = z.infer<typeof perkSchema>;
-export type PerkBranch = z.infer<typeof perkBranchSchema>;
 
 export const perksStateSchema = z.object({ owned: z.array(idSchema) });
 export type PerksState = z.infer<typeof perksStateSchema>;

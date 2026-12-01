@@ -64,9 +64,9 @@ export async function boot(): Promise<SaveManager> {
       void manager.flush();
     }
   };
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush());
+  // Ушли из игры — записать сейв; вернулись — догнать время (сводка «пока тебя не было»).
+  document.addEventListener('visibilitychange', () => (document.visibilityState === 'hidden' ? flush() : useGame.getState().catchUp(Date.now())));
   addEventListener('pagehide', flush);
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && useGame.getState().catchUp(Date.now()));
 
   if (useGame.getState().saveEnabled && typeof indexedDB !== 'undefined') {
     startCloud(local, manager).catch((err: unknown) => console.error('cloud load failed', err)); // чанк не загрузился — играем локально

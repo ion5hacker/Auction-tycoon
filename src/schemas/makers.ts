@@ -7,4 +7,3 @@ export const makerSchema = z.object({
 });
 export const makersSchema = z.array(makerSchema).min(1);
 
-export type Maker = z.infer<typeof makerSchema>;

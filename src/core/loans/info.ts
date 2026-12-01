@@ -1,4 +1,4 @@
-import { balance, bankById, banks } from '../../data';
+import { balance, bankById } from '../../data';
 import type { Bank, Loan } from '../../schemas/banks';
 import type { GameState } from '../state';
 import { gameDay } from '../day';
@@ -30,5 +30,3 @@ export function dailyRate(state: GameState, loan: Loan): number {
 /** Аккредитация приостановлена: кредит просрочен дольше льготных дней — торговать на аукционе нельзя. */
 export const accreditationSuspended = (state: GameState): boolean =>
   state.loans.items.some((l) => overdueDays(state, l) > balance.loans.graceDays);
-
-export const availableBanks = (): readonly Bank[] => banks;

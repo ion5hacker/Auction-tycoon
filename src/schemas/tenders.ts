@@ -13,5 +13,4 @@ export const tenderBidSchema = z.object({
   placedAtMs: z.number(),
 });
 export const tendersStateSchema = z.object({ bids: z.array(tenderBidSchema) });
-export type TenderBid = z.infer<typeof tenderBidSchema>;
 export type TendersState = z.infer<typeof tendersStateSchema>;

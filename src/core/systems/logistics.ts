@@ -70,7 +70,7 @@ export const logisticsSystem: System<LogisticsAction> = (state, action) => {
   if (action?.type === 'ship.tick') {
     const now = state.clock.gameMs;
     const events: GameEvent[] = [];
-    let payouts: { carId: string; amount: number }[] = [];
+    const payouts: { carId: string; amount: number }[] = [];
     const garage = state.garage.map((c) => {
       if (c.status !== 'shipping' || !c.shipment || c.shipment.arrivesAtMs > now) return c;
       events.push({ type: 'ship.arrived', shipId: c.id });
@@ -80,7 +80,7 @@ export const logisticsSystem: System<LogisticsAction> = (state, action) => {
       if (damage > 0) {
         events.push({ type: 'ship.damaged', shipId: c.id, damage });
         // Страховка возмещает потерю цены: долю повреждения от застрахованной стоимости (полной цены покупки).
-        if (c.shipment.insured) payouts = [...payouts, { carId: c.id, amount: Math.round(c.cost * damage) }];
+        if (c.shipment.insured) payouts.push({ carId: c.id, amount: Math.round(c.cost * damage) });
       }
       return { ...c, status: 'arrived' as const, damage, seized };
     });

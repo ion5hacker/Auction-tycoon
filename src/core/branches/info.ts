@@ -11,6 +11,3 @@ export const branchEffects = (state: GameState): Effect[] =>
 
 /** Аренда всех филиалов в день. */
 export const branchRentPerDay = (state: GameState): number => state.branches.owned.reduce((sum, id) => sum + (branchById.get(id)?.rentPerDay ?? 0), 0);
-
-/** Есть ли свой филиал в стране. */
-export const hasBranchIn = (state: GameState, countryId: string): boolean => state.branches.owned.some((id) => branchById.get(id)?.countryId === countryId);

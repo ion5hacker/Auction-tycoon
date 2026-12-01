@@ -39,8 +39,6 @@ export const traitSchema = z.object({
 });
 export const traitsSchema = z.array(traitSchema).min(1);
 
-export type StaffRole = z.infer<typeof staffRoleSchema>;
-export type Trait = z.infer<typeof traitSchema>;
 
 /** Нанятый сотрудник (в GameState). */
 export const employeeSchema = z.object({

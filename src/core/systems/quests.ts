@@ -31,7 +31,6 @@ const counts = (q: (typeof quests)[number], e: GameEvent): boolean =>
   e.type === q.event && (!q.profitable || (e.type === 'car.sold' && e.profit > 0));
 
 /**
-
  * Ежедневные задания. События других систем (`lot.won`, `car.sold`, `order.done`) приходят от роутера:
  * прогресс растёт, по достижении цели награда выдаётся сразу (деньги — в книгу учёта, опыт — через `quest.done`).
  */

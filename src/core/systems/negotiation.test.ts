@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { balance } from '../../data';
-import { acceptBlock, acceptChance, availableMoney, offerBlock } from '../bidding';
+import { availableMoney } from '../bidding/cost';
+import { acceptBlock, acceptChance, offerBlock } from '../bidding/negotiation';
 import { gameStateSchema } from '../../schemas/gameState';
 import { createInitialState, type GameState } from '../state';
 import { act, at, baseLot, BUSY, hall, mkLot, play, QUIET, started } from '../testing/bidKit';

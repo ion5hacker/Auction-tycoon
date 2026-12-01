@@ -7,7 +7,7 @@ import type { Car } from '../logistics/types';
 import { daySummary } from '../ledger';
 import { createInitialState, type GameState } from '../state';
 import { mkLot } from '../testing/bidKit';
-import { branchRentPerDay, hasBranchIn } from '../branches/info';
+import { branchRentPerDay } from '../branches/info';
 import { buyBlock } from './branches';
 
 const DAY = balance.dayLengthMinutes * 60_000;
@@ -47,8 +47,6 @@ describe('открытие и закрытие', () => {
     expect(daySummary(r.state.ledger, 0).office).toBe(ru.buyCost);
     expect(r.events).toContainEqual({ type: 'branch.opened', branchId: ru.id });
     expect(open(r.state).state).toBe(r.state);
-    expect(hasBranchIn(r.state, 'russia')).toBe(true);
-    expect(hasBranchIn(r.state, 'mongolia')).toBe(false);
   });
   it('закрытие возвращает долю цены', () => {
     const o = open(fresh()).state;

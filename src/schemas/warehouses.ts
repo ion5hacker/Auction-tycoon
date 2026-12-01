@@ -16,4 +16,3 @@ export const warehouseSchema = z.object({
   requires: requiresSchema,
 });
 export const warehousesSchema = z.array(warehouseSchema).min(1);
-export type Warehouse = z.infer<typeof warehouseSchema>;
