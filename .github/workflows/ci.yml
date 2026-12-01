@@ -22,10 +22,12 @@ jobs:
       - run: npm ci
       - run: npm run check
 
+  # Сборка и смоук идут и на PR; артефакт Pages — только вне PR, деплой — только из main.
   build:
     needs: test
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    env:
+      VITE_BASE: /${{ github.event.repository.name }}/ # base path = repository name (сборка и vite preview в смоуке)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,12 +35,22 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Build (base path = repository name)
+      - name: Build
         run: npm run build
-        env:
-          VITE_BASE: /${{ github.event.repository.name }}/
+      - name: Playwright version (from package-lock.json)
+        id: playwright
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Smoke test of the built game (Chromium 390×844)
+        run: npx playwright install --with-deps chromium && npm run smoke
       - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: dist
 
