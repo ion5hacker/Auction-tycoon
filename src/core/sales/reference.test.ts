@@ -4,7 +4,8 @@ import { generateLots } from '../lots/generate';
 import type { Lot } from '../lots/types';
 import { createInitialState, type GameState } from '../state';
 import { dealerCeiling } from './pricing';
-import { priceReference } from './reference';
+import { maxBidFor, priceReference } from './reference';
+import { purchaseCost } from '../bidding/cost';
 import type { Deal } from './types';
 
 const lots = Array.from({ length: 10 }, (_, d) => generateLots(auctions[0]!, d, 'ref')).flat();
@@ -64,5 +65,31 @@ describe('справочник цен', () => {
     const many = priceReference(rich, lot);
     expect(many.length).toBeGreaterThan(1);
     for (let i = 1; i < many.length; i++) expect(many[i - 1]!.high).toBeGreaterThanOrEqual(many[i]!.high);
+  });
+});
+
+describe('аналитик: до какой ставки лот окупается', () => {
+  const costs = { flat: 10_000, rate: 0.03, recycle: 15_000, commission: 0.05 };
+
+  it('maxBidFor — наибольшая ставка (шаг 1000), при которой покупка со сборами + фрахт ≤ выручки', () => {
+    for (const [revenue, freight] of [[1_500_000, 100_000], [800_000, 120_000], [3_000_000, 90_000]] as const) {
+      const p = maxBidFor(revenue, freight, costs);
+      expect(p % 1000).toBe(0);
+      expect(purchaseCost(p, costs) + freight).toBeLessThanOrEqual(revenue);
+      expect(purchaseCost(p + 1000, costs) + freight).toBeGreaterThan(revenue);
+    }
+    expect(maxBidFor(100_000, 120_000, costs)).toBe(0); // freight alone eats it
+  });
+
+  it('без аналитика — не считается; с аналитиком — safe ≤ best и не больше вилки', () => {
+    const lot = lots[0]!;
+    expect(priceReference(s1, lot)[0]!.breakEven).toBeNull();
+    const withAnalyst: GameState = { ...s1, rank: 2, staff: { ...s1.staff, hired: [{ id: 'a', roleId: 'analyst', traits: [], level: 1 } as never] } };
+    for (const l of lots.slice(0, 20)) {
+      const [r] = priceReference(withAnalyst, l);
+      expect(r!.breakEven, l.id).not.toBeNull();
+      expect(r!.breakEven!.safe).toBeLessThanOrEqual(r!.breakEven!.best);
+      expect(r!.breakEven!.best).toBeLessThan(r!.high);
+    }
   });
 });

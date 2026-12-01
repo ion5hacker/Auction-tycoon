@@ -1,7 +1,8 @@
 import { countryById } from '../../data';
 import { priceReference } from '../../core/sales/reference';
 import { dealerBoard, lotMatches } from '../../core/sales/board';
-import { dealerById } from '../../data';
+import { dealerById, staffRoleById } from '../../data';
+import { meetsRequires } from '../../core/requires';
 import type { Lot } from '../../core/lots/types';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
@@ -18,6 +19,11 @@ export function PriceRefPanel({ lot }: { lot: Lot }) {
   const refs = JSON.parse(key) as ReturnType<typeof priceReference>;
   const wantsKey = useGame((s) => JSON.stringify(dealerBoard(s.game).filter((w) => lotMatches(lot, w))));
   const wants = JSON.parse(wantsKey) as ReturnType<typeof dealerBoard>;
+  // Hint to hire an analyst: only where one can be hired and is not yet (then break-even rows appear instead).
+  const analystHint = useGame((s) => {
+    const role = staffRoleById.get('analyst');
+    return !!role && meetsRequires(s.game, role.requires) && !s.game.staff.hired.some((e) => e.roleId === 'analyst');
+  });
   return (
     <div class="panel" data-testid="price-ref">
       <h3 class="limit-title">{t('prices.title')}</h3>
@@ -30,6 +36,13 @@ export function PriceRefPanel({ lot }: { lot: Lot }) {
               <span class="price-ref-country">{t(countryById.get(r.countryId)!.nameKey)}</span>
               <span class="price-ref-range">{t('prices.range', { low: formatYen(r.low), high: formatYen(r.high) })}</span>
               {r.freight !== null && <span class="live-note">{t('prices.freight', { amount: formatYen(r.freight) })}</span>}
+              {r.breakEven && (
+                <span class="live-note" data-testid={`price-ref-breakeven-${r.countryId}`}>
+                  {r.breakEven.best > 0
+                    ? t('prices.breakEven', { safe: formatYen(r.breakEven.safe), best: formatYen(r.breakEven.best) })
+                    : t('prices.noProfit')}
+                </span>
+              )}
               {r.sold && (
                 <span class="live-note" data-testid={`price-ref-sold-${r.countryId}`}>
                   {t('prices.sold', { low: formatYen(r.sold.low), high: formatYen(r.sold.high), count: r.sold.count })}
@@ -44,6 +57,7 @@ export function PriceRefPanel({ lot }: { lot: Lot }) {
           {t('board.matches', { dealer: t(dealerById.get(w.dealerId)!.nameKey) })}
         </p>
       ))}
+      {analystHint && <p class="live-note" data-testid="price-ref-analyst-hint">{t('prices.analystHint')}</p>}
       <p class="legend">{t('prices.note')}</p>
     </div>
   );

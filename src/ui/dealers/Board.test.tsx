@@ -69,3 +69,26 @@ describe('доска объявлений в интерфейсе', () => {
     expect($(root, 'fits-notice-old')).toBeNull();
   });
 });
+
+describe('справочник цен и аналитик', () => {
+  const lot = mkLot({ id: 'a1' });
+  const show = (over: Partial<ReturnType<typeof createInitialState>>) => {
+    time.now = () => 0;
+    useGame.setState({ game: { ...createInitialState('analyst-ui', 0), ...over }, tab: 'auction', saveEnabled: false, report: null });
+    const root = document.createElement('div');
+    document.body.replaceChildren(root);
+    render(<PriceRefPanel lot={lot} />, root);
+    return root;
+  };
+
+  it('ранг 1: ни окупаемости, ни подсказки (нанять ещё нельзя); ранг 2 без аналитика — подсказка; с аналитиком — окупаемость', () => {
+    const r1 = show({});
+    expect($(r1, 'price-ref-analyst-hint')).toBeNull();
+    expect($(r1, 'price-ref-breakeven-russia')).toBeNull();
+    expect($(show({ rank: 2 }), 'price-ref-analyst-hint')).not.toBeNull();
+    const s0 = createInitialState('analyst-ui', 0);
+    const hired = show({ rank: 2, staff: { ...s0.staff, hired: [{ id: 'a', roleId: 'analyst', traits: [], level: 1 } as never] } });
+    expect($(hired, 'price-ref-analyst-hint')).toBeNull();
+    expect($(hired, 'price-ref-breakeven-russia')).not.toBeNull();
+  });
+});

@@ -809,5 +809,10 @@
   "board.search": "Search the auction",
   "board.empty": "No notices yet: they appear with your first sales country",
   "board.matches": "Fits today's notice: {dealer}. Notices change daily — by the time the car arrives it may be another.",
-  "board.fits": "Fits the dealer's notice today: +{pct} to the price"
+  "board.fits": "Fits the dealer's notice today: +{pct} to the price",
+  "staff.analyst.name": "Analyst",
+  "staff.analyst.desc": "In the price guide, works out the highest bid at which a lot still pays off in each country",
+  "prices.breakEven": "Pays off at a bid up to {safe} (safe) · up to {best} (best case)",
+  "prices.noProfit": "Won't pay off: freight and fees eat the revenue",
+  "prices.analystHint": "An analyst can work out the highest bid that still pays off (Office → Staff)"
 }

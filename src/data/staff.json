@@ -44,5 +44,16 @@
     "requires": {
       "rank": 3
     }
+  },
+  {
+    "id": "analyst",
+    "nameKey": "staff.analyst.name",
+    "descKey": "staff.analyst.desc",
+    "salaryPerDay": 70000,
+    "hireFee": 180000,
+    "effects": [],
+    "requires": {
+      "rank": 2
+    }
   }
 ]

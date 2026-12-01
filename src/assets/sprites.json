@@ -1040,6 +1040,20 @@
         "kdddssssssssssssssssssssssssdddk",
         "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
       ]
+    },
+    "worker_analyst": {
+      "rows": [
+        "..kkkk..",
+        ".kxxxxk.",
+        ".kxkkxk.",
+        "..kxxk..",
+        ".kwwwwk.",
+        "kwwwrwwk",
+        "kwwrwrwk",
+        ".kwwwwk.",
+        ".kkkkkk.",
+        "........"
+      ]
     }
   }
 }

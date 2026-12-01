@@ -1,4 +1,7 @@
-import { balance, carById, countries, dealers } from '../../data';
+import { auctionById, balance, carById, countries, dealers } from '../../data';
+import { costParamsFor, purchaseCost } from '../bidding/cost';
+import { hasStaff } from '../staff/effects';
+import type { CostParams } from '../bidding/types';
 import { statMod } from '../effects';
 import { cheapestRoute } from '../logistics/quote';
 import type { Lot } from '../lots/types';
@@ -20,6 +23,19 @@ export interface CountryReference {
   freight: number | null;
   /** Прошлые продажи этой модели в страну (из журнала сделок); null — ещё не продавали. */
   sold: { count: number; low: number; high: number } | null;
+  /**
+   * Только с аналитиком: до какой ставки (молотка) лот окупается — со всеми сборами покупки и фрахтом;
+   * `safe` — если дилер даст по нижней границе вилки, `best` — по верхней. 0 — не окупится ни при какой ставке.
+   */
+  breakEven: { safe: number; best: number } | null;
+}
+
+/** Наибольшая ставка (вниз до тысяч), при которой стоимость покупки + фрахт не больше выручки; 0 — такой нет. */
+export function maxBidFor(revenue: number, freight: number, costs: CostParams): number {
+  const budget = revenue - freight;
+  let p = Math.floor((budget - costs.flat - costs.recycle) / (1 + costs.rate + costs.commission) / ROUND) * ROUND;
+  while (p > 0 && purchaseCost(p, costs) > budget) p -= ROUND; // rounding of fees may cost a step
+  return Math.max(0, p);
 }
 
 /**
@@ -31,6 +47,8 @@ export function priceReference(state: GameState, lot: Lot): CountryReference[] {
   const model = carById.get(lot.modelId);
   if (!model) return [];
   const noise = balance.market.priceNoise;
+  const hall = auctionById.get(lot.hallId);
+  const costs = hall && hasStaff(state, 'analyst') ? costParamsFor(hall, state) : null;
   const out: CountryReference[] = [];
   for (const country of countries) {
     if (!meetsRequires(state, country.requires) || !countryAccepts(country, lot.year) || (model.demand[country.id] ?? 0) <= 0) continue;
@@ -39,12 +57,16 @@ export function priceReference(state: GameState, lot: Lot): CountryReference[] {
     const cap = Math.max(...local.map((d) => Math.round(d.budget * trustLevel(state, d.id).budgetMult)));
     const value = localValue(lot, model, country, lot.grade) * statMod(state, 'salePrice', { country: country.id });
     const deals = state.sales.journal.filter((d) => d.modelId === lot.modelId && d.countryId === country.id);
+    // Rounded outwards to whole thousands: an estimate, not false precision; the dealer's ceiling stays inside.
+    const low = Math.min(cap, Math.floor((value * (1 - noise)) / ROUND) * ROUND);
+    const high = Math.min(cap, Math.ceil((value * (1 + noise)) / ROUND) * ROUND);
+    const freight = cheapestRoute(state, lot.hallId, country.id)?.quote.total ?? null;
     out.push({
       countryId: country.id,
-      // Rounded outwards to whole thousands: an estimate, not false precision; the dealer's ceiling stays inside.
-      low: Math.min(cap, Math.floor((value * (1 - noise)) / ROUND) * ROUND),
-      high: Math.min(cap, Math.ceil((value * (1 + noise)) / ROUND) * ROUND),
-      freight: cheapestRoute(state, lot.hallId, country.id)?.quote.total ?? null,
+      low,
+      high,
+      freight,
+      breakEven: costs && freight !== null ? { safe: maxBidFor(low, freight, costs), best: maxBidFor(high, freight, costs) } : null,
       sold: deals.length ? { count: deals.length, low: Math.min(...deals.map((d) => d.salePrice)), high: Math.max(...deals.map((d) => d.salePrice)) } : null,
     });
   }
