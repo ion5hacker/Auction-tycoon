@@ -3,6 +3,7 @@ import { countries, dealers } from '../../data';
 import { t } from '../../i18n';
 import { useGame } from '../../store/gameStore';
 import { CarRow } from '../garage/CarRow';
+import { SeizedNotice } from '../garage/SeizedNotice';
 import { Hub } from '../Hub';
 import { requirementText } from '../requirements';
 import { BranchPanel } from './BranchPanel';
@@ -50,7 +51,9 @@ function CarsForSale() {
                 {t('board.fits', { pct: formatPercent(balance.board.premium) })}
               </p>
             )}
-            {game.sales.offers[c.id] ? (
+            {c.seized ? (
+              <SeizedNotice car={c} />
+            ) : game.sales.offers[c.id] ? (
               <SalePanel car={c} />
             ) : (
               dealer && (

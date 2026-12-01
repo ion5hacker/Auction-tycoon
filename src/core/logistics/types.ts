@@ -28,4 +28,6 @@ export interface Car {
   damage: number;
   status: CarStatus;
   shipment: Shipment | null;
+  /** Задержана таможней (v33): до какого момента и штраф за немедленный выпуск; null — свободна. Продать нельзя, пока задержана. */
+  seized: { untilMs: number; fine: number } | null;
 }

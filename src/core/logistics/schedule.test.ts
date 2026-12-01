@@ -9,7 +9,7 @@ import type { Car } from './types';
 const MIN = 60_000;
 const fresh = (over: Partial<GameState> = {}): GameState => ({ ...createInitialState('ship2', 0), money: 50_000_000, ...over });
 const at = (s: GameState, ms: number): GameState => ({ ...s, clock: { ...s.clock, gameMs: ms } });
-const inGarage = (id: string, lot = baseLot): Car => ({ id, lot: { ...lot, id }, price: 1, cost: 1, boughtAtMs: 0, damage: 0, status: 'in_garage', shipment: null });
+const inGarage = (id: string, lot = baseLot): Car => ({ id, lot: { ...lot, id }, price: 1, cost: 1, boughtAtMs: 0, damage: 0, seized: null, status: 'in_garage', shipment: null });
 const route = (carrierId: string, portId = 'toyama') => ({ hallId: baseLot.hallId, countryId: 'russia', portId, carrierId });
 const send = (s: GameState, carId: string, carrierId: string, portId = 'toyama') =>
   applyAction(s, { type: 'ship.dispatch', carId, countryId: 'russia', portId, carrierId }).state;
@@ -122,7 +122,7 @@ describe('повреждения при перевозке', () => {
 describe('повреждение и цена продажи', () => {
   const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 1_000_000, hidden: { trueGrade: '4', hiddenDefects: [], fraud: null } });
   const arrived = (damage: number): Car => ({
-    id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, damage, status: 'arrived',
+    id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, damage, seized: null, status: 'arrived',
     shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 1, insured: false },
   });
   const open = (damage: number) =>

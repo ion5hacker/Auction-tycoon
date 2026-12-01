@@ -486,7 +486,7 @@
   "event.mnt_drop.name": "The tugrik slumped",
   "event.mnt_drop.text": "The tugrik fell: sales to Mongolia bring fewer yen.",
   "event.customs_crisis.name": "Customs crisis",
-  "event.customs_crisis.text": "New border checks: dealers pay 4% less.",
+  "event.customs_crisis.text": "New border checks: dealers pay 4% less, and customs holds cars twice as often.",
   "event.export_boom.name": "Export boom",
   "event.export_boom.text": "Demand for Japanese cars grew: dealers pay 4% more.",
   "event.storm.name": "Storm at sea",
@@ -913,5 +913,11 @@
   "story.first_fraud.l2": "That's why an inspector pays for himself. Hire one — and hear what he says before the bidding, not after.",
   "story.first_insurance.l1": "The insurer paid for the dented one! See, the one and a half percent wasn't wasted.",
   "help.sheet.p4": "There's fraud too: a rolled-back odometer, a rebuilt body, a flood car. The sheet doesn't show it. A dealer may find out — and the price drops hard. An inspector checks the lot before bidding.",
-  "help.shipping.p3": "You can insure the cargo: {insRate} of the car's cost. Dented in transit — the insurer covers the loss."
+  "help.shipping.p3": "You can insure the cargo: {insRate} of the car's cost. Dented in transit — the insurer covers the loss.",
+  "customs.held": "Held by customs: released free in {time}. Can't be sold until then.",
+  "customs.pay": "Pay the {amount} fine and take it",
+  "character.nishida.name": "Customs officer Nishida",
+  "story.first_seizure.l1": "(Stamps a form.) The papers aren't in order. The car stays with us a couple of days. Or pay the fine and take it.",
+  "story.first_seizure.l2": "Nishida loves his stamps. A lawyer talks to him faster and cheaper — by half. You can also just wait: it's free.",
+  "help.shipping.p4": "Customs sometimes holds a car: {holdDays} days for free, or a fine of {fine} of its cost and you take it at once. A lawyer halves both the wait and the fine. A customs crisis means more holds."
 }

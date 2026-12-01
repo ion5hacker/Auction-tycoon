@@ -54,6 +54,10 @@
       {
         "stat": "salePrice",
         "mod": -0.04
+      },
+      {
+        "stat": "customsRisk",
+        "mod": 1.0
       }
     ]
   },

@@ -8,11 +8,14 @@ import { carrierFull, shippingQuote } from '../logistics/quote';
 import { addLedger } from '../ledger';
 import type { GameEvent } from '../events';
 import { meetsRequires } from '../requires';
+import { hasStaff } from '../staff/effects';
 import { noop, type System } from './types';
 
 export type LogisticsAction =
   | { type: 'ship.dispatch'; carId: string; countryId: string; portId: string; carrierId: string; insured?: boolean }
-  | { type: 'ship.tick' };
+  | { type: 'ship.tick' }
+  /** Заплатить штраф таможне и забрать задержанную машину сразу. */
+  | { type: 'ship.release'; carId: string };
 
 /**
  * Повреждение при перевозке: шанс = риск перевозчика × эффекты (`damageRisk`), размер — доля цены из баланса.
@@ -29,6 +32,18 @@ function rollDamage(state: GameState, car: Car): number {
 
 /** Страховая премия: доля полной стоимости машины (`balance.insurance.rate`), до целых йен. */
 export const insurancePremium = (cost: number): number => Math.round(cost * balance.insurance.rate);
+
+/**
+ * Арест на таможне при прибытии: шанс `customs.seizeChance` × стат `customsRisk` (таможенный кризис его поднимает).
+ * Бросок детерминирован по (сид, машина). Юрист в штате сокращает срок и штраф (× `lawyerMult`).
+ */
+function rollSeizure(state: GameState, car: Car, now: number): Car['seized'] {
+  const c = balance.customs;
+  if (Rng.from(`${state.seed}:${car.id}:customs`).float() >= Math.min(1, c.seizeChance * statMod(state, 'customsRisk'))) return null;
+  const mult = hasStaff(state, 'lawyer') ? c.lawyerMult : 1;
+  const dayMs = balance.dayLengthMinutes * 60_000;
+  return { untilMs: now + Math.round(c.holdDays * mult * dayMs), fine: Math.round(car.cost * c.fineShare * mult) };
+}
 
 /**
  * Логистика: отправка машины выбранным маршрутом (порт + перевозчик) и доставка по таймеру игровых часов.
@@ -64,21 +79,40 @@ export const logisticsSystem: System<LogisticsAction> = (state, action) => {
     const garage = state.garage.map((c) => {
       if (c.status !== 'shipping' || !c.shipment || c.shipment.arrivesAtMs > now) return c;
       events.push({ type: 'ship.arrived', shipId: c.id });
+      const seized = rollSeizure(state, c, c.shipment.arrivesAtMs);
+      if (seized) events.push({ type: 'ship.seized', shipId: c.id, untilMs: seized.untilMs, fine: seized.fine });
       const damage = rollDamage(state, c);
       if (damage > 0) {
         events.push({ type: 'ship.damaged', shipId: c.id, damage });
         // Страховка возмещает потерю цены: долю повреждения от застрахованной стоимости (полной цены покупки).
         if (c.shipment.insured) payouts = [...payouts, { carId: c.id, amount: Math.round(c.cost * damage) }];
       }
-      return { ...c, status: 'arrived' as const, damage };
+      return { ...c, status: 'arrived' as const, damage, seized };
+    });
+    // Срок задержания вышел — таможня отпускает машину бесплатно (в том числе задним числом при офлайн-догоне).
+    const released = garage.map((c) => {
+      if (!c.seized || c.seized.untilMs > now) return c;
+      events.push({ type: 'ship.released', shipId: c.id, paid: 0 });
+      return { ...c, seized: null };
     });
     if (!events.length) return noop(state);
-    let s: GameState = { ...state, garage };
+    let s: GameState = { ...state, garage: released };
     for (const p of payouts) {
       s = addLedger({ ...s, money: s.money + p.amount }, { atMs: now, kind: 'sale', amount: p.amount, carId: p.carId });
       events.push({ type: 'ship.insured', shipId: p.carId, amount: p.amount }, { type: 'money.changed', delta: p.amount });
     }
     return { state: s, events };
+  }
+
+  if (action?.type === 'ship.release') {
+    const car = state.garage.find((c) => c.id === action.carId);
+    if (!car?.seized || state.money < car.seized.fine) return noop(state);
+    const fine = car.seized.fine;
+    const s = addLedger(
+      { ...state, money: state.money - fine, garage: state.garage.map((c) => (c === car ? { ...c, seized: null } : c)) },
+      { atMs: state.clock.gameMs, kind: 'freight', amount: -fine, carId: car.id },
+    );
+    return { state: s, events: [{ type: 'ship.released', shipId: car.id, paid: fine }, { type: 'money.changed', delta: -fine }] };
   }
 
   return noop(state);

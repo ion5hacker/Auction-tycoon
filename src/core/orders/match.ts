@@ -15,7 +15,7 @@ export function gradeAtLeast(grade: string, min: string): boolean {
 /** Подходит ли машина под описание заказа так, как её видно игроку и дилеру: страна, класс, оценка из листа. */
 export function matchesOrder(car: Car, o: Order): boolean {
   const dealer = dealerById.get(o.dealerId);
-  if (!dealer || car.status !== 'arrived' || car.shipment?.countryId !== dealer.countryId) return false;
+  if (!dealer || car.status !== 'arrived' || car.seized || car.shipment?.countryId !== dealer.countryId) return false;
   if (o.kind === 'lot') return car.lot.id === o.lot?.id;
   return carById.get(car.lot.modelId)?.class === o.carClass && gradeAtLeast(car.lot.grade, o.minGrade);
 }

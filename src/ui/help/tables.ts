@@ -80,4 +80,6 @@ export const helpVars = (): Record<string, string | number> => ({
   satMax: formatPercent(1 - balance.market.saturation.floor),
   satDecay: formatPercent(balance.market.saturation.decayPerDay),
   insRate: formatPercent(balance.insurance.rate, 1),
+  holdDays: balance.customs.holdDays,
+  fine: formatPercent(balance.customs.fineShare),
 });

@@ -12,7 +12,7 @@ import { formatDuration, formatYen } from '../../i18n/format';
 
 const T0 = 5_000_000;
 const id = baseLot.id;
-const car = { id, lot: mkLot(QUIET), price: 1, cost: 2, boughtAtMs: 0, damage: 0, status: 'in_garage' as const, shipment: null };
+const car = { id, lot: mkLot(QUIET), price: 1, cost: 2, boughtAtMs: 0, damage: 0, seized: null, status: 'in_garage' as const, shipment: null };
 const route = (portId: string, carrierId: string) => ({ hallId: baseLot.hallId, countryId: 'russia', portId, carrierId });
 
 beforeEach(() => {

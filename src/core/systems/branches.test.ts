@@ -93,7 +93,7 @@ describe('бонусы только дилерам своей страны', () 
   });
   it('сделка в стране филиала: доверие растёт на 50% быстрее, цена выше', () => {
     const lot = mkLot({ id: 'c1', modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 900_000, hidden: { trueGrade: '4', hiddenDefects: [], fraud: null } });
-    const car: Car = { id: 'c1', lot, price: 1, cost: 500_000, boughtAtMs: 0, damage: 0, status: 'arrived', shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 50_000, insured: false } };
+    const car: Car = { id: 'c1', lot, price: 1, cost: 500_000, boughtAtMs: 0, damage: 0, seized: null, status: 'arrived', shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 50_000, insured: false } };
     const sell = (st: GameState) => {
       const o = applyAction({ ...st, garage: [car] }, { type: 'sale.open', carId: 'c1', dealerId: 'dealer_vadim' }).state;
       return { o, r: applyAction(o, { type: 'sale.accept', carId: 'c1' }) };

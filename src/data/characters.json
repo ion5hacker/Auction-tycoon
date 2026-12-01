@@ -54,6 +54,14 @@
     ]
   },
   {
+    "id": "nishida",
+    "nameKey": "character.nishida.name",
+    "emotions": [
+      "neutral",
+      "stern"
+    ]
+  },
+  {
     "id": "dealer_vadim",
     "nameKey": "dealer.vadim.name",
     "emotions": [

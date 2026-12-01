@@ -73,7 +73,7 @@ describe('прогресс и награда', () => {
   it('через роутер: настоящая продажа двигает задание; награда — деньги и опыт сверх обычных', () => {
     const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 900_000, hidden: { trueGrade: '4', hiddenDefects: [], fraud: null }, id: 'c1' });
     const car = {
-      id: 'c1', lot, price: 1, cost: 500_000, boughtAtMs: 0, damage: 0, status: 'arrived' as const,
+      id: 'c1', lot, price: 1, cost: 500_000, boughtAtMs: 0, damage: 0, seized: null, status: 'arrived' as const,
       shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 50_000, insured: false },
     };
     const base = withQuest(fresh({ garage: [car] }), 'sell_one');

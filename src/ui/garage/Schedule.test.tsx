@@ -28,7 +28,7 @@ function mount() {
   return root;
 }
 const $ = (root: Element, tid: string) => root.querySelector(`[data-testid="${tid}"]`) as HTMLElement | null;
-const car = (c: Partial<Car>): Car => ({ id, lot, price: 1, cost: 2, boughtAtMs: 0, damage: 0, status: 'in_garage', shipment: null, ...c });
+const car = (c: Partial<Car>): Car => ({ id, lot, price: 1, cost: 2, boughtAtMs: 0, damage: 0, seized: null, status: 'in_garage', shipment: null, ...c });
 
 describe('расписание в интерфейсе', () => {
   beforeEach(() => vi.useRealTimers());

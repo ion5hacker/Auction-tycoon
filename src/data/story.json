@@ -720,5 +720,24 @@
         "textKey": "story.first_insurance.l1"
       }
     ]
+  },
+  {
+    "id": "first_seizure",
+    "trigger": {
+      "on": "ship.seized"
+    },
+    "priority": 55,
+    "lines": [
+      {
+        "speaker": "nishida",
+        "emotion": "stern",
+        "textKey": "story.first_seizure.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.first_seizure.l2"
+      }
+    ]
   }
 ]

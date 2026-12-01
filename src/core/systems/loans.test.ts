@@ -56,7 +56,7 @@ describe('взять кредит', () => {
   });
   it('лечит мягкую блокировку: денег нет → кредит → машину можно отправить', () => {
     const lot = mkLot({});
-    const car: Car = { id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, damage: 0, status: 'in_garage', shipment: null };
+    const car: Car = { id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, damage: 0, seized: null, status: 'in_garage', shipment: null };
     const broke = fresh({ money: 0, garage: [car] });
     expect(applyAction(broke, { type: 'ship.dispatch', carId: car.id, countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line' }).state.garage[0]!.status).toBe('in_garage');
     const helped = take(broke, 500_000).state;

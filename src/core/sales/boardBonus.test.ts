@@ -13,7 +13,7 @@ const want = dealerBoard(s0).find((w) => w.dealerId === 'dealer_vadim')!;
 function carFor(over: Partial<ReturnType<typeof mkLot>> = {}): Car {
   const lot = mkLot({ id: 'c1', modelId: want.modelId, year: want.minYear, grade: want.minGrade, hidden: { trueGrade: want.minGrade, hiddenDefects: [], fraud: null }, ...over });
   return {
-    id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, damage: 0, status: 'arrived',
+    id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, damage: 0, seized: null, status: 'arrived',
     shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 1, insured: false },
   };
 }

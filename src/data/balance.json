@@ -335,6 +335,7 @@
     "inspectorChance": 0.8
   },
   "insurance": { "rate": 0.015 },
+  "customs": { "seizeChance": 0.04, "holdDays": 2, "fineShare": 0.05, "lawyerMult": 0.5 },
   "board": { "grades": ["4.5", "4", "3.5"], "interiorGrade": "B", "premium": 0.1 },
   "quests": {
     "requires": {

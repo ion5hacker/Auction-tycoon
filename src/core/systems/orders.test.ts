@@ -18,7 +18,7 @@ const at = (s: GameState, ms: number): GameState => ({ ...s, clock: { ...s.clock
 const order = (over: Partial<Order> = {}): Order => ({ id: 'ord1', dealerId: 'dealer_vadim', carClass: 'hatch', minGrade: '4', price: 1_000_000, createdAtMs: 0, deadlineMs: 3 * DAY, kind: 'desc', lot: null, budget: 0, commission: 0, accepted: true, advance: 0, buyByMs: 3 * DAY, ...over });
 const hatch = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4.5', marketPrice: 900_000, hidden: { trueGrade: '4.5', hiddenDefects: [], fraud: null } });
 const arrived = (over: Partial<Car> = {}, lot = hatch): Car => ({
-  id: 'c1', lot: { ...lot, id: 'c1' }, price: 1, cost: 600_000, boughtAtMs: 0, damage: 0, status: 'arrived',
+  id: 'c1', lot: { ...lot, id: 'c1' }, price: 1, cost: 600_000, boughtAtMs: 0, damage: 0, seized: null, status: 'arrived',
   shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 100_000, insured: false },
   ...over,
 });

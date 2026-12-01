@@ -11,7 +11,7 @@ const MIN = 60_000;
 const car = (id: string, status: Car['status'], sh: Partial<NonNullable<Car['shipment']>> = {}, carrierId = 'tokai_line'): Car => ({
   id,
   lot: { id } as never,
-  price: 1, cost: 1, boughtAtMs: 0, damage: 0, status,
+  price: 1, cost: 1, boughtAtMs: 0, damage: 0, seized: null, status,
   shipment: status === 'in_garage' ? null : { countryId: 'russia', portId: 'toyama', carrierId, departedAtMs: 10 * MIN, arrivesAtMs: 20 * MIN, fee: 1, insured: false, ...sh },
 });
 const world = (garage: Car[], nowMs = 0): GameState => {

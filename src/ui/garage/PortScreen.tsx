@@ -3,6 +3,7 @@ import { t } from '../../i18n';
 import { formatDuration, formatPercent } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 import { useClockTick } from '../useClockTick';
+import { SeizedNotice } from './SeizedNotice';
 import { CarRow } from './CarRow';
 import { PortMap } from './PortMap';
 import { FleetPanel } from './FleetPanel';
@@ -66,6 +67,7 @@ function Shipments() {
         <CarRow key={c.id} lot={c.lot} testId={`arrived-${c.id}`}>
           <p class="live-leader" data-leader="player">{t('port.arrived', { in: t(countryById.get(c.shipment!.countryId)!.nameInKey) })}</p>
           {c.damage > 0 && <p class="live-note" data-sign="neg" data-testid={`damaged-${c.id}`}>{t('port.damaged', { pct: formatPercent(c.damage) })}</p>}
+          <SeizedNotice car={c} />
         </CarRow>
       ))}
     </>

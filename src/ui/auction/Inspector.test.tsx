@@ -38,7 +38,7 @@ describe('инспектор в листе лота', () => {
 describe('подвох при продаже', () => {
   it('дилер вскрыл подвох — строка с видом и потерей цены', () => {
     const lot = flood(99);
-    const car = { id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, damage: 0, status: 'arrived' as const,
+    const car = { id: lot.id, lot, price: 1, cost: 1, boughtAtMs: 0, damage: 0, seized: null, status: 'arrived' as const,
       shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 1, insured: false } };
     const offer = { carId: lot.id, dealerId: 'dealer_vadim', currency: 'RUB', offer: 100_000, ceiling: 120_000, found: true, roundsLeft: 3, expiresAtMs: 1e9, rng: 1 };
     const g = { ...s0, garage: [car], sales: { ...s0.sales, offers: { [lot.id]: offer } } } as GameState;

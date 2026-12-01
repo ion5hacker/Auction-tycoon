@@ -30,7 +30,7 @@ function mount() {
 const $ = (root: Element, tid: string) => root.querySelector(`[data-testid="${tid}"]`) as HTMLElement | null;
 const click = (el: Element | null) => (el as HTMLButtonElement).click();
 const withLawyer = (): GameState => applyAction({ ...{ ...createInitialState('fx-ui', T0), rank: 3 }, money: 50_000_000 }, { type: 'staff.hire', roleId: 'lawyer' }).state;
-const stock: Car = { id: baseLot.id, lot: mkLot(QUIET), price: 1, cost: 2, boughtAtMs: 0, damage: 0, status: 'in_garage', shipment: null };
+const stock: Car = { id: baseLot.id, lot: mkLot(QUIET), price: 1, cost: 2, boughtAtMs: 0, damage: 0, seized: null, status: 'in_garage', shipment: null };
 
 describe('курсы на экране «Дилеры»', () => {
   beforeEach(() => vi.useRealTimers());

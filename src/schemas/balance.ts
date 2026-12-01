@@ -215,6 +215,11 @@ export const balanceSchema = z.object({
   }),
   /** Страховка груза: цена — доля полной стоимости машины; возмещает потерю цены от повреждения в пути. */
   insurance: z.object({ rate: z.number().min(0).max(1) }),
+  /**
+   * Арест на таможне: шанс на прибывшую машину (× стат `customsRisk`), сколько игровых дней держат, штраф за немедленный выпуск
+   * (доля полной стоимости машины); с юристом срок и штраф × `lawyerMult`.
+   */
+  customs: z.object({ seizeChance: z.number().min(0).max(1), holdDays: z.number().positive(), fineShare: z.number().min(0).max(1), lawyerMult: z.number().min(0).max(1) }),
   /** Доска объявлений дилеров: из каких оценок выбирается «не хуже», салон типичной машины для цены, надбавка за машину под объявление. */
   board: z.object({ grades: z.array(z.string()).min(1), interiorGrade: z.string(), premium: z.number().min(0).max(1) }),
   quests: z.object({ requires: requiresSchema, perDay: z.number().int().positive() }),

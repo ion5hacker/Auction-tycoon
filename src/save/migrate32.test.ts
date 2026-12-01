@@ -17,7 +17,7 @@ function toV31(o: unknown): unknown {
 describe('миграция v31 → v32', () => {
   it('во всех снимках лотов — fraud: null, у рейсов — insured: false; сейв проходит схему', () => {
     let s = act(createInitialState('m32', 0), { type: 'bid.start', lot: mkLot({ ...QUIET, id: 'a' }), hall }).state;
-    const car = { id: 'c', lot: mkLot({ id: 'c' }), price: 1, cost: 1, boughtAtMs: 0, damage: 0, status: 'shipping' as const,
+    const car = { id: 'c', lot: mkLot({ id: 'c' }), price: 1, cost: 1, boughtAtMs: 0, damage: 0, seized: null, status: 'shipping' as const,
       shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 1, fee: 1, insured: true } };
     s = { ...s, garage: [car] };
     const v31 = { ...(toV31(JSON.parse(JSON.stringify(s))) as object), version: 31 };

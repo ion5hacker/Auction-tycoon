@@ -54,7 +54,7 @@ export const dealersSystem: System<DealerAction> = (state, action) => {
     case 'sale.open': {
       const car = state.garage.find((c) => c.id === action.carId);
       const dealer = dealerById.get(action.dealerId);
-      if (!car || !dealer || car.status !== 'arrived' || !car.shipment || state.sales.offers[car.id]) return noop(state);
+      if (!car || !dealer || car.status !== 'arrived' || car.seized || !car.shipment || state.sales.offers[car.id]) return noop(state);
       const country = countryById.get(car.shipment.countryId);
       const model = carById.get(car.lot.modelId);
       if (!country || !model || dealer.countryId !== country.id || !countryAccepts(country, car.lot.year)) return noop(state);
