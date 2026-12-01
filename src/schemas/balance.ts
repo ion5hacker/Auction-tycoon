@@ -220,7 +220,17 @@ export const balanceSchema = z.object({
     daysAhead: z.number().int().min(0),
   }),
   /** Соперники: с какого момента и как часто садятся за торги. */
-  rivals: z.object({ requires: requiresSchema, baseChance: z.number().min(0).max(1), favoriteMult: z.number().min(1) }),
+  rivals: z.object({
+    requires: requiresSchema,
+    baseChance: z.number().min(0).max(1),
+    favoriteMult: z.number().min(1),
+    /** Охота: модель, которую игрок выиграл `minWins` раз среди последних `memory` побед, — шанс сесть ×chanceMult, предел +limitBonus. */
+    hunt: z.object({ memory: z.number().int().min(1), minWins: z.number().int().min(1), chanceMult: z.number().min(1), limitBonus: z.number().min(0).max(0.5) }),
+    /** Цена покупки вне глаз игрока: базовая цена модели × доля из диапазона. */
+    buyPrice: z.object({ min: z.number().positive(), max: z.number().positive() }),
+    /** Сколько пропущенных дней кошельки и фоновые покупки догоняют за раз. */
+    catchUpDays: z.number().int().min(1),
+  }),
   /** Ежедневные задания: с какого момента и сколько в день. */
   /** Сюжет: сколько сцен может ждать показа (офлайн-догон не высыпает весь сюжет; лишние, менее важные, пропускаются). */
   story: z.object({ maxQueue: z.number().int().min(1) }),

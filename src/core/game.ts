@@ -46,6 +46,7 @@ export function tickAll(state: GameState): SystemResult {
     events.push(...r.events);
   };
   run({ type: 'bid.prune' }); // до догона: итоги поручений, доигранных задним числом, видны до следующего тика
+  run({ type: 'rival.tick' }); // кошельки соперников пополнены до того, как они сядут за сегодняшние лоты
   run({ type: 'bid.tick' });
   run({ type: 'bidder.tick' });
   run({ type: 'tender.tick' });

@@ -7,7 +7,7 @@ import { askStepOf, baseRateOf, deviation, nextRate, rateOf, toYen, trend } from
 import { mkLot } from '../testing/bidKit';
 
 const DAY = balance.dayLengthMinutes * 60_000;
-const fresh = (over: Partial<GameState> = {}): GameState => ({ ...{ ...createInitialState('fx', 0), rank: 3, events: { active: [], generatedThroughDay: 100_000 } }, money: 50_000_000, ...over });
+const fresh = (over: Partial<GameState> = {}): GameState => ({ ...{ ...createInitialState('fx', 0), rank: 3, events: { active: [], generatedThroughDay: 100_000 }, rivals: { stats: {}, day: 100_000, recent: [] } }, money: 50_000_000, ...over });
 const atDay = (s: GameState, day: number): GameState => ({ ...s, clock: { ...s.clock, gameMs: day * DAY } });
 /** Машина из Японии, прибывшая в страну `countryId`. */
 const lot = mkLot({ modelId: 'tomowa_hybria', year: 2022, grade: '4', marketPrice: 1_000_000, hidden: { trueGrade: '4', hiddenDefects: [], fraud: null } });

@@ -49,7 +49,7 @@ describe('исполнение', () => {
     expect(r.state.bidder.orders).toEqual([]);
     expect(r.state.bidding.results['t-0-1']).toMatchObject({ status: 'won', leader: 'player', price: 200_000 });
     expect(r.state.purchases.map((p) => p.lot.id)).toEqual(['t-0-1']);
-    expect(r.events).toContainEqual({ type: 'lot.won', lotId: 't-0-1', price: 200_000 });
+    expect(r.events).toContainEqual({ type: 'lot.won', lotId: 't-0-1', modelId: r.state.purchases[0]!.lot.modelId, price: 200_000 });
   });
   it('поручение = торги биддера, начатые с тем же лимитом в то же время', () => {
     const lot = mkLot({ ...BUSY, id: 't-0-1', number: 1 });

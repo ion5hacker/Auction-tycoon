@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { ROUTES } from '../router';
 import { createInitialState } from '../state';
 import { progressionSystem } from './progression';
-import { rivalsSystem } from './rivals';
 import type { System } from './types';
 
 describe('системы', () => {
@@ -11,7 +10,6 @@ describe('системы', () => {
   const all: [string, System<never>][] = [
     ...ROUTES.map((r): [string, System<never>] => [r.prefixes.join('/'), r.system as System<never>]),
     ['progress', progressionSystem as System<never>],
-    ['rival', rivalsSystem as System<never>],
   ];
 
   it.each(all)('%s: незнакомое действие не меняет состояние', (_name, sys) => {

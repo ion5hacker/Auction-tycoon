@@ -8,7 +8,13 @@
     "favoriteClasses": [
       "sedan",
       "hatch"
-    ]
+    ],
+    "budget": {
+      "start": 6000000,
+      "daily": 2500000,
+      "cap": 9000000
+    },
+    "buysPerDay": 3
   },
   {
     "id": "mori_motors",
@@ -19,7 +25,13 @@
     "favoriteClasses": [
       "suv",
       "minivan"
-    ]
+    ],
+    "budget": {
+      "start": 10000000,
+      "daily": 4000000,
+      "cap": 15000000
+    },
+    "buysPerDay": 3
   },
   {
     "id": "kobayashi_auto",
@@ -30,6 +42,12 @@
     "favoriteClasses": [
       "kei",
       "hatch"
-    ]
+    ],
+    "budget": {
+      "start": 3000000,
+      "daily": 1200000,
+      "cap": 4500000
+    },
+    "buysPerDay": 3
   }
 ]

@@ -329,6 +329,87 @@
     ]
   },
   {
+    "id": "tanaka_beaten",
+    "trigger": {
+      "on": "rival.beaten",
+      "match": {
+        "rivalId": "tanaka_trade"
+      }
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "tanaka",
+        "emotion": "stern",
+        "textKey": "story.tanaka_beaten.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "happy",
+        "textKey": "story.tanaka_beaten.l2"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.tanaka_beaten.l3"
+      }
+    ]
+  },
+  {
+    "id": "mori_beaten",
+    "trigger": {
+      "on": "rival.beaten",
+      "match": {
+        "rivalId": "mori_motors"
+      }
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "misaki",
+        "emotion": "surprised",
+        "textKey": "story.mori_beaten.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.mori_beaten.l2"
+      },
+      {
+        "speaker": "misaki",
+        "emotion": "happy",
+        "textKey": "story.mori_beaten.l3"
+      }
+    ]
+  },
+  {
+    "id": "kobayashi_beaten",
+    "trigger": {
+      "on": "rival.beaten",
+      "match": {
+        "rivalId": "kobayashi_auto"
+      }
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "surprised",
+        "textKey": "story.kobayashi_beaten.l1"
+      },
+      {
+        "speaker": "misaki",
+        "emotion": "neutral",
+        "textKey": "story.kobayashi_beaten.l2"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.kobayashi_beaten.l3"
+      }
+    ]
+  },
+  {
     "id": "first_ship",
     "trigger": {
       "on": "ship.sent"

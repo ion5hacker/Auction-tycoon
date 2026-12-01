@@ -68,7 +68,10 @@ export const tenderSystem: System<TenderAction> = (state, action) => {
         const purchases = out.status === 'won' ? [...s.purchases, { lot: bid.lot, price: out.price, cost: purchaseCost(out.price, bid.costs), wonAtMs: endedAtMs }] : s.purchases;
         s = { ...s, purchases, bidding: { ...s.bidding, results }, tenders: { bids: s.tenders.bids.filter((b) => b.lot.id !== bid.lot.id) } };
         events.push({ type: 'lot.closed', lotId: bid.lot.id, status: out.status, leader: out.leader, price: out.price });
-        if (out.status === 'won') events.push({ type: 'lot.won', lotId: bid.lot.id, price: out.price });
+        if (out.status === 'won') {
+          events.push({ type: 'lot.won', lotId: bid.lot.id, modelId: bid.lot.modelId, price: out.price });
+          for (const rivalId of out.beaten) events.push({ type: 'rival.beaten', rivalId, lotId: bid.lot.id, price: out.price });
+        }
       }
       return { state: s, events };
     }

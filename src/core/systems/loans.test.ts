@@ -14,7 +14,7 @@ import { offerBlock } from '../bidding/negotiation';
 const DAY = balance.dayLengthMinutes * 60_000;
 const small = bankById.get('small_bank')!;
 const big = bankById.get('big_bank')!;
-const fresh = (over: Partial<GameState> = {}): GameState => ({ ...{ ...createInitialState('loans', 0), rank: 3, events: { active: [], generatedThroughDay: 100_000 } }, ...over });
+const fresh = (over: Partial<GameState> = {}): GameState => ({ ...{ ...createInitialState('loans', 0), rank: 3, events: { active: [], generatedThroughDay: 100_000 }, rivals: { stats: {}, day: 100_000, recent: [] } }, ...over });
 const atDay = (s: GameState, day: number, frac = 0): GameState => ({ ...s, clock: { ...s.clock, gameMs: (day + frac) * DAY } });
 /** Состояние в день N, где курсы уже пересчитаны: пустой тик действительно ничего не меняет. */
 const idleAtDay = (day: number): GameState => ({ ...atDay(fresh(), day), fx: { ...fresh().fx, paidThroughDay: day } });

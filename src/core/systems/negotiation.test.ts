@@ -52,7 +52,7 @@ describe('предложение цены', () => {
     expect(neg(r.state)).toBeUndefined();
     expect(r.state.purchases).toHaveLength(1);
     expect(r.state.purchases[0]).toMatchObject({ price: R + hall.bidStep });
-    expect(r.events).toEqual([{ type: 'lot.won', lotId: id, price: R + hall.bidStep }]);
+    expect(r.events).toEqual([{ type: 'lot.won', lotId: id, modelId: r.state.purchases[0]!.lot.modelId, price: R + hall.bidStep }]);
     expect(availableMoney(r.state)).toBeLessThan(availableMoney(reserveNotMet()));
   });
 

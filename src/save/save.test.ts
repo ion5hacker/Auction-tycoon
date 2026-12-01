@@ -355,7 +355,7 @@ describe('миграция v20 → v21', () => {
   it('добавляет пустой счёт с соперниками, остальное не трогает', () => {
     const { rivals: _r, ...rest } = fresh();
     const migrated = migrate({ ...rest, version: 20, money: 21 });
-    expect(migrated).toMatchObject({ version: STATE_VERSION, money: 21, rivals: {} });
+    expect(migrated).toMatchObject({ version: STATE_VERSION, money: 21, rivals: { stats: {}, day: -1, recent: [] } });
     expect(gameStateSchema.safeParse(migrated).success).toBe(true);
   });
 });

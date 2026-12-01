@@ -13,6 +13,7 @@ import { officeSystem } from './systems/office';
 import { ordersSystem } from './systems/orders';
 import { perksSystem } from './systems/perks';
 import { repairSystem } from './systems/repair';
+import { rivalsSystem } from './systems/rivals';
 import { questsSystem } from './systems/quests';
 import { staffSystem } from './systems/staff';
 import { storySystem } from './systems/story';
@@ -51,6 +52,7 @@ export const ROUTES = [
   via(['office'], officeSystem),
   via(['staff'], staffSystem),
   via(['repair'], repairSystem),
+  via(['rival'], rivalsSystem),
 ] as const;
 
 /** Любое действие игры: объединение действий всех систем таблицы. */

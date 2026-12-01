@@ -47,6 +47,16 @@ export const migrations: MigrationMap = {
   // v23 -> v24: свои склады в портах (нет).
   // v24 -> v25: свои суда (нет).
   // v25 -> v26: филиалы (нет).
+  // v39 -> v40: соперники с кошельком и памятью. Старые победы все были на глазах игрока — это «увёл у тебя»;
+  // кошелёк — стартовый на момент v40, пополнение начнётся со следующего тика.
+  39: (d) => {
+    if (d.rivals && typeof d.rivals === 'object' && 'stats' in d.rivals) return d; // уже в новом формате
+    const old = (d.rivals as Record<string, { wins: number; spent: number }>) ?? {};
+    const stats = Object.fromEntries(
+      Object.entries(old).map(([id, s]) => [id, { wins: s.wins, spent: s.spent, taken: s.wins, beaten: 0, budget: RIVAL_BUDGET_V40[id] ?? 0 }]),
+    );
+    return { ...d, rivals: { stats, day: -1, recent: [] } };
+  },
   // v38 -> v39: ремонт машин; у старых машин его нет (поле необязательное) — формат совместим.
   38: (d) => d,
   // v37 -> v38: у действующих мировых событий может быть цель (дилер, сотрудник); у старых её нет — формат совместим.
@@ -131,6 +141,9 @@ export const migrations: MigrationMap = {
 };
 
 type Rec = Record<string, unknown>;
+
+/** Стартовые кошельки соперников на момент v40 (миграция не зависит от будущих данных). */
+const RIVAL_BUDGET_V40: Record<string, number> = { tanaka_trade: 6_000_000, mori_motors: 10_000_000, kobayashi_auto: 3_000_000 };
 const withRemarks = (lot: unknown): unknown => (lot && typeof lot === 'object' ? { remarks: [], ...(lot as Rec) } : lot);
 
 /** v7 → v8: во всех сохранённых снимках лотов — пустой список замечаний (старые лоты замечаний не имели). */

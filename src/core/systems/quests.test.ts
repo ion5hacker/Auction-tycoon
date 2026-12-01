@@ -15,7 +15,7 @@ const fresh = (over: Partial<GameState> = {}): GameState => ({
 const at = (s: GameState, ms: number): GameState => ({ ...s, clock: { ...s.clock, gameMs: ms } });
 const withQuest = (s: GameState, id: string, progress = 0): GameState => ({ ...s, quests: { day: 0, active: [{ id, progress, done: false }] } });
 const events = (s: GameState, ev: GameEvent[]) => questsSystem(s, { type: 'quest.events', events: ev });
-const won = (n = 1): GameEvent[] => Array.from({ length: n }, (_, i) => ({ type: 'lot.won', lotId: `l${i}`, price: 1 }));
+const won = (n = 1): GameEvent[] => Array.from({ length: n }, (_, i) => ({ type: 'lot.won', lotId: `l${i}`, modelId: 'm', price: 1 }));
 const sold = (profit: number): GameEvent => ({ type: 'car.sold', carId: 'c', dealerId: 'dealer_vadim', price: 1, profit });
 const q = (id: string) => quests.find((x) => x.id === id)!;
 

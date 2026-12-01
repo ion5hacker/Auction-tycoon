@@ -1,6 +1,8 @@
 /** События — единственный способ общения систем друг с другом. */
 export type GameEvent =
-  | { type: 'lot.won'; lotId: string; price: number }
+  | { type: 'lot.won'; lotId: string; modelId: string; price: number }
+  /** Игрок выиграл лот, за который торговался соперник (v40): счёт «обошёл» и сюжетные сцены. */
+  | { type: 'rival.beaten'; rivalId: string; lotId: string; price: number }
   | { type: 'lot.closed'; lotId: string; status: 'won' | 'lost' | 'unsold' | 'reserve_not_met'; leader: string | null; price: number }
   | { type: 'ship.sent'; carId: string; countryId: string }
   | { type: 'ship.arrived'; shipId: string }

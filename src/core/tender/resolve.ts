@@ -1,6 +1,6 @@
 import { auctionById, balance } from '../../data';
 import type { AuctionHall } from '../../schemas/auctions';
-import { seatBidders } from '../bidding/npc';
+import { rivalIdOf, seatBidders } from '../bidding/npc';
 import type { Lot } from '../lots/types';
 import { Rng } from '../rng';
 import { roundDown } from '../round';
@@ -27,16 +27,20 @@ export function competitorBids(state: GameState, lot: Lot, hall: AuctionHall): R
 }
 
 export type TenderOutcome =
-  | { status: 'won'; price: number; leader: 'player' }
+  | { status: 'won'; price: number; leader: 'player'; beaten: string[] }
   | { status: 'lost' | 'reserve_not_met'; price: number; leader: string };
 
 /** Итог лота: побеждает наивысшая заявка (первая цена, при равенстве выигрывает конкурент: он подал раньше); резерв не набран — лот не продан. */
 export function tenderOutcome(state: GameState, lot: Lot, amount: number): TenderOutcome {
   const hall = auctionById.get(lot.hallId)!;
-  const top = competitorBids(state, lot, hall)[0];
+  const bids = competitorBids(state, lot, hall);
+  const top = bids[0];
   const playerWins = !top || amount > top.amount;
   const price = playerWins ? amount : top!.amount;
   const leader = playerWins ? 'player' : top!.id;
   if (lot.reserve !== null && price < lot.reserve) return { status: 'reserve_not_met', price, leader } as TenderOutcome;
-  return playerWins ? { status: 'won', price, leader: 'player' } : { status: 'lost', price, leader };
+  if (!playerWins) return { status: 'lost', price, leader };
+  // Обойдённые соперники: подали заявку (она не ниже стартовой цены), но ниже игрока.
+  const beaten = bids.flatMap((b) => rivalIdOf(b.id) ?? []);
+  return { status: 'won', price, leader: 'player', beaten };
 }

@@ -35,7 +35,7 @@ describe('уровни по опыту', () => {
 describe('награды', () => {
   it('за выигранный лот и проданную машину; с прибылью больше; прочее ничего не даёт', () => {
     const r = balance.xpRewards;
-    expect(xpFor({ type: 'lot.won', lotId: 'x', price: 1 })).toBe(r.lotWon);
+    expect(xpFor({ type: 'lot.won', lotId: 'x', modelId: 'm', price: 1 })).toBe(r.lotWon);
     expect(xpFor({ type: 'car.sold', carId: 'x', dealerId: 'dealer_vadim', price: 2, profit: 1 })).toBe(r.carSold + r.profitableSale);
     expect(xpFor({ type: 'car.sold', carId: 'x', dealerId: 'dealer_vadim', price: 2, profit: -1 })).toBe(r.carSold);
     expect(xpFor({ type: 'money.changed', delta: 5 })).toBe(0);
@@ -55,7 +55,7 @@ describe('система прогрессии', () => {
   it('без наград состояние то же; уровень не падает', () => {
     const s = fresh();
     expect(progress(s, [{ type: 'money.changed', delta: 1 }]).state).toBe(s);
-    expect(progress({ ...fresh(), level: 5 }, [{ type: 'lot.won', lotId: 'x', price: 1 }]).state.level).toBe(5);
+    expect(progress({ ...fresh(), level: 5 }, [{ type: 'lot.won', lotId: 'x', modelId: 'm', price: 1 }]).state.level).toBe(5);
   });
 });
 
@@ -64,7 +64,7 @@ describe('через роутер: опыт за настоящие действ
     const lot = mkLot({ ...QUIET, id: 'xp-0-1', number: 1 });
     const s = at(started(lot, 'xp', undefined, 250_000), 120_000);
     const r = applyAction(s, { type: 'bid.tick' });
-    expect(r.events).toContainEqual({ type: 'lot.won', lotId: lot.id, price: 200_000 });
+    expect(r.events).toContainEqual({ type: 'lot.won', lotId: lot.id, modelId: lot.modelId, price: 200_000 });
     expect(r.state.xp).toBe(balance.xpRewards.lotWon);
   });
   it('продажа машины даёт опыт, прибыльная — с добавкой', () => {

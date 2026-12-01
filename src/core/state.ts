@@ -4,7 +4,7 @@ import type { Car } from './logistics/types';
 import type { BidderState } from './bidder/types';
 import type { EventsState } from '../schemas/events';
 import type { QuestsState } from '../schemas/quests';
-import type { RivalStat } from '../schemas/rivals';
+import type { RivalsState } from '../schemas/rivals';
 import type { TendersState } from '../schemas/tenders';
 import type { OwnedState } from '../schemas/common';
 import type { FxState } from '../schemas/currencies';
@@ -20,7 +20,7 @@ import { seedToState, type RngState } from './rng';
 import { storyTick } from './story/queue';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 39;
+export const STATE_VERSION = 40;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -70,8 +70,8 @@ export interface GameState {
   events: EventsState;
   /** Ежедневные задания: день набора и прогресс (v20). */
   quests: QuestsState;
-  /** Соперники: сколько лотов у вас увели и на какую сумму, по id (v21). */
-  rivals: Record<string, RivalStat>;
+  /** Соперники: счёт и кошельки по id (v21, кошелёк и память — v40), память о моделях игрока. */
+  rivals: RivalsState;
   /** Обучение: игрок отказался (v22); сколько шагов уже пройдено (v37) — пройденный шаг не возвращается. */
   tutorial: { skipped: boolean; reached: number };
   /** Заявки игрока в тендерных залах (v23). */
@@ -124,7 +124,7 @@ function blankState(seed: string, nowMs: number): GameState {
     halls: { joined: ['tokyo_central'] },
     events: { active: [], generatedThroughDay: -1 },
     quests: { day: -1, active: [] },
-    rivals: {},
+    rivals: { stats: {}, day: -1, recent: [] },
     tutorial: { skipped: false, reached: 0 },
     tenders: { bids: [] },
     warehouses: { owned: [], paidThroughDay: -1 },

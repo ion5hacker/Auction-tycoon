@@ -3,7 +3,7 @@ import type { GameEvent } from '../events';
 import { Rng, seedToState } from '../rng';
 import { nextBidAmount, purchaseCost } from './cost';
 import { isNegotiable } from './negotiation';
-import { rescheduleBuyers } from './npc';
+import { contestingRivals, rescheduleBuyers } from './npc';
 import type { LiveSession, LotResult, Purchase } from './types';
 
 const cfg = balance.bidding;
@@ -77,7 +77,8 @@ export function finishSession(seed: string, s: LiveSession): { result: LotResult
   let purchase: Purchase | null = null;
   if (status === 'won') {
     purchase = { lot, price: s.price, cost: purchaseCost(s.price, s.costs), wonAtMs: s.endsAtMs };
-    events.push({ type: 'lot.won', lotId: lot.id, price: s.price });
+    events.push({ type: 'lot.won', lotId: lot.id, modelId: lot.modelId, price: s.price });
+    for (const rivalId of contestingRivals(s.npcs, lot.startPrice)) events.push({ type: 'rival.beaten', rivalId, lotId: lot.id, price: s.price });
   }
   return { result, purchase, events };
 }

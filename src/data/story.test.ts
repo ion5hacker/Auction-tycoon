@@ -50,6 +50,7 @@ describe('сюжет: данные', () => {
       hallId: new Set(auctions.map((a) => a.id)),
       eventId: new Set(worldEvents.map((e) => e.id)),
       leader: new Set(rivals.map((r) => `rival:${r.id}`)),
+      rivalId: new Set(rivals.map((r) => r.id)),
     };
     for (const s of story) {
       for (const [k, v] of Object.entries(s.trigger.match ?? {})) {
@@ -61,6 +62,7 @@ describe('сюжет: данные', () => {
 
   it('у каждого дилера есть сцена первой сделки, у каждого ранга 2–6 — сцена повышения', () => {
     for (const d of dealers) expect(story.some((s) => s.trigger.on === 'car.sold' && s.trigger.match?.dealerId === d.id), d.id).toBe(true);
+    for (const r of rivals) expect(story.some((s) => s.trigger.on === 'rival.beaten' && s.trigger.match?.rivalId === r.id), r.id).toBe(true);
     for (let r = 2; r <= 6; r++) expect(story.some((s) => s.trigger.on === 'rank.up' && s.trigger.match?.rank === r), `rank ${r}`).toBe(true);
   });
 });

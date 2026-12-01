@@ -11,7 +11,7 @@ import { hireBlock } from './staff';
 const DAY = balance.dayLengthMinutes * 60_000;
 const bidder = staffRoleById.get('bidder')!;
 const translator = staffRoleById.get('translator')!;
-const fresh = (over: Partial<GameState> = {}): GameState => ({ ...{ ...createInitialState('staff', 0), rank: 3, events: { active: [], generatedThroughDay: 100_000 } }, ...over });
+const fresh = (over: Partial<GameState> = {}): GameState => ({ ...{ ...createInitialState('staff', 0), rank: 3, events: { active: [], generatedThroughDay: 100_000 }, rivals: { stats: {}, day: 100_000, recent: [] } }, ...over });
 /** Состояние в день N, где курсы уже пересчитаны: пустой тик действительно ничего не меняет. */
 const idleAtDay = (day: number): GameState => ({ ...atDay(fresh(), day), fx: { ...fresh().fx, paidThroughDay: day } });
 const hire = (s: GameState, roleId: string) => applyAction(s, { type: 'staff.hire', roleId });
