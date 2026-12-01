@@ -11,7 +11,8 @@ export default defineConfig({
   plugins: [
     preact(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // Новая версия ждёт согласия игрока (плашка «Обновить»): сейв пишется до перезагрузки.
+      registerType: 'prompt',
       includeAssets: ['icons/*.png'],
       manifest: {
         name: 'Auction Tycoon',

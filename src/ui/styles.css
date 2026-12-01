@@ -219,3 +219,23 @@ html, body {
 .day-fill { height: 100%; background: var(--c-neon); }
 .day-ending { color: var(--c-amber); }
 .day-ending .day-fill { background: var(--c-red); }
+
+/* New version ready: a thin strip above the navigation, the whole strip is the button. */
+.update-bar {
+  display: flex;
+  width: 100%;
+  min-height: var(--tap);
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 0;
+  border-top: var(--px) solid var(--c-neon);
+  background: var(--c-ink);
+  color: var(--c-snow);
+  font: 13px/1.3 var(--font-body);
+  text-align: left;
+  touch-action: manipulation;
+}
+.update-bar b { color: var(--c-neon); font-weight: normal; white-space: nowrap; }
+.update-bar:disabled { opacity: 0.7; }

@@ -7,8 +7,10 @@ import './ui/auction.css';
 import './ui/garage.css';
 import { render } from 'preact';
 import { boot } from './boot';
+import { registerUpdates } from './pwa';
 import { initLocale } from './i18n/locale';
 import { App } from './ui/App';
+import { useGame } from './store/gameStore';
 import { installGlobalErrorHandlers } from './ui/globalErrors';
 import { blockZoomGestures } from './ui/noZoom';
 
@@ -16,6 +18,13 @@ installGlobalErrorHandlers(window);
 blockZoomGestures(document);
 
 // Словарь языка и сейв грузятся параллельно; первая отрисовка ждёт оба.
-void Promise.allSettled([initLocale(), boot()]).then(() => {
+const booted = boot();
+void Promise.allSettled([initLocale(), booted]).then(() => {
   render(<App />, document.getElementById('app')!);
+});
+// Перед перезапуском на новой версии — записать сейв (если автосейв включён).
+registerUpdates(async () => {
+  const manager = await booted;
+  const { game, saveEnabled } = useGame.getState();
+  if (saveEnabled) await manager.saveNow(game);
 });
