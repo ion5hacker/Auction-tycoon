@@ -4,6 +4,7 @@ import { balance, carById } from '../../data';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
+import { ShareDealButton } from '../share/ShareDealButton';
 
 /** Office home: summary of the current game day, totals and the latest deals. */
 export function DaySummary() {
@@ -45,6 +46,8 @@ export function DaySummary() {
           <p key={d.carId} class="live-note" data-testid={`journal-${d.carId}`} data-sign={d.profit < 0 ? 'neg' : 'pos'}>
             {t('summary.journal.row', { model: t(carById.get(d.modelId)!.nameKey), price: formatYen(d.salePrice), profit: formatYen(d.profit) })}
             {d.fxEffect !== 0 && <> · {t('summary.journal.fx', { amount: formatYen(d.fxEffect) })}</>}
+            {' '}
+            <ShareDealButton deal={d} journal={sales.journal} />
           </p>
         ))}
       </div>

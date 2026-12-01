@@ -939,5 +939,16 @@
   "help.staff.title": "Staff: levels and fatigue",
   "help.staff.p1": "Staff can be trained: you pay, they study for a few days and don't work, then they're stronger. A level 2 bidder runs two lots at once.",
   "help.staff.p2": "A bidder comfortably handles {comfort} orders a day for each lot they run at once. More — fatigue builds up; orders that burn out add to it. A quiet day removes {recovery}%.",
-  "help.staff.p3": "From {tired}% fatigue an employee works like a rookie and their bonuses weaken. At {quit}% they quit. Time off ({restDays} d.) clears fatigue completely; salary still runs."
+  "help.staff.p3": "From {tired}% fatigue an employee works like a rookie and their bonuses weaken. At {quit}% they quit. Time off ({restDays} d.) clears fatigue completely; salary still runs.",
+  "share.button": "Share",
+  "share.button.record": "Record! Share",
+  "share.downloaded": "Deal card saved to downloads",
+  "share.failed": "Couldn't make the picture",
+  "share.card.day": "day {day}",
+  "share.card.sold": "Sold to: {country}",
+  "share.card.price": "Price: {amount}",
+  "share.card.profit": "Profit: {amount}",
+  "share.card.record": "RECORD!",
+  "share.card.big": "BIG DEAL",
+  "share.card.tagline": "Japanese cars for export"
 }
