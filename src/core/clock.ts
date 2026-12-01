@@ -7,6 +7,11 @@ export interface ClockState {
   gameMs: number;
   /** Реальное время последнего обновления, мс (epoch). */
   lastRealMs: number;
+  /**
+   * «Долг перемотки» (v36): на сколько часы устройства уходили назад. Крупный прыжок вперёд сначала гасит его —
+   * «перевёл назад и обратно» не даёт лишнего офлайн-прогресса, даже через перезапуск игры.
+   */
+  rewindDebtMs: number;
 }
 
 export interface AdvanceResult {
@@ -18,16 +23,30 @@ export interface AdvanceResult {
 }
 
 export function createClock(nowMs: number): ClockState {
-  return { gameMs: 0, lastRealMs: nowMs };
+  return { gameMs: 0, lastRealMs: nowMs, rewindDebtMs: 0 };
 }
 
-export function advanceClock(clock: ClockState, nowMs: number, maxElapsedMs: number): AdvanceResult {
-  const raw = Math.max(0, nowMs - clock.lastRealMs); // часы назад — не откатываем игру
-  const elapsedMs = Math.min(raw, maxElapsedMs);
+/**
+ * Сдвигает игровое время к реальному «сейчас».
+ * - Часы назад: игра не откатывается, отставание копится в `rewindDebtMs` (не больше `maxElapsedMs`) и отсчёт идёт от нового «сейчас» —
+ *   пока часы отстают, игра не замирает.
+ * - Шаг вперёд до `jumpMs` — обычный ход часов, засчитывается целиком. Больше — прыжок (офлайн или перевод часов):
+ *   сначала гасит долг перемотки, остаток идёт в игру, но не больше `maxElapsedMs`.
+ * Прыжок вперёд без перемотки назад от настоящего отсутствия не отличить (нужно серверное время) — он засчитывается.
+ */
+export function advanceClock(clock: ClockState, nowMs: number, maxElapsedMs: number, jumpMs: number = Infinity): AdvanceResult {
+  if (nowMs < clock.lastRealMs) {
+    const rewindDebtMs = Math.min(maxElapsedMs, clock.rewindDebtMs + (clock.lastRealMs - nowMs));
+    return { clock: { ...clock, lastRealMs: nowMs, rewindDebtMs }, elapsedMs: 0, capped: false };
+  }
+  const raw = nowMs - clock.lastRealMs;
+  const paid = raw > jumpMs ? Math.min(clock.rewindDebtMs, raw) : 0;
+  const credited = raw - paid;
+  const elapsedMs = Math.min(credited, maxElapsedMs);
   return {
-    clock: { gameMs: clock.gameMs + elapsedMs, lastRealMs: nowMs },
+    clock: { gameMs: clock.gameMs + elapsedMs, lastRealMs: nowMs, rewindDebtMs: clock.rewindDebtMs - paid },
     elapsedMs,
-    capped: raw > maxElapsedMs,
+    capped: credited > maxElapsedMs,
   };
 }
 

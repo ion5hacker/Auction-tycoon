@@ -21,7 +21,7 @@ export const gameStateSchema = z.object({
   version: z.number().int().min(1),
   seed: z.string(),
   rng: z.number().int().min(0),
-  clock: z.object({ gameMs: z.number().min(0), lastRealMs: z.number().min(0) }),
+  clock: z.object({ gameMs: z.number().min(0), lastRealMs: z.number().min(0), rewindDebtMs: z.number().min(0) }),
   money: z.number().int(),
   level: z.number().int().min(1),
   xp: z.number().min(0),

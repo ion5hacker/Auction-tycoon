@@ -1,6 +1,7 @@
 {
   "startMoney": 3000000,
   "maxOfflineHours": 12,
+  "clockJumpSeconds": 60,
   "xpCurve": [
     100,
     250,

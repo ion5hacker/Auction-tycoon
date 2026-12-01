@@ -64,7 +64,7 @@ describe('меню вместо списков', () => {
 
   it('значки «нужно сделать»: свободные очки перков, просроченный кредит', () => {
     const loan = { id: 'loan-1', bankId: 'small_bank', principal: 1_000_000, takenDay: 0, dueDay: 0, rate: 0.02 } as unknown as GameState['loans']['items'][number];
-    const root = mount({ level: 3, loans: { items: [loan], taken: 1, paidThroughDay: 0 }, clock: { gameMs: 3 * 20 * 60_000, lastRealMs: 1_000_000 } });
+    const root = mount({ level: 3, loans: { items: [loan], taken: 1, paidThroughDay: 0 }, clock: { gameMs: 3 * 20 * 60_000, lastRealMs: 1_000_000, rewindDebtMs: 0 } });
     expect($(root, 'badge-perks')!.textContent).toBe('2');
     expect($(root, 'badge-finance')!.textContent).toBe('1');
     expect($(root, 'badge-staff')).toBeNull();

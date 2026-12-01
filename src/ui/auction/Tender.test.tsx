@@ -18,7 +18,7 @@ const $ = (root: Element, tid: string) => root.querySelector(`[data-testid="${ti
 function mount(joined = true, money = 50_000_000) {
   time.now = () => day * DAY + 1000;
   const g = { ...createInitialState('tender-ui', 0), money, rank: 4, halls: { joined: joined ? ['tokyo_central', hall.id] : ['tokyo_central'] } };
-  useGame.setState({ game: { ...g, clock: { gameMs: day * DAY + 1000, lastRealMs: day * DAY + 1000 } }, tab: 'auction', saveEnabled: false });
+  useGame.setState({ game: { ...g, clock: { gameMs: day * DAY + 1000, lastRealMs: day * DAY + 1000, rewindDebtMs: 0 } }, tab: 'auction', saveEnabled: false });
   useAuctionUi.setState({ hallId: hall.id, selectedLotId: lot.id });
   const root = document.createElement('div');
   document.body.replaceChildren(root);

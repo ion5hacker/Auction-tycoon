@@ -88,7 +88,7 @@ function negotiable(factor: number) {
   const reserve = Math.round((lot.startPrice * factor) / hall.bidStep) * hall.bidStep;
   const snapshot = { ...lot, reserve, marketPrice: 10_000 }; // marketPrice мал: NPC молчат
   const s = play(started(snapshot, 'live-ui'), 500).s;
-  return { ...s, clock: { gameMs: s.clock.gameMs, lastRealMs: T0 } };
+  return { ...s, clock: { gameMs: s.clock.gameMs, lastRealMs: T0, rewindDebtMs: 0 } };
 }
 
 describe('переговоры в интерфейсе', () => {

@@ -20,7 +20,7 @@ export function DayBar() {
     const id = setInterval(() => setNow(time.now()), 1000);
     return () => clearInterval(id);
   }, []);
-  const gameMs = advanceClock(clock, Math.max(now, clock.lastRealMs), hoursToMs(balance.maxOfflineHours)).clock.gameMs;
+  const gameMs = advanceClock(clock, Math.max(now, clock.lastRealMs), hoursToMs(balance.maxOfflineHours), balance.clockJumpSeconds * 1000).clock.gameMs;
   const p = dayProgress(gameMs, DAY_MS);
   const ending = p.remainingMs <= WARN_MS;
   return (

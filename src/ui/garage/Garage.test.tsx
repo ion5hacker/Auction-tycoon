@@ -92,7 +92,7 @@ describe('экран «Склад»', () => {
 describe('экран «Порт»', () => {
   const shipping = (arrivesAt: number): Partial<GameState> => ({
     purchases: [],
-    clock: { gameMs: 0, lastRealMs: T0 },
+    clock: { gameMs: 0, lastRealMs: T0, rewindDebtMs: 0 },
     garage: [
       { id, lot: mkLot(QUIET), price: 1, cost: 2, boughtAtMs: 0, damage: 0, seized: null, status: 'shipping', shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: arrivesAt, fee: FEE, insured: false } },
     ],

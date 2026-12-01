@@ -17,7 +17,7 @@ import { StorageHint } from './StorageHint';
 const DAY = balance.dayLengthMinutes * 60_000;
 const onDay = (day: number, money: number): GameState => {
   const s = createInitialState('saves-ui', 0);
-  return { ...s, money, clock: { gameMs: day * DAY + 5, lastRealMs: 1 } };
+  return { ...s, money, clock: { gameMs: day * DAY + 5, lastRealMs: 1, rewindDebtMs: 0 } };
 };
 const $ = (root: HTMLElement, id: string) => root.querySelector<HTMLElement>(`[data-testid=${id}]`);
 const items = (root: HTMLElement) => [...root.querySelectorAll('[data-testid=saves-item]')].map((e) => e.textContent);
@@ -70,7 +70,7 @@ describe('панель «Сохранения»', () => {
     $(root, 'saves-yes')!.click();
     const g = useGame.getState();
     expect(g.game.money).toBe(444);
-    expect(g.game.clock).toEqual({ gameMs: 4 * DAY + 5, lastRealMs: 777_000 });
+    expect(g.game.clock).toEqual({ gameMs: 4 * DAY + 5, lastRealMs: 777_000, rewindDebtMs: 0 });
     expect(g.saveEnabled).toBe(true);
     await vi.waitFor(() => expect($(root, 'saves-note')!.textContent).toBe(t('saves.note.restored')));
   });

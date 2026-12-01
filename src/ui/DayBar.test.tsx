@@ -14,7 +14,7 @@ const realNow = time.now;
 const $ = (root: HTMLElement, id: string) => root.querySelector<HTMLElement>(`[data-testid=${id}]`)!;
 function mount(gameMs: number) {
   const g = createInitialState('day-bar', 0);
-  useGame.setState({ game: { ...g, clock: { gameMs, lastRealMs: T0 } } });
+  useGame.setState({ game: { ...g, clock: { gameMs, lastRealMs: T0, rewindDebtMs: 0 } } });
   const root = document.createElement('div');
   document.body.replaceChildren(root);
   render(<DayBar />, root);

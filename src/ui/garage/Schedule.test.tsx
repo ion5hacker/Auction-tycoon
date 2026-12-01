@@ -34,7 +34,7 @@ describe('расписание в интерфейсе', () => {
   beforeEach(() => vi.useRealTimers());
 
   it('смета показывает ожидание ближайшего рейса, а итог — ожидание плюс дорогу', () => {
-    setup({ garage: [car({})], clock: { gameMs: 3 * MIN, lastRealMs: T0 } }, 'garage');
+    setup({ garage: [car({})], clock: { gameMs: 3 * MIN, lastRealMs: T0, rewindDebtMs: 0 } }, 'garage');
     const root = mount();
     // по умолчанию выбран самый дешёвый маршрут: строки должны совпадать с его сметой
     const { quote } = cheapestRoute(useGame.getState().game, lot.hallId, 'russia')!;
@@ -44,27 +44,27 @@ describe('расписание в интерфейсе', () => {
   });
 
   it('рейс в слот: «уходит сейчас» без ожидания', () => {
-    setup({ garage: [car({})], clock: { gameMs: 0, lastRealMs: T0 } }, 'garage');
+    setup({ garage: [car({})], clock: { gameMs: 0, lastRealMs: T0, rewindDebtMs: 0 } }, 'garage');
     const { quote } = cheapestRoute(useGame.getState().game, lot.hallId, 'russia')!;
     expect($(mount(), `quote-wait-${id}`)!.textContent).toBe(t('garage.quote.now', { travel: formatDuration(quote.travelMs) }));
   });
 
   it('экран «Порт»: до вылета «ждёт рейс» с обратным отсчётом до отправления', () => {
-    setup({ garage: [car({ status: 'shipping', shipment })], clock: { gameMs: 4 * MIN, lastRealMs: T0 } }, 'shipping');
+    setup({ garage: [car({ status: 'shipping', shipment })], clock: { gameMs: 4 * MIN, lastRealMs: T0, rewindDebtMs: 0 } }, 'shipping');
     const root = mount();
     expect($(root, `depart-${id}`)!.textContent).toBe(t('port.waiting', { time: formatDuration(6 * MIN) }));
     expect($(root, `eta-${id}`)!.textContent).toBe(t('port.eta', { time: formatDuration(11 * MIN) }));
   });
 
   it('после вылета строки ожидания нет', () => {
-    setup({ garage: [car({ status: 'shipping', shipment })], clock: { gameMs: 12 * MIN, lastRealMs: T0 } }, 'shipping');
+    setup({ garage: [car({ status: 'shipping', shipment })], clock: { gameMs: 12 * MIN, lastRealMs: T0, rewindDebtMs: 0 } }, 'shipping');
     expect($(mount(), `depart-${id}`)).toBeNull();
   });
 
   it('прибывшая повреждённая машина: «Порт» и «Дилеры» показывают потерю цены', () => {
-    setup({ garage: [car({ status: 'arrived', shipment, damage: 0.07 })], clock: { gameMs: 20 * MIN, lastRealMs: T0 } }, 'shipping');
+    setup({ garage: [car({ status: 'arrived', shipment, damage: 0.07 })], clock: { gameMs: 20 * MIN, lastRealMs: T0, rewindDebtMs: 0 } }, 'shipping');
     expect($(mount(), `damaged-${id}`)!.textContent).toBe(t('port.damaged', { pct: formatPercent(0.07) }));
-    setup({ garage: [car({ status: 'arrived', shipment, damage: 0.07 })], clock: { gameMs: 20 * MIN, lastRealMs: T0 } }, 'shipping');
+    setup({ garage: [car({ status: 'arrived', shipment, damage: 0.07 })], clock: { gameMs: 20 * MIN, lastRealMs: T0, rewindDebtMs: 0 } }, 'shipping');
     const root = mount();
     useGame.getState().setTab('dealers');
     return vi.waitFor(() => expect($(root, `sale-open-${id}`)).not.toBeNull()).then(async () => {
@@ -74,7 +74,7 @@ describe('расписание в интерфейсе', () => {
   });
 
   it('целая машина: строк о повреждении нет', () => {
-    setup({ garage: [car({ status: 'arrived', shipment, damage: 0 })], clock: { gameMs: 20 * MIN, lastRealMs: T0 } }, 'shipping');
+    setup({ garage: [car({ status: 'arrived', shipment, damage: 0 })], clock: { gameMs: 20 * MIN, lastRealMs: T0, rewindDebtMs: 0 } }, 'shipping');
     expect($(mount(), `damaged-${id}`)).toBeNull();
   });
 });

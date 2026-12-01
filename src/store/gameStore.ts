@@ -144,7 +144,7 @@ export const useGame = create<GameStore>((set, get) => ({
   dismissReport: () => set({ report: null }),
   catchUp: (nowMs) =>
     set((s) => {
-      const adv = advanceClock(s.game.clock, nowMs, hoursToMs(balance.maxOfflineHours));
+      const adv = advanceClock(s.game.clock, nowMs, hoursToMs(balance.maxOfflineHours), balance.clockJumpSeconds * 1000);
       const before = s.game;
       const r = tickAll({ ...s.game, clock: adv.clock });
       const away = adv.elapsedMs >= balance.offlineReport.minAwayMinutes * 60_000;
@@ -154,7 +154,7 @@ export const useGame = create<GameStore>((set, get) => ({
   restore: (game) => set({ game: { ...game, clock: { ...game.clock, lastRealMs: time.now() } }, saveEnabled: true, report: null }),
   tick: (nowMs) => {
     const before = get().game;
-    const clock = advanceClock(before.clock, nowMs, hoursToMs(balance.maxOfflineHours)).clock;
+    const clock = advanceClock(before.clock, nowMs, hoursToMs(balance.maxOfflineHours), balance.clockJumpSeconds * 1000).clock;
     const r = tickAll({ ...before, clock });
     set({ game: r.state });
     emitStep(r.events, before, r.state, null);

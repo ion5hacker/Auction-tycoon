@@ -23,6 +23,18 @@ const start = (nowMs: number) => {
 describe('сводка «пока тебя не было»', () => {
   beforeEach(() => start(0));
 
+  it('T9: часы назад и обратно — ни лишнего времени, ни окна (долг переживает перезапуск через сейв)', () => {
+    const H = 60 * MIN;
+    useGame.getState().catchUp(10 * H); // честно отсутствовал 10 ч
+    const played = useGame.getState().game.clock.gameMs;
+    useGame.setState({ report: null });
+    useGame.getState().catchUp(0); // перевёл часы назад на 10 ч
+    const saved = JSON.parse(JSON.stringify(useGame.getState().game)); // закрыл игру
+    useGame.setState({ game: saved });
+    useGame.getState().catchUp(10 * H + 2 * MIN); // вернул часы: на деле прошло 2 минуты
+    expect(useGame.getState().game.clock.gameMs - played).toBe(2 * MIN);
+    expect(useGame.getState().report).toBeNull();
+  });
   it('короткое отсутствие: окна нет', () => {
     useGame.getState().catchUp((balance.offlineReport.minAwayMinutes - 1) * MIN);
     expect(useGame.getState().report).toBeNull();

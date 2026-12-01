@@ -2,8 +2,8 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
-import { cspMetaTag } from './src/csp';
-import { DEFAULT_SUPABASE_URL } from './src/cloud/project';
+import { cspMetaTag } from './src/csp.ts';
+import { DEFAULT_SUPABASE_URL } from './src/cloud/project.ts';
 
 // Base path репозитория на GitHub Pages; для локалки/смены имени репо — VITE_BASE.
 const base = process.env.VITE_BASE ?? '/Auction-tycoon/';
