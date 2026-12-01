@@ -163,6 +163,7 @@
   },
   "intermediaryCommissionRate": 0.05,
   "dayLengthMinutes": 20,
+  "dayEndWarnMinutes": 2,
   "bidding": {
     "npcCount": {
       "min": 3,

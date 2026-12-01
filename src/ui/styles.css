@@ -212,3 +212,10 @@ html, body {
 /* Saves panel: a backup per line, its restore button on the right. */
 .save-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
 .save-row .live-note { flex: 1; }
+
+/* Game day in the header: label left, time left right, a thin bar under them. */
+.day-bar { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; font-size: 13px; color: var(--c-mist); }
+.day-track { flex-basis: 100%; height: calc(var(--px) * 2); background: var(--c-dusk); }
+.day-fill { height: 100%; background: var(--c-neon); }
+.day-ending { color: var(--c-amber); }
+.day-ending .day-fill { background: var(--c-red); }

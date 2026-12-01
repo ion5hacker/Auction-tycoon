@@ -6,6 +6,10 @@
   "nav.shipping": "Port",
   "nav.dealers": "Dealers",
   "money.label": "Money",
+  "day.label": "Day {day} · {weekday}",
+  "day.left": "day ends in {time}",
+  "day.ending": "day ending: {time}",
+  "day.progress": "Game day elapsed",
   "car.count": {
     "one": "{count} car",
     "other": "{count} cars"

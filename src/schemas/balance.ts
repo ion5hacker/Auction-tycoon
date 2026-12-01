@@ -16,6 +16,8 @@ export const balanceSchema = z.object({
   saveBackups: z.number().int().min(1),
   /** Длина игрового дня в минутах реального времени (аукционный день). */
   dayLengthMinutes: z.number().positive(),
+  /** За сколько минут до смены дня шапка подсвечивает «день заканчивается». */
+  dayEndWarnMinutes: z.number().positive(),
   /** Генератор лотов. */
   lots: z.object({
     /** Оценки от лучшей к худшей. Явный порядок: у числовых ключей объекта он не гарантирован. */

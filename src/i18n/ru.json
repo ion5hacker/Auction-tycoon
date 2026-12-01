@@ -6,6 +6,10 @@
   "nav.shipping": "Порт",
   "nav.dealers": "Дилеры",
   "money.label": "Деньги",
+  "day.label": "День {day} · {weekday}",
+  "day.left": "до смены {time}",
+  "day.ending": "день кончается: {time}",
+  "day.progress": "Прошло игрового дня",
   "car.count": {
     "one": "{count} машина",
     "few": "{count} машины",

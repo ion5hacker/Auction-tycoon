@@ -35,3 +35,17 @@ export const hoursToMs = (h: number): number => h * 3_600_000;
 
 /** Номер игрового дня (с 0; день 0 — понедельник) по накопленному игровому времени. */
 export const dayOf = (gameMs: number, dayLengthMs: number): number => Math.floor(gameMs / dayLengthMs);
+
+/** Где мы внутри игрового дня: номер дня, сколько прошло и осталось до смены, доля 0…1. */
+export interface DayProgress {
+  day: number;
+  elapsedMs: number;
+  remainingMs: number;
+  share: number;
+}
+
+export function dayProgress(gameMs: number, dayLengthMs: number): DayProgress {
+  const day = dayOf(gameMs, dayLengthMs);
+  const elapsedMs = gameMs - day * dayLengthMs;
+  return { day, elapsedMs, remainingMs: dayLengthMs - elapsedMs, share: elapsedMs / dayLengthMs };
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { advanceClock, createClock, dayOf, hoursToMs } from './clock';
+import { advanceClock, createClock, dayOf, dayProgress, hoursToMs } from './clock';
 
 describe('clock', () => {
   it('прибавляет прошедшее время', () => {
@@ -24,5 +24,16 @@ describe('clock', () => {
 
   it('номер игрового дня', () => {
     expect([0, 59_999, 60_000, 150_000].map((ms) => dayOf(ms, 60_000))).toEqual([0, 0, 1, 2]);
+  });
+});
+
+describe('dayProgress', () => {
+  it('день, прошло, осталось и доля внутри игрового дня', () => {
+    expect(dayProgress(0, 60_000)).toEqual({ day: 0, elapsedMs: 0, remainingMs: 60_000, share: 0 });
+    expect(dayProgress(45_000, 60_000)).toEqual({ day: 0, elapsedMs: 45_000, remainingMs: 15_000, share: 0.75 });
+    expect(dayProgress(150_000, 60_000)).toEqual({ day: 2, elapsedMs: 30_000, remainingMs: 30_000, share: 0.5 });
+  });
+  it('ровно на смене дня — начало следующего', () => {
+    expect(dayProgress(120_000, 60_000)).toMatchObject({ day: 2, elapsedMs: 0, remainingMs: 60_000 });
   });
 });
