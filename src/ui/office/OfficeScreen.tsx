@@ -14,6 +14,7 @@ import { QuestsPanel } from './QuestsPanel';
 import { RankPanel } from './RankPanel';
 import { RivalsPanel } from './RivalsPanel';
 import { SavesPanel } from './SavesPanel';
+import { StoryPanel } from './StoryPanel';
 import { StaffPanel } from './StaffPanel';
 import { StorageHint } from './StorageHint';
 
@@ -48,6 +49,7 @@ export function OfficeScreen() {
             <>
               <CloudPanel />
               <LanguagePanel />
+              <StoryPanel />
               <SavesPanel />
             </>
           ),

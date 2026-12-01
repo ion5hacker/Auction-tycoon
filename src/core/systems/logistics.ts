@@ -47,7 +47,7 @@ export const logisticsSystem: System<LogisticsAction> = (state, action) => {
         money: state.money - quote.total,
         garage: state.garage.map((c) => (c === car ? { ...c, status: 'shipping', shipment } : c)),
       }, { atMs: now, kind: 'freight', amount: -quote.total, carId: car.id }),
-      events: [{ type: 'money.changed', delta: -quote.total }],
+      events: [{ type: 'money.changed', delta: -quote.total }, { type: 'ship.sent', carId: car.id, countryId: country.id }],
     };
   }
 

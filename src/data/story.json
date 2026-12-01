@@ -111,5 +111,561 @@
         "textKey": "story.tutorial_sell_car.l1"
       }
     ]
+  },
+  {
+    "id": "first_profit",
+    "trigger": {
+      "on": "car.sold",
+      "when": "profitPositive"
+    },
+    "priority": 60,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "happy",
+        "textKey": "story.first_profit.l1"
+      }
+    ]
+  },
+  {
+    "id": "first_loss",
+    "trigger": {
+      "on": "car.sold",
+      "when": "profitNegative"
+    },
+    "priority": 60,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "sad",
+        "textKey": "story.first_loss.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.first_loss.l2"
+      }
+    ]
+  },
+  {
+    "id": "dealer_vadim_first",
+    "trigger": {
+      "on": "car.sold",
+      "match": {
+        "dealerId": "dealer_vadim"
+      }
+    },
+    "priority": 20,
+    "lines": [
+      {
+        "speaker": "dealer_vadim",
+        "emotion": "neutral",
+        "textKey": "story.dealer_vadim_first.l1"
+      }
+    ]
+  },
+  {
+    "id": "dealer_bat_first",
+    "trigger": {
+      "on": "car.sold",
+      "match": {
+        "dealerId": "dealer_bat"
+      }
+    },
+    "priority": 20,
+    "lines": [
+      {
+        "speaker": "dealer_bat",
+        "emotion": "neutral",
+        "textKey": "story.dealer_bat_first.l1"
+      }
+    ]
+  },
+  {
+    "id": "dealer_asan_first",
+    "trigger": {
+      "on": "car.sold",
+      "match": {
+        "dealerId": "dealer_asan"
+      }
+    },
+    "priority": 20,
+    "lines": [
+      {
+        "speaker": "dealer_asan",
+        "emotion": "neutral",
+        "textKey": "story.dealer_asan_first.l1"
+      }
+    ]
+  },
+  {
+    "id": "dealer_jack_first",
+    "trigger": {
+      "on": "car.sold",
+      "match": {
+        "dealerId": "dealer_jack"
+      }
+    },
+    "priority": 20,
+    "lines": [
+      {
+        "speaker": "dealer_jack",
+        "emotion": "neutral",
+        "textKey": "story.dealer_jack_first.l1"
+      }
+    ]
+  },
+  {
+    "id": "dealer_mike_first",
+    "trigger": {
+      "on": "car.sold",
+      "match": {
+        "dealerId": "dealer_mike"
+      }
+    },
+    "priority": 40,
+    "lines": [
+      {
+        "speaker": "dealer_mike",
+        "emotion": "neutral",
+        "textKey": "story.dealer_mike_first.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "happy",
+        "textKey": "story.dealer_mike_first.l2"
+      }
+    ]
+  },
+  {
+    "id": "dealer_oliver_first",
+    "trigger": {
+      "on": "car.sold",
+      "match": {
+        "dealerId": "dealer_oliver"
+      }
+    },
+    "priority": 20,
+    "lines": [
+      {
+        "speaker": "dealer_oliver",
+        "emotion": "neutral",
+        "textKey": "story.dealer_oliver_first.l1"
+      }
+    ]
+  },
+  {
+    "id": "rank_2",
+    "trigger": {
+      "on": "rank.up",
+      "match": {
+        "rank": 2
+      }
+    },
+    "priority": 80,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.rank_2.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.rank_2.l2"
+      }
+    ]
+  },
+  {
+    "id": "oda_remarks",
+    "trigger": {
+      "on": "cue:remarks_untranslated"
+    },
+    "priority": 40,
+    "lines": [
+      {
+        "speaker": "oda",
+        "emotion": "neutral",
+        "textKey": "story.oda_remarks.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.oda_remarks.l2"
+      },
+      {
+        "speaker": "oda",
+        "emotion": "happy",
+        "textKey": "story.oda_remarks.l3"
+      }
+    ]
+  },
+  {
+    "id": "tanaka_first",
+    "trigger": {
+      "on": "lot.closed",
+      "match": {
+        "status": "lost",
+        "leader": "rival:tanaka_trade"
+      }
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "tanaka",
+        "emotion": "happy",
+        "textKey": "story.tanaka_first.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "sad",
+        "textKey": "story.tanaka_first.l2"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.tanaka_first.l3"
+      }
+    ]
+  },
+  {
+    "id": "first_ship",
+    "trigger": {
+      "on": "ship.sent"
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "misaki",
+        "emotion": "happy",
+        "textKey": "story.first_ship.l1"
+      },
+      {
+        "speaker": "misaki",
+        "emotion": "neutral",
+        "textKey": "story.first_ship.l2"
+      }
+    ]
+  },
+  {
+    "id": "first_damage",
+    "trigger": {
+      "on": "ship.damaged"
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "misaki",
+        "emotion": "sad",
+        "textKey": "story.first_damage.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.first_damage.l2"
+      }
+    ]
+  },
+  {
+    "id": "storm",
+    "trigger": {
+      "on": "world.started",
+      "match": {
+        "eventId": "storm"
+      }
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "misaki",
+        "emotion": "stern",
+        "textKey": "story.storm.l1"
+      }
+    ]
+  },
+  {
+    "id": "first_loan",
+    "trigger": {
+      "on": "loan.taken"
+    },
+    "priority": 60,
+    "lines": [
+      {
+        "speaker": "kawashima",
+        "emotion": "happy",
+        "textKey": "story.first_loan.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.first_loan.l2"
+      }
+    ]
+  },
+  {
+    "id": "accreditation_suspended",
+    "trigger": {
+      "on": "state",
+      "when": "accreditationSuspended"
+    },
+    "priority": 90,
+    "lines": [
+      {
+        "speaker": "kawashima",
+        "emotion": "sad",
+        "textKey": "story.accreditation_suspended.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.accreditation_suspended.l2"
+      }
+    ]
+  },
+  {
+    "id": "first_fx",
+    "trigger": {
+      "on": "car.sold",
+      "when": "foreignCurrency"
+    },
+    "priority": 30,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.first_fx.l1"
+      }
+    ]
+  },
+  {
+    "id": "rank_3",
+    "trigger": {
+      "on": "rank.up",
+      "match": {
+        "rank": 3
+      }
+    },
+    "priority": 80,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.rank_3.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "happy",
+        "textKey": "story.rank_3.l2"
+      }
+    ]
+  },
+  {
+    "id": "lawyer",
+    "trigger": {
+      "on": "rank.up",
+      "match": {
+        "rank": 3
+      }
+    },
+    "priority": 40,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.lawyer.l1"
+      }
+    ]
+  },
+  {
+    "id": "hokkaido",
+    "trigger": {
+      "on": "hall.joined",
+      "match": {
+        "hallId": "hokkaido_regional"
+      }
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "kumagai",
+        "emotion": "happy",
+        "textKey": "story.hokkaido.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.hokkaido.l2"
+      },
+      {
+        "speaker": "kumagai",
+        "emotion": "happy",
+        "textKey": "story.hokkaido.l3"
+      }
+    ]
+  },
+  {
+    "id": "rank_4",
+    "trigger": {
+      "on": "rank.up",
+      "match": {
+        "rank": 4
+      }
+    },
+    "priority": 80,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.rank_4.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "happy",
+        "textKey": "story.rank_4.l2"
+      }
+    ]
+  },
+  {
+    "id": "first_order",
+    "trigger": {
+      "on": "order.done"
+    },
+    "priority": 40,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.first_order.l1"
+      }
+    ]
+  },
+  {
+    "id": "rank_5",
+    "trigger": {
+      "on": "rank.up",
+      "match": {
+        "rank": 5
+      }
+    },
+    "priority": 80,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "surprised",
+        "textKey": "story.rank_5.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.rank_5.l2"
+      },
+      {
+        "speaker": "tanaka",
+        "emotion": "stern",
+        "textKey": "story.rank_5.l3"
+      }
+    ]
+  },
+  {
+    "id": "first_warehouse",
+    "trigger": {
+      "on": "warehouse.bought"
+    },
+    "priority": 30,
+    "lines": [
+      {
+        "speaker": "misaki",
+        "emotion": "happy",
+        "textKey": "story.first_warehouse.l1"
+      }
+    ]
+  },
+  {
+    "id": "first_branch",
+    "trigger": {
+      "on": "branch.opened"
+    },
+    "priority": 30,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.first_branch.l1"
+      }
+    ]
+  },
+  {
+    "id": "first_fleet",
+    "trigger": {
+      "on": "fleet.bought"
+    },
+    "priority": 30,
+    "lines": [
+      {
+        "speaker": "misaki",
+        "emotion": "surprised",
+        "textKey": "story.first_fleet.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "happy",
+        "textKey": "story.first_fleet.l2"
+      }
+    ]
+  },
+  {
+    "id": "rank_6",
+    "trigger": {
+      "on": "rank.up",
+      "match": {
+        "rank": 6
+      }
+    },
+    "priority": 90,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.rank_6.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "sad",
+        "textKey": "story.rank_6.l2"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "happy",
+        "textKey": "story.rank_6.l3"
+      }
+    ]
+  },
+  {
+    "id": "finale",
+    "trigger": {
+      "on": "car.sold",
+      "requires": {
+        "rank": 6,
+        "deals": 300
+      }
+    },
+    "priority": 100,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.finale.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "happy",
+        "textKey": "story.finale.l2"
+      },
+      {
+        "speaker": "tanaka",
+        "emotion": "sad",
+        "textKey": "story.finale.l3"
+      }
+    ]
   }
 ]

@@ -27,7 +27,7 @@ describe('найм', () => {
     expect(e.traits.length).toBeLessThanOrEqual(balance.staff.traitsPerHire.max);
     expect(new Set(e.traits).size).toBe(e.traits.length);
     for (const t of e.traits) expect(traitById.has(t), t).toBe(true);
-    expect(r.events).toContainEqual({ type: 'staff.hired', employeeId: 'bidder-1' });
+    expect(r.events).toContainEqual({ type: 'staff.hired', employeeId: 'bidder-1', roleId: 'bidder' });
     expect(daySummary(r.state.ledger, 0).salaries).toBe(bidder.hireFee);
     expect(hasStaff(r.state, 'bidder')).toBe(true);
     expect(hasStaff(r.state, 'translator')).toBe(false);

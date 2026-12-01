@@ -75,7 +75,7 @@ export const staffSystem: System<StaffAction> = (state, action) => {
         },
         { atMs: state.clock.gameMs, kind: 'salary', amount: -role.hireFee, carId: emp.id },
       );
-      return { state: next, events: [{ type: 'money.changed', delta: -role.hireFee }, { type: 'staff.hired', employeeId: emp.id }] };
+      return { state: next, events: [{ type: 'money.changed', delta: -role.hireFee }, { type: 'staff.hired', employeeId: emp.id, roleId: emp.roleId }] };
     }
 
     case 'staff.fire': {

@@ -2,6 +2,115 @@
   {
     "id": "gen",
     "nameKey": "character.gen.name",
-    "emotions": ["neutral", "happy", "stern"]
+    "emotions": [
+      "neutral",
+      "happy",
+      "stern",
+      "sad",
+      "surprised"
+    ]
+  },
+  {
+    "id": "misaki",
+    "nameKey": "character.misaki.name",
+    "emotions": [
+      "neutral",
+      "happy",
+      "stern",
+      "sad",
+      "surprised"
+    ]
+  },
+  {
+    "id": "oda",
+    "nameKey": "character.oda.name",
+    "emotions": [
+      "neutral",
+      "happy"
+    ]
+  },
+  {
+    "id": "kawashima",
+    "nameKey": "character.kawashima.name",
+    "emotions": [
+      "happy",
+      "sad"
+    ]
+  },
+  {
+    "id": "kumagai",
+    "nameKey": "character.kumagai.name",
+    "emotions": [
+      "happy"
+    ]
+  },
+  {
+    "id": "tanaka",
+    "nameKey": "character.tanaka.name",
+    "emotions": [
+      "happy",
+      "stern",
+      "sad"
+    ]
+  },
+  {
+    "id": "dealer_vadim",
+    "nameKey": "dealer.vadim.name",
+    "emotions": [
+      "neutral"
+    ],
+    "sprites": {
+      "neutral": "portrait_dealer_vadim"
+    }
+  },
+  {
+    "id": "dealer_bat",
+    "nameKey": "dealer.bat.name",
+    "emotions": [
+      "neutral"
+    ],
+    "sprites": {
+      "neutral": "portrait_dealer_bat"
+    }
+  },
+  {
+    "id": "dealer_asan",
+    "nameKey": "dealer.asan.name",
+    "emotions": [
+      "neutral"
+    ],
+    "sprites": {
+      "neutral": "portrait_dealer_asan"
+    }
+  },
+  {
+    "id": "dealer_jack",
+    "nameKey": "dealer.jack.name",
+    "emotions": [
+      "neutral"
+    ],
+    "sprites": {
+      "neutral": "portrait_dealer_jack"
+    }
+  },
+  {
+    "id": "dealer_mike",
+    "nameKey": "dealer.mike.name",
+    "emotions": [
+      "neutral"
+    ],
+    "sprites": {
+      "neutral": "portrait_dealer_mike"
+    }
+  },
+  {
+    "id": "dealer_oliver",
+    "nameKey": "dealer.oliver.name",
+    "emotions": [
+      "neutral"
+    ],
+    "sprites": {
+      "neutral": "portrait_dealer_oliver"
+    }
   }
 ]

@@ -2,9 +2,10 @@
 export type GameEvent =
   | { type: 'lot.won'; lotId: string; price: number }
   | { type: 'lot.closed'; lotId: string; status: 'won' | 'lost' | 'unsold' | 'reserve_not_met'; leader: string | null; price: number }
+  | { type: 'ship.sent'; carId: string; countryId: string }
   | { type: 'ship.arrived'; shipId: string }
   | { type: 'ship.damaged'; shipId: string; damage: number }
-  | { type: 'car.sold'; carId: string; price: number; profit: number }
+  | { type: 'car.sold'; carId: string; dealerId: string; price: number; profit: number }
   | { type: 'order.done'; orderId: string; carId: string; price: number }
   | { type: 'order.failed'; orderId: string; reason: 'expired' | 'wrong' }
   | { type: 'loan.taken'; loanId: string; amount: number }
@@ -26,7 +27,7 @@ export type GameEvent =
   | { type: 'perk.bought'; perkId: string }
   | { type: 'office.changed'; level: number }
   | { type: 'bidder.dropped'; lotId: string; reason: 'day_over' | 'taken' }
-  | { type: 'staff.hired'; employeeId: string }
+  | { type: 'staff.hired'; employeeId: string; roleId: string }
   | { type: 'staff.left'; employeeId: string; reason: 'fired' | 'unpaid' | 'office' }
   | { type: 'money.changed'; delta: number };
 

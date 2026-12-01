@@ -11,7 +11,7 @@ describe('сводка «пока тебя не было»', () => {
     const after = { ...s0, money: s0.money + 700_000 };
     const r = buildReport(s0, after, ev(
       { type: 'lot.won', lotId: 'a', price: 1 }, { type: 'lot.won', lotId: 'b', price: 1 },
-      { type: 'car.sold', carId: 'c', price: 9, profit: 400_000 }, { type: 'car.sold', carId: 'd', price: 9, profit: -50_000 },
+      { type: 'car.sold', carId: 'c', dealerId: 'dealer_vadim', price: 9, profit: 400_000 }, { type: 'car.sold', carId: 'd', dealerId: 'dealer_vadim', price: 9, profit: -50_000 },
       { type: 'ship.arrived', shipId: 'c' }, { type: 'ship.damaged', shipId: 'c', damage: 0.1 },
       { type: 'order.done', orderId: 'o', carId: 'c', price: 1 }, { type: 'order.failed', orderId: 'p', reason: 'expired' },
       { type: 'quest.done', questId: 'q', money: 1, xp: 1 }, { type: 'world.started', eventId: 'storm' },

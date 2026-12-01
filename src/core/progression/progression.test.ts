@@ -36,15 +36,15 @@ describe('награды', () => {
   it('за выигранный лот и проданную машину; с прибылью больше; прочее ничего не даёт', () => {
     const r = balance.xpRewards;
     expect(xpFor({ type: 'lot.won', lotId: 'x', price: 1 })).toBe(r.lotWon);
-    expect(xpFor({ type: 'car.sold', carId: 'x', price: 2, profit: 1 })).toBe(r.carSold + r.profitableSale);
-    expect(xpFor({ type: 'car.sold', carId: 'x', price: 2, profit: -1 })).toBe(r.carSold);
+    expect(xpFor({ type: 'car.sold', carId: 'x', dealerId: 'dealer_vadim', price: 2, profit: 1 })).toBe(r.carSold + r.profitableSale);
+    expect(xpFor({ type: 'car.sold', carId: 'x', dealerId: 'dealer_vadim', price: 2, profit: -1 })).toBe(r.carSold);
     expect(xpFor({ type: 'money.changed', delta: 5 })).toBe(0);
   });
 });
 
 describe('система прогрессии', () => {
   it('начисляет опыт и повышает уровень с событием; несколько уровней за раз', () => {
-    const r = progress(fresh(), [{ type: 'car.sold', carId: 'a', price: 1, profit: 1 }, { type: 'car.sold', carId: 'b', price: 1, profit: 1 }, { type: 'car.sold', carId: 'c', price: 1, profit: 1 }]);
+    const r = progress(fresh(), [{ type: 'car.sold', carId: 'a', dealerId: 'dealer_vadim', price: 1, profit: 1 }, { type: 'car.sold', carId: 'b', dealerId: 'dealer_vadim', price: 1, profit: 1 }, { type: 'car.sold', carId: 'c', dealerId: 'dealer_vadim', price: 1, profit: 1 }]);
     const per = balance.xpRewards.carSold + balance.xpRewards.profitableSale;
     expect(r.state.xp).toBe(3 * per);
     expect(r.state.level).toBe(levelForXp(3 * per));

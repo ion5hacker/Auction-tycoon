@@ -75,7 +75,7 @@ describe('отправка', () => {
       status: 'shipping',
       shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: departs, arrivesAtMs: departs + SHIP_MS, fee: FEE },
     });
-    expect(r.events).toEqual([{ type: 'money.changed', delta: -FEE }]);
+    expect(r.events).toEqual([{ type: 'money.changed', delta: -FEE }, { type: 'ship.sent', carId: r.state.garage[0]!.id, countryId: 'russia' }]);
   });
 
   it('не хватает денег на отправку — ничего', () => {

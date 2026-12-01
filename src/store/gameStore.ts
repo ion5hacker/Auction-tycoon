@@ -6,6 +6,7 @@ import type { Lot } from '../core/lots/types';
 import { applyAction, tickAll, type GameAction } from '../core/game';
 import { buildReport, type OfflineReport } from '../core/offline/report';
 import type { AuctionHall } from '../schemas/auctions';
+import type { StoryCue } from '../schemas/story';
 
 export type Tab = 'office' | 'auction' | 'garage' | 'shipping' | 'dealers' | 'orders';
 export const TABS: readonly Tab[] = ['office', 'auction', 'garage', 'shipping', 'dealers', 'orders'];
@@ -91,6 +92,10 @@ export interface GameStore {
   skipTutorial(): void;
   /** Сюжетная сцена досмотрена или пропущена. */
   closeScene(sceneId: string): void;
+  /** Интерфейс показал то, на что есть сцена. */
+  storyCue(cue: StoryCue): void;
+  /** Показать сцену ещё раз. */
+  replayScene(sceneId: string): void;
 }
 
 /** Сначала догоняем реальное время, потом применяем действие. */
@@ -160,4 +165,11 @@ export const useGame = create<GameStore>((set) => ({
   cancelTender: (lotId) => dispatch({ type: 'tender.cancel', lotId }),
   skipTutorial: () => dispatch({ type: 'tutorial.skip' }),
   closeScene: (sceneId) => dispatch({ type: 'story.close', sceneId }),
+  // A cue does not depend on time: no catch-up tick, and no store update when the scene already played.
+  storyCue: (cue) =>
+    set((s) => {
+      const game = applyAction(s.game, { type: 'story.cue', cue }).state;
+      return game === s.game ? s : { game };
+    }),
+  replayScene: (sceneId) => dispatch({ type: 'story.replay', sceneId }),
 }));

@@ -4,7 +4,10 @@ import { render } from 'preact';
 import { App } from '../App';
 import { useGame, time } from '../../store/gameStore';
 import { createInitialState } from '../../core/state';
-import { sceneById } from '../../data';
+import { remarks, sceneById } from '../../data';
+import { useStoryPrefs } from '../../store/storyPrefs';
+import { StoryPanel } from '../office/StoryPanel';
+import { RemarksPanel } from '../auction/RemarksPanel';
 import { t } from '../../i18n';
 import { mkLot, QUIET, hall } from '../../core/testing/bidKit';
 import { applyAction } from '../../core/game';
@@ -69,5 +72,34 @@ describe('сюжетный диалог', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it('Настройки: «Выкл» прячет сцены (очередь ждёт), «Показать пролог снова» ставит пролог первым', async () => {
+    localStorage.clear();
+    const seen = { ...createInitialState('story-ui', 0), story: { seen: ['prologue', 'tutorial_first_bid'], queue: [] } };
+    const root = mount(seen);
+    const panel = document.createElement('div');
+    document.body.append(panel);
+    render(<StoryPanel />, panel);
+    expect($(root, 'story')).toBeNull();
+    $(panel, 'story-replay')!.click();
+    await vi.waitFor(() => expect($(root, 'story')!.dataset.scene).toBe('prologue'));
+    $(panel, 'story-off')!.click();
+    await vi.waitFor(() => expect($(root, 'story')).toBeNull());
+    expect(useGame.getState().game.story.queue).toEqual(['prologue']);
+    expect(localStorage.getItem('at.story.enabled')).toBe('off');
+    $(panel, 'story-on')!.click();
+    await vi.waitFor(() => expect($(root, 'story')!.dataset.scene).toBe('prologue'));
+    useStoryPrefs.getState().setEnabled(true);
+  });
+
+  it('замечания без переводчика — сцена инспектора Оды (один раз)', async () => {
+    const seen = { ...createInitialState('story-ui', 0), story: { seen: ['prologue', 'tutorial_first_bid'], queue: [] } };
+    const root = mount(seen);
+    const panel = document.createElement('div');
+    document.body.append(panel);
+    render(<RemarksPanel lot={mkLot({ remarks: [remarks[0]!.id] })} />, panel);
+    await vi.waitFor(() => expect($(root, 'story')!.dataset.scene).toBe('oda_remarks'));
+    expect($(root, 'char-oda')).not.toBeNull();
   });
 });

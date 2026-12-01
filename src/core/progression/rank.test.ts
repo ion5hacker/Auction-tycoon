@@ -50,7 +50,7 @@ describe('ранги из данных', () => {
     const s = withDeals(fresh(), 4);
     const r = applyAction(s, { type: 'sale.tick' }); // нет событий — ранг не трогается
     expect(r.state.rank).toBe(1);
-    const sold = progressionSystem(withDeals(s, 5), { type: 'progress.events', events: [{ type: 'car.sold', carId: 'x', price: 1, profit: 1 }] });
+    const sold = progressionSystem(withDeals(s, 5), { type: 'progress.events', events: [{ type: 'car.sold', carId: 'x', dealerId: 'dealer_vadim', price: 1, profit: 1 }] });
     expect(sold.state.rank).toBe(2);
   });
   it('после ранга 4 открывается заказ по лоту (условие из данных)', async () => {

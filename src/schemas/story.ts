@@ -5,33 +5,60 @@ import { i18nKeySchema, idSchema, requiresSchema } from './common';
 export const EMOTIONS = ['neutral', 'happy', 'stern', 'sad', 'surprised'] as const;
 export const emotionSchema = z.enum(EMOTIONS);
 
-/** Персонаж сюжета: имя (ключ) и эмоции, для которых есть портреты. */
+/**
+ * Персонаж сюжета: имя (ключ) и эмоции, для которых есть портреты. Портрет — спрайт `portrait_<id>_<эмоция>`,
+ * либо явный из `sprites` (дилеры говорят своими портретами из сделок).
+ */
 export const characterSchema = z.object({
   id: idSchema,
   nameKey: i18nKeySchema,
   emotions: z.array(emotionSchema).min(1),
+  sprites: z.partialRecord(emotionSchema, z.string()).optional(),
 });
 export const charactersSchema = z.array(characterSchema).min(1);
 export type Character = z.infer<typeof characterSchema>;
 
 /** События систем, на которые может откликнуться сцена (типы из core/events.ts; сверяет тест). */
 export const STORY_EVENTS = [
-  'lot.won', 'lot.closed', 'ship.arrived', 'ship.damaged', 'car.sold', 'order.done', 'loan.taken', 'branch.opened',
+  'lot.won', 'lot.closed', 'ship.sent', 'ship.arrived', 'ship.damaged', 'car.sold', 'order.done', 'loan.taken', 'branch.opened',
   'fleet.bought', 'warehouse.bought', 'tender.placed', 'world.started', 'hall.joined', 'rank.up', 'staff.hired',
 ] as const;
 
-/** Именованные проверки события, которых нет в `requires` (например, продажа в плюс или в минус). */
-export const STORY_WHEN = ['profitPositive', 'profitNegative'] as const;
+/** Проверки события, которых нет в `requires` и `match`: продажа в плюс / в минус / не в рублях. */
+export const STORY_EVENT_WHEN = ['profitPositive', 'profitNegative', 'foreignCurrency'] as const;
+/** Проверки состояния для триггера `state` (смотрятся на каждом тике). */
+export const STORY_STATE_WHEN = ['accreditationSuspended'] as const;
+export const STORY_WHEN = [...STORY_EVENT_WHEN, ...STORY_STATE_WHEN] as const;
+/** Подсказки из интерфейса: то, что видит игрок, но не меняет состояние (например, замечания без переводчика). */
+export const STORY_CUES = ['remarks_untranslated'] as const;
+export type StoryCue = (typeof STORY_CUES)[number];
 
 /**
  * Когда сцена встаёт в очередь: `start` — новая игра; `tutorial:<id шага>` — шаг обучения стал текущим;
- * иначе — тип события системы. `requires` — обычное условие из данных, `when` — проверка самого события.
+ * `state` — на тике выполнилась проверка `when`; `cue:<имя>` — подсказка из интерфейса; иначе — тип события системы.
+ * `requires` — обычное условие из данных; `match` — поля события должны совпасть (`{ "rank": 3 }`, `{ "dealerId": "dealer_mike" }`);
+ * `when` — именованная проверка события или состояния.
  */
-export const storyTriggerSchema = z.object({
-  on: z.union([z.literal('start'), z.string().regex(/^tutorial:[a-z][a-z0-9_]*$/), z.enum(STORY_EVENTS)]),
-  requires: requiresSchema.optional(),
-  when: z.enum(STORY_WHEN).optional(),
-});
+export const storyTriggerSchema = z
+  .object({
+    on: z.union([
+      z.literal('start'),
+      z.literal('state'),
+      z.string().regex(/^tutorial:[a-z][a-z0-9_]*$/),
+      z.templateLiteral(['cue:', z.enum(STORY_CUES)]),
+      z.enum(STORY_EVENTS),
+    ]),
+    requires: requiresSchema.optional(),
+    match: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
+    when: z.enum(STORY_WHEN).optional(),
+  })
+  .refine(
+    (t) =>
+      t.on === 'state'
+        ? (STORY_STATE_WHEN as readonly (string | undefined)[]).includes(t.when)
+        : t.when === undefined || (STORY_EVENT_WHEN as readonly string[]).includes(t.when),
+    { message: 'триггер state требует проверку состояния в when; остальные — только проверку события' },
+  );
 
 export const storyLineSchema = z.object({ speaker: idSchema, emotion: emotionSchema, textKey: i18nKeySchema });
 

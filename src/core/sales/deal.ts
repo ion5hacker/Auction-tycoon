@@ -47,7 +47,7 @@ export function closeDeal(state: GameState, carId: string, dealerId: string, cur
       stats: { deals: state.sales.stats.deals + 1, profit: state.sales.stats.profit + deal.profit },
     },
   };
-  const sale = { type: 'car.sold' as const, carId: car.id, price, profit: deal.profit };
+  const sale = { type: 'car.sold' as const, carId: car.id, dealerId, price, profit: deal.profit };
   if (delay > 0) {
     const receivable = { carId: car.id, dealerId, amount: price - prepaid, dueAtMs: deal.soldAtMs + delay };
     return { state: { ...sold, receivables: [...sold.receivables, receivable] }, events: [sale] };

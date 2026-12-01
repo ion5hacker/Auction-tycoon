@@ -88,7 +88,7 @@ describe('торг с дилером', () => {
     expect(r.state.sales.offers).toEqual({});
     expect(r.state.sales.stats).toEqual({ deals: 1, profit: yen(o.offer) - 900_000 - 120_000 });
     expect(r.state.sales.journal[0]).toMatchObject({ carId: ID, salePrice: yen(o.offer), currency: 'RUB', local: o.offer, rate: RATE, fxEffect: 0, cost: 900_000, freight: 120_000, dealerId: vadim.id });
-    expect(r.events).toContainEqual({ type: 'car.sold', carId: ID, price: yen(o.offer), profit: yen(o.offer) - 1_020_000 });
+    expect(r.events).toContainEqual({ type: 'car.sold', carId: ID, dealerId: 'dealer_vadim', price: yen(o.offer), profit: yen(o.offer) - 1_020_000 });
     expect(daySummary(r.state.ledger, 0)).toMatchObject({ revenue: yen(o.offer) });
   });
   it('цена не выше предложения запрещена; шаг цены — в валюте страны', () => {
