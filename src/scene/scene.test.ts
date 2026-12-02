@@ -114,9 +114,9 @@ describe('отрисовка', () => {
   };
   it('очищает холст, рисует фон прямоугольниками и спрайты пикселями цветами палитры темы или арта', () => {
     const { p, calls } = record();
-    // Уровень без нарисованного фона: фон из прямоугольников.
-    const lvl = offices.find((o) => !sceneData.backdrops[o.id])!.level;
-    drawScene(p, buildScene(world(lvl, { roles: ['bidder'] })), palette, spriteManifest, sceneData.size);
+    // Фон из прямоугольников (запасной путь, когда нарисованного фона нет) рисуется прямоугольниками, а не пикселями.
+    const rects: SceneItem[] = (sceneData.backgrounds.desk ?? []).map((r) => ({ kind: 'rect' as const, ...r }));
+    drawScene(p, [...rects, ...buildScene(world(1, { roles: ['bidder'] }))], palette, spriteManifest, sceneData.size);
     expect(calls[0]).toBe(`clear 0,0 ${SCENE_W}x${SCENE_H}`);
     expect(calls.some((c) => !c.endsWith(' 1x1') && !c.startsWith('clear'))).toBe(true);
     const pixels = calls.filter((c) => c.endsWith(' 1x1'));

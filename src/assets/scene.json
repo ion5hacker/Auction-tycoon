@@ -421,6 +421,7 @@
  "backdrops": {
   "desk": { "sprite": "office_desk", "floorY": 71, "neon": [58, 12] },
   "room": { "sprite": "office_room", "floorY": 74, "neon": [71, 22] },
-  "floor": { "sprite": "office_floor", "floorY": 64, "neon": [50, 20] }
+  "floor": { "sprite": "office_floor", "floorY": 64, "neon": [50, 20] },
+  "building": { "sprite": "office_building", "floorY": 40, "neon": [4, 4] }
  }
 }

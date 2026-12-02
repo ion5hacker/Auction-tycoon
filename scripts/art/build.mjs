@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { ART, blank, bodyToTint, dropOrphans, fromRows, readPng, resizeNearest, toRows, upscale, writePng } from './lib.mjs';
 import { allAssets } from './prompts.mjs';
-import { HANDMADE, HANDMADE_PALETTE } from './handmade.mjs';
+import { HANDMADE, HANDMADE_PALETTE, lobbyFloor } from './handmade.mjs';
 
 const ROOT = new URL('../../art/', import.meta.url).pathname;
 const SPRITES = new URL('../../src/assets/sprites.json', import.meta.url).pathname;
@@ -31,6 +31,13 @@ for (const a of assets) {
   const fit = png.width === a.w && png.height === a.h ? png : resizeNearest(png, a.w, a.h);
   const rows = a.w <= 64 && !a.id.startsWith('hall_') && !a.id.startsWith('office_') ? dropOrphans(toRows(fit)) : toRows(fit);
   // Машины: кузов перекрашивается кодом в цвет лота.
+  // Стена лобби в игру не идёт сама — она верх фона `office_building`, пол к ней дорисовывается (handmade.mjs).
+  if (a.id === 'office_building_wall') {
+    manifest.sprites.office_building = { rows: [...rows, ...lobbyFloor(rows)] };
+    delete manifest.sprites[a.id];
+    n++;
+    continue;
+  }
   manifest.sprites[a.id] = { rows: a.id.startsWith('car_') ? bodyToTint(rows) : rows };
   n++;
 }

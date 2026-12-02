@@ -129,5 +129,19 @@ export const hallAssets = () =>
     prompt: `wide banner, japanese used car auction, ${what}, evening, no text, no letters`,
   }));
 
+/**
+ * Стена лобби для офиса `building` (16 мест, 4 ряда столов — пол нужен с y=40): целиком 160×96 генератор кладёт пол на y≈70,
+ * поэтому генерируется только стена полосой 160×40, а пол — плитка из handmade.mjs; build.mjs склеивает их в `office_building`.
+ */
+export const wallAssets = () => [
+  {
+    id: 'office_building_wall',
+    w: 160,
+    h: 40,
+    variants: 3,
+    prompt: 'wide strip of a corporate lobby wall at night, flat front view, tall windows with night city skyline, dark wood wall panels between windows, no text, no letters, no people, no floor',
+  },
+];
+
 /** Всё, что умеет делать конвейер. */
-export const allAssets = () => [...portraitAssets(), ...objectAssets(), ...backdropAssets(), ...carAssets(), ...hallAssets()];
+export const allAssets = () => [...portraitAssets(), ...objectAssets(), ...backdropAssets(), ...carAssets(), ...hallAssets(), ...wallAssets()];

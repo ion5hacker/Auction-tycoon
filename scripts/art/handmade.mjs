@@ -171,6 +171,30 @@ const SPARKS = [
   ['.......', '...A...', '.......', '.A.B.A.', '.......', '...A...', '.......'],
 ];
 
+/**
+ * Пол лобби (офис `building`) 160×56 под сгенерированной стеной 160×40: тёмная полированная плитка 16×8 со смещением рядов
+ * (O — плитка, N — швы), под светлыми пикселями нижнего ряда стены (окна, огни) — отражения (M, затем L), тающие книзу шахматкой.
+ */
+export function lobbyFloor(wallRows) {
+  const W = wallRows[0].length;
+  const H = 56;
+  const BRIGHT = new Set(['A', 'B', '9', 'H', 'I', 'G', '2', '3', 'J', 'K']);
+  // Светлые колонки — по нескольким нижним рядам стены (там подоконники и огни города).
+  const lit = Array.from({ length: W }, (_, x) => wallRows.slice(-12, -2).filter((r) => BRIGHT.has(r[x])).length >= 3);
+  const rows = [];
+  for (let y = 0; y < H; y++) {
+    let row = '';
+    for (let x = 0; x < W; x++) {
+      const shift = Math.floor(y / 8) % 2 ? 8 : 0;
+      let ch = y % 8 === 0 || (x + shift) % 16 === 0 ? 'N' : 'O';
+      if (lit[x] && y < 24 && (x + y) % 2 === 0) ch = y < 3 ? 'L' : y < 12 ? 'M' : (x + y) % 4 === 0 ? 'M' : ch;
+      row += ch;
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
 export const HANDMADE = {
   neon_sign_on: NEON_ON,
   neon_sign_half: NEON_HALF,
