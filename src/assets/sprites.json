@@ -1511,66 +1511,84 @@
     },
     "neon_sign_on": {
       "rows": [
-        "kkkkkkkkkkkkkkkkkk",
-        "knnnnnnnnnnnnnnnnk",
-        "kn......nnnn....nk",
-        "kn...nnnnnnnnn..nk",
-        "kn....n.....n...nk",
-        "knnnnnnnnnnnnnnnnk",
-        "kkkkkkkkkkkkkkkkkk"
+        "kkkkkkkkkkkkkkkkkkkkkk",
+        "knnnnnnnnnnnnnnnnnnnnk",
+        "knnn......nnnnn.....nk",
+        "kn......nn..n..nn...nk",
+        "kn.nn.nnnnnnnnnnnnn.nk",
+        "kn....nnnnnnnnnnnnnnnk",
+        "kn......nn.....nn...nk",
+        "knnnnnnnnnnnnnnnnnnnnk",
+        "kkkkkkkkkkkkkkkkkkkkkk"
       ]
     },
     "neon_sign_off": {
       "rows": [
-        "kkkkkkkkkkkkkkkkkk",
-        "kssssssssssssssssk",
-        "ks......ssss....sk",
-        "ks...sssssssss..sk",
-        "ks....s.....s...sk",
-        "kssssssssssssssssk",
-        "kkkkkkkkkkkkkkkkkk"
+        "kkkkkkkkkkkkkkkkkkkkkk",
+        "kssssssssssssssssssssk",
+        "ksss......sssss.....sk",
+        "ks......ss..s..ss...sk",
+        "ks.ss.sssssssssssss.sk",
+        "ks....sssssssssssssssk",
+        "ks......ss.....ss...sk",
+        "kssssssssssssssssssssk",
+        "kkkkkkkkkkkkkkkkkkkkkk"
       ]
     },
     "waves_0": {
       "rows": [
-        "..x...x..",
-        ".x.x.x.x."
+        "..x....x...",
+        ".x.x..x.x..",
+        "m...mm...mm"
       ]
     },
     "waves_1": {
       "rows": [
-        "x...x...x",
-        ".x.x.x.x."
+        "...x....x..",
+        "..x.x..x.x.",
+        "mm...mm...m"
       ]
     },
     "coin_0": {
       "rows": [
-        ".AAAA.",
-        "ABBBBA",
-        "ABAABA",
-        "ABAABA",
-        "ABBBBA",
-        ".AAAA."
+        "..999999..",
+        ".9BBAAAA9.",
+        "9BJBAAAAA9",
+        "9BB9AA9AA9",
+        "9BBB99AAA9",
+        "9BB9999AA9",
+        "9BBB99AAA9",
+        "9BBBAAAAA9",
+        ".9BBAAAA9.",
+        "..999999.."
       ]
     },
     "coin_1": {
       "rows": [
-        "..AA..",
-        ".ABBA.",
-        ".ABAA.",
-        ".ABAA.",
-        ".ABBA.",
-        "..AA.."
+        "...9999...",
+        "..9BAAA9..",
+        ".9JBAAAA9.",
+        ".9B9AA9A9.",
+        ".9BB99AA9.",
+        ".9B9999A9.",
+        ".9BB99AA9.",
+        ".9BBAAAA9.",
+        "..9BAAA9..",
+        "...9999..."
       ]
     },
     "coin_2": {
       "rows": [
-        "..AA..",
-        "..9A..",
-        "..9A..",
-        "..9A..",
-        "..9A..",
-        "..AA.."
+        "...9999...",
+        "...9AA9...",
+        "..9JAAA9..",
+        "..9BAAA9..",
+        "..9BAAA9..",
+        "..9BAAA9..",
+        "..9BAAA9..",
+        "..9BAAA9..",
+        "...9AA9...",
+        "...9999..."
       ]
     },
     "office_desk": {
@@ -2551,6 +2569,91 @@
         "22222222U2AA22222222222233333333333333333333333333333333333333333333333333333333333333333333333333333333UUUUUUUUUUUUUUUUUUUUUUUU333UUUUUUUUUUUUUUUUUUUUUUUUUUUUU",
         "22222222U2AU22222222222233333333333333333333333333333333333333333333333333333333333333333333333333333333UUUUUUUUUUUUUUUUUUUUUUUU333UUUUUUUUUUUUUUUUUUUUUUUUUUUUU",
         "22222222U2AU22222222222233333333333333333333333333333333333333333333333333333333333333333333333333333333UUUUUUUUUUUUUUUUUUUUUUUU333UUUUUUUUUUUUUUUUUUUUUUUUUUUUU"
+      ]
+    },
+    "neon_sign_half": {
+      "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkk",
+        "knnnnnnnnnnnnnnnnnnnnk",
+        "knss......sssss.....nk",
+        "kn......ss..s..ss...nk",
+        "kn.ss.sssssssssssss.nk",
+        "kn....ssssssssssssssnk",
+        "kn......ss.....ss...nk",
+        "knnnnnnnnnnnnnnnnnnnnk",
+        "kkkkkkkkkkkkkkkkkkkkkk"
+      ]
+    },
+    "waves_2": {
+      "rows": [
+        "....x....x.",
+        "...x.x..x.x",
+        "mmm...mm..."
+      ]
+    },
+    "waves_3": {
+      "rows": [
+        ".....x....x",
+        "x...x.x..x.",
+        ".mmm...mm.."
+      ]
+    },
+    "coin_3": {
+      "rows": [
+        "....99....",
+        "....99....",
+        "....99....",
+        "....99....",
+        "....99....",
+        "....99....",
+        "....99....",
+        "....99....",
+        "....99....",
+        "....99...."
+      ]
+    },
+    "spark_0": {
+      "rows": [
+        ".......",
+        ".......",
+        ".......",
+        "...J...",
+        ".......",
+        ".......",
+        "......."
+      ]
+    },
+    "spark_1": {
+      "rows": [
+        ".......",
+        ".......",
+        "...B...",
+        "..BJB..",
+        "...B...",
+        ".......",
+        "......."
+      ]
+    },
+    "spark_2": {
+      "rows": [
+        "...B...",
+        ".B.B.B.",
+        "..BJB..",
+        "BBJJJBB",
+        "..BJB..",
+        ".B.B.B.",
+        "...B..."
+      ]
+    },
+    "spark_3": {
+      "rows": [
+        ".......",
+        "...A...",
+        ".......",
+        ".A.B.A.",
+        ".......",
+        "...A...",
+        "......."
       ]
     }
   }

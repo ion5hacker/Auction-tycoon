@@ -26,7 +26,12 @@ describe('кадры анимации', () => {
       for (const f of anim.frames) expect(spriteManifest.sprites[f], `${id}: ${f}`).toBeDefined();
       if (anim.offsets) expect(anim.offsets).toHaveLength(anim.frames.length);
     }
-    for (const id of ['neon_sign', 'ship_bob', 'waves', 'coin']) expect(anims[id], id).toBeDefined();
+    for (const id of ['neon_sign', 'ship_bob', 'waves', 'coin', 'spark']) expect(anims[id], id).toBeDefined();
+    // Кадры одной анимации одного размера: иначе картинка «прыгает» на холсте.
+    for (const [id, anim] of Object.entries(anims)) {
+      const sizes = new Set(anim.frames.map((f) => `${spriteManifest.sprites[f]!.rows[0]!.length}x${spriteManifest.sprites[f]!.rows.length}`));
+      expect(sizes.size, id).toBe(1);
+    }
   });
 });
 

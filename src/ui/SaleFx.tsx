@@ -11,21 +11,25 @@ import { prefersReducedMotion, useAnimMs } from './useAnimMs';
 export const saleFxTiming = { showMs: 1800 };
 const COIN_PER_YEN = 200_000;
 const MAX_COINS = 8;
+/** Sparks around the stamp of a profitable sale (positions in CSS: .spark-0…3). */
+const SPARKS = [0, 1, 2, 3];
 
 /** Coins for a profit: none for a loss, at least 3 for any gain, one more per ¥200k, at most 8. */
 export const coinCount = (profit: number): number => (profit <= 0 ? 0 : Math.min(MAX_COINS, Math.max(3, Math.ceil(profit / COIN_PER_YEN))));
 
-/** One spinning coin: the `coin` animation on a 6x6 canvas; CSS drops it (index sets the delay and the column). */
-function Coin({ i, ms }: { i: number; ms: number }) {
+/** A frame of an animation on its own small canvas, `phase` ms ahead; CSS places and moves it. */
+function AnimSprite({ anim, ms, phase, cls, i }: { anim: string; ms: number; phase: number; cls: string; i: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const palette = usePalette();
+  const first = spriteManifest.sprites[anims[anim]?.frames[0] ?? '']?.rows ?? ['.'];
+  const [w, h] = [first[0]!.length, first.length];
   useEffect(() => {
     const ctx = ref.current?.getContext('2d');
     if (!ctx) return;
-    ctx.clearRect(0, 0, 6, 6);
-    drawAnim(ctx, { kind: 'anim', anim: 'coin', x: 0, y: 0 }, ms + i * 100, palette, spriteManifest, anims);
-  }, [ms, i, palette]);
-  return <canvas ref={ref} class="coin" width={6} height={6} style={{ '--i': i }} aria-hidden="true" />;
+    ctx.clearRect(0, 0, w, h);
+    drawAnim(ctx, { kind: 'anim', anim, x: 0, y: 0 }, ms + phase, palette, spriteManifest, anims);
+  }, [ms, phase, palette]);
+  return <canvas ref={ref} class={cls} width={w} height={h} style={{ '--i': i, width: `${w * 3}px`, height: `${h * 3}px` }} aria-hidden="true" />;
 }
 
 /**
@@ -50,17 +54,20 @@ export function SaleFx() {
     return () => clearTimeout(id);
   }, [fx]);
   const coins = fx ? coinCount(fx.profit) : 0;
-  const ms = useAnimMs(coins > 0, anims.coin?.frameMs ?? 100);
+  const ms = useAnimMs(fx !== null, Math.min(anims.coin?.frameMs ?? 100, anims.spark?.frameMs ?? 100));
   if (!fx) return null;
   return (
     <div class={prefersReducedMotion() ? 'sale-fx still' : 'sale-fx'} key={fx.seq} data-testid="sale-fx" data-coins={coins} aria-live="polite">
-      <div class={fx.profit >= 0 ? 'stamp' : 'stamp stamp-loss'}>
-        <span class="stamp-word">{t('fx.sold')}</span>
-        <span class="stamp-sum">{formatYen(fx.profit)}</span>
+      <div class="stamp-wrap">
+        <div class={fx.profit >= 0 ? 'stamp' : 'stamp stamp-loss'}>
+          <span class="stamp-word">{t('fx.sold')}</span>
+          <span class="stamp-sum">{formatYen(fx.profit)}</span>
+        </div>
+        {fx.profit > 0 && SPARKS.map((_, i) => <AnimSprite key={i} anim="spark" ms={ms} phase={i * 140} cls={`spark spark-${i}`} i={i} />)}
       </div>
       <div class="coins">
         {Array.from({ length: coins }, (_, i) => (
-          <Coin key={i} i={i} ms={ms} />
+          <AnimSprite key={i} anim="coin" ms={ms} phase={i * 90} cls="coin" i={i} />
         ))}
       </div>
     </div>

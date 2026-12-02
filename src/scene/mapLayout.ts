@@ -89,7 +89,7 @@ export function buildMap(state: GameState): MapItem[] {
     const sx = x - Math.floor(SHIP_W / 2);
     const sy = y - SHIP_H - n * (SHIP_H + 1);
     // Судно качается на волнах: волны под корпусом, само судно — кадры с вертикальным сдвигом (anims.json).
-    items.push({ kind: 'anim', anim: 'waves', x: sx - 1, y: sy + SHIP_H - 1 });
+    items.push({ kind: 'anim', anim: 'waves', x: sx - 2, y: sy + SHIP_H - 1 });
     items.push({ kind: 'anim', anim: 'ship_bob', x: sx, y: sy, tint: mapData.carrierColors[car.shipment!.carrierId] ?? 'snow' });
   }
   return items;

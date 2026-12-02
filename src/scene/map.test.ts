@@ -139,16 +139,17 @@ describe('отрисовка карты', () => {
     drawMap(b.p, items, palette, spriteManifest, mapData.size, 0, anims);
     expect(a.calls).toEqual(b.calls);
   });
-  it('судно качается: на втором кадре корпус ниже на пиксель, волны под ним меняются', () => {
+  it('судно качается: на кадре со сдвигом корпус ниже на пиксель, через цикл — как в начале', () => {
     const items = buildMap(world([car('a', 'shipping', {}, 'kame_maru')], 15 * MIN));
     const hull = (ms: number) => {
       const r = record();
       drawMap(r.p, items, palette, spriteManifest, mapData.size, ms, anims);
       return r.calls.filter((c) => c.startsWith(palette.amber!)).map((c) => Number(/,(\d+) /.exec(c)![1]));
     };
-    const step = anims.ship_bob!.frameMs;
-    expect(Math.min(...hull(step))).toBe(Math.min(...hull(0)) + 1);
-    expect(hull(2 * step)).toEqual(hull(0));
+    const bob = anims.ship_bob!;
+    const down = bob.offsets!.findIndex(([, dy]) => dy === 1) * bob.frameMs; // первый кадр, где судно ниже
+    expect(Math.min(...hull(down))).toBe(Math.min(...hull(0)) + 1);
+    expect(hull(bob.frames.length * bob.frameMs)).toEqual(hull(0)); // цикл замкнулся
   });
 });
 

@@ -364,7 +364,13 @@ html, body {
 .stamp-sum { font: 12px/1.4 var(--font-head); }
 @keyframes stamp-in { from { transform: rotate(-8deg) scale(2.5); opacity: 0; } to { transform: rotate(-8deg) scale(1); opacity: 1; } }
 .coins { position: relative; display: flex; gap: 8px; }
-.coin { width: 24px; height: 24px; image-rendering: pixelated; animation: coin-fall 1.2s steps(12) calc(var(--i) * 80ms) both; }
+.coin { image-rendering: pixelated; animation: coin-fall 1.2s steps(12) calc(var(--i) * 80ms) both; }
+.stamp-wrap { position: relative; }
+.spark { position: absolute; image-rendering: pixelated; animation: stamp-in 0.4s steps(4) both; }
+.spark-0 { left: -24px; top: -18px; }
+.spark-1 { right: -24px; top: -12px; }
+.spark-2 { left: -18px; bottom: -18px; }
+.spark-3 { right: -18px; bottom: -21px; }
 @keyframes coin-fall { from { transform: translateY(-160px); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(0); opacity: 1; } }
-.sale-fx.still .stamp, .sale-fx.still .coin { animation: none; }
-@media (prefers-reduced-motion: reduce) { .stamp, .coin { animation: none; } }
+.sale-fx.still .stamp, .sale-fx.still .coin, .sale-fx.still .spark { animation: none; }
+@media (prefers-reduced-motion: reduce) { .stamp, .coin, .spark { animation: none; } }

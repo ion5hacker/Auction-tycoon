@@ -113,35 +113,71 @@ const DEFECTS = {
   defect_X: ['8...8', '.8.8.', '..P..', '.8.8.', '8...8'],
 };
 
-/** Неоновая вывеска офиса 18×7 (машина в рамке): горит — неон темы, погасла — сланец. Кадры мигания — в anims.json. */
+/**
+ * Неоновая вывеска офиса 22×9: рамка и силуэт машины (крыша со стёклами, кузов, колёса) с полосами скорости. Горит — неон темы (n), погасшая трубка — сланец (s),
+ * корпус вывески — тушь (k). Кадр `half` — барахлит половина трубки (машина гаснет, рамка горит). Порядок мигания — в anims.json.
+ */
 const NEON_ON = [
-  'kkkkkkkkkkkkkkkkkk',
-  'knnnnnnnnnnnnnnnnk',
-  'kn......nnnn....nk',
-  'kn...nnnnnnnnn..nk',
-  'kn....n.....n...nk',
-  'knnnnnnnnnnnnnnnnk',
-  'kkkkkkkkkkkkkkkkkk',
+  'kkkkkkkkkkkkkkkkkkkkkk',
+  'knnnnnnnnnnnnnnnnnnnnk',
+  'knnn......nnnnn.....nk',
+  'kn......nn..n..nn...nk',
+  'kn.nn.nnnnnnnnnnnnn.nk',
+  'kn....nnnnnnnnnnnnnnnk',
+  'kn......nn.....nn...nk',
+  'knnnnnnnnnnnnnnnnnnnnk',
+  'kkkkkkkkkkkkkkkkkkkkkk',
 ];
+const NEON_HALF = NEON_ON.map((r, y) => (y === 0 || y === 1 || y >= 7 ? r : r.slice(0, 2) + r.slice(2, 20).replaceAll('n', 's') + r.slice(20)));
 const NEON_OFF = NEON_ON.map((r) => r.replaceAll('n', 's'));
 
-/** Волны под судном на карте, 9×2, два кадра со сдвигом. */
-const WAVES_0 = ['..x...x..', '.x.x.x.x.'];
-const WAVES_1 = ['x...x...x', '.x.x.x.x.'];
+/** Волны под судном 11×3, 4 кадра: гребни (x) катятся вправо по пикселю, под ними — рябь (m). */
+const WAVE_ROW = ['..x....x...', '.x.x..x.x..', 'm...mm...mm'];
+const roll = (row, n) => row.slice(-n) + row.slice(0, row.length - n);
+const waves = (n) => WAVE_ROW.map((r) => (n ? roll(r, n) : r));
 
-/** Монетка 6×6, кадры вращения: анфас, вполоборота, ребро. */
-const COIN_0 = ['.AAAA.', 'ABBBBA', 'ABAABA', 'ABAABA', 'ABBBBA', '.AAAA.'];
-const COIN_1 = ['..AA..', '.ABBA.', '.ABAA.', '.ABAA.', '.ABBA.', '..AA..'];
-const COIN_2 = ['..AA..', '..9A..', '..9A..', '..9A..', '..9A..', '..AA..'];
+/**
+ * Монетка 10×10 при вращении: эллипс сужается от анфаса до ребра. Ободок — оранжевый (9), тело — янтарь (A),
+ * светлая половина — жёлтый (B), блик — белый (J), на анфасе — гравировка (9).
+ */
+function coin(width) {
+  const S = 10;
+  const c = 4.5;
+  const g = Array.from({ length: S }, () => Array(S).fill('.'));
+  const half = width / 2;
+  for (let y = 0; y < S; y++) {
+    const dy = (y - c) / 5;
+    const hw = half * Math.sqrt(Math.max(0, 1 - dy * dy));
+    const x0 = Math.round(c - hw + 0.01);
+    const x1 = Math.round(c + hw - 0.01);
+    for (let x = x0; x <= x1; x++) {
+      const edge = x === x0 || x === x1 || y === 0 || y === S - 1 || (Math.abs(dy) > 0.75 && (x === x0 + 1 || x === x1 - 1));
+      g[y][x] = edge ? '9' : x <= c - (width > 4 ? 1 : 0) ? 'B' : 'A';
+    }
+  }
+  if (width >= 8) {
+    // Гравировка — знак иены.
+    for (const [x, y] of [[3, 3], [6, 3], [4, 4], [5, 4], [3, 5], [4, 5], [5, 5], [6, 5], [4, 6], [5, 6]]) if (Math.abs(x - c) <= half - 1.5) g[y][x] = '9';
+    g[2][2] = 'J';
+  } else if (width >= 4) g[2][Math.round(c - half + 1)] = 'J';
+  return g.map((r) => r.join(''));
+}
+
+/** Искра 7×7 у штампа «Продано», 4 кадра: точка → крест → звезда → гаснущий крест. */
+const SPARKS = [
+  ['.......', '.......', '.......', '...J...', '.......', '.......', '.......'],
+  ['.......', '.......', '...B...', '..BJB..', '...B...', '.......', '.......'],
+  ['...B...', '.B.B.B.', '..BJB..', 'BBJJJBB', '..BJB..', '.B.B.B.', '...B...'],
+  ['.......', '...A...', '.......', '.A.B.A.', '.......', '...A...', '.......'],
+];
 
 export const HANDMADE = {
   neon_sign_on: NEON_ON,
+  neon_sign_half: NEON_HALF,
   neon_sign_off: NEON_OFF,
-  waves_0: WAVES_0,
-  waves_1: WAVES_1,
-  coin_0: COIN_0,
-  coin_1: COIN_1,
-  coin_2: COIN_2,
+  ...Object.fromEntries([0, 1, 2, 3].map((n) => [`waves_${n}`, waves(n)])),
+  ...Object.fromEntries([10, 8, 5, 2].map((w, n) => [`coin_${n}`, coin(w)])),
+  ...Object.fromEntries(SPARKS.map((rows, n) => [`spark_${n}`, rows])),
   car_sedan: carSide({ body: [1, 30, 6], cab: [8, 23, 3, 3, 3], wheels: [6, 25] }),
   car_hatch: carSide({ body: [2, 28, 6], cab: [8, 27, 3, 3, 0], wheels: [7, 24] }),
   car_suv: carSide({ body: [1, 30, 5], cab: [7, 29, 2, 2, 0], wheels: [6, 25] }),

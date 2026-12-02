@@ -46,6 +46,7 @@ describe('анимация продажи', () => {
     expect($(root, 'sale-fx')!.textContent).toBe(t('fx.sold') + formatYen(profit));
     expect(Number($(root, 'sale-fx')!.dataset.coins)).toBe(coinCount(profit));
     expect(root.querySelectorAll('.coin')).toHaveLength(coinCount(profit));
+    expect(root.querySelectorAll('.spark')).toHaveLength(4);
     await vi.waitFor(() => expect($(root, 'sale-fx')).toBeNull());
   });
 
@@ -54,6 +55,7 @@ describe('анимация продажи', () => {
     await vi.waitFor(() => expect($(root, 'sale-fx')).not.toBeNull());
     expect(root.querySelectorAll('.coin')).toHaveLength(0);
     expect(root.querySelector('.stamp-loss')).not.toBeNull();
+    expect(root.querySelectorAll('.spark')).toHaveLength(0);
   });
 
   it('догон времени без действия игрока анимацию не запускает', async () => {
