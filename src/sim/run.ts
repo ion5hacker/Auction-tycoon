@@ -39,6 +39,8 @@ export interface SimResult {
   /** Ремонтов, замеченных на конец игрового дня (короткий ремонт внутри дня не виден — оценка снизу), машин в коллекции. */
   repairs: number;
   collection: number;
+  /** День банкротства (игра замерла) или null. */
+  bankruptDay: number | null;
 }
 
 /** Бот играет `days` игровых дней от стартовых денег. Детерминирован по (seed, strategy). */
@@ -61,6 +63,7 @@ export function runSim<S extends Strategy = Strategy>(seed: string, days: number
     owned: [...s.warehouses.owned, ...s.fleet.owned, ...s.branches.owned],
     rivals: Object.values(s.rivals.stats).reduce((a, r) => ({ taken: a.taken + r.taken, beaten: a.beaten + r.beaten, wins: a.wins + r.wins }), { taken: 0, beaten: 0, wins: 0 }),
     repairs,
+    bankruptDay: s.bankruptcy ? s.bankruptcy.day + 1 : null,
     collection: s.collection.cars.length,
     lossShare: journal.length ? journal.filter((d) => d.profit < 0).length / journal.length : 0,
   };

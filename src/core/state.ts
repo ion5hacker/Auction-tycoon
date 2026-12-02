@@ -21,7 +21,7 @@ import { seedToState, type RngState } from './rng';
 import { storyTick } from './story/queue';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 41;
+export const STATE_VERSION = 42;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -91,6 +91,8 @@ export interface GameState {
   collection: CollectionState;
   /** Достижения, наследие Гэна и статистика (v41). */
   achievements: AchievementsState;
+  /** Банкротство (v42): день и долг; null — компания жива. После банкротства игра не меняется — только новая игра. */
+  bankruptcy: { day: number; debt: number } | null;
 }
 
 /** Базовые курсы всех валют: стартовые значения. */
@@ -139,5 +141,6 @@ function blankState(seed: string, nowMs: number): GameState {
     market: { stock: {} },
     collection: { cars: [] },
     achievements: { done: [], legacyDone: false, best: null, worst: null, models: [], countries: [] },
+    bankruptcy: null,
   };
 }

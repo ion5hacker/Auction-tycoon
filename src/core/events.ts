@@ -52,6 +52,8 @@ export type GameEvent =
   | { type: 'achievement.unlocked'; achievementId: string }
   /** Выполнены все цели наследия Гэна. */
   | { type: 'legacy.completed' }
+  /** Компания обанкротилась: просрочка и долг больше имущества (v42). Игра замирает. */
+  | { type: 'company.bankrupt'; day: number; debt: number }
   | { type: 'money.changed'; delta: number };
 
 export type GameEventType = GameEvent['type'];

@@ -1080,5 +1080,14 @@
   "color.red": "red",
   "color.beige": "beige",
   "color.green": "green",
-  "fx.sold": "Sold"
+  "fx.sold": "Sold",
+  "bankrupt.title": "Bankruptcy",
+  "bankrupt.text": "A loan is overdue, the auctions suspended your accreditation, and the debt ({debt}) is bigger than everything the company owns. The bank takes the business.",
+  "bankrupt.summary": "Days behind you: {days}. {deals} deals, profit {profit}, rank {rank}, Gen's legacy {legacy} of {total}.",
+  "bankrupt.best": "Best deal: {profit}",
+  "bankrupt.gen": "Gen: “I lost everything once too. We start again with one desk — the second time is easier.”",
+  "bankrupt.new": "Start over",
+  "bankrupt.ask": "The current game will be replaced with a new one. The backups below stay — you can go back to one.",
+  "bankrupt.yes": "Yes, new game",
+  "bankrupt.no": "Cancel"
 }

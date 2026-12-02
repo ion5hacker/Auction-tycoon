@@ -36,3 +36,13 @@ export function dailyRate(state: GameState, loan: Loan): number {
 /** Аккредитация приостановлена: кредит просрочен дольше льготных дней — торговать на аукционе нельзя. */
 export const accreditationSuspended = (state: GameState): boolean =>
   state.loans.items.some((l) => overdueDays(state, l) > balance.loans.graceDays);
+
+/** Имущество компании: деньги, машины на складе, в пути и у дилеров (по цене покупки), неоплаченные покупки, ожидаемые оплаты. */
+export const companyAssets = (state: Pick<GameState, 'money' | 'garage' | 'purchases' | 'receivables'>): number =>
+  state.money + state.garage.reduce((s, c) => s + c.cost, 0) + state.purchases.reduce((s, p) => s + p.cost, 0) + state.receivables.reduce((s, r) => s + r.amount, 0);
+
+/**
+ * Тупик, из которого не выбраться: аккредитация приостановлена просрочкой (торговать нельзя), а долг больше всего имущества
+ * (даже продав всё, не расплатиться). Тогда компания — банкрот (loan.tick ставит `bankruptcy`).
+ */
+export const insolvent = (state: GameState): boolean => accreditationSuspended(state) && totalDebt(state) > companyAssets(state);

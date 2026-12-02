@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { formatYen } from '../i18n/format';
 import { anims, spriteManifest } from '../scene/assets';
@@ -34,7 +34,8 @@ function Coin({ i, ms }: { i: number; ms: number }) {
  */
 export function SaleFx() {
   const [fx, setFx] = useState<{ seq: number; profit: number } | null>(null);
-  useEffect(
+  // Subscribe right after render (layout effect): a sale in the first moments after mounting is not missed.
+  useLayoutEffect(
     () =>
       onGameStep((events, _before, _after, action) => {
         if (!action?.type.startsWith('sale.')) return;

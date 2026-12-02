@@ -9,6 +9,7 @@ import { ErrorBoundary } from './ErrorBoundary';
 import { MoneyBar } from './MoneyBar';
 import { Toast } from './Toast';
 import { SaleFx } from './SaleFx';
+import { BankruptcyScreen } from './BankruptcyScreen';
 import { UpdateBar } from './UpdateBar';
 import { StoryDialog } from './story/StoryDialog';
 import { AuctionScreen } from './auction/AuctionScreen';
@@ -48,7 +49,15 @@ function leaveScreen(): void {
 
 function Shell() {
   const tab = useGame((s) => s.tab);
+  const bankrupt = useGame((s) => s.game.bankruptcy !== null);
   const locale = useLocale();
+  if (bankrupt) {
+    return (
+      <div class="shell" key={locale}>
+        <BankruptcyScreen />
+      </div>
+    );
+  }
   return (
     // key: the tree is rebuilt on a language change, so every t() is re-evaluated
     <div class="shell" key={locale}>

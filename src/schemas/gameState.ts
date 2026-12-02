@@ -53,6 +53,7 @@ export const gameStateSchema = z.object({
   market: marketStateSchema,
   collection: collectionStateSchema,
   achievements: achievementsStateSchema,
+  bankruptcy: z.object({ day: z.number().int(), debt: z.number().int() }).nullable(),
   halls: z.object({ joined: z.array(z.string()) }),
   bidder: z.object({
     orders: z.array(z.object({ lot: lotSchema, limit: z.number().int().min(0), placedAtMs: z.number() })),

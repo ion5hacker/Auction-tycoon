@@ -1,7 +1,7 @@
 import { balance, bankById } from '../../data';
 import type { GameEvent } from '../events';
 import { book } from '../ledger';
-import { bankRoom, dailyRate } from '../loans/info';
+import { bankRoom, dailyRate, insolvent, totalDebt } from '../loans/info';
 import { meetsRequires } from '../requires';
 import type { GameState } from '../state';
 import { noop, type System } from './types';
@@ -70,7 +70,7 @@ export const loansSystem: System<LoanAction> = (state, action) => {
     }
     case 'loan.tick': {
       const today = gameDay(state);
-      if (state.loans.items.length === 0 || today <= state.loans.paidThroughDay) return noop(state);
+      if (state.loans.items.length === 0 || (today <= state.loans.paidThroughDay && (state.bankruptcy || !insolvent(state)))) return noop(state);
       let s = state;
       const events: GameEvent[] = [];
       for (let day = state.loans.paidThroughDay + 1; day <= today; day++) {
@@ -88,7 +88,14 @@ export const loansSystem: System<LoanAction> = (state, action) => {
           }
         }
       }
-      return { state: { ...s, loans: { ...s.loans, paidThroughDay: today } }, events };
+      s = { ...s, loans: { ...s.loans, paidThroughDay: today } };
+      // Банкротство: просрочка и долг больше имущества — выхода нет, игра замирает (экран банкротства, новая игра).
+      if (!s.bankruptcy && insolvent(s)) {
+        const debt = totalDebt(s);
+        s = { ...s, bankruptcy: { day: today, debt } };
+        events.push({ type: 'company.bankrupt', day: today, debt });
+      }
+      return { state: s, events };
     }
   }
   return noop(state);

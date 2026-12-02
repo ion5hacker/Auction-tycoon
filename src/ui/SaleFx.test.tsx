@@ -24,7 +24,6 @@ async function sell(cost: number) {
   const root = document.createElement('div');
   document.body.replaceChildren(root);
   render(<App />, root);
-  await new Promise((r) => setTimeout(r, 20)); // эффекты Preact (подписка на шаги игры) ставятся после отрисовки
   useGame.getState().openSale(lot.id, 'dealer_vadim');
   useGame.getState().acceptOffer(lot.id);
   return root;

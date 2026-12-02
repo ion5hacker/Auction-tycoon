@@ -34,6 +34,8 @@ export interface GameStore {
    * автосейв снова включается (так лечится и повреждённый основной сейв).
    */
   restore(game: GameState): void;
+  /** Новая игра с нуля (после банкротства): старый сейв перезаписывается, резервные копии остаются. */
+  newGame(): void;
   /** Двигает игровые часы до `nowMs` (с лимитом офлайн-прогресса из balance.json). */
   tick(nowMs: number): void;
   setSaveEnabled(on: boolean): void;
@@ -157,6 +159,10 @@ export const useGame = create<GameStore>((set, get) => ({
       return { game: r.state, report: away ? buildReport(before, r.state, r.events, adv.elapsedMs, adv.capped) : s.report };
     }),
   setGame: (game) => set({ game }),
+  newGame: () => {
+    const now = time.now();
+    set({ game: createInitialState(`run-${now}`, now), saveEnabled: true, report: null, tab: 'office' });
+  },
   restore: (game) => set({ game: { ...game, clock: { ...game.clock, lastRealMs: time.now() } }, saveEnabled: true, report: null }),
   tick: (nowMs) => {
     const before = get().game;

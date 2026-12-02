@@ -15,6 +15,7 @@ export type { GameAction };
 
 /** Действие → система (таблица в router.ts), затем события раздаются соперникам, заданиям, прогрессии и сюжету. */
 export function applyAction(state: GameState, action: GameAction): SystemResult {
+  if (state.bankruptcy) return { state, events: [] }; // банкрот: игра замерла, дальше — только новая игра
   const r = route(state, action);
   if (r.events.length === 0) return r;
   // События систем награждаются опытом: прогрессия общается с остальными только через них.
