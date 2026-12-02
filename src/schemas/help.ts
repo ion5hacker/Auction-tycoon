@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { i18nKeySchema, idSchema } from './common';
 
 /** Таблицы справки строятся из данных игры (не пишутся руками), поэтому не расходятся с ней. */
-export const HELP_TABLES = ['defectCodes', 'defectCounts', 'grades', 'interior', 'halls', 'ranks', 'carriers', 'trust', 'currencies'] as const;
+export const HELP_TABLES = ['defectCodes', 'defectCounts', 'grades', 'interior', 'halls', 'ranks', 'carriers', 'trust', 'currencies', 'rivals', 'banks', 'legacy'] as const;
 export type HelpTable = (typeof HELP_TABLES)[number];
 
 /** Блок статьи: абзац (ключ текста) или таблица из данных. */

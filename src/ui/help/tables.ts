@@ -1,4 +1,4 @@
-import { auctions, balance, carriers, currencies, ranks } from '../../data';
+import { achievements, auctions, balance, banks, carriers, currencies, ranks, rivals } from '../../data';
 import type { HelpTable } from '../../schemas/help';
 import { t } from '../../i18n';
 import { formatNumber, formatPercent, formatYen } from '../../i18n/format';
@@ -68,6 +68,21 @@ export function helpTable(name: HelpTable): TableData {
         head: [t('help.col.currency'), t('help.col.rate'), t('help.col.swing')],
         rows: currencies.filter((c) => c.id !== 'JPY').map((c) => [`${t(c.nameKey)} (${c.id})`, formatNumber(c.baseRate), `±${formatPercent(c.volatility)}`]),
       };
+    case 'rivals':
+      return {
+        head: [t('help.col.rival'), t('help.col.loves'), t('help.col.wallet'), t('help.col.refill')],
+        rows: rivals.map((r) => [t(r.nameKey), r.favoriteClasses.map((c) => t(`car.class.${c}`)).join(', '), formatYen(r.budget.cap), formatYen(r.budget.daily)]),
+      };
+    case 'banks':
+      return {
+        head: [t('help.col.bank'), t('help.col.interest'), t('help.col.term'), t('help.col.limit')],
+        rows: banks.map((b) => [t(b.nameKey), formatPercent(b.interestPerDay, 1), String(b.termDays), `${formatYen(b.limitBase)} + ${formatYen(b.limitPerLevel)}`]),
+      };
+    case 'legacy':
+      return {
+        head: [t('help.col.goal'), t('help.col.what')],
+        rows: achievements.filter((a) => a.legacy).map((a) => [t(a.nameKey), t(a.descKey)]),
+      };
   }
 }
 
@@ -87,4 +102,14 @@ export const helpVars = (): Record<string, string | number> => ({
   tired: balance.staff.burnout.tiredAt,
   quit: balance.staff.burnout.quitAt,
   restDays: balance.staff.burnout.restDays,
+  huntWins: balance.rivals.hunt.minWins,
+  huntMemory: balance.rivals.hunt.memory,
+  huntBonus: formatPercent(balance.rivals.hunt.limitBonus),
+  gradeShare: formatPercent(balance.repair.grade.costShare),
+  gradeFlat: formatYen(balance.repair.grade.flat),
+  damageShare: formatPercent(balance.repair.damage.costShare),
+  overdue: balance.loans.overdueMultiplier,
+  grace: balance.loans.graceDays,
+  perModel: formatPercent(balance.collection.perModel.find((e) => e.stat === 'salePrice')?.mod ?? 0, 1),
+  maxModels: balance.collection.maxModels,
 });

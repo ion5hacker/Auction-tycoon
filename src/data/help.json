@@ -166,5 +166,74 @@
         "table": "halls"
       }
     ]
+  },
+  {
+    "id": "rivals",
+    "titleKey": "help.rivals.title",
+    "blocks": [
+      {
+        "text": "help.rivals.p1"
+      },
+      {
+        "table": "rivals"
+      },
+      {
+        "text": "help.rivals.p2"
+      },
+      {
+        "text": "help.rivals.p3"
+      }
+    ]
+  },
+  {
+    "id": "repair",
+    "titleKey": "help.repair.title",
+    "blocks": [
+      {
+        "text": "help.repair.p1"
+      },
+      {
+        "text": "help.repair.p2"
+      },
+      {
+        "text": "help.repair.p3"
+      }
+    ]
+  },
+  {
+    "id": "loans",
+    "titleKey": "help.loans.title",
+    "blocks": [
+      {
+        "text": "help.loans.p1"
+      },
+      {
+        "table": "banks"
+      },
+      {
+        "text": "help.loans.p2"
+      },
+      {
+        "text": "help.loans.p3"
+      }
+    ]
+  },
+  {
+    "id": "legacy",
+    "titleKey": "help.legacy.title",
+    "blocks": [
+      {
+        "text": "help.legacy.p1"
+      },
+      {
+        "text": "help.legacy.p2"
+      },
+      {
+        "table": "legacy"
+      },
+      {
+        "text": "help.legacy.p3"
+      }
+    ]
   }
 ]
