@@ -1358,6 +1358,70 @@
         ".P.",
         "8.8"
       ]
+    },
+    "neon_sign_on": {
+      "rows": [
+        "kkkkkkkkkkkkkkkkkk",
+        "knnnnnnnnnnnnnnnnk",
+        "kn......nnnn....nk",
+        "kn...nnnnnnnnn..nk",
+        "kn....n.....n...nk",
+        "knnnnnnnnnnnnnnnnk",
+        "kkkkkkkkkkkkkkkkkk"
+      ]
+    },
+    "neon_sign_off": {
+      "rows": [
+        "kkkkkkkkkkkkkkkkkk",
+        "kssssssssssssssssk",
+        "ks......ssss....sk",
+        "ks...sssssssss..sk",
+        "ks....s.....s...sk",
+        "kssssssssssssssssk",
+        "kkkkkkkkkkkkkkkkkk"
+      ]
+    },
+    "waves_0": {
+      "rows": [
+        "..x...x..",
+        ".x.x.x.x."
+      ]
+    },
+    "waves_1": {
+      "rows": [
+        "x...x...x",
+        ".x.x.x.x."
+      ]
+    },
+    "coin_0": {
+      "rows": [
+        ".AAAA.",
+        "ABBBBA",
+        "ABAABA",
+        "ABAABA",
+        "ABBBBA",
+        ".AAAA."
+      ]
+    },
+    "coin_1": {
+      "rows": [
+        "..AA..",
+        ".ABBA.",
+        ".ABAA.",
+        ".ABAA.",
+        ".ABBA.",
+        "..AA.."
+      ]
+    },
+    "coin_2": {
+      "rows": [
+        "..AA..",
+        "..9A..",
+        "..9A..",
+        "..9A..",
+        "..9A..",
+        "..AA.."
+      ]
     }
   }
 }

@@ -1,5 +1,6 @@
 import type { Palette, SpriteManifest } from '../schemas/scene';
-import { color, drawSprite, type Painter } from './draw';
+import type { Anim } from '../schemas/scene';
+import { color, drawAnim, drawSprite, type Painter } from './draw';
 import type { MapItem } from './mapLayout';
 
 /** Заливка многоугольника построчно (чётность пересечений), контур — по пикселям рёбер. */
@@ -42,8 +43,8 @@ function line(ctx: Painter, a: readonly [number, number], b: readonly [number, n
   }
 }
 
-/** Рисует карту в логических пикселях; масштаб делает CSS целым числом раз. */
-export function drawMap(ctx: Painter, items: readonly MapItem[], palette: Palette, manifest: SpriteManifest, size: readonly [number, number]): void {
+/** Рисует карту в логических пикселях; масштаб делает CSS целым числом раз. `ms` — время для анимаций (суда на волнах). */
+export function drawMap(ctx: Painter, items: readonly MapItem[], palette: Palette, manifest: SpriteManifest, size: readonly [number, number], ms = 0, table: Readonly<Record<string, Anim>> = {}): void {
   ctx.clearRect(0, 0, size[0], size[1]);
   for (const it of items) {
     if (it.kind === 'rect') {
@@ -51,6 +52,7 @@ export function drawMap(ctx: Painter, items: readonly MapItem[], palette: Palett
       ctx.fillRect(it.x, it.y, it.w, it.h);
     } else if (it.kind === 'polygon') fillPolygon(ctx, it.points, it.fill, it.edge, palette);
     else if (it.kind === 'line') line(ctx, it.from, it.to, it.color, palette, 3);
+    else if (it.kind === 'anim') drawAnim(ctx, it, ms, palette, manifest, table);
     else drawSprite(ctx, it.id, it.x, it.y, palette, manifest, it.tint);
   }
 }

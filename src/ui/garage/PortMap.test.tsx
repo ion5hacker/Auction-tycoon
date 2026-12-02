@@ -48,7 +48,7 @@ describe('карта на вкладке «Порт»', () => {
       shipment: { countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line', departedAtMs: 0, arrivesAtMs: 10 * MIN, fee: 1, insured: false } };
     const g = useGame.getState().game;
     useGame.setState({ game: { ...g, garage: [car], clock: { ...g.clock, gameMs: 5 * MIN } } });
-    await vi.waitFor(() => expect(Number(($(root, 'map') as HTMLElement).dataset.items)).toBe(base + 1));
+    await vi.waitFor(() => expect(Number(($(root, 'map') as HTMLElement).dataset.items)).toBe(base + 2)); // волны и судно
     useGame.setState({ game: { ...useGame.getState().game, garage: [{ ...car, status: 'arrived' }] } });
     await vi.waitFor(() => expect(Number(($(root, 'map') as HTMLElement).dataset.items)).toBe(base));
   });

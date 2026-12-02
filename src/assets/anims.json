@@ -1,0 +1,10 @@
+{
+  "neon_sign": {
+    "frames": ["neon_sign_on", "neon_sign_on", "neon_sign_on", "neon_sign_off", "neon_sign_on", "neon_sign_off", "neon_sign_on", "neon_sign_on", "neon_sign_on", "neon_sign_on"],
+    "frameMs": 200,
+    "loop": true
+  },
+  "ship_bob": { "frames": ["ship", "ship"], "frameMs": 600, "loop": true, "offsets": [[0, 0], [0, 1]] },
+  "waves": { "frames": ["waves_0", "waves_1"], "frameMs": 600, "loop": true },
+  "coin": { "frames": ["coin_0", "coin_1", "coin_2", "coin_1"], "frameMs": 100, "loop": true }
+}

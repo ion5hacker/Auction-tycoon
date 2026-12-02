@@ -355,3 +355,16 @@ html, body {
 .help-table th { color: var(--c-gold); font-weight: normal; text-align: left; border-bottom: var(--px) solid var(--c-slate); padding: 4px 8px 4px 0; }
 .help-table td { padding: 4px 8px 4px 0; border-bottom: 1px solid var(--c-dusk); vertical-align: top; }
 
+
+/* Sale celebration: the stamp lands, coins fall. Pixel steps, no smooth tweening; still with reduced motion. */
+.sale-fx { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; pointer-events: none; }
+.stamp { display: flex; flex-direction: column; align-items: center; padding: 8px 16px; border: calc(var(--px) * 2) solid var(--c-red); color: var(--c-red); background: var(--c-ink); transform: rotate(-8deg); animation: stamp-in 0.4s steps(4) both; }
+.stamp-loss { border-color: var(--c-mist); color: var(--c-mist); }
+.stamp-word { font: 20px/1.4 var(--font-head); letter-spacing: 2px; text-transform: uppercase; }
+.stamp-sum { font: 12px/1.4 var(--font-head); }
+@keyframes stamp-in { from { transform: rotate(-8deg) scale(2.5); opacity: 0; } to { transform: rotate(-8deg) scale(1); opacity: 1; } }
+.coins { position: relative; display: flex; gap: 8px; }
+.coin { width: 24px; height: 24px; image-rendering: pixelated; animation: coin-fall 1.2s steps(12) calc(var(--i) * 80ms) both; }
+@keyframes coin-fall { from { transform: translateY(-160px); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(0); opacity: 1; } }
+.sale-fx.still .stamp, .sale-fx.still .coin { animation: none; }
+@media (prefers-reduced-motion: reduce) { .stamp, .coin { animation: none; } }

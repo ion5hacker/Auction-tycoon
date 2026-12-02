@@ -113,7 +113,35 @@ const DEFECTS = {
   defect_X: ['8.8', '.P.', '8.8'],
 };
 
+/** Неоновая вывеска офиса 18×7 (машина в рамке): горит — неон темы, погасла — сланец. Кадры мигания — в anims.json. */
+const NEON_ON = [
+  'kkkkkkkkkkkkkkkkkk',
+  'knnnnnnnnnnnnnnnnk',
+  'kn......nnnn....nk',
+  'kn...nnnnnnnnn..nk',
+  'kn....n.....n...nk',
+  'knnnnnnnnnnnnnnnnk',
+  'kkkkkkkkkkkkkkkkkk',
+];
+const NEON_OFF = NEON_ON.map((r) => r.replaceAll('n', 's'));
+
+/** Волны под судном на карте, 9×2, два кадра со сдвигом. */
+const WAVES_0 = ['..x...x..', '.x.x.x.x.'];
+const WAVES_1 = ['x...x...x', '.x.x.x.x.'];
+
+/** Монетка 6×6, кадры вращения: анфас, вполоборота, ребро. */
+const COIN_0 = ['.AAAA.', 'ABBBBA', 'ABAABA', 'ABAABA', 'ABBBBA', '.AAAA.'];
+const COIN_1 = ['..AA..', '.ABBA.', '.ABAA.', '.ABAA.', '.ABBA.', '..AA..'];
+const COIN_2 = ['..AA..', '..9A..', '..9A..', '..9A..', '..9A..', '..AA..'];
+
 export const HANDMADE = {
+  neon_sign_on: NEON_ON,
+  neon_sign_off: NEON_OFF,
+  waves_0: WAVES_0,
+  waves_1: WAVES_1,
+  coin_0: COIN_0,
+  coin_1: COIN_1,
+  coin_2: COIN_2,
   car_sedan: carSide({ body: [1, 30, 6], cab: [8, 23, 3, 3, 3], wheels: [6, 25] }),
   car_hatch: carSide({ body: [2, 28, 6], cab: [8, 27, 3, 3, 0], wheels: [7, 24] }),
   car_suv: carSide({ body: [1, 30, 5], cab: [7, 29, 2, 2, 0], wheels: [6, 25] }),

@@ -1,3 +1,4 @@
+import type { AnimItem } from './draw';
 import { auctions, countryById, ports } from '../data';
 import type { Car } from '../core/logistics/types';
 import type { GameState } from '../core/state';
@@ -7,7 +8,8 @@ export type MapItem =
   | { kind: 'rect'; x: number; y: number; w: number; h: number; color: string }
   | { kind: 'polygon'; points: [number, number][]; fill: string; edge: string }
   | { kind: 'line'; from: [number, number]; to: [number, number]; color: string }
-  | { kind: 'sprite'; id: string; x: number; y: number; tint?: string };
+  | { kind: 'sprite'; id: string; x: number; y: number; tint?: string }
+  | AnimItem;
 
 export const MAP_W = mapData.size[0];
 export const MAP_H = mapData.size[1];
@@ -84,13 +86,11 @@ export function buildMap(state: GameState): MapItem[] {
     const key = `${x},${y}`;
     const n = stack.get(key) ?? 0;
     stack.set(key, n + 1);
-    items.push({
-      kind: 'sprite',
-      id: 'ship',
-      x: x - Math.floor(SHIP_W / 2),
-      y: y - SHIP_H - n * (SHIP_H + 1),
-      tint: mapData.carrierColors[car.shipment!.carrierId] ?? 'snow',
-    });
+    const sx = x - Math.floor(SHIP_W / 2);
+    const sy = y - SHIP_H - n * (SHIP_H + 1);
+    // Судно качается на волнах: волны под корпусом, само судно — кадры с вертикальным сдвигом (anims.json).
+    items.push({ kind: 'anim', anim: 'waves', x: sx - 1, y: sy + SHIP_H - 1 });
+    items.push({ kind: 'anim', anim: 'ship_bob', x: sx, y: sy, tint: mapData.carrierColors[car.shipment!.carrierId] ?? 'snow' });
   }
   return items;
 }

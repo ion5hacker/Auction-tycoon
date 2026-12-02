@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { auctions, carriers, countries, ports } from '../data';
 import type { Car } from '../core/logistics/types';
 import { createInitialState, type GameState } from '../core/state';
-import { mapData, palette, spriteManifest } from './assets';
+import { anims, mapData, palette, spriteManifest } from './assets';
 import { drawMap } from './mapDraw';
 import { buildMap, inPolygon, KM_TO_PX, MAP_H, MAP_W, onLand, project, shipPosition, type MapItem } from './mapLayout';
 import type { Painter } from './draw';
@@ -18,7 +18,8 @@ const world = (garage: Car[], nowMs = 0): GameState => {
   const s = createInitialState('map', 0);
   return { ...s, garage, clock: { ...s.clock, gameMs: nowMs } };
 };
-const sprites = (items: MapItem[]) => items.filter((i): i is Extract<MapItem, { kind: 'sprite' }> => i.kind === 'sprite');
+/** Суда на карте: анимация качки (под ней — волны). */
+const sprites = (items: MapItem[]) => items.filter((i): i is Extract<MapItem, { kind: 'anim' }> => i.kind === 'anim' && i.anim === 'ship_bob');
 
 describe('данные карты', () => {
   it('порты и залы лежат на суше, точки назначения — в море', () => {
@@ -114,7 +115,7 @@ describe('отрисовка карты', () => {
   };
   it('очищает холст, заливает море и сушу, рисует маршруты пунктиром и суда пикселями', () => {
     const { p, calls } = record();
-    drawMap(p, buildMap(world([car('a', 'shipping', {}, 'kame_maru')], 15 * MIN)), palette, spriteManifest, mapData.size);
+    drawMap(p, buildMap(world([car('a', 'shipping', {}, 'kame_maru')], 15 * MIN)), palette, spriteManifest, mapData.size, 0, anims);
     expect(calls[0]).toBe(`clear 0,0 ${MAP_W}x${MAP_H}`);
     expect(calls).toContain(`${palette.ink} 0,0 ${MAP_W}x${MAP_H}`);
     expect(calls.filter((c) => c.startsWith(palette.dusk!)).length).toBeGreaterThan(50); // суша построчно
@@ -123,8 +124,9 @@ describe('отрисовка карты', () => {
   });
   it('все пиксели укладываются в холст (судно у края не вылезает)', () => {
     const { p, calls } = record();
-    drawMap(p, buildMap(world([car('a', 'shipping', {}, 'tokai_line')], 19 * MIN + 59_000)), palette, spriteManifest, mapData.size);
-    for (const c of calls.slice(1)) {
+    // Оба кадра качки и волн.
+    for (const ms of [0, anims.ship_bob!.frameMs]) drawMap(p, buildMap(world([car('a', 'shipping', {}, 'tokai_line')], 19 * MIN + 59_000)), palette, spriteManifest, mapData.size, ms, anims);
+    for (const c of calls.filter((x) => !x.startsWith('clear'))) {
       const [x, y, w, h] = (/(-?\d+),(-?\d+) (\d+)x(\d+)$/.exec(c) ?? []).slice(1).map(Number) as [number, number, number, number];
       expect(x >= 0 && y >= 0 && x + w <= MAP_W && y + h <= MAP_H, c).toBe(true);
     }
@@ -133,9 +135,20 @@ describe('отрисовка карты', () => {
     const items = buildMap(world([car('a', 'shipping')], 14 * MIN));
     const a = record();
     const b = record();
-    drawMap(a.p, items, palette, spriteManifest, mapData.size);
-    drawMap(b.p, items, palette, spriteManifest, mapData.size);
+    drawMap(a.p, items, palette, spriteManifest, mapData.size, 0, anims);
+    drawMap(b.p, items, palette, spriteManifest, mapData.size, 0, anims);
     expect(a.calls).toEqual(b.calls);
+  });
+  it('судно качается: на втором кадре корпус ниже на пиксель, волны под ним меняются', () => {
+    const items = buildMap(world([car('a', 'shipping', {}, 'kame_maru')], 15 * MIN));
+    const hull = (ms: number) => {
+      const r = record();
+      drawMap(r.p, items, palette, spriteManifest, mapData.size, ms, anims);
+      return r.calls.filter((c) => c.startsWith(palette.amber!)).map((c) => Number(/,(\d+) /.exec(c)![1]));
+    };
+    const step = anims.ship_bob!.frameMs;
+    expect(Math.min(...hull(step))).toBe(Math.min(...hull(0)) + 1);
+    expect(hull(2 * step)).toEqual(hull(0));
   });
 });
 

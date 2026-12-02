@@ -2,8 +2,12 @@ import { currentOffice } from '../core/office/info';
 import type { GameState } from '../core/state';
 import type { SceneRect } from '../schemas/scene';
 import { sceneData, spriteManifest } from './assets';
+import type { AnimItem } from './draw';
 
-export type SceneItem = ({ kind: 'rect' } & SceneRect) | { kind: 'sprite'; id: string; x: number; y: number };
+export type SceneItem = ({ kind: 'rect' } & SceneRect) | { kind: 'sprite'; id: string; x: number; y: number } | AnimItem;
+
+/** Неоновая вывеска на стене офиса (над мебелью, левее окон). */
+const NEON_SIGN = { x: 58, y: 4 };
 
 export const SCENE_W = sceneData.size[0];
 export const SCENE_H = sceneData.size[1];
@@ -22,12 +26,14 @@ const FLOOR_Y = 40;
 const spriteOr = (id: string): string => (id in spriteManifest.sprites ? id : 'missing');
 
 /**
- * Состояние → что рисовать. Чистая функция без канваса: фон по уровню офиса, столы по числу мест
+ * Состояние → что рисовать. Чистая функция без канваса: фон по уровню офиса, мигающая неоновая вывеска, столы по числу мест
  * (сотрудники сидят за столами в порядке найма), мебель на стене. Порядок — порядок отрисовки.
  */
 export function buildScene(state: GameState): SceneItem[] {
   const office = currentOffice(state);
   const items: SceneItem[] = (sceneData.backgrounds[office.id] ?? []).map((r) => ({ kind: 'rect' as const, ...r }));
+
+  items.push({ kind: 'anim', anim: 'neon_sign', ...NEON_SIGN });
 
   state.office.furniture.slice(0, office.furnitureSlots).forEach((id, i) => {
     const sprite = spriteOr(`furniture_${id}`);

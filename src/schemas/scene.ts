@@ -60,3 +60,18 @@ export const mapSchema = z.object({
   carrierColors: z.record(z.string(), z.string()),
   land: z.array(z.array(pointSchema).min(3)).min(1),
 });
+
+/**
+ * Покадровые анимации (src/assets/anims.json): кадр — id спрайта, `frameMs` — длительность кадра, `loop` — по кругу
+ * (иначе останавливается на последнем). `offsets` — сдвиг спрайта на кадре (качка судна); длина — как у `frames`.
+ */
+export const animSchema = z
+  .object({
+    frames: z.array(z.string().min(1)).min(1),
+    frameMs: z.number().int().positive(),
+    loop: z.boolean(),
+    offsets: z.array(z.tuple([z.number().int(), z.number().int()])).optional(),
+  })
+  .refine((a) => !a.offsets || a.offsets.length === a.frames.length, { message: 'offsets — по одному на кадр' });
+export const animsSchema = z.record(z.string(), animSchema);
+export type Anim = z.infer<typeof animSchema>;

@@ -8,6 +8,7 @@ import { BottomNav } from './BottomNav';
 import { ErrorBoundary } from './ErrorBoundary';
 import { MoneyBar } from './MoneyBar';
 import { Toast } from './Toast';
+import { SaleFx } from './SaleFx';
 import { UpdateBar } from './UpdateBar';
 import { StoryDialog } from './story/StoryDialog';
 import { AuctionScreen } from './auction/AuctionScreen';
@@ -62,6 +63,7 @@ function Shell() {
       <StoryDialog />
       <UpdateBar />
       <Toast />
+      <SaleFx />
       <BottomNav />
       <AwayReport />
       <div class="rotate-hint" role="alert">
