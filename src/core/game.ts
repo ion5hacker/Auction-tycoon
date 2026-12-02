@@ -1,4 +1,5 @@
 import { dueBidderOrder } from './bidder/due';
+import { runCrew } from './crew/run';
 import { auctionById, balance } from '../data';
 import { route, type GameAction } from './router';
 import { progressionSystem } from './systems/progression';
@@ -55,6 +56,8 @@ export function tickAll(state: GameState): SystemResult {
   run({ type: 'bid.tick' });
   run({ type: 'bidder.tick' });
   run({ type: 'tender.tick' });
+  // Штат делает свою работу сам (казначей, логист, агенты, закупщики) — до того, как биддеры возьмут сегодняшние поручения.
+  runCrew(() => s, run);
   for (let i = 0; i <= balance.bidder.maxOrders; i++) {
     const due = dueBidderOrder(s);
     if (!due) break;

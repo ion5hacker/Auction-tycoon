@@ -1,5 +1,6 @@
 import { balance, bankById, banks } from '../../data';
 import { meetsRequires } from '../requires';
+import { statMod } from '../effects';
 import { roundDown } from '../round';
 import type { Bank, Loan } from '../../schemas/banks';
 import type { GameState } from '../state';
@@ -30,7 +31,7 @@ export const overdueDays = (state: GameState, loan: Loan): number => Math.max(0,
 export function dailyRate(state: GameState, loan: Loan): number {
   const bank = bankById.get(loan.bankId);
   if (!bank) return 0;
-  return bank.interestPerDay * (overdueDays(state, loan) > 0 ? balance.loans.overdueMultiplier : 1);
+  return bank.interestPerDay * (overdueDays(state, loan) > 0 ? balance.loans.overdueMultiplier : 1) * statMod(state, 'loanInterest');
 }
 
 /** Аккредитация приостановлена: кредит просрочен дольше льготных дней — торговать на аукционе нельзя. */

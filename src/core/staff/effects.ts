@@ -14,15 +14,32 @@ export const isTired = (e: Pick<Employee, 'fatigue'>): boolean => e.fatigue >= b
 const workLevel = (e: Employee): number => (isTired(e) ? 1 : e.level);
 
 /**
+ * Кто из работающих даёт эффекты роли: если у роли `stackLimit`, то только столько сильнейших (выше уровень, свежее);
+ * остальные этой роли работают, но бонусы роли не добавляют (черты характера — у всех).
+ */
+function counted(state: GameState): Set<string> {
+  const byRole = new Map<string, Employee[]>();
+  for (const e of workingStaff(state)) byRole.set(e.roleId, [...(byRole.get(e.roleId) ?? []), e]);
+  const out = new Set<string>();
+  for (const [roleId, list] of byRole) {
+    const limit = staffRoleById.get(roleId)?.stackLimit ?? Infinity;
+    [...list].sort((a, b) => workLevel(b) - workLevel(a) || a.fatigue - b.fatigue).slice(0, limit).forEach((e) => out.add(e.id));
+  }
+  return out;
+}
+
+/**
  * Эффекты штата: постоянные бонусы роли, бонусы уровня (мод × (уровень − 1)) и черты — только у работающих.
- * У уставшего бонусов уровня нет, а моды роли и черт умножены на `tiredEffectFactor`.
+ * У уставшего бонусов уровня нет, а моды роли и черт умножены на `tiredEffectFactor`. Сверх `stackLimit` роли — только черты.
  */
 export function staffEffects(state: GameState): Effect[] {
+  const active = counted(state);
   return workingStaff(state).flatMap((e) => {
     const role = staffRoleById.get(e.roleId);
     const level = workLevel(e);
     const levelUp = (role?.perLevel ?? []).map((fx) => ({ ...fx, mod: fx.mod * (level - 1) }));
-    const all = [...(role?.effects ?? []), ...(level > 1 ? levelUp : []), ...e.traits.flatMap((id) => traitById.get(id)?.effects ?? [])];
+    const own = active.has(e.id) ? [...(role?.effects ?? []), ...(level > 1 ? levelUp : [])] : [];
+    const all = [...own, ...e.traits.flatMap((id) => traitById.get(id)?.effects ?? [])];
     const k = isTired(e) ? balance.staff.burnout.tiredEffectFactor : 1;
     return k === 1 ? all : all.map((fx) => ({ ...fx, mod: fx.mod * k }));
   });

@@ -147,6 +147,124 @@
         "stat": "repairCost",
         "mod": -0.05
       }
-    ]
+    ],
+    "stackLimit": 2
+  },
+  {
+    "id": "logistician",
+    "nameKey": "staff.logistician.name",
+    "descKey": "staff.logistician.desc",
+    "salaryPerDay": 35000,
+    "hireFee": 120000,
+    "effects": [],
+    "requires": {
+      "rank": 2
+    },
+    "training": {
+      "maxLevel": 3,
+      "cost": 150000,
+      "days": 1
+    },
+    "work": {
+      "kind": "ship",
+      "perDay": 6,
+      "perDayPerLevel": 4
+    }
+  },
+  {
+    "id": "sales_agent",
+    "nameKey": "staff.sales_agent.name",
+    "descKey": "staff.sales_agent.desc",
+    "salaryPerDay": 45000,
+    "hireFee": 200000,
+    "effects": [],
+    "requires": {
+      "rank": 2
+    },
+    "training": {
+      "maxLevel": 3,
+      "cost": 250000,
+      "days": 2
+    },
+    "work": {
+      "kind": "sell",
+      "perDay": 4,
+      "perDayPerLevel": 3
+    }
+  },
+  {
+    "id": "buyer",
+    "nameKey": "staff.buyer.name",
+    "descKey": "staff.buyer.desc",
+    "salaryPerDay": 60000,
+    "hireFee": 250000,
+    "parallelLots": 1,
+    "effects": [],
+    "requires": {
+      "rank": 3
+    },
+    "training": {
+      "maxLevel": 3,
+      "cost": 300000,
+      "days": 2
+    },
+    "work": {
+      "kind": "buy",
+      "perDay": 6,
+      "perDayPerLevel": 3
+    }
+  },
+  {
+    "id": "treasurer",
+    "nameKey": "staff.treasurer.name",
+    "descKey": "staff.treasurer.desc",
+    "salaryPerDay": 40000,
+    "hireFee": 150000,
+    "effects": [
+      {
+        "stat": "loanInterest",
+        "mod": -0.2
+      }
+    ],
+    "requires": {
+      "rank": 2
+    },
+    "stackLimit": 1,
+    "work": {
+      "kind": "treasury",
+      "perDay": 20
+    }
+  },
+  {
+    "id": "marketer",
+    "nameKey": "staff.marketer.name",
+    "descKey": "staff.marketer.desc",
+    "salaryPerDay": 50000,
+    "hireFee": 180000,
+    "effects": [
+      {
+        "stat": "trustGain",
+        "mod": 0.25
+      },
+      {
+        "stat": "payDelay",
+        "mod": -0.2
+      }
+    ],
+    "requires": {
+      "rank": 3
+    },
+    "training": {
+      "maxLevel": 3,
+      "cost": 200000,
+      "days": 2
+    },
+    "perLevel": [
+      {
+        "stat": "trustGain",
+        "mod": 0.1
+      }
+    ],
+    "stackLimit": 2
   }
 ]

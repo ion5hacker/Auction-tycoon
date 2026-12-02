@@ -39,4 +39,12 @@ describe('баланс второй волны', { timeout: 60_000 }, () => {
     expect(poor.rows.at(-1)!.debt).toBeLessThan(5_000_000);
     expect(stuck.deals).toBeLessThan(poor.deals / 5);
   });
+
+  it('штат, который работает сам: с ранга 3 бот не кликает — закупщик, логист и агент зарабатывают', () => {
+    const r = runSim('alpha', DAYS, { ...SMART_STRATEGY, handsOff: true }, playSmartDay);
+    const atRank3 = r.rows.find((x) => x.rank >= 3)!;
+    expect(r.deals - atRank3.deals).toBeGreaterThan(100);
+    expect(r.profit - atRank3.profit).toBeGreaterThan(30_000_000);
+    expect(r.bankruptDay).toBeNull();
+  });
 });

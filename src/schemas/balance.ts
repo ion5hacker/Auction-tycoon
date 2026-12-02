@@ -240,6 +240,16 @@ export const balanceSchema = z.object({
     /** Сколько пропущенных дней кошельки и фоновые покупки догоняют за раз. */
     catchUpDays: z.number().int().min(1),
   }),
+  /**
+   * Штат, который работает сам (core/crew): доля оценки дилера, на которую рассчитывают (дилер платит ниже потолка),
+   * надбавка, которую агент просит сверх предложения, и задания новых закупщика и агента по умолчанию.
+   */
+  crew: z.object({
+    resaleShare: z.number().min(0.5).max(1),
+    askMarkup: z.number().min(1).max(1.5),
+    buy: z.object({ maxPrice: z.number().int().min(0), margin: z.number().min(0).max(0.9), minGrade: z.string() }),
+    sell: z.object({ minMargin: z.number().min(-0.5).max(1) }),
+  }),
   /** Гараж-коллекция: эффекты за каждую разную модель, оставленную себе (не больше `maxModels` моделей). */
   collection: z.object({ perModel: z.array(effectSchema).min(1), maxModels: z.number().int().min(1) }),
   /** Ежедневные задания: с какого момента и сколько в день. */

@@ -1,4 +1,8 @@
-import { balance } from '../data';
+import { auctions, balance, countries, offices, staffRoleById } from '../data';
+import { payrollPerDay } from '../core/staff/effects';
+import { currentOffice } from '../core/office/info';
+import { meetsRequires } from '../core/requires';
+import { officeSeats } from '../core/office/info';
 import { applyAction } from '../core/game';
 import { gameDay } from '../core/day';
 import { collectedModels, keepBlock } from '../core/collection/info';
@@ -68,4 +72,54 @@ export function collectCars(s0: GameState, st: SmartStrategy): GameState {
     if (d && revenuePerDay(s) * per * PAYBACK_DAYS > d.value) s = applyAction(s, { type: 'collection.keep', carId: car.id }).state;
   }
   return s;
+}
+
+/**
+ * Штат для бота «руки прочь»: логист, агент в каждой открытой стране, закупщик в каждом своём зале с живыми торгами,
+ * второй логист, когда машин больше, чем успевает первый; казначей, если есть долги. Нанимает, пока есть места и запас денег.
+ */
+export function hireCrew(s0: GameState): GameState {
+  let s = s0;
+  const count = (roleId: string) => s.staff.hired.filter((e) => e.roleId === roleId).length;
+  const tryHire = (roleId: string): boolean => {
+    const before = s;
+    s = applyAction(s, { type: 'staff.hire', roleId }).state;
+    return s !== before;
+  };
+  // Запас: найм сверх ядра — только если после него останется на 10 дней всех зарплат и аренды плюс деньги на закупки.
+  const RUNWAY_DAYS = 10;
+  const rich = (roleId = 'sales_agent') =>
+    s.money - (staffRoleById.get(roleId)?.hireFee ?? 0) > RUNWAY_DAYS * (payrollPerDay(s) + currentOffice(s).rentPerDay + (staffRoleById.get(roleId)?.salaryPerDay ?? 0)) + 2_000_000;
+  // Без логиста, закупщика и агента цикл не замкнётся: сначала по одному каждого.
+  if (count('logistician') === 0) tryHire('logistician');
+  const liveHalls = auctions.filter((h) => h.mode === 'live' && s.halls.joined.includes(h.id));
+  const hasBuyer = (hallId: string) => s.staff.hired.some((e) => e.task?.kind === 'buy' && e.task.hallId === hallId);
+  const hireBuyer = (hallId: string) => {
+    if (hasBuyer(hallId) || !tryHire('buyer')) return false;
+    const b = s.staff.hired.at(-1)!;
+    if (b.task?.kind === 'buy') s = applyAction(s, { type: 'staff.task', employeeId: b.id, task: { ...b.task, hallId } }).state;
+    return true;
+  };
+  if (liveHalls[0]) hireBuyer(liveHalls[0].id);
+  if (count('sales_agent') === 0) tryHire('sales_agent');
+  // Дальше — по мере денег и мест: агенты в открытые страны, закупщики в остальные залы, логисты под поток машин.
+  const openCountries = countries.filter((c) => meetsRequires(s, c.requires)).length;
+  while (rich() && count('sales_agent') < openCountries && tryHire('sales_agent'));
+  for (const h of liveHalls.slice(1)) if (!rich() || !hireBuyer(h.id)) break;
+  const backlog = s.garage.filter((c) => c.status === 'in_garage').length + s.purchases.length;
+  if (rich() && backlog > 4 * count('logistician')) tryHire('logistician');
+  if (s.loans.items.length > 0 && count('treasurer') === 0) tryHire('treasurer');
+  // Юрист открывает страны — но только когда ядро команды уже на местах.
+  if (count('lawyer') === 0 && rich('lawyer')) tryHire('lawyer');
+  return s;
+}
+
+/** Переезд для бота «руки прочь»: места кончились, а после переезда остаётся на 30 дней зарплат и новой аренды плюс на закупки. */
+export function growOffice(s: GameState): GameState {
+  const next = offices.find((o) => o.level === s.office.level + 1);
+  if (!next) return s;
+  // Ядру команды (логист, закупщик, агент) нужно 3 места: из офиса на 2 места переезжаем сразу, был бы запас на миллион.
+  if (officeSeats(s) < 3) return s.money - next.upgradeCost > 1_000_000 ? applyAction(s, { type: 'office.upgrade' }).state : s;
+  if (s.staff.hired.length < officeSeats(s)) return s;
+  return s.money - next.upgradeCost > 10 * (payrollPerDay(s) + next.rentPerDay) + 2_000_000 ? applyAction(s, { type: 'office.upgrade' }).state : s;
 }

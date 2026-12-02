@@ -26,6 +26,14 @@ export const staffRoleSchema = z.object({
   parallelLotsPerLevel: z.number().int().min(0).optional(),
   /** Роль больше не нанимается (заменена уровнями другой); уже нанятые работают как прежде. id не удаляются. */
   retired: z.boolean().optional(),
+  /**
+   * Работа, которую сотрудник делает сам (core/crew): `buy` — ставит поручения по правилу закупки, `sell` — продаёт прибывшие
+   * машины в своей стране, `ship` — оплачивает покупки и отправляет машины, `treasury` — гасит кредиты в срок.
+   * `perDay` — сколько дел за игровой день, `perDayPerLevel` — прибавка за каждый уровень выше первого.
+   */
+  work: z.object({ kind: z.enum(['buy', 'sell', 'ship', 'treasury']), perDay: z.number().int().min(1), perDayPerLevel: z.number().int().min(0).optional() }).optional(),
+  /** Эффекты роли считаются не больше чем у стольких сотрудников (сильнейших); нет — у всех. */
+  stackLimit: z.number().int().min(1).optional(),
 });
 export const staffSchema = z.array(staffRoleSchema).min(1);
 
@@ -39,6 +47,22 @@ export const traitSchema = z.object({
 });
 export const traitsSchema = z.array(traitSchema).min(1);
 
+
+/** Правило закупщика: зал, классы (пусто — любые), оценка не ниже, предел ставки и маржа, которую он оставляет себе. */
+export const buyTaskSchema = z.object({
+  kind: z.literal('buy'),
+  hallId: idSchema,
+  classes: z.array(z.string()),
+  minGrade: z.string(),
+  maxPrice: z.number().int().min(0),
+  margin: z.number().min(0).max(0.9),
+});
+/** Задание агента: страна и маржа, ниже которой он не продаёт (доля от затрат на машину). */
+export const sellTaskSchema = z.object({ kind: z.literal('sell'), countryId: idSchema, minMargin: z.number().min(-0.5).max(1) });
+export const crewTaskSchema = z.discriminatedUnion('kind', [buyTaskSchema, sellTaskSchema]);
+export type BuyTask = z.infer<typeof buyTaskSchema>;
+export type SellTask = z.infer<typeof sellTaskSchema>;
+export type CrewTask = z.infer<typeof crewTaskSchema>;
 
 /** Нанятый сотрудник (в GameState). */
 export const employeeSchema = z.object({
@@ -54,6 +78,8 @@ export const employeeSchema = z.object({
   fatigue: z.number().min(0).max(100),
   /** В отпуске до этого момента (v35); null — работает. Пока отдыхает — не работает, зарплата идёт. */
   restUntilMs: z.number().nullable(),
+  /** Задание закупщика или агента (v43); у остальных ролей нет. */
+  task: crewTaskSchema.optional(),
 });
 /** Нагрузка открытого игрового дня (v35): закрывается на тике в начале следующего дня и раздаётся биддерам. */
 export const staffLoadSchema = z.object({
@@ -75,3 +101,7 @@ export const staffStateSchema = z.object({
 export type Employee = z.infer<typeof employeeSchema>;
 export type StaffState = z.infer<typeof staffStateSchema>;
 export type StaffLoad = z.infer<typeof staffLoadSchema>;
+
+/** Работа штата за день (v43): сколько дел сделал каждый сотрудник в игровой день `day`. */
+export const crewStateSchema = z.object({ day: z.number().int().min(-1), done: z.record(z.string(), z.number().int().min(0)) });
+export type CrewState = z.infer<typeof crewStateSchema>;

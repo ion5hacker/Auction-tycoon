@@ -10,7 +10,7 @@ import { askStepOf } from '../core/fx/rates';
 import { cheapestRoute, type Quote, type Route } from '../core/logistics/quote';
 import { cheapestFree } from './smartRoutes';
 import { invest } from './smartInvest';
-import { collectCars, repairCars } from './smartExtras';
+import { collectCars, growOffice, hireCrew, repairCars } from './smartExtras';
 import { countryAccepts } from '../core/market/age';
 import { meetsRequires } from '../core/requires';
 import { bankRoom, totalDebt } from '../core/loans/info';
@@ -45,6 +45,8 @@ export interface SmartStrategy extends Strategy {
   repair: boolean;
   /** Оставлять машины новых моделей в коллекции, когда бонус к цене окупает отказ от продажи. */
   collect: boolean;
+  /** С ранга 3 бот сам не покупает, не отправляет и не продаёт — нанимает штат, который делает это сам (smartExtras.ts). */
+  handsOff?: boolean;
 }
 
 export const SMART_STRATEGY: SmartStrategy = { margin: 0.1, maxLotsPerDay: 6, askMarkup: 1.05, resaleShare: 0.93, expand: true, halls: true, office: true, tenders: true, invest: true, borrow: true, cashTarget: 3_000_000, inspector: true, insure: true, repair: true, collect: true };
@@ -229,6 +231,7 @@ export function manageSmart(s0: GameState, st: SmartStrategy): GameState {
 
 /** Один игровой день умного бота. */
 export function playSmartDay(s0: GameState, day: number, st: SmartStrategy): GameState {
+  if (st.handsOff && s0.rank >= 3) return playHandsOffDay(s0, day, st);
   let s = manageSmart(s0, st);
   s = invest(upgradeOffice(hireInspector(hireLawyer(joinHalls(s, st), st), st), st), st);
   const buying = auctions.some((h) => s.halls.joined.includes(h.id) && (h.mode !== 'tender' || st.tenders) && isAuctionDay(h, day));
@@ -240,6 +243,17 @@ export function playSmartDay(s0: GameState, day: number, st: SmartStrategy): Gam
     s = advance(s, Math.min(30_000, end - s.clock.gameMs));
   }
   return manageLoans(s, st, false);
+}
+
+/** День бота «руки прочь»: залы, офис и найм штата; покупки, отправку, продажу и кредиты ведёт штат (tickAll → core/crew). */
+function playHandsOffDay(s0: GameState, day: number, st: SmartStrategy): GameState {
+  let s = hireCrew(growOffice(joinHalls(s0, st)));
+  // Кредит берёт сам бот (решение владельца), гасит — казначей; без денег на отправку штат встаёт.
+  if (st.borrow && s.money < st.cashTarget && s.loans.items.length === 0) s = manageLoans(s, { ...st, cashTarget: 2_000_000 }, true);
+  const end = dayStartMs(day + 1);
+  while (s.clock.gameMs < end) s = advance(s, Math.min(30_000, end - s.clock.gameMs));
+  // Взятый ботом кредит бот и гасит (наступивший — всеми деньгами), даже если казначея нанять некуда.
+  return st.borrow ? manageLoans(s, st, false) : s;
 }
 
 export { totalDebt };

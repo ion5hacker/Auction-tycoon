@@ -2755,6 +2755,76 @@
         "NOOOOOOOOOOOOOOONOOOOOOOOOOOOOOONOOOOOOOOOOOOOOONOOOOOOOOOOOOOOONOOOOOOOOOOOOOOONOOOOOOOOOOOOOOONOOOOOOOOOOOOOOONOOOOOOOOOOOOOOONOOOOOOOOOOOOOOONOOOOOOOOOOOOOOO",
         "NOOOOOOOOOOOOOOONOOOOOOOOOOOOOOONOOOOOOOOOOOOOOONOOOOOOOOOOOOOOONOOOOOOOOOOOOOOONOOOOOOOOOOOOOOONOOOOOOOOOOOOOOONOOOOOOOOOOOOOOONOOOOOOOOOOOOOOONOOOOOOOOOOOOOOO"
       ]
+    },
+    "worker_logistician": {
+      "rows": [
+        "..6666..",
+        ".666666.",
+        ".6UUUU6.",
+        ".UPUUPU.",
+        "..UVVU..",
+        "...VV...",
+        ".99AN99.",
+        "999NN999",
+        "99999999",
+        "99999999"
+      ]
+    },
+    "worker_sales_agent": {
+      "rows": [
+        "..PPPP..",
+        ".PPPPPP.",
+        ".PUUUUP.",
+        ".UPUUPU.",
+        "..UVVU..",
+        "...VV...",
+        ".RRJTRR.",
+        "RRRTTRRR",
+        "RRRRRRRR",
+        "RRRRRRRR"
+      ]
+    },
+    "worker_buyer": {
+      "rows": [
+        "..5555..",
+        ".555555.",
+        ".5UUUU5.",
+        ".UPUUPU.",
+        "..UVVU..",
+        "...VV...",
+        ".EEJ8EE.",
+        "EEE88EEE",
+        "EEEEEEEE",
+        "EEEEEEEE"
+      ]
+    },
+    "worker_treasurer": {
+      "rows": [
+        "..LLLL..",
+        ".LLLLLL.",
+        ".LUUUUL.",
+        ".UPUUPU.",
+        "..UVVU..",
+        "...VV...",
+        ".OOJBOO.",
+        "OOOBBOOO",
+        "OOOOOOOO",
+        "OOOOOOOO"
+      ]
+    },
+    "worker_marketer": {
+      "rows": [
+        "..6666..",
+        ".666666.",
+        ".6UUUU6.",
+        ".UPUUPU.",
+        "..UVVU..",
+        "...VV...",
+        ".SSTTSS.",
+        "SSSTTSSS",
+        "SSSSSSSS",
+        "SSSSSSSS"
+      ]
     }
   }
 }

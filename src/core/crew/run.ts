@@ -1,0 +1,144 @@
+import { auctionById, balance, carById, staffRoleById } from '../../data';
+import type { BuyTask, Employee, SellTask } from '../../schemas/staff';
+import { availableMoney, costParamsFor, maxAffordablePrice } from '../bidding/cost';
+import { gameDay } from '../day';
+import { askStepOf, rateOf } from '../fx/rates';
+import { generateLots, isAuctionDay } from '../lots/generate';
+import { gradeAtLeast } from '../orders/match';
+import { roundDown } from '../round';
+import { workingStaff } from '../staff/effects';
+import type { GameState } from '../state';
+import { hallClosed } from '../worldEvents/info';
+import type { GameAction } from '../router';
+import { bestDestination, richestDealer, worthInsuring } from './value';
+
+/** Применить действие к текущему состоянию (передаёт game.ts: системы друг друга не вызывают). */
+type Run = (action: GameAction) => void;
+type Get = () => GameState;
+
+/** Сколько дел сотрудник может сделать за день: `work.perDay` + прибавка за уровни выше первого. */
+export function workPerDay(e: Employee): number {
+  const w = staffRoleById.get(e.roleId)?.work;
+  return w ? w.perDay + (w.perDayPerLevel ?? 0) * (e.level - 1) : 0;
+}
+
+/** Сколько дел у сотрудника осталось на сегодня. */
+export const workLeft = (state: GameState, e: Employee): number =>
+  Math.max(0, workPerDay(e) - (state.crew.day === gameDay(state) ? (state.crew.done[e.id] ?? 0) : 0));
+
+/**
+ * Штат работает сам: на каждом тике каждый работающий сотрудник с `work` делает свои дела, пока не исчерпал дневной лимит.
+ * Порядок: казначей гасит кредиты (до трат), логист оплачивает и отправляет, агенты продают, закупщики ставят поручения
+ * (до того, как биддеры начнут торги в tickAll). Дело засчитывается, только если действие что-то изменило.
+ */
+export function runCrew(get: Get, run: Run): void {
+  const order = ['treasury', 'ship', 'sell', 'buy'] as const;
+  for (const kind of order) {
+    for (const e of workingStaff(get()).filter((x) => staffRoleById.get(x.roleId)?.work?.kind === kind)) {
+      const did = (action: GameAction): boolean => {
+        const before = get();
+        if (workLeft(before, e) <= 0) return false;
+        run(action);
+        if (get() === before) return false;
+        run({ type: 'crew.did', employeeId: e.id });
+        return true;
+      };
+      if (kind === 'treasury') repayDue(get, did);
+      else if (kind === 'ship') shipCars(get, did);
+      else if (kind === 'sell' && e.task?.kind === 'sell') sellCars(get, run, e, e.task);
+      else if (kind === 'buy' && e.task?.kind === 'buy') buyLots(get, did, e, e.task);
+    }
+  }
+}
+
+/** Казначей: кредит, срок которого настал (или прошёл), гасится всеми деньгами, какие есть. */
+function repayDue(get: Get, did: (a: GameAction) => boolean): void {
+  const step = balance.loans.step;
+  for (const loan of [...get().loans.items].filter((l) => l.dueDay <= gameDay(get())).sort((a, b) => a.dueDay - b.dueDay)) {
+    const money = get().money;
+    const amount = money >= loan.principal ? loan.principal : roundDown(money, step);
+    if (amount > 0) did({ type: 'loan.repay', loanId: loan.id, amount });
+  }
+}
+
+/** Сколько нужно на доставку машин, ждущих на складе (по смете в лучшую страну). */
+export function freightReserve(state: GameState): number {
+  return state.garage.filter((c) => c.status === 'in_garage').reduce((sum, c) => sum + (bestDestination(state, c.lot)?.quote.total ?? 0), 0);
+}
+
+/**
+ * Логист: сначала отправляет машины со склада в самую выгодную страну (страхует, если риск выше премии) — это ближе всего
+ * к выручке; потом оплачивает выигранное, но только если после оплаты останется на доставку и её, и ждущих на складе.
+ */
+function shipCars(get: Get, did: (a: GameAction) => boolean): void {
+  for (const car of get().garage.filter((c) => c.status === 'in_garage' && !c.repair)) {
+    const s = get();
+    const d = bestDestination(s, car.lot);
+    if (!d || d.value <= d.quote.total || s.money < d.quote.total) continue;
+    did({ type: 'ship.dispatch', carId: car.id, countryId: d.countryId, portId: d.route.portId, carrierId: d.route.carrierId, insured: worthInsuring(s, d.route.carrierId) });
+  }
+  for (const p of [...get().purchases]) {
+    const s = get();
+    const own = bestDestination(s, p.lot)?.quote.total ?? 0;
+    if (s.money - p.cost >= freightReserve(s) + own) did({ type: 'pay.purchase', lotId: p.lot.id });
+  }
+}
+
+/**
+ * Агент: показывает прибывшие в его страну машины самому богатому дилеру, просит сверх предложения (`crew.askMarkup`,
+ * но не ниже порога) все раунды и соглашается, если выручка не ниже затрат на машину × (1 + `minMargin`). Ниже —
+ * оставляет предложение истекать (машина ждёт следующего дня). Одна машина — одно дело.
+ */
+function sellCars(get: Get, run: Run, e: Employee, task: SellTask): void {
+  for (const car of get().garage.filter((c) => c.status === 'arrived' && c.shipment?.countryId === task.countryId)) {
+    const s0 = get();
+    if (workLeft(s0, e) <= 0) return;
+    if (car.seized || car.repair || s0.sales.offers[car.id]) continue;
+    const dealer = richestDealer(s0, task.countryId);
+    if (!dealer) return;
+    run({ type: 'sale.open', carId: car.id, dealerId: dealer.id });
+    if (!get().sales.offers[car.id]) continue;
+    run({ type: 'crew.did', employeeId: e.id });
+    // Порог в валюте торга: затраты на машину × (1 + маржа). Просьба никогда не ниже порога — иначе дилер согласится в убыток.
+    const spent = car.cost + (car.shipment?.fee ?? 0);
+    const floorLocal = (cur: string) => (spent * (1 + task.minMargin)) / rateOf(get(), cur);
+    for (let o = get().sales.offers[car.id]; o && o.roundsLeft > 0; o = get().sales.offers[car.id]) {
+      const step = askStepOf(o.currency);
+      run({ type: 'sale.ask', carId: car.id, price: Math.ceil(Math.max(o.offer * balance.crew.askMarkup, floorLocal(o.currency)) / step) * step });
+    }
+    const o = get().sales.offers[car.id];
+    if (!o) continue; // дилер согласился на просьбу
+    if (o.offer >= floorLocal(o.currency)) run({ type: 'sale.accept', carId: car.id });
+  }
+}
+
+/**
+ * Закупщик: лоты сегодняшних торгов своего зала по правилу (класс, оценка не ниже, предел), поручение с пределом =
+ * ожидаемая выручка × (1 − маржа) − доставка, пересчитанные в ставку со сборами, и не выше предела правила и свободных денег.
+ * Сначала — лоты с лучшим запасом (предел / стартовая цена).
+ */
+function buyLots(get: Get, did: (a: GameAction) => boolean, e: Employee, task: BuyTask): void {
+  const s = get();
+  const hall = auctionById.get(task.hallId);
+  const day = gameDay(s);
+  if (!hall || hall.mode !== 'live' || !s.halls.joined.includes(hall.id) || !isAuctionDay(hall, day) || hallClosed(s, hall.id)) return;
+  const costs = costParamsFor(hall, s);
+  const reserve = freightReserve(s) + s.purchases.reduce((sum, p) => sum + (bestDestination(s, p.lot)?.quote.total ?? 0), 0);
+  const busy = (id: string) => Boolean(s.bidding.results[id]) || s.bidding.sessions.some((x) => x.lot.id === id) || s.bidder.orders.some((o) => o.lot.id === id);
+  const picks = generateLots(hall, day, s.seed)
+    .filter((lot) => !busy(lot.id) && (task.classes.length === 0 || task.classes.includes(carById.get(lot.modelId)?.class ?? '')) && gradeAtLeast(lot.grade, task.minGrade))
+    .flatMap((lot) => {
+      const d = bestDestination(s, lot);
+      if (!d) return [];
+      const want = maxAffordablePrice(d.value * (1 - task.margin) - d.quote.total, costs);
+      // Свободные деньги минус доставка: ждущих на складе, ещё не оплаченных и этой машины.
+      const cash = availableMoney(s) - reserve - d.quote.total;
+      const limit = roundDown(Math.min(want, task.maxPrice, maxAffordablePrice(cash, costs)), hall.bidStep);
+      return limit >= lot.startPrice ? [{ lot, limit }] : [];
+    })
+    .sort((a, b) => b.limit / b.lot.startPrice - a.limit / a.lot.startPrice);
+  for (const { lot, limit } of picks) {
+    if (workLeft(get(), e) <= 0) return;
+    did({ type: 'bidder.place', lot, limit });
+  }
+}

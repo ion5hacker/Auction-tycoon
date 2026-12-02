@@ -22,6 +22,7 @@ export function main(args: string[]): void {
       ['smart: no invest', { ...SMART_STRATEGY, invest: false }, {}],
       ['poor ¥1M + loans', SMART_STRATEGY, poor],
       ['poor ¥1M, no loans', { ...SMART_STRATEGY, borrow: false }, poor],
+      ['hands off from rank 3 (crew)', { ...SMART_STRATEGY, handsOff: true }, {}],
     ];
     for (const [name, st, start] of v) console.log(formatReport(`${name}, ${days} days, seed "${seed}"`, runSim(seed, days, st, playSmartDay, start)) + '\n');
     return;

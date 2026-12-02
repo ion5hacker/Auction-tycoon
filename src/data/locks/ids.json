@@ -54,11 +54,16 @@
   "staff.json": [
     "analyst",
     "bidder",
+    "buyer",
     "inspector",
     "lawyer",
+    "logistician",
+    "marketer",
     "mechanic",
+    "sales_agent",
     "senior_bidder",
-    "translator"
+    "translator",
+    "treasurer"
   ],
   "traits.json": [
     "greedy",

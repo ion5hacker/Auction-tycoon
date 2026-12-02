@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { CrewTask } from '../schemas/staff';
 import { balance } from '../data';
 import { advanceClock, hoursToMs } from '../core/clock';
 import { createInitialState, type GameState } from '../core/state';
@@ -89,6 +90,8 @@ export interface GameStore {
   trainStaff(employeeId: string): void;
   /** Отправить уставшего сотрудника в отпуск (усталость снимается). */
   restStaff(employeeId: string): void;
+  /** Задание закупщику (правило) или агенту (страна и порог). */
+  setStaffTask(employeeId: string, task: CrewTask): void;
   /** Ставка игрока: сначала догоняем время, потом ставим. */
   placeBid(lotId: string): void;
   /** Филиал в стране дилера: открыть / закрыть. */
@@ -204,6 +207,7 @@ export const useGame = create<GameStore>((set, get) => ({
   fireStaff: (employeeId) => dispatch({ type: 'staff.fire', employeeId }),
   trainStaff: (employeeId) => dispatch({ type: 'staff.train', employeeId }),
   restStaff: (employeeId) => dispatch({ type: 'staff.rest', employeeId }),
+  setStaffTask: (employeeId, task) => dispatch({ type: 'staff.task', employeeId, task }),
   placeBid: (lotId) => dispatch({ type: 'bid.place', lotId }),
   openBranch: (branchId) => dispatch({ type: 'branch.buy', branchId }),
   closeBranch: (branchId) => dispatch({ type: 'branch.sell', branchId }),

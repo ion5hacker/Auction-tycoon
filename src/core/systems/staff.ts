@@ -5,7 +5,8 @@ import { closeDaysUntil, countLoad } from '../staff/burnout';
 import { salaryOf, trainingQuote } from '../staff/effects';
 import { meetsRequires } from '../requires';
 import { Rng } from '../rng';
-import type { Employee } from '../../schemas/staff';
+import type { CrewTask, Employee } from '../../schemas/staff';
+import { defaultTask, taskFits } from '../crew/tasks';
 import type { GameEvent } from '../events';
 import type { GameState } from '../state';
 import { noop, type System } from './types';
@@ -18,6 +19,8 @@ export type StaffAction =
   | { type: 'staff.train'; employeeId: string }
   /** Отпуск на `balance.staff.burnout.restDays`: не работает, зарплата идёт, потом усталость 0. */
   | { type: 'staff.rest'; employeeId: string }
+  /** Задание закупщику (правило) или агенту (страна и порог); другой вид или чужая роль — без изменений. */
+  | { type: 'staff.task'; employeeId: string; task: CrewTask }
   /** Роутер передаёт события систем: штат считает по ним нагрузку биддеров. */
   | { type: 'staff.events'; events: readonly GameEvent[] }
   | { type: 'staff.tick' };
@@ -111,6 +114,8 @@ export const staffSystem: System<StaffAction> = (state, action) => {
         fatigue: 0,
         restUntilMs: null,
       };
+      const task = defaultTask(state, role.id);
+      if (task) emp.task = task;
       const staff = {
         ...state.staff,
         hired: [...state.staff.hired, emp],
@@ -120,6 +125,13 @@ export const staffSystem: System<StaffAction> = (state, action) => {
       };
       const next = book({ ...state, rng: rng.state, staff }, 'salary', -role.hireFee, emp.id);
       return { state: next, events: [{ type: 'money.changed', delta: -role.hireFee }, { type: 'staff.hired', employeeId: emp.id, roleId: emp.roleId }] };
+    }
+
+    case 'staff.task': {
+      const e = state.staff.hired.find((x) => x.id === action.employeeId);
+      if (!e || !taskFits(e, action.task)) return noop(state);
+      const hired = state.staff.hired.map((x) => (x === e ? { ...x, task: action.task } : x));
+      return { state: { ...state, staff: { ...state.staff, hired } }, events: [] };
     }
 
     case 'staff.train': {

@@ -15,6 +15,7 @@ import { perksSystem } from './systems/perks';
 import { repairSystem } from './systems/repair';
 import { rivalsSystem } from './systems/rivals';
 import { collectionSystem } from './systems/collection';
+import { crewSystem } from './systems/crew';
 import { questsSystem } from './systems/quests';
 import { staffSystem } from './systems/staff';
 import { storySystem } from './systems/story';
@@ -55,6 +56,7 @@ export const ROUTES = [
   via(['repair'], repairSystem),
   via(['rival'], rivalsSystem),
   via(['collection'], collectionSystem),
+  via(['crew'], crewSystem),
 ] as const;
 
 /** Любое действие игры: объединение действий всех систем таблицы. */

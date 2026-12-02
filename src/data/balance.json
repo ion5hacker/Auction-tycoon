@@ -381,6 +381,12 @@
     "buyPrice": { "min": 0.7, "max": 1.3 },
     "catchUpDays": 30
   },
+  "crew": {
+    "resaleShare": 0.93,
+    "askMarkup": 1.05,
+    "buy": { "maxPrice": 2000000, "margin": 0.1, "minGrade": "3.5" },
+    "sell": { "minMargin": 0 }
+  },
   "collection": {
     "perModel": [{ "stat": "salePrice", "mod": 0.004 }],
     "maxModels": 10

@@ -221,4 +221,11 @@ export const HANDMADE = {
   worker_lawyer: worker({ coat: 'O', collar: 'J', tie: '7' }),
   worker_analyst: worker({ hair: '6', coat: 'D', collar: 'J' }),
   worker_inspector: worker({ hair: 'M', coat: 'K', collar: 'L' }),
+  // Штат, который работает сам: логист — в сигнальном жилете, агент — в фиолетовом костюме, закупщик — в зелёном пиджаке,
+  // казначей — тёмный костюм с золотым галстуком, маркетолог — розовый свитер.
+  worker_logistician: worker({ hair: '6', coat: '9', collar: 'A', tie: 'N' }),
+  worker_sales_agent: worker({ coat: 'R', collar: 'J', tie: 'T' }),
+  worker_buyer: worker({ hair: '5', coat: 'E', collar: 'J', tie: '8' }),
+  worker_treasurer: worker({ hair: 'L', coat: 'O', collar: 'J', tie: 'B' }),
+  worker_marketer: worker({ hair: '6', coat: 'S', collar: 'T' }),
 };

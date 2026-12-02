@@ -12,7 +12,7 @@ import type { FxState } from '../schemas/currencies';
 import type { LoansState } from '../schemas/banks';
 import type { PerksState } from '../schemas/perks';
 import type { OfficeState } from '../schemas/offices';
-import type { StaffState } from '../schemas/staff';
+import type { CrewState, StaffState } from '../schemas/staff';
 import type { StoryState } from '../schemas/story';
 import type { MarketState } from '../schemas/market';
 import type { LedgerEntry, OrdersState, Receivable, SalesState } from './sales/types';
@@ -21,7 +21,7 @@ import { seedToState, type RngState } from './rng';
 import { storyTick } from './story/queue';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 42;
+export const STATE_VERSION = 43;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -93,6 +93,8 @@ export interface GameState {
   achievements: AchievementsState;
   /** Банкротство (v42): день и долг; null — компания жива. После банкротства игра не меняется — только новая игра. */
   bankruptcy: { day: number; debt: number } | null;
+  /** Работа штата за день: сколько дел сделал каждый сотрудник (v43). */
+  crew: CrewState;
 }
 
 /** Базовые курсы всех валют: стартовые значения. */
@@ -142,5 +144,6 @@ function blankState(seed: string, nowMs: number): GameState {
     collection: { cars: [] },
     achievements: { done: [], legacyDone: false, best: null, worst: null, models: [], countries: [] },
     bankruptcy: null,
+    crew: { day: -1, done: {} },
   };
 }

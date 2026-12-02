@@ -12,7 +12,7 @@ import { achievementsStateSchema, collectionStateSchema } from './achievements';
 import { tendersStateSchema } from './tenders';
 import { ownedStateSchema } from './common';
 import { lotSchema } from './lot';
-import { staffStateSchema } from './staff';
+import { crewStateSchema, staffStateSchema } from './staff';
 import { storyStateSchema } from './story';
 import { marketStateSchema } from './market';
 import { ledgerEntrySchema, ordersStateSchema, receivableSchema, salesStateSchema } from './sales';
@@ -54,6 +54,7 @@ export const gameStateSchema = z.object({
   collection: collectionStateSchema,
   achievements: achievementsStateSchema,
   bankruptcy: z.object({ day: z.number().int(), debt: z.number().int() }).nullable(),
+  crew: crewStateSchema,
   halls: z.object({ joined: z.array(z.string()) }),
   bidder: z.object({
     orders: z.array(z.object({ lot: lotSchema, limit: z.number().int().min(0), placedAtMs: z.number() })),

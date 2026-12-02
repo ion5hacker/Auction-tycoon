@@ -7,6 +7,7 @@ import { t } from '../../i18n';
 import { formatDuration, formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 import { DAY_MS } from '../../core/day';
+import { CrewWork } from './CrewTaskEditor';
 
 /** Office staff: seats, current employees with traits and salary, and who can be hired. */
 export function StaffPanel() {
@@ -40,6 +41,7 @@ export function StaffPanel() {
             ) : (
               role.training && <span class="lot-sub" data-testid={`maxlevel-${e.id}`}>{t('staff.maxLevel')}</span>
             )}
+            <CrewWork e={e} />
             <span class="lot-sub" data-signal={isTired(e) ? 'warning' : undefined} data-testid={`fatigue-${e.id}`}>
               {t(isTired(e) ? 'staff.fatigue.tired' : 'staff.fatigue', { pct: e.fatigue })}
             </span>
