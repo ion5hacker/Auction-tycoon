@@ -48,5 +48,16 @@
   "office_desk": 3,
   "office_room": 3,
   "office_floor": 1,
-  "office_building_wall": 2
+  "office_building_wall": 2,
+  "portrait_role_bidder": 1,
+  "portrait_role_translator": 1,
+  "portrait_role_lawyer": 3,
+  "portrait_role_analyst": 3,
+  "portrait_role_inspector": 3,
+  "portrait_role_mechanic": 2,
+  "portrait_role_logistician": 3,
+  "portrait_role_sales_agent": 1,
+  "portrait_role_buyer": 2,
+  "portrait_role_treasurer": 2,
+  "portrait_role_marketer": 3
 }

@@ -61,10 +61,9 @@ describe('система story', () => {
     const sold = (dealerId: string, profit: number) => storySystem(base, { type: 'story.events', events: [{ type: 'car.sold', carId: 'c', dealerId, price: 1, profit }] }).state.story.queue;
     expect(sold('dealer_vadim', 5)).toEqual(['first_profit', 'dealer_vadim_first']);
     expect(sold('dealer_vadim', -5)).toEqual(['first_loss', 'dealer_vadim_first']);
-    // Монгольский дилер: курс (30) важнее голоса дилера (20); очередь не длиннее двух — голос считается сыгранным.
+    // Монгольский дилер: курс (30) важнее голоса дилера (20) — в очереди раньше; все три помещаются в очередь.
     const mn = storySystem(base, { type: 'story.events', events: [{ type: 'car.sold', carId: 'c', dealerId: 'dealer_bat', price: 1, profit: 5 }] }).state.story;
-    expect(mn.queue).toEqual(['first_profit', 'first_fx']);
-    expect(mn.seen).toContain('dealer_bat_first');
+    expect(mn.queue).toEqual(['first_profit', 'first_fx', 'dealer_bat_first']);
   });
 
   it('match: повышение до ранга 3 — карточка и юрист, до ранга 2 — своя сцена', () => {

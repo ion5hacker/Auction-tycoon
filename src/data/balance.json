@@ -347,7 +347,7 @@
     },
     "chancePerDay": 0.25
   },
-  "story": { "maxQueue": 2 },
+  "story": { "maxQueue": 3 },
   "fraud": {
     "chance": 0.06,
     "types": {

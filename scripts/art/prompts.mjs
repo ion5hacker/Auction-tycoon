@@ -143,5 +143,28 @@ export const wallAssets = () => [
   },
 ];
 
+/** Портреты нанимаемых ролей (staff.json) для катсцены найма, 32×32: в стиле портретов персонажей, одежда — как у фигурки за столом. */
+const ROLE_LOOKS = {
+  bidder: 'young Japanese auction bidder, neat short black hair, white shirt with red tie, holding a bidding paddle, focused look',
+  translator: 'Japanese translator woman in her 30s, brown bob haircut, glasses, sky blue cardigan, friendly smile',
+  lawyer: 'Japanese lawyer in his 50s, gray hair combed back, dark navy suit, red tie, serious look',
+  analyst: 'young Japanese analyst, messy dark hair, green sweater over white shirt, thinking expression',
+  inspector: 'Japanese car inspector woman, gray work cap, light gray work jacket, clipboard, attentive look',
+  mechanic: 'Japanese car mechanic, brown hair, dark blue overalls, smudge of oil on cheek, cheerful grin',
+  logistician: 'Japanese logistics worker, orange high-visibility vest over dark shirt, hard hat, energetic look',
+  sales_agent: 'Japanese sales agent woman, long black hair in ponytail, purple business suit, confident smile',
+  buyer: 'Japanese car buyer in his 40s, short brown hair, green blazer, white shirt, red tie, sharp eyes',
+  treasurer: 'older Japanese accountant, silver hair, round glasses, black suit with gold tie, calm expression',
+  marketer: 'young Japanese marketer, stylish dark hair, pink sweater, wide smile',
+};
+export const roleAssets = () =>
+  Object.entries(ROLE_LOOKS).map(([id, look]) => ({
+    id: `portrait_role_${id}`,
+    w: 32,
+    h: 32,
+    variants: 3,
+    prompt: `bust portrait, head and shoulders, front-facing, expressive face, evening light, ${look}`,
+  }));
+
 /** Всё, что умеет делать конвейер. */
-export const allAssets = () => [...portraitAssets(), ...objectAssets(), ...backdropAssets(), ...carAssets(), ...hallAssets(), ...wallAssets()];
+export const allAssets = () => [...portraitAssets(), ...objectAssets(), ...backdropAssets(), ...carAssets(), ...hallAssets(), ...wallAssets(), ...roleAssets()];

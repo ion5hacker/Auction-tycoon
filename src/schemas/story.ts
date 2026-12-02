@@ -20,7 +20,7 @@ export const charactersSchema = z.array(characterSchema).min(1);
 /** События систем, на которые может откликнуться сцена (типы из core/events.ts; сверяет тест). */
 export const STORY_EVENTS = [
   'lot.won', 'lot.closed', 'ship.sent', 'ship.arrived', 'ship.insured', 'ship.seized', 'fraud.found', 'ship.damaged', 'car.sold', 'order.done', 'loan.taken', 'branch.opened',
-  'fleet.bought', 'warehouse.bought', 'tender.placed', 'world.started', 'hall.joined', 'rank.up', 'staff.hired', 'staff.tired',
+  'fleet.bought', 'warehouse.bought', 'tender.placed', 'world.started', 'hall.joined', 'rank.up', 'staff.hired', 'staff.tired', 'office.changed',
   'rival.beaten', 'car.kept', 'achievement.unlocked', 'legacy.completed', 'car.repaired',
 ] as const;
 
@@ -62,13 +62,26 @@ export const storyTriggerSchema = z
 
 export const storyLineSchema = z.object({ speaker: idSchema, emotion: emotionSchema, textKey: i18nKeySchema });
 
-/** Сцена: играет один раз; в очереди сцены идут по убыванию `priority`. */
-export const sceneSchema = z.object({
-  id: idSchema,
-  trigger: storyTriggerSchema,
-  priority: z.number().int(),
-  lines: z.array(storyLineSchema).min(1).max(8),
-});
+/**
+ * Катсцена — короткая анимация на пару секунд вместо реплик: `office` — первый переезд в офис (id из offices.json),
+ * `hire` — первый найм роли (id из staff.json).
+ */
+export const cutsceneSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('office'), office: idSchema }),
+  z.object({ kind: z.literal('hire'), role: idSchema }),
+]);
+export type Cutscene = z.infer<typeof cutsceneSchema>;
+
+/** Сцена: играет один раз; в очереди сцены идут по убыванию `priority`. Реплики обязательны, если это не катсцена. */
+export const sceneSchema = z
+  .object({
+    id: idSchema,
+    trigger: storyTriggerSchema,
+    priority: z.number().int(),
+    lines: z.array(storyLineSchema).max(8),
+    cutscene: cutsceneSchema.optional(),
+  })
+  .refine((s) => s.lines.length > 0 || s.cutscene !== undefined, { message: 'у сцены без катсцены нужна хотя бы одна реплика' });
 export const storySchema = z.array(sceneSchema).min(1);
 export type StoryScene = z.infer<typeof sceneSchema>;
 

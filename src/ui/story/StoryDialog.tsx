@@ -5,6 +5,7 @@ import type { StoryScene } from '../../schemas/story';
 import { useGame } from '../../store/gameStore';
 import { useStoryPrefs } from '../../store/storyPrefs';
 import { CharacterPortrait } from './CharacterPortrait';
+import { CutsceneView } from './Cutscene';
 
 const CHAR_MS = 28;
 
@@ -31,8 +32,10 @@ export function useCurrentScene(): string | null {
 export function StoryDialog() {
   const sceneId = useCurrentScene();
   const scene = sceneId ? sceneById.get(sceneId) : undefined;
-  // key: a new scene starts from its first line with fresh state
-  return scene ? <SceneView key={scene.id} scene={scene} /> : null;
+  if (!scene) return null;
+  // A cutscene plays its animation instead of lines. key: a new scene starts fresh.
+  if (scene.cutscene) return <CutsceneView key={scene.id} id={scene.id} cutscene={scene.cutscene} />;
+  return <SceneView key={scene.id} scene={scene} />;
 }
 
 function SceneView({ scene }: { scene: StoryScene }) {

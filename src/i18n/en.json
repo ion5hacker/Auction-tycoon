@@ -1170,5 +1170,8 @@
   "story.first_repair.l2": "Tighten, touch up, new mats — and the grade goes up a step. That is not a trick: that is work.",
   "story.first_repair.l3": "A trick is writing on the sheet what was never done. Fix it for real.",
   "story.first_tender.l1": "(A call.) Heard you are writing prices in Osaka! Did Gen tell you about the Skyrider? He lies! I wrote one yen less on purpose!",
-  "story.first_tender.l2": "(Takes the phone.) Not on purpose."
+  "story.first_tender.l2": "(Takes the phone.) Not on purpose.",
+  "cut.office": "New office",
+  "cut.hire": "Joining the team",
+  "cut.hired": "Hired!"
 }

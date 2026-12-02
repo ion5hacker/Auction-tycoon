@@ -1189,5 +1189,215 @@
         "textKey": "story.first_tender.l2"
       }
     ]
+  },
+  {
+    "id": "cut_office_room",
+    "trigger": {
+      "on": "office.changed",
+      "match": {
+        "level": 2
+      }
+    },
+    "priority": 80,
+    "lines": [],
+    "cutscene": {
+      "kind": "office",
+      "office": "room"
+    }
+  },
+  {
+    "id": "cut_office_floor",
+    "trigger": {
+      "on": "office.changed",
+      "match": {
+        "level": 3
+      }
+    },
+    "priority": 80,
+    "lines": [],
+    "cutscene": {
+      "kind": "office",
+      "office": "floor"
+    }
+  },
+  {
+    "id": "cut_office_building",
+    "trigger": {
+      "on": "office.changed",
+      "match": {
+        "level": 4
+      }
+    },
+    "priority": 80,
+    "lines": [],
+    "cutscene": {
+      "kind": "office",
+      "office": "building"
+    }
+  },
+  {
+    "id": "cut_hire_bidder",
+    "trigger": {
+      "on": "staff.hired",
+      "match": {
+        "roleId": "bidder"
+      }
+    },
+    "priority": 80,
+    "lines": [],
+    "cutscene": {
+      "kind": "hire",
+      "role": "bidder"
+    }
+  },
+  {
+    "id": "cut_hire_translator",
+    "trigger": {
+      "on": "staff.hired",
+      "match": {
+        "roleId": "translator"
+      }
+    },
+    "priority": 80,
+    "lines": [],
+    "cutscene": {
+      "kind": "hire",
+      "role": "translator"
+    }
+  },
+  {
+    "id": "cut_hire_lawyer",
+    "trigger": {
+      "on": "staff.hired",
+      "match": {
+        "roleId": "lawyer"
+      }
+    },
+    "priority": 80,
+    "lines": [],
+    "cutscene": {
+      "kind": "hire",
+      "role": "lawyer"
+    }
+  },
+  {
+    "id": "cut_hire_analyst",
+    "trigger": {
+      "on": "staff.hired",
+      "match": {
+        "roleId": "analyst"
+      }
+    },
+    "priority": 80,
+    "lines": [],
+    "cutscene": {
+      "kind": "hire",
+      "role": "analyst"
+    }
+  },
+  {
+    "id": "cut_hire_inspector",
+    "trigger": {
+      "on": "staff.hired",
+      "match": {
+        "roleId": "inspector"
+      }
+    },
+    "priority": 80,
+    "lines": [],
+    "cutscene": {
+      "kind": "hire",
+      "role": "inspector"
+    }
+  },
+  {
+    "id": "cut_hire_mechanic",
+    "trigger": {
+      "on": "staff.hired",
+      "match": {
+        "roleId": "mechanic"
+      }
+    },
+    "priority": 80,
+    "lines": [],
+    "cutscene": {
+      "kind": "hire",
+      "role": "mechanic"
+    }
+  },
+  {
+    "id": "cut_hire_logistician",
+    "trigger": {
+      "on": "staff.hired",
+      "match": {
+        "roleId": "logistician"
+      }
+    },
+    "priority": 80,
+    "lines": [],
+    "cutscene": {
+      "kind": "hire",
+      "role": "logistician"
+    }
+  },
+  {
+    "id": "cut_hire_sales_agent",
+    "trigger": {
+      "on": "staff.hired",
+      "match": {
+        "roleId": "sales_agent"
+      }
+    },
+    "priority": 80,
+    "lines": [],
+    "cutscene": {
+      "kind": "hire",
+      "role": "sales_agent"
+    }
+  },
+  {
+    "id": "cut_hire_buyer",
+    "trigger": {
+      "on": "staff.hired",
+      "match": {
+        "roleId": "buyer"
+      }
+    },
+    "priority": 80,
+    "lines": [],
+    "cutscene": {
+      "kind": "hire",
+      "role": "buyer"
+    }
+  },
+  {
+    "id": "cut_hire_treasurer",
+    "trigger": {
+      "on": "staff.hired",
+      "match": {
+        "roleId": "treasurer"
+      }
+    },
+    "priority": 80,
+    "lines": [],
+    "cutscene": {
+      "kind": "hire",
+      "role": "treasurer"
+    }
+  },
+  {
+    "id": "cut_hire_marketer",
+    "trigger": {
+      "on": "staff.hired",
+      "match": {
+        "roleId": "marketer"
+      }
+    },
+    "priority": 80,
+    "lines": [],
+    "cutscene": {
+      "kind": "hire",
+      "role": "marketer"
+    }
   }
 ]

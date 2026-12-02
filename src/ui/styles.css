@@ -374,3 +374,17 @@ html, body {
 @keyframes coin-fall { from { transform: translateY(-160px); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(0); opacity: 1; } }
 .sale-fx.still .stamp, .sale-fx.still .coin, .sale-fx.still .spark { animation: none; }
 @media (prefers-reduced-motion: reduce) { .stamp, .coin, .spark { animation: none; } }
+
+/* Cutscenes: a couple of seconds over the screen — the new office lights up, or a new employee's card slides in. */
+.cutscene { position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--c-ink) 80%, transparent); }
+.cut-body { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px; border: 0; background: none; color: var(--c-white); touch-action: manipulation; }
+.cut-scene { width: 320px; height: 192px; image-rendering: pixelated; border: var(--px) solid var(--c-gold); }
+.cut-title { font: 11px/1.6 var(--font-head); color: var(--c-gold); text-transform: uppercase; letter-spacing: 1px; }
+.cut-name { font: 16px/1.4 var(--font-head); }
+.cut-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 24px; border: calc(var(--px) * 2) solid var(--c-gold); background: var(--c-night); animation: cut-slide 0.5s steps(5) both; }
+.cut-portrait { image-rendering: pixelated; }
+.cut-stamp { position: absolute; right: -12px; top: 8px; padding: 2px 8px; border: calc(var(--px) * 2) solid var(--c-red); color: var(--c-red); background: var(--c-ink); font: 12px/1.4 var(--font-head); text-transform: uppercase; transform: rotate(12deg); animation: cut-stamp 0.3s steps(3) 0.9s both; }
+@keyframes cut-slide { from { transform: translateX(120vw); } to { transform: translateX(0); } }
+@keyframes cut-stamp { from { transform: rotate(12deg) scale(2.5); opacity: 0; } to { transform: rotate(12deg) scale(1); opacity: 1; } }
+.cutscene.still .cut-card, .cutscene.still .cut-stamp { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cut-card, .cut-stamp { animation: none; } }
