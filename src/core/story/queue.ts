@@ -2,6 +2,7 @@ import { balance, countryById, dealerById, sceneById, story } from '../../data';
 import type { StoryCue, StoryScene } from '../../schemas/story';
 import { accreditationSuspended } from '../loans/info';
 import { worstSaturation } from '../market/saturation';
+import { huntedModels, rivalsOpen } from '../rivals/info';
 import type { GameEvent } from '../events';
 import { meetsRequires } from '../requires';
 import type { GameState } from '../state';
@@ -37,6 +38,8 @@ const stateChecks: Record<string, (s: GameState) => boolean> = {
   accreditationSuspended,
   // Цена какой-то модели в какой-то стране просела от завоза на 10% и больше.
   marketSaturated: (s) => worstSaturation(s) <= 0.9,
+  // Соперники открыты и охотятся на модели, которые игрок берёт чаще всего.
+  rivalsHunting: (s) => rivalsOpen(s) && huntedModels(s.rivals).length > 0,
 };
 
 /**

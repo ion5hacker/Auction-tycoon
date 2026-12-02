@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { auctions, characterById, characters, dealers, rivals, story, tutorial, worldEvents } from './index';
+import { auctions, characterById, characters, dealers, rivals, staffRoles, story, tutorial, worldEvents } from './index';
 import { spriteManifest } from '../scene/assets';
 import { portraitSpriteId } from '../ui/story/CharacterPortrait';
 import { dictionaries } from '../i18n';
@@ -51,6 +51,7 @@ describe('сюжет: данные', () => {
       eventId: new Set(worldEvents.map((e) => e.id)),
       leader: new Set(rivals.map((r) => `rival:${r.id}`)),
       rivalId: new Set(rivals.map((r) => r.id)),
+      roleId: new Set(staffRoles.map((r) => r.id)),
     };
     for (const s of story) {
       for (const [k, v] of Object.entries(s.trigger.match ?? {})) {

@@ -21,13 +21,13 @@ export const charactersSchema = z.array(characterSchema).min(1);
 export const STORY_EVENTS = [
   'lot.won', 'lot.closed', 'ship.sent', 'ship.arrived', 'ship.insured', 'ship.seized', 'fraud.found', 'ship.damaged', 'car.sold', 'order.done', 'loan.taken', 'branch.opened',
   'fleet.bought', 'warehouse.bought', 'tender.placed', 'world.started', 'hall.joined', 'rank.up', 'staff.hired', 'staff.tired',
-  'rival.beaten', 'car.kept', 'achievement.unlocked', 'legacy.completed',
+  'rival.beaten', 'car.kept', 'achievement.unlocked', 'legacy.completed', 'car.repaired',
 ] as const;
 
 /** Проверки события, которых нет в `requires` и `match`: продажа в плюс / в минус / не в рублях. */
 export const STORY_EVENT_WHEN = ['profitPositive', 'profitNegative', 'foreignCurrency'] as const;
 /** Проверки состояния для триггера `state` (смотрятся на каждом тике). */
-export const STORY_STATE_WHEN = ['accreditationSuspended', 'marketSaturated'] as const;
+export const STORY_STATE_WHEN = ['accreditationSuspended', 'marketSaturated', 'rivalsHunting'] as const;
 export const STORY_WHEN = [...STORY_EVENT_WHEN, ...STORY_STATE_WHEN] as const;
 /** Подсказки из интерфейса: то, что видит игрок, но не меняет состояние (например, замечания без переводчика). */
 export const STORY_CUES = ['remarks_untranslated'] as const;

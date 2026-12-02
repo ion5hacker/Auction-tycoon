@@ -897,5 +897,297 @@
         "textKey": "story.gen_legacy.l5"
       }
     ]
+  },
+  {
+    "id": "gen_past_founding",
+    "trigger": {
+      "on": "car.sold",
+      "requires": {
+        "deals": 25
+      }
+    },
+    "priority": 55,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.gen_past_founding.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "happy",
+        "textKey": "story.gen_past_founding.l2"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.gen_past_founding.l3"
+      }
+    ]
+  },
+  {
+    "id": "gen_past_apprentice",
+    "trigger": {
+      "on": "car.sold",
+      "requires": {
+        "deals": 100
+      }
+    },
+    "priority": 55,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.gen_past_apprentice.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "sad",
+        "textKey": "story.gen_past_apprentice.l2"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.gen_past_apprentice.l3"
+      }
+    ]
+  },
+  {
+    "id": "gen_past_debt",
+    "trigger": {
+      "on": "rank.up",
+      "match": {
+        "rank": 5
+      }
+    },
+    "priority": 45,
+    "lines": [
+      {
+        "speaker": "misaki",
+        "emotion": "surprised",
+        "textKey": "story.gen_past_debt.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "sad",
+        "textKey": "story.gen_past_debt.l2"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.gen_past_debt.l3"
+      }
+    ]
+  },
+  {
+    "id": "tanaka_hunt",
+    "trigger": {
+      "on": "state",
+      "when": "rivalsHunting"
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "tanaka",
+        "emotion": "stern",
+        "textKey": "story.tanaka_hunt.l1"
+      },
+      {
+        "speaker": "tanaka",
+        "emotion": "happy",
+        "textKey": "story.tanaka_hunt.l2"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.tanaka_hunt.l3"
+      }
+    ]
+  },
+  {
+    "id": "tanaka_respect",
+    "trigger": {
+      "on": "rival.beaten",
+      "match": {
+        "rivalId": "tanaka_trade"
+      },
+      "requires": {
+        "rank": 4
+      }
+    },
+    "priority": 45,
+    "lines": [
+      {
+        "speaker": "tanaka",
+        "emotion": "sad",
+        "textKey": "story.tanaka_respect.l1"
+      },
+      {
+        "speaker": "tanaka",
+        "emotion": "stern",
+        "textKey": "story.tanaka_respect.l2"
+      },
+      {
+        "speaker": "tanaka",
+        "emotion": "sad",
+        "textKey": "story.tanaka_respect.l3"
+      }
+    ]
+  },
+  {
+    "id": "hire_logistician",
+    "trigger": {
+      "on": "staff.hired",
+      "match": {
+        "roleId": "logistician"
+      }
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "misaki",
+        "emotion": "surprised",
+        "textKey": "story.hire_logistician.l1"
+      },
+      {
+        "speaker": "misaki",
+        "emotion": "happy",
+        "textKey": "story.hire_logistician.l2"
+      }
+    ]
+  },
+  {
+    "id": "hire_buyer",
+    "trigger": {
+      "on": "staff.hired",
+      "match": {
+        "roleId": "buyer"
+      }
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.hire_buyer.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.hire_buyer.l2"
+      }
+    ]
+  },
+  {
+    "id": "hire_sales_agent",
+    "trigger": {
+      "on": "staff.hired",
+      "match": {
+        "roleId": "sales_agent"
+      }
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "dealer_vadim",
+        "emotion": "neutral",
+        "textKey": "story.hire_sales_agent.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.hire_sales_agent.l2"
+      }
+    ]
+  },
+  {
+    "id": "hire_treasurer",
+    "trigger": {
+      "on": "staff.hired",
+      "match": {
+        "roleId": "treasurer"
+      }
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "kawashima",
+        "emotion": "happy",
+        "textKey": "story.hire_treasurer.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.hire_treasurer.l2"
+      }
+    ]
+  },
+  {
+    "id": "hire_marketer",
+    "trigger": {
+      "on": "staff.hired",
+      "match": {
+        "roleId": "marketer"
+      }
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "misaki",
+        "emotion": "happy",
+        "textKey": "story.hire_marketer.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.hire_marketer.l2"
+      }
+    ]
+  },
+  {
+    "id": "first_repair",
+    "trigger": {
+      "on": "car.repaired",
+      "match": {
+        "kind": "grade"
+      }
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "happy",
+        "textKey": "story.first_repair.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.first_repair.l2"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.first_repair.l3"
+      }
+    ]
+  },
+  {
+    "id": "first_tender",
+    "trigger": {
+      "on": "tender.placed"
+    },
+    "priority": 50,
+    "lines": [
+      {
+        "speaker": "kumagai",
+        "emotion": "happy",
+        "textKey": "story.first_tender.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.first_tender.l2"
+      }
+    ]
   }
 ]
