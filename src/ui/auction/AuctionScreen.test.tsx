@@ -9,6 +9,7 @@ import { NO_FILTER } from '../../core/lots/filter';
 import { balance, auctions, carById } from '../../data';
 import { generateLots } from '../../core/lots/generate';
 import { bodyColorOf } from '../../core/lots/color';
+import { spriteManifest } from '../../scene/assets';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
 
@@ -40,6 +41,12 @@ describe('экран аукциона', () => {
     const root = mount();
     expect(root.querySelectorAll('.lot-card')).toHaveLength(hall.lotsPerDay);
     expect(root.querySelector('[data-testid=count]')!.textContent).toBe(t('auction.lots.count', { count: hall.lotsPerDay }));
+  });
+
+  it('шапка зала — пиксельный баннер; у каждого зала он есть', () => {
+    const root = mount();
+    expect(root.querySelector(`[data-testid=hall-banner-${hall.id}]`)).not.toBeNull();
+    for (const h of auctions) expect(spriteManifest.sprites[`hall_${h.id}`], h.id).toBeDefined();
   });
 
   it('в выходной зал закрыт и показывает, когда откроется', () => {

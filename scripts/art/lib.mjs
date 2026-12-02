@@ -116,6 +116,30 @@ export function dropOrphans(rows) {
   );
 }
 
+/**
+ * Кузов машины → символы перекраски (y блик, z основной, q тень). Кузов — связная область светло-серых пикселей,
+ * растущая от основного цвета K: диски колёс (серые, но за чёрной шиной) и стёкла не попадают и остаются как есть.
+ */
+export function bodyToTint(rows) {
+  const MAP = { J: 'y', K: 'z', L: 'q', M: 'q' };
+  const grid = rows.map((r) => [...r]);
+  const seen = new Set();
+  const stack = [];
+  grid.forEach((r, y) => r.forEach((c, x) => c === 'K' && stack.push([x, y])));
+  while (stack.length) {
+    const [x, y] = stack.pop();
+    const key = `${x},${y}`;
+    if (seen.has(key) || !(grid[y]?.[x] in MAP)) continue;
+    seen.add(key);
+    stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+  }
+  for (const key of seen) {
+    const [x, y] = key.split(',').map(Number);
+    grid[y][x] = MAP[grid[y][x]];
+  }
+  return grid.map((r) => r.join(''));
+}
+
 // ---------- Retro Diffusion ----------
 
 const API = 'https://api.retrodiffusion.ai/v2';

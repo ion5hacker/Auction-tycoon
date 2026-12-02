@@ -417,5 +417,10 @@
   "right_rear_door": [0.6, 0.62],
   "trunk": [0.84, 0.45],
   "rear_bumper": [0.97, 0.72]
+ },
+ "backdrops": {
+  "desk": { "sprite": "office_desk", "floorY": 71, "neon": [58, 12] },
+  "room": { "sprite": "office_room", "floorY": 74, "neon": [71, 22] },
+  "floor": { "sprite": "office_floor", "floorY": 64, "neon": [50, 20] }
  }
 }

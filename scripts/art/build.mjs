@@ -1,7 +1,7 @@
 // Выбранные варианты (art/picks.json) → src/assets/sprites.json, плюс листы для просмотра:
 // art/picks.png — выбранное, art/candidates.png — все варианты с номерами рядов. `npm run art:build`.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { ART, blank, dropOrphans, fromRows, readPng, resizeNearest, toRows, upscale, writePng } from './lib.mjs';
+import { ART, blank, bodyToTint, dropOrphans, fromRows, readPng, resizeNearest, toRows, upscale, writePng } from './lib.mjs';
 import { allAssets } from './prompts.mjs';
 import { HANDMADE, HANDMADE_PALETTE } from './handmade.mjs';
 
@@ -29,10 +29,13 @@ for (const a of assets) {
   if (pick === undefined) continue;
   const png = readPng(`${ROOT}candidates/${a.id}/${pick}.png`);
   const fit = png.width === a.w && png.height === a.h ? png : resizeNearest(png, a.w, a.h);
-  manifest.sprites[a.id] = { rows: a.w < 64 ? dropOrphans(toRows(fit)) : toRows(fit) };
+  const rows = a.w <= 64 && !a.id.startsWith('hall_') && !a.id.startsWith('office_') ? dropOrphans(toRows(fit)) : toRows(fit);
+  // Машины: кузов перекрашивается кодом в цвет лота.
+  manifest.sprites[a.id] = { rows: a.id.startsWith('car_') ? bodyToTint(rows) : rows };
   n++;
 }
 for (const [id, rows] of Object.entries(HANDMADE)) {
+  if (picks[id] !== undefined) continue; // есть выбранный сгенерированный — заглушка не нужна
   if (!rows.every((r) => r.length === rows[0].length)) throw new Error(`${id}: строки разной длины`);
   manifest.sprites[id] = { rows };
   n++;
@@ -62,8 +65,11 @@ function sheet(cells, cols) {
   return out;
 }
 const themed = manifest.palette;
-writePng(`${ROOT}picks.png`, sheet(assets.filter((a) => manifest.sprites[a.id]).map((a) => fromRows(manifest.sprites[a.id].rows, themed)), 7));
-const listed = assets.filter((a) => existsSync(`${ROOT}candidates/${a.id}`));
+// В листы просмотра — только мелкий арт (портреты, мебель ≤ 32×32): клетка листа на него рассчитана; фоны, баннеры и машины
+// крупнее клетки и смотрятся по своим файлам в art/candidates/<id>/.
+const small = assets.filter((a) => a.w <= 32 && a.h <= 32);
+writePng(`${ROOT}picks.png`, sheet(small.filter((a) => manifest.sprites[a.id]).map((a) => fromRows(manifest.sprites[a.id].rows, themed)), 7));
+const listed = small.filter((a) => existsSync(`${ROOT}candidates/${a.id}`));
 const cells = listed.flatMap((a) => {
   const files = readdirSync(`${ROOT}candidates/${a.id}`).filter((f) => f.endsWith('.png')).sort();
   return [...files.map((f) => readPng(`${ROOT}candidates/${a.id}/${f}`)), ...Array(4 - files.length).fill(null)];

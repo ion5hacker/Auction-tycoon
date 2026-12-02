@@ -1089,5 +1089,6 @@
   "bankrupt.new": "Start over",
   "bankrupt.ask": "The current game will be replaced with a new one. The backups below stay — you can go back to one.",
   "bankrupt.yes": "Yes, new game",
-  "bankrupt.no": "Cancel"
+  "bankrupt.no": "Cancel",
+  "auction.banner": "{hall} hall"
 }

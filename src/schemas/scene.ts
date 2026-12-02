@@ -45,6 +45,11 @@ export const sceneSchema = z.object({
    * Правый борт сбоку слева не виден: его зоны совпадают с левыми.
    */
   carZones: z.record(z.string(), z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)])),
+  /**
+   * Нарисованный фон офиса по id уровня: спрайт вместо прямоугольников `backgrounds`, линия пола (на неё встают мебель
+   * и ряд столов) и место неоновой вывески на стене. Нет записи или спрайта — прямоугольники и пол на y=40.
+   */
+  backdrops: z.record(z.string(), z.object({ sprite: z.string(), floorY: z.number().int().min(1), neon: z.tuple([z.number().int(), z.number().int()]) })).default({}),
 });
 
 const pointSchema = z.tuple([z.number(), z.number()]);

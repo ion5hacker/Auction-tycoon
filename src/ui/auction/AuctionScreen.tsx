@@ -9,6 +9,7 @@ import { useGame } from '../../store/gameStore';
 import { NewsPanel } from '../NewsPanel';
 import { JoinHall } from './JoinHall';
 import { HallPicker } from './HallPicker';
+import { HallBanner } from './HallBanner';
 import { Filters } from './Filters';
 import { LotCard } from './LotCard';
 import { LotSheet } from './LotSheet';
@@ -54,6 +55,7 @@ export function AuctionScreen() {
     <section class="auction">
       <HallPicker />
       <NewsPanel />
+      <HallBanner hallId={hall.id} name={t(hall.nameKey)} />
       <div class="panel hall-head">
         <h2 class="hall-name">{t(hall.nameKey)}</h2>
         <p>{t('auction.today', { day: day + 1, weekday: t(`weekday.${weekdayOfDay(day)}`) })}</p>

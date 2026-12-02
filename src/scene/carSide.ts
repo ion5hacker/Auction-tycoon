@@ -31,8 +31,8 @@ export interface DefectMark {
 }
 
 /**
- * Накладки дефектов: центр накладки 3×3 — в точке зоны (`carZones` в scene.json, доли рамки машины).
- * Несколько дефектов одной зоны (и правый борт поверх левого) сдвигаются вправо на 3 пикселя каждый, не выходя за холст.
+ * Накладки дефектов: центр накладки (квадрат `defect_<тип>`) — в точке зоны (`carZones` в scene.json, доли рамки машины).
+ * Несколько дефектов одной зоны (и правый борт поверх левого) сдвигаются вправо на размер накладки, не выходя за холст.
  */
 export function defectMarks(defects: readonly Defect[], rows: readonly string[], manifest: SpriteManifest, zones = sceneData.carZones): DefectMark[] {
   const box = spriteBox(rows);
@@ -48,7 +48,9 @@ export function defectMarks(defects: readonly Defect[], rows: readonly string[],
     const key = `${cx},${cy}`;
     const n = used.get(key) ?? 0;
     used.set(key, n + 1);
-    marks.push({ id, x: Math.max(0, Math.min(width - 3, cx - 1 + n * 3)), y: Math.max(0, cy - 1), code: d.code, zone: d.zone });
+    const size = manifest.sprites[id]!.rows.length;
+    const half = Math.floor(size / 2);
+    marks.push({ id, x: Math.max(0, Math.min(width - size, cx - half + n * size)), y: Math.max(0, Math.min(rows.length - size, cy - half)), code: d.code, zone: d.zone });
   }
   return marks;
 }

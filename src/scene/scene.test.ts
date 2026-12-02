@@ -52,10 +52,25 @@ describe('ассеты сцены', () => {
 });
 
 describe('раскладка сцены', () => {
-  it('фон по уровню офиса; уровни выглядят по-разному', () => {
-    const bg = (lvl: number) => JSON.stringify(buildScene(world(lvl)).filter((i) => i.kind === 'rect'));
+  it('фон по уровню офиса (прямоугольники или нарисованный спрайт); уровни выглядят по-разному', () => {
+    const bg = (lvl: number) => JSON.stringify(buildScene(world(lvl)).filter((i) => i.kind === 'rect' || (i.kind === 'sprite' && i.id.startsWith('office_'))));
     const all = offices.map((o) => bg(o.level));
     expect(new Set(all).size).toBe(offices.length);
+  });
+  it('нарисованный фон: спрайт есть, мебель стоит на его линии пола, все столы и сотрудники внутри холста', () => {
+    for (const [id, b] of Object.entries(sceneData.backdrops)) expect(spriteManifest.sprites[b.sprite], id).toBeDefined();
+    for (const o of offices) {
+      const s = world(o.level, { roles: ['bidder', 'translator'], furniture: ['second_monitor'] });
+      const items = buildScene(s);
+      const floor = sceneData.backdrops[o.id]?.floorY ?? 40;
+      const monitor = sprites(items).find((i) => i.id === 'furniture_second_monitor');
+      if (o.furnitureSlots > 0) expect(monitor!.y + spriteManifest.sprites.furniture_second_monitor!.rows.length, o.id).toBe(floor);
+      for (const it of sprites(items)) {
+        const sp = spriteManifest.sprites[it.id]!.rows;
+        expect(it.y + sp.length, `${o.id} ${it.id}`).toBeLessThanOrEqual(SCENE_H);
+        expect(it.x + sp[0]!.length, `${o.id} ${it.id}`).toBeLessThanOrEqual(SCENE_W);
+      }
+    }
   });
   it('столов столько же, сколько мест; сотрудники сидят за столами в порядке найма', () => {
     for (const o of offices) {
@@ -99,9 +114,11 @@ describe('отрисовка', () => {
   };
   it('очищает холст, рисует фон прямоугольниками и спрайты пикселями цветами палитры темы или арта', () => {
     const { p, calls } = record();
-    drawScene(p, buildScene(world(1, { roles: ['bidder'] })), palette, spriteManifest, sceneData.size);
+    // Уровень без нарисованного фона: фон из прямоугольников.
+    const lvl = offices.find((o) => !sceneData.backdrops[o.id])!.level;
+    drawScene(p, buildScene(world(lvl, { roles: ['bidder'] })), palette, spriteManifest, sceneData.size);
     expect(calls[0]).toBe(`clear 0,0 ${SCENE_W}x${SCENE_H}`);
-    expect(calls).toContain(`${palette.dusk} 0,0 160x40`);
+    expect(calls.some((c) => !c.endsWith(' 1x1') && !c.startsWith('clear'))).toBe(true);
     const pixels = calls.filter((c) => c.endsWith(' 1x1'));
     expect(pixels.length).toBeGreaterThan(50);
     const allowed = [...Object.values(palette), ...Object.values(spriteManifest.palette).filter((v) => v.startsWith('#'))];
@@ -130,8 +147,9 @@ describe('цвета арта', () => {
 describe('мебель', () => {
   it('стоит на линии пола при любой высоте спрайта', () => {
     const s = world(3, { furniture: ['second_monitor', 'phone_line', 'archive_cabinet'] });
+    const floor = sceneData.backdrops[offices.find((o) => o.level === 3)!.id]?.floorY ?? 40;
     for (const it of sprites(buildScene(s)).filter((i) => i.id.startsWith('furniture_'))) {
-      expect(it.y + spriteManifest.sprites[it.id]!.rows.length, it.id).toBe(40);
+      expect(it.y + spriteManifest.sprites[it.id]!.rows.length, it.id).toBe(floor);
     }
   });
 });

@@ -54,11 +54,12 @@ describe('накладки дефектов', () => {
     const box = spriteBox(rows);
     const marks = defectMarks(balance.lots.defects.zones.map((z) => defect('A1', z)), rows, spriteManifest);
     expect(marks).toHaveLength(balance.lots.defects.zones.length);
+    const size = spriteManifest.sprites.defect_A!.rows.length;
     for (const m of marks) {
       expect(m.x).toBeGreaterThanOrEqual(0);
-      expect(m.x + 3).toBeLessThanOrEqual(W);
-      expect(m.y).toBeGreaterThanOrEqual(box.y0 - 1);
-      expect(m.y + 3).toBeLessThanOrEqual(rows.length + 1);
+      expect(m.x + size).toBeLessThanOrEqual(W);
+      expect(m.y).toBeGreaterThanOrEqual(Math.max(0, box.y0 - size));
+      expect(m.y + size).toBeLessThanOrEqual(rows.length);
     }
     const at = (zone: string) => marks.find((m) => m.zone === zone)!;
     expect(at('front_bumper').x).toBeLessThan(at('rear_bumper').x);
@@ -67,7 +68,7 @@ describe('накладки дефектов', () => {
   it('несколько дефектов в одной точке сдвигаются; накладка — по типу; неизвестная зона пропускается', () => {
     const marks = defectMarks([defect('U2', 'left_front_door'), defect('A1', 'right_front_door'), defect('X', 'nowhere')], rows, spriteManifest);
     expect(marks.map((m) => m.id)).toEqual(['defect_U', 'defect_A']);
-    expect(marks[1]!.x).toBe(marks[0]!.x + 3);
+    expect(marks[1]!.x).toBe(marks[0]!.x + spriteManifest.sprites.defect_A!.rows.length);
     expect(marks[1]!.y).toBe(marks[0]!.y);
   });
 });

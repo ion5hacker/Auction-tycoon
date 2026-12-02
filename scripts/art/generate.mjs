@@ -4,7 +4,7 @@
 // Эмоции (`from`) рисуются от выбранного базового портрета (art/picks.json), поэтому сначала выбери базы.
 // Ключ: переменная RD_API_KEY (в облачной сессии его подставляет прокси).
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { balance, decodePng, encodePng, flatten, generate, readPng, resizeNearest } from './lib.mjs';
+import { balance, blank, decodePng, encodePng, flatten, generate, readPng, resizeNearest } from './lib.mjs';
 import { allAssets } from './prompts.mjs';
 
 const ROOT = new URL('../../art/', import.meta.url).pathname;
@@ -45,7 +45,19 @@ console.log('баланс до:', (await balance()).balance);
 
 async function run(a) {
   // Фон рисуется целиком; предметы и портреты — с прозрачным фоном.
-  const req = { prompt: a.prompt, prompt_style: STYLE, width: a.w, height: a.h, remove_bg: a.w < 64, num_images: variants(a) };
+  // Прозрачный фон — предметам, портретам и машинам; фонам и баннерам — нет.
+  const req = { prompt: a.prompt, prompt_style: a.style ?? STYLE, width: a.w, height: a.h, remove_bg: a.id.startsWith('car_') || a.w < 64, num_images: variants(a) };
+  if (a.scene) {
+    // Фон-основа — прямоугольники сцены этого уровня офиса (src/assets/scene.json) в цветах темы «Вечерняя Япония».
+    const scene = JSON.parse(readFileSync(new URL('../../src/assets/scene.json', import.meta.url), 'utf8'));
+    const pal = JSON.parse(readFileSync(new URL('../../src/assets/palette.json', import.meta.url), 'utf8')).evening;
+    const png = blank(a.w, a.h);
+    for (const r of scene.backgrounds[a.scene]) {
+      const rgb = [1, 3, 5].map((i) => parseInt(pal[r.color].slice(i, i + 2), 16));
+      for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) png.data.set([...rgb, 255], (y * a.w + x) * 4);
+    }
+    Object.assign(req, { input_image: encodePng(png).toString('base64'), strength: a.strength });
+  }
   if (a.from) {
     const base = readPng(`${dir(a.from)}/${picks[a.from]}.png`);
     Object.assign(req, { input_image: encodePng(flatten(resizeNearest(base, a.w, a.h))).toString('base64'), strength: STRENGTH });

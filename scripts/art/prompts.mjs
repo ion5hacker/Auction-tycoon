@@ -59,18 +59,75 @@ const FURNITURE = {
 export const objectAssets = () =>
   Object.entries(FURNITURE).map(([id, what]) => ({ id: `furniture_${id}`, w: 16, h: 16, variants: 2, prompt: `single object, side view, ${what}` }));
 
-/** Фон офиса по уровню (offices.json), 160×96: стена сверху (до y≈40), пол снизу — на пол встают столы и сотрудники. */
+/**
+ * Фон офиса по уровню (offices.json), 160×96: стена сверху (до y≈40), пол снизу — на пол встают столы и сотрудники.
+ * Стиль `platformer` — строгий вид сбоку (default рисовал комнату в перспективе, столы сцены в неё не вставали).
+ */
 const BACKDROPS = {
   desk: 'tiny rented room, bare dark blue wall, one small window with city lights at night on the right, dark wooden floor',
+  room: 'small office room, two windows with night rooftops, a shelf line on the wall, gray carpet floor',
+  floor: 'open-plan office floor, large window wall with night skyline, glass partition on the left, polished floor',
+  building: 'company lobby wall, glowing sign without readable text, tall windows with night city, marble floor',
 };
+/**
+ * Большим офисам (2–4 ряда столов) нужен пол с y=40, как у сцены из прямоугольников: с нуля генератор рисует перспективу,
+ * поэтому они идут img2img от этой сцены (`scene`), а модель добавляет детали.
+ */
+const FROM_SCENE = new Set(['floor', 'building']);
 export const backdropAssets = () =>
   Object.entries(BACKDROPS).map(([id, what]) => ({
     id: `office_${id}`,
     w: 160,
     h: 96,
-    variants: 1,
-    prompt: `side view interior of an empty Japanese office at evening, wall in the upper half, empty floor in the lower half, no furniture, no people, ${what}`,
+    variants: id === 'desk' ? 2 : 3,
+    style: 'rd_lite__platformer',
+    ...(FROM_SCENE.has(id) ? { scene: id, strength: 0.55 } : {}),
+    prompt: `side view interior of an empty Japanese office at evening, flat wall in the upper half, empty floor in the lower half, no furniture, no people, ${what}`,
+  }));
+
+/**
+ * Машины сбоку по классам (cars.json), 64×32, мордой влево. Кузов светло-серый: при сборке его оттенки становятся
+ * символами y/z/q и перекрашиваются кодом в цвет лота (balance.lots.bodyColors).
+ */
+const CARS = {
+  kei: 'tiny boxy japanese kei car',
+  hatch: 'compact five-door hatchback',
+  sedan: 'four-door sedan with a long trunk',
+  minivan: 'tall minivan with a sliding side door',
+  suv: 'boxy SUV with roof rails',
+  sport: 'low sports coupe',
+  truck: 'small japanese kei pickup truck with an open cargo bed',
+};
+export const carAssets = () =>
+  Object.entries(CARS).map(([id, what]) => ({
+    id: `car_${id}`,
+    w: 64,
+    h: 32,
+    variants: 4,
+    prompt: `single car, strict side view, facing left, ${what}, plain light gray paint, dark tinted windows, black tires, no background`,
+  }));
+
+/** Баннеры аукционных залов (auctions.json), 160×64 — шапка зала на вкладке «Аукцион». */
+const HALLS = {
+  tokyo_central: 'huge modern hall, bright white and cyan lights',
+  hokkaido_regional: 'rustic hall, snowy yard, wooden beams, 4WD cars and kei trucks',
+  classic_yokohama: 'old brick warehouse with classic 80s sports cars',
+  tender_osaka: 'quiet office room with sealed envelopes and a wooden bid box',
+  nagoya_network: 'big dealer network yard with sedans parked in rows',
+  sendai_tohoku: 'regional hall, autumn trees outside the windows',
+  niigata_coast: 'seaside car yard, port cranes and sea behind',
+  osaka_tradein: 'busy trade-in car lot at night, neon signs without readable text',
+  shizuoka_fleet: 'long lines of identical white fleet vans',
+  tokyo_premium: 'luxury car showroom, polished floor, spotlights',
+};
+export const hallAssets = () =>
+  Object.entries(HALLS).map(([id, what]) => ({
+    id: `hall_${id}`,
+    w: 160,
+    h: 64,
+    variants: 2,
+    prompt: `wide banner, japanese used car auction, ${what}, evening, no text, no letters`,
   }));
 
 /** Всё, что умеет делать конвейер. */
-export const allAssets = () => [...portraitAssets(), ...objectAssets(), ...backdropAssets()];
+export const allAssets = () => [...portraitAssets(), ...objectAssets(), ...backdropAssets(), ...carAssets(), ...hallAssets()];
