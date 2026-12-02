@@ -10,6 +10,7 @@ import { askStepOf } from '../core/fx/rates';
 import { cheapestRoute, type Quote, type Route } from '../core/logistics/quote';
 import { cheapestFree } from './smartRoutes';
 import { invest } from './smartInvest';
+import { collectCars, repairCars } from './smartExtras';
 import { countryAccepts } from '../core/market/age';
 import { meetsRequires } from '../core/requires';
 import { bankRoom, totalDebt } from '../core/loans/info';
@@ -40,9 +41,13 @@ export interface SmartStrategy extends Strategy {
   inspector: boolean;
   /** Страховать груз, когда ожидаемая потеря от повреждения больше премии. */
   insure: boolean;
+  /** Готовить машины на складе и чинить повреждения, когда выгода больше цены ремонта (smartExtras.ts). */
+  repair: boolean;
+  /** Оставлять машины новых моделей в коллекции, когда бонус к цене окупает отказ от продажи. */
+  collect: boolean;
 }
 
-export const SMART_STRATEGY: SmartStrategy = { margin: 0.1, maxLotsPerDay: 6, askMarkup: 1.05, resaleShare: 0.93, expand: true, halls: true, office: true, tenders: true, invest: true, borrow: true, cashTarget: 3_000_000, inspector: true, insure: true };
+export const SMART_STRATEGY: SmartStrategy = { margin: 0.1, maxLotsPerDay: 6, askMarkup: 1.05, resaleShare: 0.93, expand: true, halls: true, office: true, tenders: true, invest: true, borrow: true, cashTarget: 3_000_000, inspector: true, insure: true, repair: true, collect: true };
 
 const apply = (s: GameState, a: GameAction): GameState => applyAction(s, a).state;
 
@@ -131,16 +136,20 @@ function upgradeOffice(s: GameState, st: SmartStrategy): GameState {
 
 const step = balance.loans.step;
 
-/** Кредит: докупает наличные до цели (сначала дешёвый банк); погашает, когда денег больше цели. */
+/**
+ * Кредит: докупает наличные до цели (сначала дешёвый банк); погашает, когда денег больше цели.
+ * Кредит, срок которого настал, гасится всеми деньгами, какие есть: просрочка приостанавливает аккредитацию.
+ */
 function manageLoans(s0: GameState, st: SmartStrategy, buyingToday: boolean): GameState {
   if (!st.borrow) return s0;
   let s = s0;
   for (const loan of [...s.loans.items].sort((a, b) => a.dueDay - b.dueDay)) {
-    const spare = s.money - st.cashTarget;
+    const due = loan.dueDay <= gameDay(s) + 1;
+    const spare = due ? s.money : s.money - st.cashTarget;
     const amount = spare >= loan.principal ? loan.principal : Math.floor(spare / step) * step;
     if (amount > 0) s = apply(s, { type: 'loan.repay', loanId: loan.id, amount });
   }
-  if (!buyingToday) return s;
+  if (!buyingToday || s.loans.items.some((l) => l.dueDay <= gameDay(s))) return s;
   for (const bank of [...banks].sort((a, b) => a.interestPerDay - b.interestPerDay)) {
     const want = Math.floor((st.cashTarget - availableMoney(s)) / step) * step;
     const amount = Math.min(want, Math.floor(bankRoom(bank, s) / step) * step);
@@ -208,6 +217,7 @@ function sellCar(s0: GameState, carId: string, countryId: string, st: SmartStrat
 export function manageSmart(s0: GameState, st: SmartStrategy): GameState {
   let s = s0;
   for (const p of s.purchases) s = apply(s, { type: 'pay.purchase', lotId: p.lot.id });
+  s = collectCars(repairCars(s, st), st);
   for (const c of s.garage) {
     if (c.status !== 'in_garage') continue;
     const d = bestDestination(s, c.lot, st);

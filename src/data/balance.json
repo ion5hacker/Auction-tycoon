@@ -359,7 +359,7 @@
   },
   "insurance": { "rate": 0.015 },
   "repair": {
-    "grade": { "minGrade": "2", "maxGrade": "4.5", "costShare": 0.55, "flat": 30000, "days": 1 },
+    "grade": { "minGrade": "2", "maxGrade": "4.5", "costShare": 0.7, "flat": 40000, "days": 1 },
     "damage": { "costShare": 0.5, "days": 0.5 }
   },
   "customs": { "seizeChance": 0.04, "holdDays": 2, "fineShare": 0.05, "lawyerMult": 0.5 },
@@ -382,7 +382,7 @@
     "catchUpDays": 30
   },
   "collection": {
-    "perModel": [{ "stat": "salePrice", "mod": 0.01 }],
+    "perModel": [{ "stat": "salePrice", "mod": 0.004 }],
     "maxModels": 10
   },
   "cloudPushThrottleMs": 60000,

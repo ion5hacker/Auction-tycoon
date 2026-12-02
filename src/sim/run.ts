@@ -12,7 +12,7 @@ export interface DayRow {
   day: number;
   /** Наличные на конец дня. */
   money: number;
-  /** Наличные + стоимость машин, которые ещё не проданы (по цене покупки). */
+  /** Наличные + стоимость машин, которые ещё не проданы, и машин коллекции (по цене покупки). */
   netWorth: number;
   deals: number;
   profit: number;
@@ -34,15 +34,23 @@ export interface SimResult {
   lossShare: number;
   /** Что куплено к концу: склады, суда, филиалы. */
   owned: string[];
+  /** Соперники к концу: увели у бота, уступили боту, выиграли всего (с покупками вне торгов бота). */
+  rivals: { taken: number; beaten: number; wins: number };
+  /** Ремонтов, замеченных на конец игрового дня (короткий ремонт внутри дня не виден — оценка снизу), машин в коллекции. */
+  repairs: number;
+  collection: number;
 }
 
 /** Бот играет `days` игровых дней от стартовых денег. Детерминирован по (seed, strategy). */
-export function runSim<S extends Strategy = Strategy>(seed: string, days: number, strategy: S = DEFAULT_STRATEGY as S, play: PlayDay<S> = playDay as PlayDay<S>): SimResult {
-  let s = createInitialState(seed, 0);
+export function runSim<S extends Strategy = Strategy>(seed: string, days: number, strategy: S = DEFAULT_STRATEGY as S, play: PlayDay<S> = playDay as PlayDay<S>, start: Partial<GameState> = {}): SimResult {
+  let s: GameState = { ...createInitialState(seed, 0), ...start };
+  let repairs = 0;
   const rows: DayRow[] = [];
   for (let day = 0; day < days; day++) {
+    const before = s.garage.filter((c) => c.repair).map((c) => c.id);
     s = play(s, day, strategy);
-    const stock = s.garage.reduce((sum, c) => sum + c.cost + (c.shipment?.fee ?? 0), 0) + s.purchases.reduce((sum, p) => sum + p.cost, 0);
+    repairs += s.garage.filter((c) => c.repair && !before.includes(c.id)).length;
+    const stock = s.garage.reduce((sum, c) => sum + c.cost + (c.shipment?.fee ?? 0), 0) + s.purchases.reduce((sum, p) => sum + p.cost, 0) + s.collection.cars.reduce((sum, c) => sum + c.cost, 0);
     rows.push({ day: day + 1, money: s.money, netWorth: s.money + stock, deals: s.sales.stats.deals, profit: s.sales.stats.profit, level: s.level, rank: s.rank, debt: totalDebt(s), countries: countries.filter((c) => meetsRequires(s, c.requires)).length, assets: s.warehouses.owned.length + s.fleet.owned.length + s.branches.owned.length });
   }
   const journal = s.sales.journal;
@@ -51,6 +59,9 @@ export function runSim<S extends Strategy = Strategy>(seed: string, days: number
     deals: s.sales.stats.deals,
     profit: s.sales.stats.profit,
     owned: [...s.warehouses.owned, ...s.fleet.owned, ...s.branches.owned],
+    rivals: Object.values(s.rivals.stats).reduce((a, r) => ({ taken: a.taken + r.taken, beaten: a.beaten + r.beaten, wins: a.wins + r.wins }), { taken: 0, beaten: 0, wins: 0 }),
+    repairs,
+    collection: s.collection.cars.length,
     lossShare: journal.length ? journal.filter((d) => d.profit < 0).length / journal.length : 0,
   };
 }
