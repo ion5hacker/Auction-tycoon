@@ -52,7 +52,10 @@
 }
 .lot-card:active { background: var(--c-dusk); }
 .lot-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.lot-title { color: var(--c-white); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Titles wrap: panel headings and stacked rows keep every word (a deadline, a grade, a bonus). Only rows where the title
+   shares the line with a price or a timer cut it to one line. */
+.lot-title { color: var(--c-white); overflow-wrap: anywhere; }
+.lot-main .lot-title, .active-head .lot-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lot-sub, .lot-no { font-size: 13px; color: var(--c-mist); }
 .lot-price { display: flex; flex-direction: column; align-items: flex-end; color: var(--c-gold); font-size: 15px; }
 
@@ -127,8 +130,10 @@
 .limit, .negotiation { display: flex; flex-direction: column; gap: 8px; }
 .limit p, .negotiation p { margin: 0; }
 .stepper { display: flex; flex-direction: column; gap: 6px; }
-.stepper-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.stepper-row .btn { padding: 0 2px; font-size: 13px; align-self: stretch; }
+.stepper-row { display: flex; flex-wrap: wrap; gap: 4px; }
+/* Minus pair and plus pair: one row of four while the labels fit, otherwise minus over plus (big steps on 360px screens). */
+.stepper-pair { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.stepper-row .btn { padding: 0 2px; font-size: 13px; white-space: nowrap; }
 .stepper-value { text-align: center; font: 14px/1.4 var(--font-head); color: var(--c-gold); }
 .bid-btn.small { min-height: 56px; font-size: 12px; }
 [data-signal='warning'] { color: var(--c-amber); }
