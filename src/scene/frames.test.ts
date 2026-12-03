@@ -7,7 +7,7 @@ import { frameSvg, frameVars } from './frames';
 import { applyThemeToDocument } from '../store/themeStore';
 import { THEMES } from '../schemas/scene';
 
-const css = ['styles.css', 'auction.css'].map((f) => readFileSync(join(__dirname, '../ui', f), 'utf8')).join('\n');
+const css = ['styles.css', 'screens.css', 'auction.css', 'garage.css'].map((f) => readFileSync(join(__dirname, '../ui', f), 'utf8')).join('\n');
 
 const lum = (hex: string): number => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
