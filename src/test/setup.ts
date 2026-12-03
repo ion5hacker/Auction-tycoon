@@ -26,6 +26,15 @@ if (typeof document !== 'undefined') {
   Object.defineProperty(globalThis, 'cancelAnimationFrame', { value: undefined, configurable: true, writable: true });
 }
 
+/*
+ * В jsdom нет canvas: `getContext` печатает «Not implemented» на каждую отрисовку сцены, портрета и карты — десятки строк,
+ * за которыми не видно настоящих предупреждений. Компоненты и так переживают null (контекста нет — не рисуют);
+ * тесты, которым нужен контекст, подменяют метод сами.
+ */
+if (typeof HTMLCanvasElement !== 'undefined') {
+  HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext;
+}
+
 const live = new Set<Parameters<typeof clearInterval>[0]>();
 if (typeof document !== 'undefined') {
   const set = globalThis.setInterval;

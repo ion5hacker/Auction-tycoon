@@ -4,6 +4,7 @@ import { CloudController, setCloud } from './cloud/controller';
 import { Backups, IndexedDbBackend, isStandalone, MemoryBackend, requestPersistentStorage, SaveManager, setActiveBackups, type SaveBackend } from './save';
 import { useDevice } from './store/deviceStore';
 import { useGame } from './store/gameStore';
+import { useToast } from './store/toastStore';
 
 /**
  * Облако: вход, синк при запуске, фоновая отправка. Любая ошибка (нет сети, нет проекта) — игра идёт локально.
@@ -18,11 +19,11 @@ async function startCloud(local: SaveBackend, manager: SaveManager): Promise<voi
   };
   const c = new CloudController(local, { onPulled }, cloudClient());
   setCloud(c);
-  void manager.flush().then(() => c.start());
+  void manager.flush().then(() => c.start(), () => undefined); // локальная запись не удалась — о ней уже сказал onError
   let last = Date.now();
   const push = () => {
     last = Date.now();
-    void manager.flush().then(() => c.push());
+    void manager.flush().then(() => c.push(), () => undefined);
   };
   useGame.subscribe((s, prev) => {
     if (s.saveEnabled && s.game !== prev.game && Date.now() - last >= balance.cloudPushThrottleMs) push();
@@ -40,7 +41,7 @@ export async function boot(): Promise<SaveManager> {
   const local = pickBackend();
   const backups = new Backups(local);
   setActiveBackups(backups);
-  const manager = new SaveManager(local, { throttleMs: balance.autosaveThrottleMs, backups });
+  const manager = new SaveManager(local, { throttleMs: balance.autosaveThrottleMs, backups, onError: () => useToast.getState().show('save.error') });
   useDevice.getState().set({ standalone: isStandalone() });
   void requestPersistentStorage().then((storagePersisted) => useDevice.getState().set({ storagePersisted }));
   const now = Date.now();
@@ -61,7 +62,7 @@ export async function boot(): Promise<SaveManager> {
   const flush = () => {
     if (useGame.getState().saveEnabled) {
       manager.requestSave(useGame.getState().game);
-      void manager.flush();
+      void manager.flush().catch(() => undefined);
     }
   };
   // Ушли из игры — записать сейв; вернулись — догнать время (сводка «пока тебя не было»).

@@ -9,6 +9,8 @@ export interface SaveManagerOptions {
   now?: () => number;
   /** Резервные копии: дневное кольцо и снимок до миграции. Без них — только сам сейв. */
   backups?: Backups;
+  /** Запись не удалась (квота, ошибка хранилища): сказать игроку. Состояние остаётся в очереди до следующей записи. */
+  onError?: (err: unknown) => void;
 }
 
 /** Версия формата внутри записи (её читает миграция); у старых записей могла не совпадать с полем записи. */
@@ -53,10 +55,13 @@ export class SaveManager {
     this.pending = state;
     if (this.timer) return;
     const wait = Math.max(0, this.lastSaved + this.opts.throttleMs - this.now());
-    this.timer = setTimeout(() => void this.flush(), wait);
+    this.timer = setTimeout(() => void this.flush().catch(() => undefined), wait); // ошибку уже показал onError
   }
 
-  /** Записывает последнее запрошенное состояние сразу. */
+  /**
+   * Записывает последнее запрошенное состояние сразу. Отклоняется, если запись не удалась; очередь записей при этом
+   * не ломается (следующая запись идёт), а неудавшееся состояние ждёт следующего `flush`, если новее не пришло.
+   */
   flush(): Promise<void> {
     if (this.timer) {
       clearTimeout(this.timer);
@@ -69,11 +74,19 @@ export class SaveManager {
     const prev = this.last;
     this.last = state;
     const backup = prev && isNewDay(prev, state) ? this.opts.backups : undefined;
-    this.chain = this.chain.then(async () => {
+    const write = async () => {
       await this.guard(backup?.addDaily(prev!, savedAt));
       await this.backend.save({ slot: this.slot, version: state.version, data: state, updatedAt: savedAt });
+    };
+    // Предыдущая запись упала — эта всё равно пишет: цепочка из отклонённого промиса больше не исполнила бы ни одной.
+    const run = this.chain.then(write, write).catch((err: unknown) => {
+      this.pending ??= state;
+      console.error('save failed', err);
+      this.opts.onError?.(err);
+      throw err;
     });
-    return this.chain;
+    this.chain = run.catch(() => undefined);
+    return run;
   }
 
   /** Копия не записалась — сам сейв всё равно пишем: резерв не должен мешать основному. */

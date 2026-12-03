@@ -107,6 +107,19 @@ describe('использование ключей', () => {
     const missing = [...used].filter((k) => !(k in dictionaries.ru));
     expect(missing).toEqual([]);
   });
+
+  it('каждый ключ ru.json где-то упомянут: в коде, в данных или префиксом составного ключа', () => {
+    // Тесты тоже считаются: `car.count` и `day.count` — образцы для проверки плюралов.
+    const texts = [
+      ...walk(src).filter((f) => /\.(ts|tsx)$/.test(f)).map((f) => readFileSync(f, 'utf8')),
+      ...walk(src).filter((f) => f.endsWith('.json') && !f.includes(`${join('src', 'i18n')}`)).map((f) => readFileSync(f, 'utf8')),
+    ].join('\n');
+    // Составные ключи: `weekday.${d}` или 'car.class.' + c — всё под таким префиксом считается упомянутым.
+    const prefixes = [...texts.matchAll(/`([a-z][\w.]*\.)\$\{/g), ...texts.matchAll(/['"]([a-z][\w.]*\.)['"]\s*\+/g)].map((m) => m[1]!);
+    const quoted = new Set([...texts.matchAll(/['"`]([a-z][\w.]*)['"`]/g)].map((m) => m[1]!));
+    const unused = Object.keys(dictionaries.ru).filter((k) => !quoted.has(k) && !prefixes.some((p) => k.startsWith(p)));
+    expect(unused).toEqual([]);
+  });
 });
 
 describe('formatDuration', () => {

@@ -85,6 +85,36 @@ describe('SaveManager', () => {
     expect((spy.mock.calls[0]![0].data as GameState).money).toBe(3);
   });
 
+  /** Хранилище, которое падает на первых `fails` записях (квота, временная ошибка IndexedDB). */
+  const flaky = (fails: number) => {
+    const b = new MemoryBackend();
+    const save = b.save.bind(b);
+    b.save = async (r) => {
+      if (fails-- > 0) throw new Error('QuotaExceededError');
+      return save(r);
+    };
+    return b;
+  };
+
+  it('после неудачной записи автосейв не умирает: следующая запись доходит', async () => {
+    const b = flaky(1);
+    const m = new SaveManager(b, { throttleMs: 1 });
+    await expect(m.saveNow({ ...fresh(), money: 1 })).rejects.toThrow('Quota');
+    await m.saveNow({ ...fresh(), money: 2 });
+    expect((await b.load('main'))?.data).toMatchObject({ money: 2 });
+  });
+
+  it('неудачная запись сообщается и остаётся в очереди: следующий flush её дописывает', async () => {
+    const b = flaky(1);
+    const errors: unknown[] = [];
+    const m = new SaveManager(b, { throttleMs: 60_000, onError: (e) => errors.push(e) });
+    m.requestSave({ ...fresh(), money: 5 });
+    await expect(m.flush()).rejects.toThrow();
+    expect(errors).toHaveLength(1);
+    await m.flush(); // например, игрок ушёл в фон: новых изменений не было
+    expect((await b.load('main'))?.data).toMatchObject({ money: 5 });
+  });
+
   it('flush пишет немедленно (visibilitychange)', async () => {
     const b = new MemoryBackend();
     const m = new SaveManager(b, { throttleMs: 60_000 });
