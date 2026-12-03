@@ -13,6 +13,7 @@
     "check:i18n-ui": "node scripts/check-ui-cyrillic.mjs",
     "check": "npm run typecheck && npm test && npm run check:i18n-ui",
     "smoke": "node scripts/smoke.mjs",
+    "save:golden": "node scripts/golden.mjs",
     "art:gen": "NODE_USE_ENV_PROXY=1 node scripts/art/generate.mjs",
     "art:build": "node scripts/art/build.mjs",
     "art:icon": "node scripts/art/icon.mjs"
