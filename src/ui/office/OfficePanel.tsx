@@ -4,6 +4,8 @@ import { balance, furniture, furnitureById } from '../../data';
 import { t } from '../../i18n';
 import { formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
+import { runwayAfterUpgrade } from '../../core/finance/upkeep';
+import { RunwayWarning } from './UpkeepForecast';
 
 /** Office level, upgrade and furniture. */
 export function OfficePanel() {
@@ -27,6 +29,7 @@ export function OfficePanel() {
           <button class="bid-btn small" data-testid="office-upgrade" disabled={block !== null} onClick={upgrade}>
             {block === null ? t('office.upgrade', { cost: formatYen(next.upgradeCost) }) : t(`office.blocked.${block}`)}
           </button>
+          {block === null && <RunwayWarning days={runwayAfterUpgrade(game)} testId="runway-upgrade" />}
         </>
       )}
       <h2 class="section-title">{t('furniture.title')}</h2>

@@ -1283,5 +1283,17 @@
   "crew.log.sell": "sale",
   "crew.log.repay": "loan repaid",
   "crew.log.row": "{ago} ago · {role}: {what}",
-  "crew.log.model": "{what} — {model}"
+  "crew.log.model": "{what} — {model}",
+  "upkeep.title": "Daily expenses",
+  "upkeep.row": "Salaries {salaries}, rent {rent}, upkeep {property}, interest {interest}, storage {storage}",
+  "upkeep.total": "Total per day: {total}",
+  "upkeep.none": "No regular expenses",
+  "upkeep.runway": {
+    "one": "Money lasts {count} day",
+    "other": "Money lasts {count} days"
+  },
+  "upkeep.after": {
+    "one": "After this, money lasts {count} day",
+    "other": "After this, money lasts {count} days"
+  }
 }

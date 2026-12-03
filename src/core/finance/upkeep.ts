@@ -1,4 +1,4 @@
-import { bankById, branchById, carrierById, warehouseById } from '../../data';
+import { balance, bankById, branchById, carrierById, offices, staffRoleById, warehouseById } from '../../data';
 import { dayStartMs, gameDay } from '../day';
 import { dailyRate } from '../loans/info';
 import { currentOffice } from '../office/info';
@@ -24,8 +24,8 @@ export interface Upkeep {
   total: number;
 }
 
-/** Проценты за день по ставке завтрашнего дня (просрочка удваивает ставку, казначей снижает). */
-function interestPerDay(state: GameState): number {
+/** Проценты за день по ставке завтрашнего дня (просрочка удваивает ставку, казначей снижает): как спишет `loan.tick`. */
+export function interestPerDay(state: GameState): number {
   const tomorrow = { ...state, clock: { ...state.clock, gameMs: dayStartMs(gameDay(state) + 1) } };
   return state.loans.items.reduce((s, l) => s + (bankById.has(l.bankId) ? Math.max(1, Math.round(l.principal * dailyRate(tomorrow, l))) : 0), 0);
 }
@@ -62,4 +62,23 @@ export function unchargedUpkeep(state: GameState): number {
 export function runwayDays(state: GameState, money: number = state.money): number | null {
   const { total } = upkeepPerDay(state);
   return total > 0 ? Math.max(0, Math.floor(money / total)) : null;
+}
+
+/** Сколько дней запаса считать тревожным: меньше — предупреждение при найме и переезде (`balance.finance.runwayWarnDays`). */
+export const runwayLow = (days: number | null): boolean => days !== null && days < balance.finance.runwayWarnDays;
+
+/** Запас после найма: взнос уходит сразу, зарплата новичка (первый уровень) добавляется к расходам. */
+export function runwayAfterHire(state: GameState, roleId: string): number | null {
+  const role = staffRoleById.get(roleId);
+  if (!role) return runwayDays(state);
+  const newcomer = { id: `${roleId}-preview`, roleId, level: 1, traits: [], hiredAtMs: state.clock.gameMs, trainingUntilMs: null, fatigue: 0, restUntilMs: null };
+  const after = { ...state, staff: { ...state.staff, hired: [...state.staff.hired, newcomer] } };
+  return runwayDays(after, state.money - role.hireFee);
+}
+
+/** Запас после переезда в следующий офис: цена переезда уходит сразу, аренда — новая. */
+export function runwayAfterUpgrade(state: GameState): number | null {
+  const next = offices.find((o) => o.level === state.office.level + 1);
+  if (!next) return runwayDays(state);
+  return runwayDays({ ...state, office: { ...state.office, level: next.level } }, state.money - next.upgradeCost);
 }

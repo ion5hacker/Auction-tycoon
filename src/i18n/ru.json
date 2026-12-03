@@ -1317,5 +1317,21 @@
   "crew.log.sell": "продажа",
   "crew.log.repay": "погашение кредита",
   "crew.log.row": "{ago} назад · {role}: {what}",
-  "crew.log.model": "{what} — {model}"
+  "crew.log.model": "{what} — {model}",
+  "upkeep.title": "Расходы в день",
+  "upkeep.row": "Зарплаты {salaries}, аренда {rent}, содержание {property}, проценты {interest}, хранение {storage}",
+  "upkeep.total": "Всего в день: {total}",
+  "upkeep.none": "Постоянных расходов нет",
+  "upkeep.runway": {
+    "one": "Денег хватит на {count} день",
+    "few": "Денег хватит на {count} дня",
+    "many": "Денег хватит на {count} дней",
+    "other": "Денег хватит на {count} дня"
+  },
+  "upkeep.after": {
+    "one": "После этого денег хватит на {count} день",
+    "few": "После этого денег хватит на {count} дня",
+    "many": "После этого денег хватит на {count} дней",
+    "other": "После этого денег хватит на {count} дня"
+  }
 }

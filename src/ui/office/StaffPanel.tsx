@@ -8,6 +8,8 @@ import { formatDuration, formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 import { DAY_MS } from '../../core/day';
 import { CrewLog } from './CrewLog';
+import { RunwayWarning, UpkeepForecast } from './UpkeepForecast';
+import { runwayAfterHire } from '../../core/finance/upkeep';
 import { CrewWork } from './CrewTaskEditor';
 
 /** Office staff: seats, current employees with traits and salary, and who can be hired. */
@@ -60,6 +62,7 @@ export function StaffPanel() {
         );
       })}
       {hired.length > 0 && <p class="live-note" data-testid="staff-payroll">{t('staff.payroll', { amount: formatYen(payrollPerDay(game)) })}</p>}
+      {hired.length > 0 && <UpkeepForecast />}
       <CrewLog />
       <h2 class="section-title">{t('staff.hire.title')}</h2>
       {staffRoles.filter((role) => !role.retired).map((role) => {
@@ -72,6 +75,7 @@ export function StaffPanel() {
             <button class="bid-btn small" data-testid={`hire-${role.id}`} disabled={block !== null} onClick={() => hire(role.id)}>
               {block === null || block === 'unknown' ? t('staff.hire', { fee: formatYen(role.hireFee) }) : t(`staff.blocked.${block}`)}
             </button>
+            {block === null && <RunwayWarning days={runwayAfterHire(game, role.id)} testId={`runway-${role.id}`} />}
             {block === 'locked' && <span class="lot-sub" data-testid={`need-${role.id}`}>{t('requires.need', { need: requirementText(role.requires) })}</span>}
           </div>
         );

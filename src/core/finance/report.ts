@@ -1,11 +1,10 @@
-import { bankById } from '../../data';
 import { periodSummary } from '../ledger';
-import { dailyRate } from '../loans/info';
+import { interestPerDay } from './upkeep';
 import { currentOffice } from '../office/info';
 import { payrollPerDay } from '../staff/effects';
 import type { DaySummary } from '../sales/types';
 import type { GameState } from '../state';
-import { dayStartMs, gameDay } from '../day';
+import { gameDay } from '../day';
 
 /** Дней в отчётном периоде. */
 export const REPORT_DAYS = 7;
@@ -34,8 +33,7 @@ export interface Forecast {
 export function forecast(state: GameState): Forecast {
   const salaries = payrollPerDay(state);
   const rent = currentOffice(state).rentPerDay;
-  const tomorrow = { ...state, clock: { ...state.clock, gameMs: dayStartMs(gameDay(state) + 1) } };
-  const interest = state.loans.items.reduce((s, l) => s + (bankById.has(l.bankId) ? Math.max(1, Math.round(l.principal * dailyRate(tomorrow, l))) : 0), 0);
+  const interest = interestPerDay(state);
   const total = salaries + rent + interest;
   return { salaries, rent, interest, total, covered: state.money >= total, shortfall: Math.max(0, total - state.money) };
 }

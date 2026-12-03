@@ -9,6 +9,7 @@ import { useGame } from '../../store/gameStore';
 import { requirementText } from '../requirements';
 import { AmountStepper } from '../auction/AmountStepper';
 import { useClockTick } from '../useClockTick';
+import { UpkeepForecast } from './UpkeepForecast';
 
 const STEP = balance.loans.step;
 const ROWS = ['purchases', 'freight', 'salaries', 'office', 'interest', 'storage', 'revenue', 'net'] as const;
@@ -34,6 +35,7 @@ export function FinancePanel() {
           </div>
         ))}
       </dl>
+      <UpkeepForecast detail />
       <h3 class="limit-title">{t('finance.forecast.title')}</h3>
       <p class="live-note" data-testid="forecast-row">{t('finance.forecast.row', { salaries: formatYen(f.salaries), rent: formatYen(f.rent), interest: formatYen(f.interest) })}</p>
       <p class="live-leader" data-leader={f.covered ? 'player' : ''} data-testid="forecast">
