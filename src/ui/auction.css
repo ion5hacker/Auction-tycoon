@@ -6,15 +6,18 @@
 
 .btn {
   min-height: var(--tap);
-  padding: 0 16px;
-  border: 0;
+  padding: 0 10px;
+  /* Raised pixel button; pressed: the bevel flips and the label drops one UI pixel. 3 frame pixels x2 = 6px. */
+  border: 6px solid transparent;
+  border-image: var(--frame-button) 3 fill / 6px stretch;
+  image-rendering: pixelated;
   background: var(--c-dusk);
   color: var(--c-white);
   font: 16px var(--font-body);
   align-self: flex-start;
   touch-action: manipulation;
 }
-.btn:active { background: var(--c-slate); }
+.btn:active { border-image-source: var(--frame-button-down); padding-top: calc(var(--px) * 2); }
 
 .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .filter { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--c-mist); }
@@ -35,8 +38,11 @@
   align-items: center;
   gap: 12px;
   min-height: 56px;
-  padding: 8px 12px;
-  border: var(--px) solid var(--c-slate);
+  padding: 6px 10px;
+  /* Lot card: thin outline with cut corners and an inner top line; the fill is the background (pressed: dusk). */
+  border: 4px solid transparent;
+  border-image: var(--frame-card) 2 / 4px stretch;
+  image-rendering: pixelated;
   border-radius: 0;
   background: var(--c-ink);
   color: var(--c-snow);
@@ -151,7 +157,7 @@
 .batch-stepper { display: flex; align-items: center; gap: 4px; }
 .batch-stepper .btn { min-width: var(--tap); }
 .batch-limit { min-width: 96px; text-align: center; color: var(--c-gold); font-weight: normal; font-size: 13px; }
-.lot-picked { border-color: var(--c-neon); background: var(--c-dusk); }
+.lot-picked { outline: var(--px) solid var(--c-neon); outline-offset: calc(var(--px) * -1); background: var(--c-dusk); }
 .lot-dim { opacity: 0.45; }
 
 /* Price reference: country, dealers' range, freight and past sales — one block per country. */

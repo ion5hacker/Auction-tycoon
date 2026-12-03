@@ -82,3 +82,26 @@ export const animSchema = z
   .refine((a) => !a.offsets || a.offsets.length === a.frames.length, { message: 'offsets — по одному на кадр' });
 export const animsSchema = z.record(z.string(), animSchema);
 export type Anim = z.infer<typeof animSchema>;
+
+/**
+ * Пиксельные рамки интерфейса (src/assets/frames.json): квадрат пикселей для CSS border-image. `slice` — ширина угла
+ * в пикселях рамки (CSS рисует её ×2: шаг пикселя `--px`), `colors` — символ → имя цвета палитры, свой набор в каждой
+ * теме; '.' — прозрачно (видно фон элемента). `text` — цвета текста на заливке `f` (проверка контраста).
+ */
+export const frameSchema = z
+  .object({
+    slice: z.number().int().positive(),
+    rows: z.array(z.string().min(1)).min(3),
+    text: z.array(z.string()),
+    colors: z.object({ evening: z.record(z.string().length(1), z.string()), paper: z.record(z.string().length(1), z.string()), neon: z.record(z.string().length(1), z.string()) }),
+  })
+  .superRefine((f, ctx) => {
+    const n = f.rows.length;
+    if (!f.rows.every((r) => r.length === n)) ctx.addIssue({ code: 'custom', message: 'рамка — квадрат' });
+    if (f.slice * 2 >= n) ctx.addIssue({ code: 'custom', message: 'углы меньше половины рамки' });
+    for (const theme of THEMES) {
+      for (const c of f.rows.join('')) if (c !== '.' && !(c in f.colors[theme])) ctx.addIssue({ code: 'custom', message: `${theme}: нет цвета для "${c}"` });
+    }
+  });
+export const framesSchema = z.record(z.string(), frameSchema);
+export type Frame = z.infer<typeof frameSchema>;

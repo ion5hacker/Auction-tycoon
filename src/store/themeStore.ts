@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { readPref, writePref } from '../prefs';
 import { paletteFor } from '../scene/assets';
+import { frameVars } from '../scene/frames';
 import { THEMES, type Theme } from '../schemas/scene';
 
 const KEY = 'at.theme';
@@ -13,10 +14,13 @@ function storedTheme(): Theme {
   return isTheme(v) ? v : THEMES[0];
 }
 
-/** Тема в документе: атрибут для CSS-переменных и цвет панели браузера. */
+/** Тема в документе: атрибут для CSS-переменных, рамки панелей и кнопок, цвет панели браузера. */
 export function applyThemeToDocument(theme: Theme): void {
   if (typeof document === 'undefined') return;
-  document.documentElement.dataset.theme = theme;
+  const root = document.documentElement;
+  root.dataset.theme = theme;
+  // Пиксельные рамки рисуются из данных в цветах темы (scene/frames.ts), а не хранятся в CSS.
+  for (const [name, value] of Object.entries(frameVars(theme))) root.style.setProperty(name, value);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', paletteFor(theme).ink!);
 }
 

@@ -1,0 +1,200 @@
+{
+ "panel": {
+  "slice": 4,
+  "rows": [
+   "..oooooooo..",
+   ".ohhhhhhhho.",
+   "ohffffffffso",
+   "ohffffffffso",
+   "ohffffffffso",
+   "ohffffffffso",
+   "ohffffffffso",
+   "ohffffffffso",
+   "ohffffffffso",
+   "ohffffffffso",
+   ".osssssssso.",
+   "..oooooooo.."
+  ],
+  "text": [
+   "snow",
+   "white",
+   "gold",
+   "mist"
+  ],
+  "colors": {
+   "evening": {
+    "o": "ink",
+    "h": "mist",
+    "f": "night",
+    "s": "ink"
+   },
+   "paper": {
+    "o": "mist",
+    "h": "ink",
+    "f": "night",
+    "s": "slate"
+   },
+   "neon": {
+    "o": "ink",
+    "h": "slate",
+    "f": "night",
+    "s": "ink"
+   }
+  }
+ },
+ "card": {
+  "slice": 2,
+  "rows": [
+   ".oooooooooo.",
+   "ohhhhhhhhhho",
+   "o..........o",
+   "o..........o",
+   "o..........o",
+   "o..........o",
+   "o..........o",
+   "o..........o",
+   "o..........o",
+   "o..........o",
+   "o..........o",
+   ".oooooooooo."
+  ],
+  "text": [],
+  "colors": {
+   "evening": {
+    "o": "slate",
+    "h": "dusk"
+   },
+   "paper": {
+    "o": "slate",
+    "h": "dusk"
+   },
+   "neon": {
+    "o": "slate",
+    "h": "dusk"
+   }
+  }
+ },
+ "story": {
+  "slice": 4,
+  "rows": [
+   "..oooooooo..",
+   ".ohhhhhhhho.",
+   "ohggggggggso",
+   "ohgffffffgso",
+   "ohgffffffgso",
+   "ohgffffffgso",
+   "ohgffffffgso",
+   "ohgffffffgso",
+   "ohgffffffgso",
+   "ohggggggggso",
+   ".osssssssso.",
+   "..oooooooo.."
+  ],
+  "text": [
+   "snow",
+   "gold"
+  ],
+  "colors": {
+   "evening": {
+    "o": "ink",
+    "h": "mist",
+    "g": "gold",
+    "f": "night",
+    "s": "ink"
+   },
+   "paper": {
+    "o": "mist",
+    "h": "ink",
+    "g": "gold",
+    "f": "night",
+    "s": "slate"
+   },
+   "neon": {
+    "o": "ink",
+    "h": "slate",
+    "g": "gold",
+    "f": "night",
+    "s": "ink"
+   }
+  }
+ },
+ "button": {
+  "slice": 3,
+  "rows": [
+   ".oooooooooo.",
+   "ohhhhhhhhhso",
+   "ohffffffffso",
+   "ohffffffffso",
+   "ohffffffffso",
+   "ohffffffffso",
+   "ohffffffffso",
+   "ohffffffffso",
+   "ohffffffffso",
+   "ohffffffffso",
+   "osssssssssso",
+   ".oooooooooo."
+  ],
+  "text": [
+   "white",
+   "gold"
+  ],
+  "colors": {
+   "evening": {
+    "o": "ink",
+    "h": "mist",
+    "f": "dusk",
+    "s": "night"
+   },
+   "paper": {
+    "o": "mist",
+    "h": "ink",
+    "f": "dusk",
+    "s": "slate"
+   },
+   "neon": {
+    "o": "ink",
+    "h": "mist",
+    "f": "dusk",
+    "s": "ink"
+   }
+  }
+ },
+ "button_down": {
+  "slice": 3,
+  "rows": [
+   ".oooooooooo.",
+   "osssssssssfo",
+   "osfffffffffo",
+   "osfffffffffo",
+   "osfffffffffo",
+   "osfffffffffo",
+   "osfffffffffo",
+   "osfffffffffo",
+   "osfffffffffo",
+   "osfffffffffo",
+   "osfffffffffo",
+   ".oooooooooo."
+  ],
+  "text": [
+   "white",
+   "gold"
+  ],
+  "colors": {
+   "evening": {
+    "o": "ink",
+    "f": "dusk",
+    "s": "night"
+   },
+   "paper": {
+    "o": "mist",
+    "f": "dusk",
+    "s": "slate"
+   },
+   "neon": {
+    "o": "ink",
+    "f": "dusk",
+    "s": "ink"
+   }
+  }
+ }
+}

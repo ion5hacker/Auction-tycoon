@@ -25,11 +25,10 @@ const contrast = (a: string, b: string): number => {
 };
 
 describe('темы оформления', () => {
-  it.each(THEMES)('%s: CSS-переменные совпадают с палитрой канваса, рамка панелей — в цветах темы', (theme) => {
+  it.each(THEMES)('%s: CSS-переменные совпадают с палитрой канваса', (theme) => {
     const body = block(theme);
     const p = palettes[theme];
     for (const [name, hex] of Object.entries(p)) expect(body, `${theme} --c-${name}`).toContain(`--c-${name}: ${hex};`);
-    for (const name of ['ink', 'mist', 'night']) expect(body, `${theme} frame ${name}`).toContain(`fill='%23${p[name]!.slice(1)}'`);
   });
 
   it.each(THEMES)('%s: контраст основного текста и акцентов ≥ 4,5:1', (theme) => {

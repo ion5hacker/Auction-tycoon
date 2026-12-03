@@ -19,8 +19,8 @@
   --font-body: 'Pixelify Sans', monospace;
   --font-head: 'Press Start 2P', monospace;
 
-  /* 9-slice panel: one SVG for all frames, no shadows or rounding. */
-  --frame: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'><path fill='%23181425' d='M1 0h10v1H1zM1 11h10v1H1zM0 1h1v10H0zM11 1h1v10h-1z'/><path fill='%238b9bb4' d='M1 1h10v1H1zM1 10h10v1H1zM1 2h1v8H1zM10 2h1v8h-1z'/><path fill='%23262b44' d='M2 2h8v8H2z'/></svg>");
+  /* Pixel frames (--frame-panel, --frame-card, --frame-story, --frame-button, --frame-button-down) are built from
+     src/assets/frames.json in the theme's colors and set on the root with the theme (scene/frames.ts). */
 }
 
 
@@ -38,7 +38,6 @@
   --c-red: #e8736b;
   --c-neon: #006570;
   --c-green: #2c6a2c;
-  --frame: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'><path fill='%23f7f0e1' d='M1 0h10v1H1zM1 11h10v1H1zM0 1h1v10H0zM11 1h1v10h-1z'/><path fill='%23585b6e' d='M1 1h10v1H1zM1 10h10v1H1zM1 2h1v8H1zM10 2h1v8h-1z'/><path fill='%23efe5cf' d='M2 2h8v8H2z'/></svg>");
 }
 :root[data-theme='neon'] {
   --c-ink: #07060c;
@@ -53,7 +52,6 @@
   --c-red: #ff4060;
   --c-neon: #19f0e0;
   --c-green: #5cff8a;
-  --frame: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'><path fill='%2307060c' d='M1 0h10v1H1zM1 11h10v1H1zM0 1h1v10H0zM11 1h1v10h-1z'/><path fill='%23a39bd0' d='M1 1h10v1H1zM1 10h10v1H1zM1 2h1v8H1zM10 2h1v8h-1z'/><path fill='%23100e1c' d='M2 2h8v8H2z'/></svg>");
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -135,8 +133,9 @@ html, body {
 
 .panel {
   padding: 16px;
+  /* Bevelled corners, light edge top-left, shadow bottom-right; 4 frame pixels x2 = 8px (integer scale). */
   border: 8px solid transparent;
-  border-image: var(--frame) 4 fill / 8px stretch;
+  border-image: var(--frame-panel) 4 fill / 8px stretch;
   image-rendering: pixelated;
 }
 .panel p { margin: 0; }
@@ -314,9 +313,11 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 8px 12px;
-  background: var(--c-night);
-  border-top: var(--px) solid var(--c-gold);
+  padding: 4px 8px;
+  /* Story dialog: the panel frame with a gold inner line. */
+  border: 8px solid transparent;
+  border-image: var(--frame-story) 4 fill / 8px stretch;
+  image-rendering: pixelated;
 }
 .story-body {
   display: flex;
