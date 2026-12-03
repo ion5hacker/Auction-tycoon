@@ -45,6 +45,20 @@ export default defineConfig(({ mode }) => ({
       workbox: { globPatterns: ['**/*.{js,css,html,png,svg,woff2,json}'] },
     }),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        // Редко меняющееся — отдельными чанками: обновление игры докачивает только изменившийся код, а библиотеки
+        // и арт остаются в кэше service worker. Supabase и английский словарь грузятся лениво и сюда не попадают.
+        codeSplitting: {
+          groups: [
+            { name: 'vendor', test: /node_modules[\\/](preact|zod|zustand|idb-keyval)[\\/]/ },
+            { name: 'art', test: /src[\\/]assets[\\/][^\\/]+\.json$/ },
+          ],
+        },
+      },
+    },
+  },
   // zustand импортирует react: в сборке его подменяет preact-preset, в тестах — алиас.
   resolve: { alias: { react: 'preact/compat', 'react-dom': 'preact/compat' } },
   test: {
