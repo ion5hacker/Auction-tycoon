@@ -41,7 +41,7 @@ export async function boot(): Promise<SaveManager> {
   const local = pickBackend();
   const backups = new Backups(local);
   setActiveBackups(backups);
-  const manager = new SaveManager(local, { throttleMs: balance.autosaveThrottleMs, backups, onError: () => useToast.getState().show('save.error') });
+  const manager = new SaveManager(local, { throttleMs: balance.autosaveThrottleMs, backups, onError: () => useToast.getState().show('save.error'), onInvalid: () => useToast.getState().show('save.invalid') });
   useDevice.getState().set({ standalone: isStandalone() });
   void requestPersistentStorage().then((storagePersisted) => useDevice.getState().set({ storagePersisted }));
   const now = Date.now();

@@ -4,7 +4,7 @@ import { createInitialState } from '../core/state';
 import { IndexedDbBackend, MemoryBackend } from './indexeddb';
 import { SaveManager } from './manager';
 import { migrate, SaveVersionError, type MigrationMap } from './migrations';
-import { exportSave, importSave } from './codec';
+import { exportSave, importSave, saveProblem } from './codec';
 import { gameStateSchema } from '../schemas/gameState';
 import type { GameState } from '../core/state';
 import type { z } from 'zod';
@@ -119,6 +119,38 @@ describe('SaveManager', () => {
     m.requestSave({ ...fresh(), money: 7 });
     await m.flush();
     expect((await b.load('main'))?.data).toMatchObject({ money: 7 });
+  });
+});
+
+describe('SaveManager: состояние проверяется схемой до записи', () => {
+  // Сломанное состояние (как заказ по лоту с price: 0 до аудита) раньше обнаруживалось только при следующем запуске,
+  // когда сейв уже не открывался. Теперь — в момент записи.
+  const broken = (field: 'money' | 'rank'): GameState => ({ ...fresh(), [field]: Number.NaN });
+  const quiet = () => vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+  it('saveProblem: целое состояние — null, сломанное — путь до поля и что не так', () => {
+    expect(saveProblem(fresh())).toBeNull();
+    expect(saveProblem(broken('money'))).toMatch(/^money: ./);
+  });
+
+  it('сломанное состояние всё равно пишется (прогресс не теряется), а проблема сообщается сразу', async () => {
+    quiet();
+    const b = new MemoryBackend();
+    const problems: string[] = [];
+    const m = new SaveManager(b, { throttleMs: 0, onInvalid: (p) => problems.push(p) });
+    await m.saveNow(broken('money'));
+    expect(problems).toEqual([expect.stringMatching(/^money: /)]);
+    expect((await b.load('main'))?.data).toMatchObject({ money: Number.NaN });
+  });
+
+  it('одна и та же проблема — одно сообщение, а не тост на каждую запись; новая — снова', async () => {
+    quiet();
+    const problems: string[] = [];
+    const m = new SaveManager(new MemoryBackend(), { throttleMs: 0, onInvalid: (p) => problems.push(p) });
+    for (let i = 0; i < 3; i++) await m.saveNow(broken('money'));
+    await m.saveNow(fresh());
+    await m.saveNow(broken('rank'));
+    expect(problems).toEqual([expect.stringMatching(/^money: /), expect.stringMatching(/^rank: /)]);
   });
 });
 

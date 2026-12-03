@@ -31,6 +31,7 @@
     "other": "{count} days"
   },
   "save.error": "Could not save the game",
+  "save.invalid": "Game data error: the save may not open. Backups are in Saves in the Office",
   "orientation.rotate": "Turn your phone upright",
   "crash.title": "Something broke",
   "crash.text": "This screen crashed. Your progress is still being saved: go back or keep a copy of your save.",
