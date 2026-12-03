@@ -55,8 +55,8 @@ export const orderSchema = z.object({
   carClass: z.string(),
   /** Минимальная оценка (по заявленной в листе). */
   minGrade: z.string(),
-  /** Фиксированная цена в иенах: без торга и без курса. */
-  price: z.number().int().positive(),
+  /** Фиксированная цена в иенах: без торга и без курса. У заказа по лоту цены нет (0): платят бюджет и комиссия. */
+  price: z.number().int().min(0),
   createdAtMs: z.number(),
   deadlineMs: z.number(),
   /** 'desc' — по описанию, 'lot' — по номеру лота. */
