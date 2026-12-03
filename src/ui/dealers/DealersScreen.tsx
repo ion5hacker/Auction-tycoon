@@ -48,7 +48,7 @@ function CarsForSale() {
     <>
       <h2 class="section-title">{t('dealers.cars.title')}</h2>
       {arrived.map((c) => {
-        // Дилеры страны: первым — рекомендованный (больше всех даст с учётом доверия и любимого класса).
+        // The dealers of the country: the recommended one first (pays most, counting trust and liked class).
         const best = c.shipment ? bestDealer(game, c.shipment.countryId, c.lot.modelId) : null;
         const local = dealers.filter((d) => d.countryId === c.shipment?.countryId && !dealerVanished(game, d.id));
         const ordered = best ? [best, ...local.filter((d) => d.id !== best.id)] : local;
