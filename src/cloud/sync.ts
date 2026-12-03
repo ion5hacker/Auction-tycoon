@@ -27,7 +27,7 @@ export type SyncOutcome =
   | { kind: 'noop' }
   | { kind: 'pushed' }
   | { kind: 'pulled'; record: SaveRecord }
-  /** Облачный сейв из более новой версии игры: не трогаем ни его, ни локальный. */
+  /** Облачный сейв из более новой версии игры (или такой, что эта версия не читает): не трогаем ни его, ни локальный. */
   | { kind: 'cloud_newer' }
   | { kind: 'conflict'; local: SaveRecord; cloud: SaveRecord };
 
@@ -39,6 +39,8 @@ export class CloudSync {
     private readonly local: SaveBackend,
     private readonly cloud: SaveBackend,
     private readonly slot: string,
+    /** Читает ли эта версия игры данные записи. Нечитаемая облачная запись не ложится поверх локальной: её не загрузить. */
+    private readonly readable: (data: unknown) => boolean = () => true,
   ) {}
 
   private async syncedAt(): Promise<number | null> {
@@ -55,6 +57,7 @@ export class CloudSync {
     const [local, cloud, at] = await Promise.all([this.local.load(this.slot), this.cloud.load(this.slot), this.syncedAt()]);
     if (cloud && cloud.version > STATE_VERSION) return { kind: 'cloud_newer' };
     const plan = planSync(local, cloud, at);
+    if ((plan === 'pull' || plan === 'conflict') && !this.readable(cloud!.data)) return { kind: 'cloud_newer' };
     if (plan === 'push') return this.pushRecord(local!);
     if (plan === 'pull') return opts.allowPull ? this.pullRecord(cloud!) : { kind: 'noop' };
     if (plan === 'conflict') return { kind: 'conflict', local: local!, cloud: cloud! };
@@ -66,7 +69,7 @@ export class CloudSync {
   async resolve(choice: SyncChoice, local: SaveRecord, cloud: SaveRecord): Promise<SyncOutcome> {
     // Пока игрок думал, автосейв мог продвинуть локальную запись: отправляем свежую, а не ту, что показывали.
     if (choice === 'local') return this.pushRecord((await this.local.load(this.slot)) ?? local);
-    return this.pullRecord(cloud);
+    return this.readable(cloud.data) ? this.pullRecord(cloud) : { kind: 'cloud_newer' };
   }
 
   private async pushRecord(rec: SaveRecord): Promise<SyncOutcome> {

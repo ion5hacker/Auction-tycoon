@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { parseSave } from '../save/codec';
+import { isReadableSave, parseSave } from '../save/codec';
 import type { SaveBackend, SaveRecord } from '../save/types';
 import { DEFAULT_SLOT } from '../save/types';
 import { useCloud } from '../store/cloudStore';
@@ -26,7 +26,7 @@ export class CloudController {
     private readonly client: SupabaseClient,
     slot: string = DEFAULT_SLOT,
   ) {
-    this.sync = new CloudSync(local, new SupabaseBackend(client), slot);
+    this.sync = new CloudSync(local, new SupabaseBackend(client), slot, isReadableSave);
   }
 
   /** Вход (анонимный, если ещё нет сессии) и первый синк. Не бросает. */

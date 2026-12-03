@@ -25,6 +25,16 @@ export function parseSave(raw: unknown): GameState {
   return gameStateSchema.parse(migrate(raw)) as GameState;
 }
 
+/** Загрузится ли сейв в этой версии игры (миграция и схема), без исключения. */
+export function isReadableSave(raw: unknown): boolean {
+  try {
+    parseSave(raw);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function importSave(text: string): GameState {
   const t = text.trim();
   if (!t.startsWith(PREFIX)) throw new Error('not an Auction Tycoon save');
