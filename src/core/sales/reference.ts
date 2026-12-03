@@ -9,7 +9,7 @@ import { countryAccepts } from '../market/age';
 import { meetsRequires } from '../requires';
 import type { GameState } from '../state';
 import { trustLevel } from '../dealers/trust';
-import { localValue } from './pricing';
+import { likedFactor, localValue } from './pricing';
 import { roundDown, roundUp } from '../round';
 import { saturationFactor } from '../market/saturation';
 
@@ -64,7 +64,9 @@ export function priceReference(state: GameState, lot: Lot): CountryReference[] {
     const deals = state.sales.journal.filter((d) => d.modelId === lot.modelId && d.countryId === country.id);
     // Вилка округлена наружу до тысяч: это оценка, а не ложная точность; потолок дилера остаётся внутри.
     const low = Math.min(cap, roundDown(value * (1 - noise), ROUND));
-    const high = Math.min(cap, roundUp(value * (1 + noise), ROUND));
+    // Верх — с надбавкой дилера, который любит этот класс (если такой есть в стране).
+    const liked = Math.max(...local.map((d) => likedFactor(d, model)));
+    const high = Math.min(cap, roundUp(value * (1 + noise) * liked, ROUND));
     const freight = cheapestRoute(state, lot.hallId, country.id)?.quote.total ?? null;
     out.push({
       countryId: country.id,

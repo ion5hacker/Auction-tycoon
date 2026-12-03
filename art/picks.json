@@ -59,5 +59,16 @@
   "portrait_role_sales_agent": 1,
   "portrait_role_buyer": 2,
   "portrait_role_treasurer": 2,
-  "portrait_role_marketer": 3
+  "portrait_role_marketer": 3,
+  "portrait_dealer_irina": 4,
+  "portrait_dealer_gosha": 2,
+  "portrait_dealer_oyuna": 2,
+  "portrait_dealer_aigul": 2,
+  "portrait_dealer_aroha": 2,
+  "portrait_dealer_carlos": 4,
+  "portrait_dealer_hannah": 2,
+  "portrait_dealer_rashid": 2,
+  "portrait_dealer_farah": 2,
+  "portrait_dealer_wanjiru": 2,
+  "portrait_dealer_otieno": 2
 }

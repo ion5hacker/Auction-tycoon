@@ -72,20 +72,27 @@ describe('штат работает сам', () => {
     expect(r.purchases).toHaveLength(1); // оплата подождёт: иначе нечем было бы везти
   });
 
-  it('с агентами в штате логист везёт только в их страны', () => {
-    const s0 = hire(world({ garage: [car('g1')] }), 'lawyer', 'logistician', 'sales_agent');
-    const a = emp(s0, 'sales_agent');
-    const s = applyAction(s0, { type: 'staff.task', employeeId: a.id, task: { kind: 'sell', countryId: 'mongolia', minMargin: 0 } }).state;
-    expect(tickAll(s).state.garage[0]!.shipment?.countryId).toBe('mongolia');
+  it('агент продаёт и там, где своего агента нет; страну другого агента не трогает; свою — первой', () => {
+    const arrived = (id: string, countryId: string) => car(id, { status: 'arrived', cost: 300_000, shipment: { ...ship, countryId } });
+    const s0 = hire(world({ garage: [arrived('mn', 'mongolia'), arrived('kg', 'kyrgyzstan'), arrived('ru', 'russia')] }), 'lawyer', 'sales_agent', 'sales_agent');
+    const [a, b] = s0.staff.hired.filter((x) => x.roleId === 'sales_agent');
+    // Первый — Россия, второй — Киргизия: монгольскую машину продаёт тот, у кого остались дела; киргизскую — только второй.
+    const s = applyAction(applyAction(s0, { type: 'staff.task', employeeId: a!.id, task: { kind: 'sell', countryId: 'russia', minMargin: 0 } }).state,
+      { type: 'staff.task', employeeId: b!.id, task: { kind: 'sell', countryId: 'kyrgyzstan', minMargin: 0 } }).state;
+    const r = tickAll(s).state;
+    expect(r.sales.journal.map((d) => d.carId).sort()).toEqual(['kg', 'mn', 'ru']);
+    // Россия у первого агента продана раньше монгольской машины.
+    const order = [...r.sales.journal].reverse().map((d) => d.carId);
+    expect(order.indexOf('ru')).toBeLessThan(order.indexOf('mn'));
   });
 
-  it('агент продаёт прибывшую машину в своей стране; чужую страну и машину ниже порога не трогает', () => {
+  it('агент продаёт прибывшую машину (и в стране без своего агента); машину ниже порога не трогает', () => {
     const arrived = (id: string, countryId = 'russia', cost = 300_000) => car(id, { status: 'arrived', cost, shipment: { ...ship, countryId } });
     const s0 = hire(world({ garage: [arrived('cheap'), arrived('far', 'mongolia')] }), 'sales_agent');
     const r = tickAll(s0).state;
-    expect(r.sales.journal.map((d) => d.carId)).toEqual(['cheap']);
-    expect(r.garage.map((c) => c.id)).toEqual(['far']);
-    expect(r.crew.done[emp(r, 'sales_agent').id]).toBe(1);
+    expect(r.sales.journal.map((d) => d.carId).sort()).toEqual(['cheap', 'far']);
+    expect(r.garage).toHaveLength(0);
+    expect(r.crew.done[emp(r, 'sales_agent').id]).toBe(2);
     // Порог выше любой цены дилера — машина остаётся, предложение висит до истечения.
     const a = emp(s0, 'sales_agent');
     const strict = applyAction(s0, { type: 'staff.task', employeeId: a.id, task: { kind: 'sell', countryId: 'russia', minMargin: 1 } }).state;

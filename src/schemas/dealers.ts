@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { i18nKeySchema, idSchema } from './common';
+import { carClassSchema } from './cars';
 
 export const dealerSchema = z.object({
   id: idSchema,
@@ -15,6 +16,8 @@ export const dealerSchema = z.object({
   raiseShare: z.number().min(0.05).max(1),
   /** Через сколько игровых минут дилер платит после сделки (0 — сразу); доверие сокращает. */
   payDelayMinutes: z.number().min(0),
+  /** Любимые классы машин: за них дилер даёт больше (`balance.sales.likedBonus`). */
+  likes: z.array(carClassSchema).optional(),
 });
 export const dealersSchema = z.array(dealerSchema).min(1);
 

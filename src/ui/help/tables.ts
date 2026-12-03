@@ -112,4 +112,5 @@ export const helpVars = (): Record<string, string | number> => ({
   grace: balance.loans.graceDays,
   perModel: formatPercent(balance.collection.perModel.find((e) => e.stat === 'salePrice')?.mod ?? 0, 1),
   maxModels: balance.collection.maxModels,
+  liked: formatPercent(balance.sales.likedBonus),
 });

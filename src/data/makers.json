@@ -1,5 +1,42 @@
 [
-  { "id": "tomowa", "nameKey": "maker.tomowa.name" },
-  { "id": "nisun", "nameKey": "maker.nisun.name" },
-  { "id": "hondai", "nameKey": "maker.hondai.name" }
+  {
+    "id": "tomowa",
+    "nameKey": "maker.tomowa.name"
+  },
+  {
+    "id": "nisun",
+    "nameKey": "maker.nisun.name"
+  },
+  {
+    "id": "hondai",
+    "nameKey": "maker.hondai.name"
+  },
+  {
+    "id": "mazuda",
+    "nameKey": "maker.mazuda.name"
+  },
+  {
+    "id": "subaro",
+    "nameKey": "maker.subaro.name"
+  },
+  {
+    "id": "mitsuboshi",
+    "nameKey": "maker.mitsuboshi.name"
+  },
+  {
+    "id": "suzuka",
+    "nameKey": "maker.suzuka.name"
+  },
+  {
+    "id": "daikatsu",
+    "nameKey": "maker.daikatsu.name"
+  },
+  {
+    "id": "lexon",
+    "nameKey": "maker.lexon.name"
+  },
+  {
+    "id": "isuzo",
+    "nameKey": "maker.isuzo.name"
+  }
 ]

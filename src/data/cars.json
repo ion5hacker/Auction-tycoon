@@ -14,7 +14,9 @@
       "kyrgyzstan": 1.15,
       "new_zealand": 0.9,
       "usa": 0,
-      "uk": 0
+      "uk": 0,
+      "uae": 0.85,
+      "kenya": 1.0
     }
   },
   {
@@ -32,7 +34,9 @@
       "kyrgyzstan": 1.05,
       "new_zealand": 0.95,
       "usa": 0,
-      "uk": 0
+      "uk": 0,
+      "uae": 0.7,
+      "kenya": 0.9
     }
   },
   {
@@ -50,7 +54,9 @@
       "kyrgyzstan": 0.9,
       "new_zealand": 1.0,
       "usa": 0,
-      "uk": 0
+      "uk": 0,
+      "uae": 1.1,
+      "kenya": 1.15
     }
   },
   {
@@ -68,7 +74,9 @@
       "kyrgyzstan": 0.8,
       "new_zealand": 1.05,
       "usa": 0,
-      "uk": 0
+      "uk": 0,
+      "uae": 0.9,
+      "kenya": 0.8
     }
   },
   {
@@ -86,7 +94,9 @@
       "kyrgyzstan": 1.05,
       "new_zealand": 0.95,
       "usa": 0,
-      "uk": 0
+      "uk": 0,
+      "uae": 0.6,
+      "kenya": 0.85
     }
   },
   {
@@ -104,7 +114,9 @@
       "kyrgyzstan": 0.8,
       "new_zealand": 1.05,
       "usa": 0,
-      "uk": 0
+      "uk": 0,
+      "uae": 0.7,
+      "kenya": 1.0
     }
   },
   {
@@ -122,7 +134,9 @@
       "kyrgyzstan": 0.9,
       "new_zealand": 1.0,
       "usa": 0,
-      "uk": 0
+      "uk": 0,
+      "uae": 0.95,
+      "kenya": 1.2
     }
   },
   {
@@ -140,7 +154,9 @@
       "kyrgyzstan": 0.35,
       "new_zealand": 0.5,
       "usa": 0,
-      "uk": 0
+      "uk": 0,
+      "uae": 0.3,
+      "kenya": 0.4
     }
   },
   {
@@ -158,7 +174,9 @@
       "kyrgyzstan": 1.05,
       "new_zealand": 0.95,
       "usa": 0,
-      "uk": 0
+      "uk": 0,
+      "uae": 0.65,
+      "kenya": 0.9
     }
   },
   {
@@ -176,7 +194,9 @@
       "kyrgyzstan": 0.8,
       "new_zealand": 1.05,
       "usa": 0,
-      "uk": 0
+      "uk": 0,
+      "uae": 0.7,
+      "kenya": 1.0
     }
   },
   {
@@ -195,7 +215,9 @@
       "russia": 0,
       "mongolia": 0,
       "kyrgyzstan": 0,
-      "new_zealand": 0
+      "new_zealand": 0,
+      "uae": 0,
+      "kenya": 0
     }
   },
   {
@@ -214,7 +236,9 @@
       "russia": 0,
       "mongolia": 0,
       "kyrgyzstan": 0,
-      "new_zealand": 0
+      "new_zealand": 0,
+      "uae": 0,
+      "kenya": 0
     }
   },
   {
@@ -233,7 +257,9 @@
       "russia": 0,
       "mongolia": 0,
       "kyrgyzstan": 0,
-      "new_zealand": 0
+      "new_zealand": 0,
+      "uae": 0,
+      "kenya": 0
     }
   },
   {
@@ -252,7 +278,9 @@
       "russia": 0,
       "mongolia": 0,
       "kyrgyzstan": 0,
-      "new_zealand": 0
+      "new_zealand": 0,
+      "uae": 0.95,
+      "kenya": 0
     }
   },
   {
@@ -271,7 +299,9 @@
       "russia": 0,
       "mongolia": 0,
       "kyrgyzstan": 0,
-      "new_zealand": 0
+      "new_zealand": 0,
+      "uae": 0,
+      "kenya": 0
     }
   },
   {
@@ -290,7 +320,9 @@
       "russia": 0,
       "mongolia": 0,
       "kyrgyzstan": 0,
-      "new_zealand": 0
+      "new_zealand": 0,
+      "uae": 0,
+      "kenya": 0
     }
   },
   {
@@ -309,7 +341,412 @@
       "russia": 0,
       "mongolia": 0,
       "kyrgyzstan": 0,
-      "new_zealand": 0
+      "new_zealand": 0,
+      "uae": 0,
+      "kenya": 0
     }
+  },
+  {
+    "id": "suzuka_wagonar",
+    "makerId": "suzuka",
+    "nameKey": "car.suzuka_wagonar.name",
+    "class": "kei",
+    "yearFrom": 2012,
+    "yearTo": 2024,
+    "basePrice": 650000,
+    "rarity": 8,
+    "demand": {
+      "russia": 0.45,
+      "mongolia": 0.4,
+      "kyrgyzstan": 0.35,
+      "new_zealand": 0.55,
+      "usa": 0,
+      "uk": 0,
+      "uae": 0.2,
+      "kenya": 0.35
+    }
+  },
+  {
+    "id": "daikatsu_tanta",
+    "makerId": "daikatsu",
+    "nameKey": "car.daikatsu_tanta.name",
+    "class": "kei",
+    "yearFrom": 2013,
+    "yearTo": 2024,
+    "basePrice": 700000,
+    "rarity": 7,
+    "demand": {
+      "russia": 0.4,
+      "mongolia": 0.35,
+      "kyrgyzstan": 0.3,
+      "new_zealand": 0.55,
+      "usa": 0,
+      "uk": 0,
+      "uae": 0.2,
+      "kenya": 0.3
+    }
+  },
+  {
+    "id": "daikatsu_hijeto",
+    "makerId": "daikatsu",
+    "nameKey": "car.daikatsu_hijeto.name",
+    "class": "truck",
+    "yearFrom": 2010,
+    "yearTo": 2024,
+    "basePrice": 600000,
+    "rarity": 6,
+    "demand": {
+      "russia": 0.6,
+      "mongolia": 0.8,
+      "kyrgyzstan": 0.7,
+      "new_zealand": 0.6,
+      "usa": 0,
+      "uk": 0,
+      "uae": 0.7,
+      "kenya": 1.1
+    }
+  },
+  {
+    "id": "suzuka_jimmi",
+    "makerId": "suzuka",
+    "nameKey": "car.suzuka_jimmi.name",
+    "class": "suv",
+    "yearFrom": 2012,
+    "yearTo": 2024,
+    "basePrice": 1300000,
+    "rarity": 4,
+    "demand": {
+      "russia": 1.1,
+      "mongolia": 1.15,
+      "kyrgyzstan": 1.0,
+      "new_zealand": 1.1,
+      "usa": 0,
+      "uk": 0,
+      "uae": 0.9,
+      "kenya": 1.0
+    }
+  },
+  {
+    "id": "mazuda_demia",
+    "makerId": "mazuda",
+    "nameKey": "car.mazuda_demia.name",
+    "class": "hatch",
+    "yearFrom": 2012,
+    "yearTo": 2024,
+    "basePrice": 1000000,
+    "rarity": 8,
+    "demand": {
+      "russia": 1.0,
+      "mongolia": 0.85,
+      "kyrgyzstan": 1.0,
+      "new_zealand": 1.0,
+      "usa": 0,
+      "uk": 0,
+      "uae": 0.6,
+      "kenya": 0.85
+    }
+  },
+  {
+    "id": "suzuka_swifto",
+    "makerId": "suzuka",
+    "nameKey": "car.suzuka_swifto.name",
+    "class": "hatch",
+    "yearFrom": 2011,
+    "yearTo": 2024,
+    "basePrice": 950000,
+    "rarity": 8,
+    "demand": {
+      "russia": 0.95,
+      "mongolia": 0.85,
+      "kyrgyzstan": 1.0,
+      "new_zealand": 1.0,
+      "usa": 0,
+      "uk": 0,
+      "uae": 0.6,
+      "kenya": 0.9
+    }
+  },
+  {
+    "id": "mazuda_atenzo",
+    "makerId": "mazuda",
+    "nameKey": "car.mazuda_atenzo.name",
+    "class": "sedan",
+    "yearFrom": 2012,
+    "yearTo": 2024,
+    "basePrice": 1600000,
+    "rarity": 6,
+    "demand": {
+      "russia": 1.0,
+      "mongolia": 0.75,
+      "kyrgyzstan": 1.1,
+      "new_zealand": 0.95,
+      "usa": 0,
+      "uk": 0,
+      "uae": 0.85,
+      "kenya": 0.9
+    }
+  },
+  {
+    "id": "lexon_es",
+    "makerId": "lexon",
+    "nameKey": "car.lexon_es.name",
+    "class": "sedan",
+    "yearFrom": 2014,
+    "yearTo": 2024,
+    "basePrice": 3200000,
+    "rarity": 3,
+    "demand": {
+      "russia": 1.05,
+      "mongolia": 0.7,
+      "kyrgyzstan": 0.9,
+      "new_zealand": 0.9,
+      "usa": 0,
+      "uk": 0,
+      "uae": 1.25,
+      "kenya": 0.8
+    }
+  },
+  {
+    "id": "mitsuboshi_lancey",
+    "makerId": "mitsuboshi",
+    "nameKey": "car.mitsuboshi_lancey.name",
+    "class": "sedan",
+    "yearFrom": 2008,
+    "yearTo": 2017,
+    "basePrice": 900000,
+    "rarity": 5,
+    "demand": {
+      "russia": 0.9,
+      "mongolia": 0.9,
+      "kyrgyzstan": 1.05,
+      "new_zealand": 0.85,
+      "usa": 0,
+      "uk": 0,
+      "uae": 0.8,
+      "kenya": 1.0
+    }
+  },
+  {
+    "id": "subaro_foresto",
+    "makerId": "subaro",
+    "nameKey": "car.subaro_foresto.name",
+    "class": "suv",
+    "yearFrom": 2012,
+    "yearTo": 2024,
+    "basePrice": 1900000,
+    "rarity": 6,
+    "demand": {
+      "russia": 1.15,
+      "mongolia": 1.1,
+      "kyrgyzstan": 0.95,
+      "new_zealand": 1.15,
+      "usa": 0,
+      "uk": 0,
+      "uae": 0.9,
+      "kenya": 1.05
+    }
+  },
+  {
+    "id": "mitsuboshi_pajera",
+    "makerId": "mitsuboshi",
+    "nameKey": "car.mitsuboshi_pajera.name",
+    "class": "suv",
+    "yearFrom": 2006,
+    "yearTo": 2020,
+    "basePrice": 1700000,
+    "rarity": 6,
+    "demand": {
+      "russia": 1.1,
+      "mongolia": 1.15,
+      "kyrgyzstan": 1.0,
+      "new_zealand": 0.95,
+      "usa": 0,
+      "uk": 0,
+      "uae": 1.15,
+      "kenya": 1.25
+    }
+  },
+  {
+    "id": "lexon_lx",
+    "makerId": "lexon",
+    "nameKey": "car.lexon_lx.name",
+    "class": "suv",
+    "yearFrom": 2010,
+    "yearTo": 2024,
+    "basePrice": 5000000,
+    "rarity": 1.2,
+    "demand": {
+      "russia": 1.0,
+      "mongolia": 0.9,
+      "kyrgyzstan": 0.85,
+      "new_zealand": 0.9,
+      "usa": 0,
+      "uk": 0,
+      "uae": 1.1,
+      "kenya": 0.85
+    }
+  },
+  {
+    "id": "tomowa_prada",
+    "makerId": "tomowa",
+    "nameKey": "car.tomowa_prada.name",
+    "class": "suv",
+    "yearFrom": 2009,
+    "yearTo": 2024,
+    "basePrice": 2600000,
+    "rarity": 5,
+    "demand": {
+      "russia": 1.2,
+      "mongolia": 1.1,
+      "kyrgyzstan": 0.95,
+      "new_zealand": 1.0,
+      "usa": 0,
+      "uk": 0,
+      "uae": 1.05,
+      "kenya": 1.3
+    }
+  },
+  {
+    "id": "tomowa_hiaso",
+    "makerId": "tomowa",
+    "nameKey": "car.tomowa_hiaso.name",
+    "class": "minivan",
+    "yearFrom": 2008,
+    "yearTo": 2024,
+    "basePrice": 2000000,
+    "rarity": 6,
+    "demand": {
+      "russia": 1.0,
+      "mongolia": 1.0,
+      "kyrgyzstan": 0.9,
+      "new_zealand": 0.95,
+      "usa": 0,
+      "uk": 0,
+      "uae": 0.9,
+      "kenya": 1.35
+    }
+  },
+  {
+    "id": "nisun_caravano",
+    "makerId": "nisun",
+    "nameKey": "car.nisun_caravano.name",
+    "class": "minivan",
+    "yearFrom": 2008,
+    "yearTo": 2024,
+    "basePrice": 1600000,
+    "rarity": 5,
+    "demand": {
+      "russia": 0.95,
+      "mongolia": 0.95,
+      "kyrgyzstan": 0.85,
+      "new_zealand": 0.9,
+      "usa": 0,
+      "uk": 0,
+      "uae": 0.85,
+      "kenya": 1.25
+    }
+  },
+  {
+    "id": "tomowa_hiluxo",
+    "makerId": "tomowa",
+    "nameKey": "car.tomowa_hiluxo.name",
+    "class": "truck",
+    "yearFrom": 2008,
+    "yearTo": 2024,
+    "basePrice": 2200000,
+    "rarity": 5,
+    "demand": {
+      "russia": 1.0,
+      "mongolia": 1.15,
+      "kyrgyzstan": 1.0,
+      "new_zealand": 1.1,
+      "usa": 0,
+      "uk": 0,
+      "uae": 1.3,
+      "kenya": 1.3
+    }
+  },
+  {
+    "id": "isuzo_elfo",
+    "makerId": "isuzo",
+    "nameKey": "car.isuzo_elfo.name",
+    "class": "truck",
+    "yearFrom": 2006,
+    "yearTo": 2020,
+    "basePrice": 2500000,
+    "rarity": 3,
+    "demand": {
+      "russia": 0.9,
+      "mongolia": 1.0,
+      "kyrgyzstan": 0.9,
+      "new_zealand": 0.8,
+      "usa": 0,
+      "uk": 0,
+      "uae": 1.15,
+      "kenya": 1.2
+    }
+  },
+  {
+    "id": "subaro_imprezo",
+    "makerId": "subaro",
+    "nameKey": "car.subaro_imprezo.name",
+    "class": "sport",
+    "yearFrom": 1994,
+    "yearTo": 2001,
+    "basePrice": 2500000,
+    "rarity": 2,
+    "demand": {
+      "russia": 0,
+      "mongolia": 0,
+      "kyrgyzstan": 0,
+      "new_zealand": 0,
+      "usa": 1.25,
+      "uk": 1.2,
+      "uae": 0,
+      "kenya": 0
+    },
+    "legend": true
+  },
+  {
+    "id": "mazuda_rx_sevn",
+    "makerId": "mazuda",
+    "nameKey": "car.mazuda_rx_sevn.name",
+    "class": "sport",
+    "yearFrom": 1992,
+    "yearTo": 2002,
+    "basePrice": 3000000,
+    "rarity": 1.5,
+    "demand": {
+      "russia": 0,
+      "mongolia": 0,
+      "kyrgyzstan": 0,
+      "new_zealand": 0,
+      "usa": 1.35,
+      "uk": 1.15,
+      "uae": 0,
+      "kenya": 0
+    },
+    "legend": true
+  },
+  {
+    "id": "mitsuboshi_evo",
+    "makerId": "mitsuboshi",
+    "nameKey": "car.mitsuboshi_evo.name",
+    "class": "sport",
+    "yearFrom": 1996,
+    "yearTo": 2001,
+    "basePrice": 2300000,
+    "rarity": 2,
+    "demand": {
+      "russia": 0,
+      "mongolia": 0,
+      "kyrgyzstan": 0,
+      "new_zealand": 0,
+      "usa": 1.2,
+      "uk": 1.25,
+      "uae": 0,
+      "kenya": 0
+    },
+    "legend": true
   }
 ]

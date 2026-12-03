@@ -388,3 +388,6 @@ html, body {
 @keyframes cut-stamp { from { transform: rotate(12deg) scale(2.5); opacity: 0; } to { transform: rotate(12deg) scale(1); opacity: 1; } }
 .cutscene.still .cut-card, .cutscene.still .cut-stamp { animation: none; }
 @media (prefers-reduced-motion: reduce) { .cut-card, .cut-stamp { animation: none; } }
+
+/* A small second line inside a button: why this choice (dealer likes the class, pays the most). */
+.btn-note { display: block; margin-top: 2px; font-family: var(--font-body, inherit); font-size: 11px; opacity: 0.85; }

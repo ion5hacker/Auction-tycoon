@@ -47,5 +47,19 @@
     "baseRate": 190,
     "volatility": 0.02,
     "askStep": 5
+  },
+  {
+    "id": "AED",
+    "nameKey": "currency.AED.name",
+    "baseRate": 41,
+    "volatility": 0.008,
+    "askStep": 50
+  },
+  {
+    "id": "KES",
+    "nameKey": "currency.KES.name",
+    "baseRate": 1.15,
+    "volatility": 0.025,
+    "askStep": 1000
   }
 ]

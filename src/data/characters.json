@@ -120,5 +120,115 @@
     "sprites": {
       "neutral": "portrait_dealer_oliver"
     }
+  },
+  {
+    "id": "dealer_irina",
+    "nameKey": "dealer.irina.name",
+    "emotions": [
+      "neutral"
+    ],
+    "sprites": {
+      "neutral": "portrait_dealer_irina"
+    }
+  },
+  {
+    "id": "dealer_gosha",
+    "nameKey": "dealer.gosha.name",
+    "emotions": [
+      "neutral"
+    ],
+    "sprites": {
+      "neutral": "portrait_dealer_gosha"
+    }
+  },
+  {
+    "id": "dealer_oyuna",
+    "nameKey": "dealer.oyuna.name",
+    "emotions": [
+      "neutral"
+    ],
+    "sprites": {
+      "neutral": "portrait_dealer_oyuna"
+    }
+  },
+  {
+    "id": "dealer_aigul",
+    "nameKey": "dealer.aigul.name",
+    "emotions": [
+      "neutral"
+    ],
+    "sprites": {
+      "neutral": "portrait_dealer_aigul"
+    }
+  },
+  {
+    "id": "dealer_aroha",
+    "nameKey": "dealer.aroha.name",
+    "emotions": [
+      "neutral"
+    ],
+    "sprites": {
+      "neutral": "portrait_dealer_aroha"
+    }
+  },
+  {
+    "id": "dealer_carlos",
+    "nameKey": "dealer.carlos.name",
+    "emotions": [
+      "neutral"
+    ],
+    "sprites": {
+      "neutral": "portrait_dealer_carlos"
+    }
+  },
+  {
+    "id": "dealer_hannah",
+    "nameKey": "dealer.hannah.name",
+    "emotions": [
+      "neutral"
+    ],
+    "sprites": {
+      "neutral": "portrait_dealer_hannah"
+    }
+  },
+  {
+    "id": "dealer_rashid",
+    "nameKey": "dealer.rashid.name",
+    "emotions": [
+      "neutral"
+    ],
+    "sprites": {
+      "neutral": "portrait_dealer_rashid"
+    }
+  },
+  {
+    "id": "dealer_farah",
+    "nameKey": "dealer.farah.name",
+    "emotions": [
+      "neutral"
+    ],
+    "sprites": {
+      "neutral": "portrait_dealer_farah"
+    }
+  },
+  {
+    "id": "dealer_wanjiru",
+    "nameKey": "dealer.wanjiru.name",
+    "emotions": [
+      "neutral"
+    ],
+    "sprites": {
+      "neutral": "portrait_dealer_wanjiru"
+    }
+  },
+  {
+    "id": "dealer_otieno",
+    "nameKey": "dealer.otieno.name",
+    "emotions": [
+      "neutral"
+    ],
+    "sprites": {
+      "neutral": "portrait_dealer_otieno"
+    }
   }
 ]

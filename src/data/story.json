@@ -1399,5 +1399,192 @@
       "kind": "hire",
       "role": "marketer"
     }
+  },
+  {
+    "id": "dealer_irina_first",
+    "trigger": {
+      "on": "car.sold",
+      "match": {
+        "dealerId": "dealer_irina"
+      }
+    },
+    "priority": 20,
+    "lines": [
+      {
+        "speaker": "dealer_irina",
+        "emotion": "neutral",
+        "textKey": "story.dealer_irina_first.l1"
+      }
+    ]
+  },
+  {
+    "id": "dealer_gosha_first",
+    "trigger": {
+      "on": "car.sold",
+      "match": {
+        "dealerId": "dealer_gosha"
+      }
+    },
+    "priority": 20,
+    "lines": [
+      {
+        "speaker": "dealer_gosha",
+        "emotion": "neutral",
+        "textKey": "story.dealer_gosha_first.l1"
+      }
+    ]
+  },
+  {
+    "id": "dealer_oyuna_first",
+    "trigger": {
+      "on": "car.sold",
+      "match": {
+        "dealerId": "dealer_oyuna"
+      }
+    },
+    "priority": 20,
+    "lines": [
+      {
+        "speaker": "dealer_oyuna",
+        "emotion": "neutral",
+        "textKey": "story.dealer_oyuna_first.l1"
+      }
+    ]
+  },
+  {
+    "id": "dealer_aigul_first",
+    "trigger": {
+      "on": "car.sold",
+      "match": {
+        "dealerId": "dealer_aigul"
+      }
+    },
+    "priority": 20,
+    "lines": [
+      {
+        "speaker": "dealer_aigul",
+        "emotion": "neutral",
+        "textKey": "story.dealer_aigul_first.l1"
+      }
+    ]
+  },
+  {
+    "id": "dealer_aroha_first",
+    "trigger": {
+      "on": "car.sold",
+      "match": {
+        "dealerId": "dealer_aroha"
+      }
+    },
+    "priority": 20,
+    "lines": [
+      {
+        "speaker": "dealer_aroha",
+        "emotion": "neutral",
+        "textKey": "story.dealer_aroha_first.l1"
+      }
+    ]
+  },
+  {
+    "id": "dealer_carlos_first",
+    "trigger": {
+      "on": "car.sold",
+      "match": {
+        "dealerId": "dealer_carlos"
+      }
+    },
+    "priority": 20,
+    "lines": [
+      {
+        "speaker": "dealer_carlos",
+        "emotion": "neutral",
+        "textKey": "story.dealer_carlos_first.l1"
+      }
+    ]
+  },
+  {
+    "id": "dealer_hannah_first",
+    "trigger": {
+      "on": "car.sold",
+      "match": {
+        "dealerId": "dealer_hannah"
+      }
+    },
+    "priority": 20,
+    "lines": [
+      {
+        "speaker": "dealer_hannah",
+        "emotion": "neutral",
+        "textKey": "story.dealer_hannah_first.l1"
+      }
+    ]
+  },
+  {
+    "id": "dealer_rashid_first",
+    "trigger": {
+      "on": "car.sold",
+      "match": {
+        "dealerId": "dealer_rashid"
+      }
+    },
+    "priority": 20,
+    "lines": [
+      {
+        "speaker": "dealer_rashid",
+        "emotion": "neutral",
+        "textKey": "story.dealer_rashid_first.l1"
+      }
+    ]
+  },
+  {
+    "id": "dealer_farah_first",
+    "trigger": {
+      "on": "car.sold",
+      "match": {
+        "dealerId": "dealer_farah"
+      }
+    },
+    "priority": 20,
+    "lines": [
+      {
+        "speaker": "dealer_farah",
+        "emotion": "neutral",
+        "textKey": "story.dealer_farah_first.l1"
+      }
+    ]
+  },
+  {
+    "id": "dealer_wanjiru_first",
+    "trigger": {
+      "on": "car.sold",
+      "match": {
+        "dealerId": "dealer_wanjiru"
+      }
+    },
+    "priority": 20,
+    "lines": [
+      {
+        "speaker": "dealer_wanjiru",
+        "emotion": "neutral",
+        "textKey": "story.dealer_wanjiru_first.l1"
+      }
+    ]
+  },
+  {
+    "id": "dealer_otieno_first",
+    "trigger": {
+      "on": "car.sold",
+      "match": {
+        "dealerId": "dealer_otieno"
+      }
+    },
+    "priority": 20,
+    "lines": [
+      {
+        "speaker": "dealer_otieno",
+        "emotion": "neutral",
+        "textKey": "story.dealer_otieno_first.l1"
+      }
+    ]
   }
 ]

@@ -1,6 +1,6 @@
 import { meetsRequires } from '../../core/requires';
 import { RepairPanel } from '../garage/RepairPanel';
-import { countries, dealers } from '../../data';
+import { carById, countries, dealers } from '../../data';
 import { t } from '../../i18n';
 import { useGame } from '../../store/gameStore';
 import { CarRow } from '../garage/CarRow';
@@ -13,6 +13,8 @@ import { dealerBoard, lotMatches } from '../../core/sales/board';
 import { balance } from '../../data';
 import { formatPercent } from '../../i18n/format';
 import { DealerCard } from './DealerCard';
+import { bestDealer } from '../../core/crew/value';
+import { dealerVanished } from '../../core/worldEvents/info';
 import { FxPanel } from './FxPanel';
 import { SalePanel } from './SalePanel';
 import { KeepButton } from './KeepButton';
@@ -45,12 +47,17 @@ function CarsForSale() {
     <>
       <h2 class="section-title">{t('dealers.cars.title')}</h2>
       {arrived.map((c) => {
-        const dealer = dealers.find((d) => d.countryId === c.shipment?.countryId);
+        // Дилеры страны: первым — рекомендованный (больше всех даст с учётом доверия и любимого класса).
+        const best = c.shipment ? bestDealer(game, c.shipment.countryId, c.lot.modelId) : null;
+        const local = dealers.filter((d) => d.countryId === c.shipment?.countryId && !dealerVanished(game, d.id));
+        const ordered = best ? [best, ...local.filter((d) => d.id !== best.id)] : local;
+        const cls = carById.get(c.lot.modelId)?.class;
+        const fits = local.find((d) => board.some((w) => w.dealerId === d.id && lotMatches(c.lot, w)));
         return (
           <CarRow key={c.id} lot={c.lot} testId={`sellable-${c.id}`}>
-            {dealer && board.some((w) => w.dealerId === dealer.id && lotMatches(c.lot, w)) && (
+            {fits && (
               <p class="live-leader" data-leader="player" data-testid={`fits-notice-${c.id}`}>
-                {t('board.fits', { pct: formatPercent(balance.board.premium) })}
+                {t('board.fitsDealer', { pct: formatPercent(balance.board.premium), dealer: t(fits.nameKey) })}
               </p>
             )}
             {!c.seized && !game.sales.offers[c.id] && <RepairPanel car={c} kind="damage" />}
@@ -60,11 +67,22 @@ function CarsForSale() {
               <SalePanel car={c} />
             ) : (
               <>
-                {dealer && (
-                  <button class="bid-btn small" data-testid={`sale-open-${c.id}`} onClick={() => openSale(c.id, dealer.id)}>
-                    {t('dealers.show')}
+                {ordered.map((d, i) => (
+                  <button
+                    key={d.id}
+                    class={i === 0 ? 'bid-btn small' : 'btn small'}
+                    data-testid={i === 0 ? `sale-open-${c.id}` : `sale-open-${c.id}-${d.id}`}
+                    data-dealer={d.id}
+                    onClick={() => openSale(c.id, d.id)}
+                  >
+                    {t('dealers.showTo', { dealer: t(d.nameKey) })}
+                    {((cls && d.likes?.includes(cls)) || (i === 0 && ordered.length > 1)) && (
+                      <span class="btn-note">
+                        {[cls && d.likes?.includes(cls) ? t('dealers.likes') : '', i === 0 && ordered.length > 1 ? t('dealers.best') : ''].filter(Boolean).join(' · ')}
+                      </span>
+                    )}
                   </button>
-                )}
+                ))}
                 <KeepButton car={c} />
               </>
             )}

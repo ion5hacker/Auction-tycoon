@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { balance, carById, countryById } from '../../data';
+import { balance, carById, countries, countryById, dealerById, dealers } from '../../data';
+import { meetsRequires } from '../requires';
 import { createInitialState, type GameState } from '../state';
 import { dealerBoard, lotMatches } from './board';
 
@@ -11,7 +12,7 @@ const rich: GameState = { ...s1, rank: 6, office: { ...s1.office, level: 3 }, st
 describe('доска объявлений дилеров', () => {
   it('ранг 1: одно объявление — от дилера открытой России; модель, которую Россия берёт; цена в тысячах', () => {
     const board = dealerBoard(s1);
-    expect(board.map((w) => w.dealerId)).toEqual(['dealer_vadim']);
+    expect(board.map((w) => w.dealerId).sort()).toEqual(dealers.filter((d) => d.countryId === 'russia').map((d) => d.id).sort());
     const w = board[0]!;
     const russia = countryById.get('russia')!;
     expect(russia.wantedClasses).toContain(carById.get(w.modelId)!.class);
@@ -30,8 +31,9 @@ describe('доска объявлений дилеров', () => {
 
   it('открытые страны — больше объявлений; США/Британия — только машины 25+ лет', () => {
     const board = dealerBoard(rich);
-    expect(board.length).toBe(6);
-    for (const w of board.filter((x) => ['dealer_mike', 'dealer_oliver'].includes(x.dealerId))) {
+    const open = new Set(countries.filter((c) => meetsRequires(rich, c.requires)).map((c) => c.id));
+    expect(board.length).toBe(dealers.filter((d) => open.has(d.countryId)).length);
+    for (const w of board.filter((x) => ['usa', 'uk'].includes(dealerById.get(x.dealerId)!.countryId))) {
       expect(balance.market.referenceYear - w.minYear).toBeGreaterThanOrEqual(25);
     }
   });

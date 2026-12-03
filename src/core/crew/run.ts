@@ -10,7 +10,7 @@ import { workingStaff } from '../staff/effects';
 import type { GameState } from '../state';
 import { hallClosed } from '../worldEvents/info';
 import type { GameAction } from '../router';
-import { bestDestination, richestDealer, worthInsuring } from './value';
+import { bestDealer, bestDestination, worthInsuring } from './value';
 
 /** Применить действие к текущему состоянию (передаёт game.ts: системы друг друга не вызывают). */
 type Run = (action: GameAction) => void;
@@ -85,17 +85,23 @@ function shipCars(get: Get, did: (a: GameAction) => boolean): void {
 }
 
 /**
- * Агент: показывает прибывшие в его страну машины самому богатому дилеру, просит сверх предложения (`crew.askMarkup`,
+ * Агент: показывает прибывшие машины лучшему дилеру страны (бюджет × доверие × любимый класс) — сначала в своей стране,
+ * свободными делами — в странах, где своего агента нет; просит сверх предложения (`crew.askMarkup`,
  * но не ниже порога) все раунды и соглашается, если выручка не ниже затрат на машину × (1 + `minMargin`). Ниже —
  * оставляет предложение истекать (машина ждёт следующего дня). Одна машина — одно дело.
  */
 function sellCars(get: Get, run: Run, e: Employee, task: SellTask): void {
-  for (const car of get().garage.filter((c) => c.status === 'arrived' && c.shipment?.countryId === task.countryId)) {
+  // Своя страна — первой; потом страны, где своего агента нет (машина там иначе ждала бы игрока).
+  const covered = new Set(get().staff.hired.flatMap((x) => (x.task?.kind === 'sell' && x.id !== e.id ? [x.task.countryId] : [])));
+  const mine = (c: { shipment: { countryId: string } | null }) => c.shipment?.countryId === task.countryId;
+  const queue = get().garage.filter((c) => c.status === 'arrived' && c.shipment && (mine(c) || !covered.has(c.shipment.countryId)));
+  for (const car of [...queue.filter(mine), ...queue.filter((c) => !mine(c))]) {
+    const countryId = car.shipment!.countryId;
     const s0 = get();
     if (workLeft(s0, e) <= 0) return;
     if (car.seized || car.repair || s0.sales.offers[car.id]) continue;
-    const dealer = richestDealer(s0, task.countryId);
-    if (!dealer) return;
+    const dealer = bestDealer(s0, countryId, car.lot.modelId);
+    if (!dealer) continue;
     run({ type: 'sale.open', carId: car.id, dealerId: dealer.id });
     if (!get().sales.offers[car.id]) continue;
     run({ type: 'crew.did', employeeId: e.id });
@@ -115,7 +121,8 @@ function sellCars(get: Get, run: Run, e: Employee, task: SellTask): void {
 /**
  * Закупщик: лоты сегодняшних торгов своего зала по правилу (класс, оценка не ниже, предел), поручение с пределом =
  * ожидаемая выручка × (1 − маржа) − доставка, пересчитанные в ставку со сборами, и не выше предела правила и свободных денег.
- * Сначала — лоты с лучшим запасом (предел / стартовая цена).
+ * Лоты, где предел ниже нижней границы обычных покупателей (`bidding.limitShare.min` × рыночная цена), не берутся —
+ * их не выиграть; остальные — по запасу предела против ожидаемой цены торгов.
  */
 function buyLots(get: Get, did: (a: GameAction) => boolean, e: Employee, task: BuyTask): void {
   const s = get();
@@ -123,6 +130,7 @@ function buyLots(get: Get, did: (a: GameAction) => boolean, e: Employee, task: B
   const day = gameDay(s);
   if (!hall || hall.mode !== 'live' || !s.halls.joined.includes(hall.id) || !isAuctionDay(hall, day) || hallClosed(s, hall.id)) return;
   const costs = costParamsFor(hall, s);
+  const share = balance.bidding.limitShare;
   const reserve = freightReserve(s) + s.purchases.reduce((sum, p) => sum + (bestDestination(s, p.lot)?.quote.total ?? 0), 0);
   const busy = (id: string) => Boolean(s.bidding.results[id]) || s.bidding.sessions.some((x) => x.lot.id === id) || s.bidder.orders.some((o) => o.lot.id === id);
   const picks = generateLots(hall, day, s.seed)
@@ -134,9 +142,11 @@ function buyLots(get: Get, did: (a: GameAction) => boolean, e: Employee, task: B
       // Свободные деньги минус доставка: ждущих на складе, ещё не оплаченных и этой машины.
       const cash = availableMoney(s) - reserve - d.quote.total;
       const limit = roundDown(Math.min(want, task.maxPrice, maxAffordablePrice(cash, costs)), hall.bidStep);
-      return limit >= lot.startPrice ? [{ lot, limit }] : [];
+      // Предел ниже того, что дают обычные покупатели зала, — лот не выиграть: дело на него не тратится.
+      const hammer = lot.marketPrice * (share.min + share.max) / 2;
+      return limit >= lot.startPrice && limit >= lot.marketPrice * share.min ? [{ lot, limit, edge: limit / hammer }] : [];
     })
-    .sort((a, b) => b.limit / b.lot.startPrice - a.limit / a.lot.startPrice);
+    .sort((a, b) => b.edge - a.edge);
   for (const { lot, limit } of picks) {
     if (workLeft(get(), e) <= 0) return;
     did({ type: 'bidder.place', lot, limit });

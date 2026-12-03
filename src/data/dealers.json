@@ -7,7 +7,10 @@
     "budget": 2500000,
     "nitpick": 0.6,
     "raiseShare": 0.3,
-    "payDelayMinutes": 0
+    "payDelayMinutes": 0,
+    "likes": [
+      "suv"
+    ]
   },
   {
     "id": "dealer_bat",
@@ -17,7 +20,11 @@
     "budget": 1800000,
     "nitpick": 0.35,
     "raiseShare": 0.5,
-    "payDelayMinutes": 4
+    "payDelayMinutes": 4,
+    "likes": [
+      "suv",
+      "truck"
+    ]
   },
   {
     "id": "dealer_asan",
@@ -27,7 +34,10 @@
     "budget": 2200000,
     "nitpick": 0.5,
     "raiseShare": 0.35,
-    "payDelayMinutes": 8
+    "payDelayMinutes": 8,
+    "likes": [
+      "sedan"
+    ]
   },
   {
     "id": "dealer_jack",
@@ -37,7 +47,10 @@
     "budget": 3500000,
     "nitpick": 0.8,
     "raiseShare": 0.45,
-    "payDelayMinutes": 0
+    "payDelayMinutes": 0,
+    "likes": [
+      "suv"
+    ]
   },
   {
     "id": "dealer_mike",
@@ -47,7 +60,10 @@
     "budget": 9000000,
     "nitpick": 0.7,
     "raiseShare": 0.4,
-    "payDelayMinutes": 0
+    "payDelayMinutes": 0,
+    "likes": [
+      "sport"
+    ]
   },
   {
     "id": "dealer_oliver",
@@ -57,6 +73,159 @@
     "budget": 7000000,
     "nitpick": 0.55,
     "raiseShare": 0.3,
-    "payDelayMinutes": 4
+    "payDelayMinutes": 4,
+    "likes": [
+      "sport"
+    ]
+  },
+  {
+    "id": "dealer_irina",
+    "nameKey": "dealer.irina.name",
+    "traitKey": "dealer.irina.trait",
+    "countryId": "russia",
+    "budget": 2200000,
+    "nitpick": 0.45,
+    "raiseShare": 0.25,
+    "payDelayMinutes": 0,
+    "likes": [
+      "minivan",
+      "hatch"
+    ]
+  },
+  {
+    "id": "dealer_gosha",
+    "nameKey": "dealer.gosha.name",
+    "traitKey": "dealer.gosha.trait",
+    "countryId": "russia",
+    "budget": 1400000,
+    "nitpick": 0.3,
+    "raiseShare": 0.45,
+    "payDelayMinutes": 6,
+    "likes": [
+      "kei",
+      "sedan"
+    ]
+  },
+  {
+    "id": "dealer_oyuna",
+    "nameKey": "dealer.oyuna.name",
+    "traitKey": "dealer.oyuna.trait",
+    "countryId": "mongolia",
+    "budget": 1700000,
+    "nitpick": 0.25,
+    "raiseShare": 0.4,
+    "payDelayMinutes": 3,
+    "likes": [
+      "minivan"
+    ]
+  },
+  {
+    "id": "dealer_aigul",
+    "nameKey": "dealer.aigul.name",
+    "traitKey": "dealer.aigul.trait",
+    "countryId": "kyrgyzstan",
+    "budget": 1900000,
+    "nitpick": 0.4,
+    "raiseShare": 0.35,
+    "payDelayMinutes": 2,
+    "likes": [
+      "sedan",
+      "hatch"
+    ]
+  },
+  {
+    "id": "dealer_aroha",
+    "nameKey": "dealer.aroha.name",
+    "traitKey": "dealer.aroha.trait",
+    "countryId": "new_zealand",
+    "budget": 3200000,
+    "nitpick": 0.7,
+    "raiseShare": 0.25,
+    "payDelayMinutes": 0,
+    "likes": [
+      "suv",
+      "minivan"
+    ]
+  },
+  {
+    "id": "dealer_carlos",
+    "nameKey": "dealer.carlos.name",
+    "traitKey": "dealer.carlos.trait",
+    "countryId": "usa",
+    "budget": 5000000,
+    "nitpick": 0.5,
+    "raiseShare": 0.3,
+    "payDelayMinutes": 6,
+    "likes": [
+      "sport"
+    ]
+  },
+  {
+    "id": "dealer_hannah",
+    "nameKey": "dealer.hannah.name",
+    "traitKey": "dealer.hannah.trait",
+    "countryId": "uk",
+    "budget": 4000000,
+    "nitpick": 0.65,
+    "raiseShare": 0.25,
+    "payDelayMinutes": 3,
+    "likes": [
+      "sport",
+      "sedan"
+    ]
+  },
+  {
+    "id": "dealer_rashid",
+    "nameKey": "dealer.rashid.name",
+    "traitKey": "dealer.rashid.trait",
+    "countryId": "uae",
+    "budget": 4000000,
+    "nitpick": 0.35,
+    "raiseShare": 0.3,
+    "payDelayMinutes": 0,
+    "likes": [
+      "suv"
+    ]
+  },
+  {
+    "id": "dealer_farah",
+    "nameKey": "dealer.farah.name",
+    "traitKey": "dealer.farah.trait",
+    "countryId": "uae",
+    "budget": 2800000,
+    "nitpick": 0.5,
+    "raiseShare": 0.35,
+    "payDelayMinutes": 4,
+    "likes": [
+      "truck",
+      "sedan"
+    ]
+  },
+  {
+    "id": "dealer_wanjiru",
+    "nameKey": "dealer.wanjiru.name",
+    "traitKey": "dealer.wanjiru.trait",
+    "countryId": "kenya",
+    "budget": 2500000,
+    "nitpick": 0.4,
+    "raiseShare": 0.35,
+    "payDelayMinutes": 6,
+    "likes": [
+      "minivan"
+    ]
+  },
+  {
+    "id": "dealer_otieno",
+    "nameKey": "dealer.otieno.name",
+    "traitKey": "dealer.otieno.trait",
+    "countryId": "kenya",
+    "budget": 3000000,
+    "nitpick": 0.3,
+    "raiseShare": 0.4,
+    "payDelayMinutes": 12,
+    "likes": [
+      "truck",
+      "suv"
+    ]
   }
 ]

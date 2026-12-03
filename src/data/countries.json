@@ -201,5 +201,74 @@
         "lawyer"
       ]
     }
+  },
+  {
+    "id": "uae",
+    "nameKey": "country.uae.name",
+    "currency": "AED",
+    "wantedClasses": [
+      "suv",
+      "truck",
+      "sedan"
+    ],
+    "preferredAgeYears": {
+      "min": 3,
+      "max": 10
+    },
+    "baseShippingMinutes": 18,
+    "freightFee": 380000,
+    "dutyRate": 0.15,
+    "requires": {
+      "rank": 4,
+      "staff": [
+        "lawyer"
+      ]
+    },
+    "nameToKey": "country.uae.to",
+    "nameInKey": "country.uae.in",
+    "ports": [
+      "nagoya",
+      "yokohama",
+      "osaka"
+    ],
+    "mapPos": {
+      "x": -455,
+      "y": -80
+    }
+  },
+  {
+    "id": "kenya",
+    "nameKey": "country.kenya.name",
+    "currency": "KES",
+    "wantedClasses": [
+      "suv",
+      "minivan",
+      "truck"
+    ],
+    "preferredAgeYears": {
+      "min": 4,
+      "max": 8
+    },
+    "baseShippingMinutes": 22,
+    "freightFee": 280000,
+    "dutyRate": 0.35,
+    "maxAgeYears": 8,
+    "requires": {
+      "rank": 5,
+      "staff": [
+        "lawyer"
+      ]
+    },
+    "nameToKey": "country.kenya.to",
+    "nameInKey": "country.kenya.in",
+    "ports": [
+      "osaka",
+      "nagoya",
+      "yokohama"
+    ],
+    "mapPos": {
+      "x": -300,
+      "y": -150
+    }
   }
 ]

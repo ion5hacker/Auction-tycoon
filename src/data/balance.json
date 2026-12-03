@@ -201,6 +201,7 @@
   "sales": {
     "exportPremium": 1.4,
     "wrongClassFactor": 0.75,
+    "likedBonus": 0.05,
     "agePenaltyPerYear": 0.05,
     "ageFloor": 0.7,
     "opening": {

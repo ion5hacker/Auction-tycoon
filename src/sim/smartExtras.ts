@@ -102,15 +102,17 @@ export function hireCrew(s0: GameState): GameState {
   };
   if (liveHalls[0]) hireBuyer(liveHalls[0].id);
   if (count('sales_agent') === 0) tryHire('sales_agent');
+  // Юрист открывает страны — с ним у закупщиков выше пределы; он важнее второго закупщика.
+  if (count('lawyer') === 0 && rich('lawyer')) tryHire('lawyer');
   // Дальше — по мере денег и мест: агенты в открытые страны, закупщики в остальные залы, логисты под поток машин.
   const openCountries = countries.filter((c) => meetsRequires(s, c.requires)).length;
   while (rich() && count('sales_agent') < openCountries && tryHire('sales_agent'));
-  for (const h of liveHalls.slice(1)) if (!rich() || !hireBuyer(h.id)) break;
+  // Место под юриста держим: без него — одна Россия, и закупщикам нечего выигрывать.
+  const lawyerPending = count('lawyer') === 0 && staffRoleById.get('lawyer') !== undefined && meetsRequires(s, staffRoleById.get('lawyer')!.requires);
+  if (!lawyerPending) for (const h of liveHalls.slice(1)) if (!rich() || !hireBuyer(h.id)) break;
   const backlog = s.garage.filter((c) => c.status === 'in_garage').length + s.purchases.length;
   if (rich() && backlog > 4 * count('logistician')) tryHire('logistician');
   if (s.loans.items.length > 0 && count('treasurer') === 0) tryHire('treasurer');
-  // Юрист открывает страны — но только когда ядро команды уже на местах.
-  if (count('lawyer') === 0 && rich('lawyer')) tryHire('lawyer');
   return s;
 }
 

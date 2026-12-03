@@ -41,8 +41,8 @@ describe('целостность данных', () => {
     for (const h of auctions) expect(Number.isFinite(h.pos.x + h.pos.y), h.id).toBe(true);
   });
 
-  it('стартовый набор: 3 марки, 17 моделей (10 обычных и 7 JDM-легенд), 10 залов, Россия', () => {
-    expect([makers.length, cars.length, auctions.length]).toEqual([3, 17, 10]);
+  it('набор: 10 марок, 37 моделей (27 обычных и 10 JDM-легенд), 10 залов, Россия', () => {
+    expect([makers.length, cars.length, cars.filter((c) => c.legend).length, auctions.length]).toEqual([10, 37, 10, 10]);
     expect(countries.map((c) => c.id)).toContain('russia');
   });
 

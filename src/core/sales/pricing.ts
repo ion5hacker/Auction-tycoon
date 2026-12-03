@@ -36,7 +36,11 @@ export const hasHiddenIssues = (lot: Lot): boolean =>
 /** Потеря цены от подвоха, если его вскрыли (доля); нет подвоха — 0. */
 export const fraudLoss = (lot: Lot, b: Balance = defaultBalance): number => (lot.hidden.fraud ? b.fraud.types[lot.hidden.fraud].loss : 0);
 
-/** Потолок дилера: цена с учётом того, нашёл ли он скрытое; шум рынка и бюджет дилера. */
+/** Любимый класс дилера — надбавка `sales.likedBonus`, иначе 1. */
+export const likedFactor = (dealer: Pick<Dealer, 'likes'>, model: Pick<CarModel, 'class'>, b: Balance = defaultBalance): number =>
+  dealer.likes?.includes(model.class) ? 1 + b.sales.likedBonus : 1;
+
+/** Потолок дилера: цена с учётом того, нашёл ли он скрытое; шум рынка, любимый класс и бюджет дилера. */
 export function dealerCeiling(
   lot: Lot,
   model: CarModel,
@@ -48,6 +52,6 @@ export function dealerCeiling(
 ): number {
   const grade = found ? lot.hidden.trueGrade : lot.grade;
   // Вскрыл — платит по истинной оценке и за вычетом подвоха (скрученный пробег, утопленник…).
-  const value = localValue(lot, model, country, grade, b) * (1 + noise * b.market.priceNoise) * (found ? 1 - fraudLoss(lot, b) : 1);
+  const value = localValue(lot, model, country, grade, b) * (1 + noise * b.market.priceNoise) * (found ? 1 - fraudLoss(lot, b) : 1) * likedFactor(dealer, model, b);
   return Math.min(dealer.budget, Math.round(value));
 }

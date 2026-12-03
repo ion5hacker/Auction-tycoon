@@ -5,7 +5,7 @@ import { App } from '../App';
 import { useGame, time } from '../../store/gameStore';
 import { createInitialState, type GameState } from '../../core/state';
 import type { Car } from '../../core/logistics/types';
-import { carById } from '../../data';
+import { carById, dealers } from '../../data';
 import { mkLot } from '../../core/testing/bidKit';
 import { t } from '../../i18n';
 import { formatCurrency, formatRate, formatYen } from '../../i18n/format';
@@ -47,7 +47,9 @@ describe('экран «Дилеры»', () => {
   it('прибывшая машина показывается с кнопкой «Показать дилеру»', () => {
     const root = mount();
     expect($(root, `sellable-${car.id}`)!.textContent).toContain(t(carById.get(lot.modelId)!.nameKey));
-    expect($(root, `sale-open-${car.id}`)!.textContent).toBe(t('dealers.show'));
+    // Первой — кнопка рекомендованного дилера страны; у каждого дилера России своя кнопка.
+    expect($(root, `sale-open-${car.id}`)!.textContent).toContain(t('dealers.best'));
+    expect(root.querySelectorAll(`[data-testid^="sale-open-${car.id}"]`).length).toBe(dealers.filter((d) => d.countryId === 'russia').length);
   });
 
   it('машина в пути на экране дилеров не появляется', () => {

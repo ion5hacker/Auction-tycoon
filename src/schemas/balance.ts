@@ -117,6 +117,8 @@ export const balanceSchema = z.object({
     exportPremium: z.number().positive(),
     /** Множитель цены, если страна не берёт этот класс машин. */
     wrongClassFactor: z.number().min(0).max(1),
+    /** Надбавка дилера за машину любимого класса (`likes` в dealers.json). */
+    likedBonus: z.number().min(0).max(0.5),
     /** Скидка за каждый год вне предпочтительного возраста страны, доля. */
     agePenaltyPerYear: z.number().min(0).max(0.3),
     /** Минимальный множитель возраста. */

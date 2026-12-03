@@ -66,7 +66,7 @@ describe('карточки дилеров', () => {
     setup({ garage: [toMongolia] });
     useNav.setState({ sections: { office: 'finance' } }); // машины на продажу — на главном экране «Дилеров», долг — в «Финансах»
     const root = mount();
-    click($(root, `sale-open-${lot.id}`));
+    click(root.querySelector(`[data-testid^="sale-open-${lot.id}"][data-dealer="dealer_bat"]`));
     await vi.waitFor(() => expect($(root, `sale-delay-${lot.id}`)).not.toBeNull());
     expect($(root, `sale-delay-${lot.id}`)!.textContent).toBe(t('sale.delay', { time: formatDuration(4 * 60_000) }));
     const before = game().money;
@@ -83,7 +83,7 @@ describe('карточки дилеров', () => {
     setup({ garage: [toMongolia] });
     useNav.setState({ sections: { office: 'finance' } });
     const root = mount();
-    click($(root, `sale-open-${lot.id}`));
+    click(root.querySelector(`[data-testid^="sale-open-${lot.id}"][data-dealer="dealer_bat"]`));
     await vi.waitFor(() => expect($(root, `sale-accept-${lot.id}`)).not.toBeNull());
     click($(root, `sale-accept-${lot.id}`));
     await vi.waitFor(() => expect(game().receivables).toHaveLength(1));

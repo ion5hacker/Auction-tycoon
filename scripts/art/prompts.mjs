@@ -17,6 +17,17 @@ export const LOOKS = {
   dealer_jack: 'tanned New Zealand businessman, sandy short hair, light gray suit with open collar, strict look',
   dealer_mike: 'Los Angeles classic car collector, aviator sunglasses on head, tan skin, open Hawaiian shirt, big grin',
   dealer_oliver: 'British car collector from Liverpool, tweed flat cap, neat ginger beard, tweed jacket and tie',
+  dealer_irina: 'Russian businesswoman in her 40s, short blond hair, warm gray coat, sharp practical look',
+  dealer_gosha: 'young Russian car reseller, tracksuit jacket, baseball cap, cheeky grin',
+  dealer_oyuna: 'Mongolian woman dealer, long black braid, padded blue deel jacket, confident smile',
+  dealer_aigul: 'Kyrgyz businesswoman, headscarf with pattern, smart jacket, calm attentive eyes',
+  dealer_aroha: 'Maori woman car importer, wavy dark hair, green jacket, traditional pendant necklace, kind but strict',
+  dealer_carlos: 'Cuban-American car collector, slicked black hair, white linen shirt, gold chain, big smile',
+  dealer_hannah: 'British woman car dealer, red short hair, round glasses, tweed blazer, polite reserved smile',
+  dealer_rashid: 'Emirati businessman, white kandura and ghutra headdress, neat black beard, calm confident look',
+  dealer_farah: 'Arab woman trader in her 30s, elegant black hijab, gold earrings, businesslike smile',
+  dealer_wanjiru: 'Kenyan woman car importer, short natural hair, bright patterned dress, cheerful laugh',
+  dealer_otieno: 'Kenyan businessman in his 50s, gray short beard, safari shirt, wise patient look',
 };
 
 /** Выражение лица по эмоции. */

@@ -5,7 +5,9 @@ import type { Lot } from '../lots/types';
 import { countryAccepts } from '../market/age';
 import { saturationAhead } from '../market/saturation';
 import { meetsRequires } from '../requires';
-import { localValue } from '../sales/pricing';
+import { likedFactor, localValue } from '../sales/pricing';
+import { trustLevel } from '../dealers/trust';
+import type { Dealer } from '../../schemas/dealers';
 import { dealerVanished } from '../worldEvents/info';
 import type { GameState } from '../state';
 
@@ -21,9 +23,14 @@ export function cheapestFreeRoute(state: GameState, hallId: string, countryId: s
   return best;
 }
 
-/** Самый богатый дилер страны, который на месте (бюджет — потолок цены за одну машину). */
-export function richestDealer(state: GameState, countryId: string) {
-  return dealers.filter((d) => d.countryId === countryId && !dealerVanished(state, d.id)).sort((a, b) => b.budget - a.budget)[0] ?? null;
+/**
+ * Лучший дилер страны для машины (или вообще, без машины): тот, кто на месте и даст больше — бюджет с поправкой на доверие
+ * и любимый класс; при равенстве — менее придирчивый (реже найдёт скрытое).
+ */
+export function bestDealer(state: GameState, countryId: string, modelId?: string) {
+  const model = modelId ? carById.get(modelId) : undefined;
+  const score = (d: Dealer) => d.budget * trustLevel(state, d.id).budgetMult * (model ? likedFactor(d, model) : 1);
+  return dealers.filter((d) => d.countryId === countryId && !dealerVanished(state, d.id)).sort((a, b) => score(b) - score(a) || a.nitpick - b.nitpick)[0] ?? null;
 }
 
 export interface Destination {
@@ -34,28 +41,15 @@ export interface Destination {
   value: number;
 }
 
-/**
- * Страны, куда везёт логист: если в штате есть агенты по продажам — только их страны (машину там продадут без игрока);
- * агентов нет — любые открытые.
- */
-function agentCountries(state: GameState): Set<string> | null {
-  const set = new Set(state.staff.hired.flatMap((e) => (e.task?.kind === 'sell' && !e.trainingUntilMs ? [e.task.countryId] : [])));
-  return set.size > 0 ? set : null;
-}
-
-/**
- * Лучшая страна для машины: максимум (выручка − доставка) среди открытых и принимающих машину такого возраста
- * (а при агентах в штате — только среди их стран).
- */
+/** Лучшая страна для машины: максимум (выручка − доставка) среди открытых и принимающих машину такого возраста. */
 export function bestDestination(state: GameState, lot: Lot): Destination | null {
   const model = carById.get(lot.modelId);
   if (!model) return null;
   let best: Destination | null = null;
-  const only = agentCountries(state);
   for (const country of countries) {
-    if ((only && !only.has(country.id)) || !meetsRequires(state, country.requires) || !countryAccepts(country, lot.year)) continue;
+    if (!meetsRequires(state, country.requires) || !countryAccepts(country, lot.year)) continue;
     const r = cheapestFreeRoute(state, lot.hallId, country.id);
-    const dealer = richestDealer(state, country.id);
+    const dealer = bestDealer(state, country.id, lot.modelId);
     if (!r || !dealer) continue;
     const value = Math.min(localValue(lot, model, country, lot.grade) * saturationAhead(state, country.id, model.id) * balance.crew.resaleShare, dealer.budget);
     if (value <= 0) continue;
