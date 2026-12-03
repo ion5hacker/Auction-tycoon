@@ -70,6 +70,30 @@ try {
   if (!sw) fail('service worker is not active');
   await shot(page, '0-start');
 
+  // Манифест PWA: иконки 192 и 512, отдельная maskable; каждая иконка и apple-touch отдаются картинкой своего размера.
+  const icons = await page.evaluate(async () => {
+    const href = document.querySelector('link[rel="manifest"]')?.getAttribute('href');
+    if (!href) return { error: 'no manifest link' };
+    const manifestUrl = new URL(href, location.href);
+    const m = await (await fetch(manifestUrl)).json();
+    const list = [...(m.icons ?? []).map((i) => ({ ...i, src: new URL(i.src, manifestUrl).href }))];
+    const apple = document.querySelector('link[rel="apple-touch-icon"]');
+    if (apple) list.push({ src: apple.href, sizes: apple.getAttribute('sizes'), purpose: 'apple-touch' });
+    const sizes = await Promise.all(list.map(async (i) => {
+      const img = new Image();
+      img.src = i.src;
+      await img.decode().catch(() => undefined);
+      return { ...i, got: `${img.naturalWidth}x${img.naturalHeight}` };
+    }));
+    return { icons: sizes };
+  });
+  if (icons.error) fail(icons.error);
+  for (const need of ['192x192 any', '512x512 any', '512x512 maskable', '180x180 apple-touch']) {
+    const [size, purpose] = need.split(' ');
+    if (!icons.icons?.some((i) => i.sizes === size && (i.purpose ?? 'any') === purpose)) fail(`icon missing: ${need}`);
+  }
+  for (const i of icons.icons ?? []) if (i.got !== i.sizes) fail(`icon ${i.src}: declared ${i.sizes}, image ${i.got}`);
+
   for (let i = 0; i < TABS.length; i++) {
     await visit(page, i);
     await shot(page, `${i + 1}-${TABS[i]}`);

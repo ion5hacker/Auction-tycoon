@@ -31,14 +31,15 @@ export default defineConfig(({ mode }) => ({
         lang: 'ru',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#1a1c2c',
-        theme_color: '#1a1c2c',
+        background_color: '#181425',
+        theme_color: '#181425',
         start_url: base,
         scope: base,
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          // Отдельная maskable: арт в безопасном круге, поля — продолжение неба и дороги (scripts/art/icon.mjs).
+          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: { globPatterns: ['**/*.{js,css,html,png,svg,woff2,json}'] },
