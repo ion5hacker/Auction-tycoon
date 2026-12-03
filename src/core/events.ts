@@ -6,6 +6,8 @@ export type GameEvent =
   | { type: 'lot.closed'; lotId: string; status: 'won' | 'lost' | 'unsold' | 'reserve_not_met'; leader: string | null; price: number }
   | { type: 'ship.sent'; carId: string; countryId: string }
   | { type: 'ship.arrived'; shipId: string }
+  /** Контейнер ушёл (v45): сколько машин и было ли место свободным. */
+  | { type: 'container.sent'; containerId: string; countryId: string; cars: number; full: boolean }
   | { type: 'ship.damaged'; shipId: string; damage: number }
   | { type: 'ship.insured'; shipId: string; amount: number }
   | { type: 'ship.seized'; shipId: string; untilMs: number; fine: number }

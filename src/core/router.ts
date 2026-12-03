@@ -22,6 +22,7 @@ import { storySystem } from './systems/story';
 import { tenderSystem } from './systems/tender';
 import { tutorialSystem } from './systems/tutorial';
 import { warehousesSystem } from './systems/warehouses';
+import { containersSystem } from './systems/containers';
 import type { GameState } from './state';
 import type { System, SystemResult } from './systems/types';
 
@@ -57,6 +58,7 @@ export const ROUTES = [
   via(['rival'], rivalsSystem),
   via(['collection'], collectionSystem),
   via(['crew'], crewSystem),
+  via(['container'], containersSystem),
 ] as const;
 
 /** Любое действие игры: объединение действий всех систем таблицы. */

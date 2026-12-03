@@ -12,6 +12,7 @@ import { hasStaff } from '../staff/effects';
 import { noop, type System } from './types';
 import { DAY_MS } from '../day';
 import { storageDue } from '../storage/info';
+import { containerOf } from '../containers/info';
 
 export type LogisticsAction =
   | { type: 'ship.dispatch'; carId: string; countryId: string; portId: string; carrierId: string; insured?: boolean }
@@ -54,7 +55,7 @@ export const logisticsSystem: System<LogisticsAction> = (state, action) => {
   if (action?.type === 'ship.dispatch') {
     const car = state.garage.find((c) => c.id === action.carId);
     const country = countryById.get(action.countryId);
-    if (!car || car.status !== 'in_garage' || car.repair || !country || !meetsRequires(state, country.requires) || !countryAccepts(country, car.lot.year) || carrierFull(state, action.carrierId)) return noop(state);
+    if (!car || car.status !== 'in_garage' || car.repair || containerOf(state, car.id) || !country || !meetsRequires(state, country.requires) || !countryAccepts(country, car.lot.year) || carrierFull(state, action.carrierId)) return noop(state);
     const quote = shippingQuote(state, { hallId: car.lot.hallId, countryId: country.id, portId: action.portId, carrierId: action.carrierId });
     if (!quote) return noop(state);
     const insured = action.insured === true;

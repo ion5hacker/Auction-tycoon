@@ -6,14 +6,17 @@ import { ShipPanel } from './ShipPanel';
 import { LoanHint } from '../LoanHint';
 import { RepairPanel } from './RepairPanel';
 import { StorageNote } from './StorageNote';
+import { ContainerPanel } from './ContainerPanel';
+import { containerOf } from '../../core/containers/info';
 
 /** Garage: purchases waiting for payment and paid cars ready to ship. */
 export function GarageScreen() {
   const game = useGame((s) => s.game);
   const pay = useGame((s) => s.pay);
-  const stock = game.garage.filter((c) => c.status === 'in_garage');
+  // Cars already in a container are listed in the container panel, not as stock to ship.
+  const stock = game.garage.filter((c) => c.status === 'in_garage' && !containerOf(game, c.id));
 
-  if (game.purchases.length === 0 && stock.length === 0) {
+  if (game.purchases.length === 0 && stock.length === 0 && game.containers.open.length === 0) {
     return <div class="panel" data-testid="garage-empty">{t('garage.empty')}</div>;
   }
 
@@ -29,6 +32,7 @@ export function GarageScreen() {
           <LoanHint need={p.cost} testId={`pay-loan-hint-${p.lot.id}`} />
         </CarRow>
       ))}
+      <ContainerPanel />
       {stock.length > 0 && <h2 class="section-title">{t('garage.stock.title')}</h2>}
       {stock.map((c) => (
         <CarRow key={c.id} lot={c.lot} testId={`stock-${c.id}`}>

@@ -278,6 +278,11 @@ export const balanceSchema = z.object({
    */
   storage: z.object({ freeDays: z.number().int().min(0), japanPerDay: z.number().int().min(0), abroadPerDay: z.number().int().min(0) }),
   /**
+   * Контейнер: `slots` машин в одну страну через один порт одним перевозчиком. Фрахт контейнера = `slots` × фрахт ро-ро ×
+   * `freightShare` — полный выходит дешевле за машину, неполный платит за весь контейнер. Открывается по `requires`.
+   */
+  container: z.object({ slots: z.number().int().min(2), freightShare: z.number().positive().max(1), requires: requiresSchema }),
+  /**
    * Ремонт. `grade` — подготовка на складе в Японии: оценка на шаг выше (и видимая, и истинная), цена растёт в той же
    * пропорции; доступна от `minGrade` до оценки ниже `maxGrade`; стоит `costShare` прироста цены + `flat`.
    * `damage` — ремонт повреждения в пути после прибытия: `costShare` потерянной цены (доля полной стоимости машины).

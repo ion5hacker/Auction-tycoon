@@ -1,3 +1,4 @@
+import { containerOf } from '../containers/info';
 import { balance } from '../../data';
 import { DAY_MS } from '../day';
 import { statMod } from '../effects';
@@ -51,7 +52,7 @@ export function repairQuote(state: GameState, car: Car, kind: RepairKind): Repai
 
 /** Почему ремонт нельзя начать (null — можно). Подготовка — на складе в Японии, ремонт повреждения — после прибытия. */
 export function repairBlock(state: GameState, car: Car, kind: RepairKind): RepairBlock | null {
-  if (car.repair || state.sales.offers[car.id] || car.seized) return 'busy';
+  if (car.repair || state.sales.offers[car.id] || car.seized || containerOf(state, car.id)) return 'busy';
   if (kind === 'grade' ? car.status !== 'in_garage' : car.status !== 'arrived') return 'place';
   const q = repairQuote(state, car, kind);
   if (!q) return kind === 'grade' ? 'grade' : 'intact';

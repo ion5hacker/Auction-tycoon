@@ -7,12 +7,14 @@ import { formatDuration, formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 import { insurancePremium } from '../../core/systems/logistics';
 import { storageDue } from '../../core/storage/info';
+import { containerFor, containerSlots, fullContainerCost, loadBlock } from '../../core/containers/info';
 import { LoanHint } from '../LoanHint';
 
 /** Shipping route for a car in stock: pick the port and the carrier, see the live quote, send. */
 export function RoutePicker({ car, countryId }: { car: Car; countryId: string }) {
   const game = useGame((s) => s.game);
   const shipCar = useGame((s) => s.shipCar);
+  const loadContainer = useGame((s) => s.loadContainer);
   const country = countryById.get(countryId)!;
   const hallId = car.lot.hallId;
   const start = cheapestRoute(game, hallId, countryId)?.route;
@@ -78,6 +80,11 @@ export function RoutePicker({ car, countryId }: { car: Car; countryId: string })
         {full ? t('garage.ship.full') : !quote || game.money < total ? t('garage.ship.noFunds') : t('garage.ship', { to: t(country.nameToKey) })}
       </button>
       {quote && !full && <LoanHint need={total} testId={`ship-loan-hint-${id}`} />}
+      {!loadBlock(game, id, { countryId, portId, carrierId }) && (
+        <button class="btn small" data-testid={`container-load-${id}`} onClick={() => loadContainer(id, countryId, portId, carrierId)}>
+          {t('container.load', { cost: formatYen(fullContainerCost(game, car, { countryId, portId, carrierId }) ?? 0), n: (containerFor(game, { countryId, portId, carrierId })?.carIds.length ?? 0) + 1, slots: containerSlots(game) })}
+        </button>
+      )}
     </div>
   );
 }

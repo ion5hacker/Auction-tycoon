@@ -174,3 +174,29 @@ describe('хранение на карточке машины', () => {
     expect($(root, `quote-storage-${id}`)!.textContent).toBe(t('garage.quote.storage', { amount: formatYen(due) }));
   });
 });
+
+describe('контейнер на складе', () => {
+  const stock = (cid: string) => ({ id: cid, lot: mkLot({ ...QUIET, id: cid }), price: 200_000, cost: COST, boughtAtMs: 0, damage: 0, seized: null, status: 'in_garage' as const, shipment: null });
+  it('в контейнер → панель «в сборке» с местами; вынуть; отправить неполным', () => {
+    setup({ purchases: [], rank: 3, garage: [stock('k1'), stock('k2')] });
+    let root = mount();
+    click($(root, 'container-load-k1'));
+    root = mount();
+    const box = game().containers.open[0]!;
+    expect(box.carIds).toEqual(['k1']);
+    expect($(root, `container-slots-${box.id}`)!.textContent).toBe(t('container.slots', { n: 1, slots: 4 }));
+    expect($(root, 'stock-k1')).toBeNull(); // машина в контейнере — не в списке к отправке
+    click($(root, 'container-load-k2'));
+    root = mount();
+    click($(root, 'container-unload-k2'));
+    root = mount();
+    expect(game().containers.open[0]!.carIds).toEqual(['k1']);
+    click($(root, `container-send-${box.id}`));
+    expect(game().containers.open).toHaveLength(0);
+    expect(game().garage.find((c) => c.id === 'k1')!.status).toBe('shipping');
+  });
+  it('на ранге 1 контейнеров нет', () => {
+    setup({ purchases: [], garage: [stock('k1')] });
+    expect($(mount(), 'container-load-k1')).toBeNull();
+  });
+});

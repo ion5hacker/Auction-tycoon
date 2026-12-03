@@ -19,9 +19,10 @@ import type { LedgerEntry, OrdersState, Receivable, SalesState } from './sales/t
 import { createClock, type ClockState } from './clock';
 import { seedToState, type RngState } from './rng';
 import { storyTick } from './story/queue';
+import type { ContainersState } from '../schemas/containers';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 44;
+export const STATE_VERSION = 45;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -95,6 +96,8 @@ export interface GameState {
   bankruptcy: { day: number; debt: number } | null;
   /** Работа штата за день: сколько дел сделал каждый сотрудник (v43). */
   crew: CrewState;
+  /** Контейнеры в сборке (v45): машины ждут на складе в порту, пока контейнер не наберётся или его не отправят неполным. */
+  containers: ContainersState;
 }
 
 /** Базовые курсы всех валют: стартовые значения. */
@@ -145,5 +148,6 @@ function blankState(seed: string, nowMs: number): GameState {
     achievements: { done: [], legacyDone: false, best: null, worst: null, models: [], countries: [] },
     bankruptcy: null,
     crew: { day: -1, done: {} },
+    containers: { open: [], nextId: 1 },
   };
 }

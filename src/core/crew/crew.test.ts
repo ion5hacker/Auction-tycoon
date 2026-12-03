@@ -9,6 +9,7 @@ import { isAuctionDay } from '../lots/generate';
 import { createInitialState, type GameState } from '../state';
 import { mkLot } from '../testing/bidKit';
 import { workLeft, workPerDay } from './run';
+import { waitingCars } from './containers';
 
 const hall = auctions.find((h) => h.id === 'tokyo_central')!;
 const DAY = [...Array(14).keys()].find((d) => isAuctionDay(hall, d))!;
@@ -54,9 +55,11 @@ describe('штат работает сам', () => {
     const fresh = Array.from({ length: n }, (_, i) => car(`f${i}`, { idleSinceMs: now }));
     const old = car('old', { idleSinceMs: now - (balance.storage.freeDays + 2) * dayStartMs(1) });
     const r = tickAll(hire(world({ garage: [...fresh, old] }), 'logistician')).state;
-    expect(r.garage.find((c) => c.id === 'old')!.status).toBe('shipping');
-    expect(r.garage.find((c) => c.id === 'old')!.shipment!.storage).toBe(2 * balance.storage.japanPerDay);
-    expect(r.garage.filter((c) => c.status === 'in_garage')).toHaveLength(1);
+    // Старая машина обработана (ушла ро-ро или в контейнер), без дела осталась одна из свежих.
+    expect(waitingCars(r).map((c) => c.id)).toHaveLength(1);
+    expect(waitingCars(r)[0]!.id).not.toBe('old');
+    const o = r.garage.find((c) => c.id === 'old')!;
+    if (o.status === 'shipping') expect(o.shipment!.storage).toBe(2 * balance.storage.japanPerDay);
   });
 
   it('логист оплачивает выигранное и отправляет со склада в выгодную страну; не больше дел в день, чем лимит', () => {
@@ -67,13 +70,13 @@ describe('штат работает сам', () => {
     const l = emp(r, 'logistician');
     // Сначала склад: дневной лимит уходит на отправку, оплата ждёт.
     expect(r.crew.done[l.id]).toBe(n);
-    expect(r.garage.filter((c) => c.status === 'shipping')).toHaveLength(n);
+    expect(waitingCars(r)).toHaveLength(2); // n машин ушли ро-ро или легли в контейнер
     expect(r.purchases).toHaveLength(1);
     expect(workLeft(r, l)).toBe(0);
     // Новый день — лимит снова полный: остальные машины уезжают, покупка оплачена.
     const next = tickAll({ ...r, clock: { ...r.clock, gameMs: dayStartMs(DAY + 1) + 1 } }).state;
     expect(next.purchases).toHaveLength(0);
-    expect(next.garage.filter((c) => c.status === 'in_garage')).toHaveLength(1); // оплаченная сегодня — на складе, уедет следующим делом
+    expect(waitingCars(next)).toHaveLength(1); // оплаченная сегодня — на складе, уедет следующим делом
   });
 
   it('логист не тратит последние деньги на оплату: сначала отправляет склад, оплачивает, только если останется на доставку', () => {

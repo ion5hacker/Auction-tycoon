@@ -7,7 +7,8 @@ import { generateLots, isAuctionDay } from '../lots/generate';
 import { gradeAtLeast } from '../orders/match';
 import { roundDown } from '../round';
 import { workingStaff } from '../staff/effects';
-import { idleSince, storageBilling, storageDue, storageRate } from '../storage/info';
+import { storageBilling, storageDue, storageRate } from '../storage/info';
+import { packContainers, waitingCars } from './containers';
 import type { GameState } from '../state';
 import { hallClosed } from '../worldEvents/info';
 import type { GameAction } from '../router';
@@ -70,11 +71,11 @@ export function freightReserve(state: GameState): number {
 /**
  * Логист: сначала отправляет машины со склада в самую выгодную страну (страхует, если риск выше премии) — это ближе всего
  * к выручке; дольше всех стоящие — первыми (их хранение дороже); потом оплачивает выигранное, но только если после оплаты
- * останется на доставку и хранение и её, и ждущих на складе.
+ * останется на доставку и хранение и её, и ждущих на складе. Контейнеры — до ро-ро (crew/containers.ts).
  */
 function shipCars(get: Get, did: (a: GameAction) => boolean): void {
-  const waiting = get().garage.filter((c) => c.status === 'in_garage' && !c.repair);
-  for (const car of waiting.sort((a, b) => (idleSince(a) ?? 0) - (idleSince(b) ?? 0))) {
+  packContainers(get, did);
+  for (const car of waitingCars(get())) {
     const s = get();
     const d = bestDestination(s, car.lot);
     if (!d || d.value <= d.quote.total || s.money < d.quote.total + storageDue(s, car)) continue;

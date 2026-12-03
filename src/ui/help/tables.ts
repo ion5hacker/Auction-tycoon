@@ -116,4 +116,7 @@ export const helpVars = (): Record<string, string | number> => ({
   freeDays: balance.storage.freeDays,
   storeJp: formatYen(balance.storage.japanPerDay),
   storeAbroad: formatYen(balance.storage.abroadPerDay),
+  slots: balance.container.slots,
+  boxShare: formatPercent(balance.container.freightShare),
+  boxRank: balance.container.requires.rank ?? 1,
 });

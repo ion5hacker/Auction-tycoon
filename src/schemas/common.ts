@@ -47,6 +47,8 @@ export const STATS = [
   'loanInterest',
   /** Хранение машины сверх бесплатных дней, множитель: на складе в Японии (в порту своего склада) и в стране прибытия. */
   'storage',
+  /** Мест в контейнере, множитель от `container.slots` с округлением: +0.25 к четырём местам — пятая машина. */
+  'containerSlots',
 ] as const;
 export const statSchema = z.enum(STATS);
 export type Stat = z.infer<typeof statSchema>;
