@@ -38,6 +38,7 @@ export function runCrew(get: Get, run: Run): void {
   const order = ['treasury', 'ship', 'sell', 'buy'] as const;
   for (const kind of order) {
     for (const e of workingStaff(get()).filter((x) => staffRoleById.get(x.roleId)?.work?.kind === kind)) {
+      if (workLeft(get(), e) <= 0) continue; // дела на сегодня кончились: смету лотов и маршрутов не считаем зря
       const did = (action: GameAction): boolean => {
         const before = get();
         if (workLeft(before, e) <= 0) return false;
