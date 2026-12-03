@@ -11,7 +11,7 @@ import { AmountStepper } from '../auction/AmountStepper';
 import { useClockTick } from '../useClockTick';
 
 const STEP = balance.loans.step;
-const ROWS = ['purchases', 'freight', 'salaries', 'office', 'interest', 'revenue', 'net'] as const;
+const ROWS = ['purchases', 'freight', 'salaries', 'office', 'interest', 'storage', 'revenue', 'net'] as const;
 
 /** Finance: 7-day report, tomorrow's obligations, loans and banks. */
 export function FinancePanel() {

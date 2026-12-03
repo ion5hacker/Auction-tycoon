@@ -7,6 +7,7 @@ import { generateLots, isAuctionDay } from '../lots/generate';
 import { gradeAtLeast } from '../orders/match';
 import { roundDown } from '../round';
 import { workingStaff } from '../staff/effects';
+import { idleSince, storageBilling, storageDue, storageRate } from '../storage/info';
 import type { GameState } from '../state';
 import { hallClosed } from '../worldEvents/info';
 import type { GameAction } from '../router';
@@ -61,20 +62,22 @@ function repayDue(get: Get, did: (a: GameAction) => boolean): void {
   }
 }
 
-/** Сколько нужно на доставку машин, ждущих на складе (по смете в лучшую страну). */
+/** Сколько нужно на доставку машин, ждущих на складе (по смете в лучшую страну), с набежавшим хранением. */
 export function freightReserve(state: GameState): number {
-  return state.garage.filter((c) => c.status === 'in_garage').reduce((sum, c) => sum + (bestDestination(state, c.lot)?.quote.total ?? 0), 0);
+  return state.garage.filter((c) => c.status === 'in_garage').reduce((sum, c) => sum + (bestDestination(state, c.lot)?.quote.total ?? 0) + storageDue(state, c), 0);
 }
 
 /**
  * Логист: сначала отправляет машины со склада в самую выгодную страну (страхует, если риск выше премии) — это ближе всего
- * к выручке; потом оплачивает выигранное, но только если после оплаты останется на доставку и её, и ждущих на складе.
+ * к выручке; дольше всех стоящие — первыми (их хранение дороже); потом оплачивает выигранное, но только если после оплаты
+ * останется на доставку и хранение и её, и ждущих на складе.
  */
 function shipCars(get: Get, did: (a: GameAction) => boolean): void {
-  for (const car of get().garage.filter((c) => c.status === 'in_garage' && !c.repair)) {
+  const waiting = get().garage.filter((c) => c.status === 'in_garage' && !c.repair);
+  for (const car of waiting.sort((a, b) => (idleSince(a) ?? 0) - (idleSince(b) ?? 0))) {
     const s = get();
     const d = bestDestination(s, car.lot);
-    if (!d || d.value <= d.quote.total || s.money < d.quote.total) continue;
+    if (!d || d.value <= d.quote.total || s.money < d.quote.total + storageDue(s, car)) continue;
     did({ type: 'ship.dispatch', carId: car.id, countryId: d.countryId, portId: d.route.portId, carrierId: d.route.carrierId, insured: worthInsuring(s, d.route.carrierId) });
   }
   for (const p of [...get().purchases]) {
@@ -88,7 +91,8 @@ function shipCars(get: Get, did: (a: GameAction) => boolean): void {
  * Агент: показывает прибывшие машины лучшему дилеру страны (бюджет × доверие × любимый класс) — сначала в своей стране,
  * свободными делами — в странах, где своего агента нет; просит сверх предложения (`crew.askMarkup`,
  * но не ниже порога) все раунды и соглашается, если выручка не ниже затрат на машину × (1 + `minMargin`). Ниже —
- * оставляет предложение истекать (машина ждёт следующего дня). Одна машина — одно дело.
+ * оставляет предложение истекать (машина ждёт следующего дня). Когда хранение уже платное, порог ниже на день хранения:
+ * ждать ещё день стоит столько же. Одна машина — одно дело.
  */
 function sellCars(get: Get, run: Run, e: Employee, task: SellTask): void {
   // Своя страна — первой; потом страны, где своего агента нет (машина там иначе ждала бы игрока).
@@ -107,7 +111,8 @@ function sellCars(get: Get, run: Run, e: Employee, task: SellTask): void {
     run({ type: 'crew.did', employeeId: e.id });
     // Порог в валюте торга: затраты на машину × (1 + маржа). Просьба никогда не ниже порога — иначе дилер согласится в убыток.
     const spent = car.cost + (car.shipment?.fee ?? 0);
-    const floorLocal = (cur: string) => (spent * (1 + task.minMargin)) / rateOf(get(), cur);
+    const meter = storageBilling(s0, car) ? storageRate(s0, car) : 0;
+    const floorLocal = (cur: string) => (spent * (1 + task.minMargin) - meter) / rateOf(get(), cur);
     for (let o = get().sales.offers[car.id]; o && o.roundsLeft > 0; o = get().sales.offers[car.id]) {
       const step = askStepOf(o.currency);
       run({ type: 'sale.ask', carId: car.id, price: Math.ceil(Math.max(o.offer * balance.crew.askMarkup, floorLocal(o.currency)) / step) * step });

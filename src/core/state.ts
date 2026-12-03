@@ -21,7 +21,7 @@ import { seedToState, type RngState } from './rng';
 import { storyTick } from './story/queue';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 43;
+export const STATE_VERSION = 44;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {

@@ -10,6 +10,8 @@ export interface Shipment {
   fee: number;
   /** Груз застрахован (v32): премия входит в `fee`, повреждение в пути возмещается деньгами. */
   insured: boolean;
+  /** Хранение в Японии, оплаченное при отправке (v44): входит в итог сделки. */
+  storage?: number;
 }
 
 export type CarStatus = 'in_garage' | 'shipping' | 'arrived';
@@ -32,6 +34,8 @@ export interface Car {
   seized: { untilMs: number; fine: number } | null;
   /** В ремонте (v39): что делают и до какого момента; нет — свободна. Отправить и продать нельзя, пока в ремонте. */
   repair?: CarRepair;
+  /** С какого момента машина стоит без дела (v44): оплачена на склад или прибыла. Хранение — core/storage/info.ts. */
+  idleSinceMs?: number;
 }
 
 /** Ремонт машины: `grade` — подготовка на складе (оценка на шаг выше), `damage` — устранение повреждения в пути. */

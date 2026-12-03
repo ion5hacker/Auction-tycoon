@@ -45,6 +45,8 @@ export const STATS = [
   'repairTime',
   /** Процент по кредитам за день, множитель (казначей). */
   'loanInterest',
+  /** Хранение машины сверх бесплатных дней, множитель: на складе в Японии (в порту своего склада) и в стране прибытия. */
+  'storage',
 ] as const;
 export const statSchema = z.enum(STATS);
 export type Stat = z.infer<typeof statSchema>;

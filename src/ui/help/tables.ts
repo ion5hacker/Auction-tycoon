@@ -113,4 +113,7 @@ export const helpVars = (): Record<string, string | number> => ({
   perModel: formatPercent(balance.collection.perModel.find((e) => e.stat === 'salePrice')?.mod ?? 0, 1),
   maxModels: balance.collection.maxModels,
   liked: formatPercent(balance.sales.likedBonus),
+  freeDays: balance.storage.freeDays,
+  storeJp: formatYen(balance.storage.japanPerDay),
+  storeAbroad: formatYen(balance.storage.abroadPerDay),
 });

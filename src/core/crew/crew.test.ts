@@ -47,6 +47,18 @@ describe('штат работает сам', () => {
     expect(workPerDay({ ...l, level: 3 })).toBe(w.perDay + 2 * (w.perDayPerLevel ?? 0));
   });
 
+  it('логист отправляет первыми дольше всех стоящие машины (их хранение дороже) и платит за хранение', () => {
+    const n = workPerDay(emp(hire(world(), 'logistician'), 'logistician'));
+    const now = dayStartMs(DAY) + 1;
+    // Свежие — первыми в списке склада, старые (уже на платном хранении) — в конце.
+    const fresh = Array.from({ length: n }, (_, i) => car(`f${i}`, { idleSinceMs: now }));
+    const old = car('old', { idleSinceMs: now - (balance.storage.freeDays + 2) * dayStartMs(1) });
+    const r = tickAll(hire(world({ garage: [...fresh, old] }), 'logistician')).state;
+    expect(r.garage.find((c) => c.id === 'old')!.status).toBe('shipping');
+    expect(r.garage.find((c) => c.id === 'old')!.shipment!.storage).toBe(2 * balance.storage.japanPerDay);
+    expect(r.garage.filter((c) => c.status === 'in_garage')).toHaveLength(1);
+  });
+
   it('логист оплачивает выигранное и отправляет со склада в выгодную страну; не больше дел в день, чем лимит', () => {
     const n = workPerDay(emp(hire(world(), 'logistician'), 'logistician'));
     const cars = Array.from({ length: n + 2 }, (_, i) => car(`g${i}`));

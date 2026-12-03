@@ -129,8 +129,8 @@ export const dealersSystem: System<DealerAction> = (state, action) => {
         // Дилер заплатил: деньги приходят, продажа записывается в книгу учёта в день оплаты (кассовый учёт).
         s = { ...s, receivables: s.receivables.filter((r) => r.dueAtMs > now) };
         for (const r of due) {
-          s = book(s, 'sale', r.amount, r.carId, r.dueAtMs);
-          events.push({ type: 'money.changed', delta: r.amount });
+          s = book(book(s, 'sale', r.amount, r.carId, r.dueAtMs), 'storage', -(r.storage ?? 0), r.carId, r.dueAtMs);
+          events.push({ type: 'money.changed', delta: r.amount - (r.storage ?? 0) });
         }
       }
       return { state: s, events };

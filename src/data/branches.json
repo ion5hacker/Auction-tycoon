@@ -22,6 +22,10 @@
       {
         "stat": "dealerNitpick",
         "mod": -0.2
+      },
+      {
+        "stat": "storage",
+        "mod": -0.5
       }
     ],
     "requires": {
@@ -54,6 +58,10 @@
       {
         "stat": "dealerNitpick",
         "mod": -0.2
+      },
+      {
+        "stat": "storage",
+        "mod": -0.5
       }
     ],
     "requires": {
@@ -86,6 +94,10 @@
       {
         "stat": "dealerNitpick",
         "mod": -0.2
+      },
+      {
+        "stat": "storage",
+        "mod": -0.5
       }
     ],
     "requires": {
@@ -118,6 +130,10 @@
       {
         "stat": "dealerNitpick",
         "mod": -0.2
+      },
+      {
+        "stat": "storage",
+        "mod": -0.5
       }
     ],
     "requires": {
@@ -150,6 +166,10 @@
       {
         "stat": "dealerNitpick",
         "mod": -0.2
+      },
+      {
+        "stat": "storage",
+        "mod": -0.5
       }
     ],
     "requires": {
@@ -182,6 +202,10 @@
       {
         "stat": "dealerNitpick",
         "mod": -0.2
+      },
+      {
+        "stat": "storage",
+        "mod": -0.5
       }
     ],
     "requires": {

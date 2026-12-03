@@ -359,6 +359,7 @@
     "inspectorChance": 0.8
   },
   "insurance": { "rate": 0.015 },
+  "storage": { "freeDays": 3, "japanPerDay": 3000, "abroadPerDay": 6000 },
   "repair": {
     "grade": { "minGrade": "2", "maxGrade": "4.5", "costShare": 0.7, "flat": 40000, "days": 1 },
     "damage": { "costShare": 0.5, "days": 0.5 }

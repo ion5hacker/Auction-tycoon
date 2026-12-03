@@ -22,12 +22,14 @@ export interface Receivable {
   /** Сумма в иенах (курс уже применён в момент продажи). */
   amount: number;
   dueAtMs: number;
+  /** Хранение, которое удержится из оплаты (v44). */
+  storage?: number;
 }
 
 /** Строка книги учёта: деньги, ушедшие или пришедшие по машине. */
 export interface LedgerEntry {
   atMs: number;
-  kind: 'purchase' | 'freight' | 'sale' | 'salary' | 'office' | 'interest' | 'loan';
+  kind: 'purchase' | 'freight' | 'sale' | 'salary' | 'office' | 'interest' | 'loan' | 'storage';
   /** Со знаком: расход отрицательный. */
   amount: number;
   carId: string;
@@ -52,6 +54,8 @@ export interface Deal {
   /** Полная стоимость покупки со сборами и фрахт. */
   cost: number;
   freight: number;
+  /** Хранение, удержанное из выручки (v44; у старых сделок нет). */
+  storage?: number;
   profit: number;
 }
 
@@ -75,6 +79,8 @@ export interface DaySummary {
   office: number;
   /** Проценты по кредитам. */
   interest: number;
+  /** Хранение машин сверх бесплатных дней. */
+  storage: number;
   /** Кредитные деньги за день: взято минус возвращено. В «итого» не входят: это долг, а не доход. */
   loans: number;
   revenue: number;

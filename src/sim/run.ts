@@ -41,17 +41,26 @@ export interface SimResult {
   collection: number;
   /** День банкротства (игра замерла) или null. */
   bankruptDay: number | null;
+  /** Сколько заплачено за хранение за всю игру, иены (по записям книги учёта). */
+  storagePaid: number;
 }
 
 /** Бот играет `days` игровых дней от стартовых денег. Детерминирован по (seed, strategy). */
 export function runSim<S extends Strategy = Strategy>(seed: string, days: number, strategy: S = DEFAULT_STRATEGY as S, play: PlayDay<S> = playDay as PlayDay<S>, start: Partial<GameState> = {}): SimResult {
   let s: GameState = { ...createInitialState(seed, 0), ...start };
   let repairs = 0;
+  let storagePaid = 0;
+  const seen = new WeakSet<object>(); // книга учёта чистится от старых записей — считаем каждую запись один раз
   const rows: DayRow[] = [];
   for (let day = 0; day < days; day++) {
     const before = s.garage.filter((c) => c.repair).map((c) => c.id);
     s = play(s, day, strategy);
     repairs += s.garage.filter((c) => c.repair && !before.includes(c.id)).length;
+    for (const e of s.ledger) {
+      if (seen.has(e)) continue;
+      seen.add(e);
+      if (e.kind === 'storage') storagePaid -= e.amount;
+    }
     const stock = s.garage.reduce((sum, c) => sum + c.cost + (c.shipment?.fee ?? 0), 0) + s.purchases.reduce((sum, p) => sum + p.cost, 0) + s.collection.cars.reduce((sum, c) => sum + c.cost, 0);
     rows.push({ day: day + 1, money: s.money, netWorth: s.money + stock, deals: s.sales.stats.deals, profit: s.sales.stats.profit, level: s.level, rank: s.rank, debt: totalDebt(s), countries: countries.filter((c) => meetsRequires(s, c.requires)).length, assets: s.warehouses.owned.length + s.fleet.owned.length + s.branches.owned.length });
   }
@@ -65,6 +74,7 @@ export function runSim<S extends Strategy = Strategy>(seed: string, days: number
     repairs,
     bankruptDay: s.bankruptcy ? s.bankruptcy.day + 1 : null,
     collection: s.collection.cars.length,
+    storagePaid,
     lossShare: journal.length ? journal.filter((d) => d.profit < 0).length / journal.length : 0,
   };
 }

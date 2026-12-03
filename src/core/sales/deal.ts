@@ -4,6 +4,7 @@ import { dealerPayDelayMs, trustAfterSale, trustOf } from '../dealers/trust';
 import { rateOf, toYen, baseRateOf } from '../fx/rates';
 import { book } from '../ledger';
 import { addToMarket } from '../market/saturation';
+import { storageDue } from '../storage/info';
 import type { GameState } from '../state';
 import type { SystemResult } from '../systems/types';
 import type { Deal } from './types';
@@ -18,6 +19,9 @@ export function closeDeal(state: GameState, carId: string, dealerId: string, cur
   const car = state.garage.find((c) => c.id === carId)!;
   const freight = car.shipment?.fee ?? 0;
   const price = toYen(state, currency, local);
+  // Хранение в стране прибытия удерживается из оплаты дилера (не больше неё); японское уже оплачено при отправке.
+  const abroad = Math.min(storageDue(state, car), Math.max(0, price - prepaid));
+  const storage = (car.shipment?.storage ?? 0) + abroad;
   const deal: Deal = {
     carId: car.id,
     modelId: car.lot.modelId,
@@ -31,7 +35,8 @@ export function closeDeal(state: GameState, carId: string, dealerId: string, cur
     fxEffect: price - Math.round(local * baseRateOf(currency)),
     cost: car.cost,
     freight,
-    profit: price - car.cost - freight,
+    ...(storage > 0 ? { storage } : {}),
+    profit: price - car.cost - freight - storage,
   };
   const { [carId]: _closed, ...offers } = state.sales.offers;
   const scope = { country: car.shipment!.countryId }; // свой филиал в стране дилера
@@ -50,10 +55,10 @@ export function closeDeal(state: GameState, carId: string, dealerId: string, cur
   };
   const sale = { type: 'car.sold' as const, carId: car.id, dealerId, price, profit: deal.profit };
   if (delay > 0) {
-    const receivable = { carId: car.id, dealerId, amount: price - prepaid, dueAtMs: deal.soldAtMs + delay };
+    const receivable = { carId: car.id, dealerId, amount: price - prepaid, dueAtMs: deal.soldAtMs + delay, ...(abroad > 0 ? { storage: abroad } : {}) };
     return { state: { ...sold, receivables: [...sold.receivables, receivable] }, events: [sale] };
   }
   const due = price - prepaid;
-  const next = book(sold, 'sale', due, car.id, deal.soldAtMs);
-  return { state: next, events: [{ type: 'money.changed', delta: due }, sale] };
+  const next = book(book(sold, 'sale', due, car.id, deal.soldAtMs), 'storage', -abroad, car.id, deal.soldAtMs);
+  return { state: next, events: [{ type: 'money.changed', delta: due - abroad }, sale] };
 }

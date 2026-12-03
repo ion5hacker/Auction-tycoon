@@ -11,6 +11,7 @@ import { meetsRequires } from '../requires';
 import { hasStaff } from '../staff/effects';
 import { noop, type System } from './types';
 import { DAY_MS } from '../day';
+import { storageDue } from '../storage/info';
 
 export type LogisticsAction =
   | { type: 'ship.dispatch'; carId: string; countryId: string; portId: string; carrierId: string; insured?: boolean }
@@ -58,12 +59,14 @@ export const logisticsSystem: System<LogisticsAction> = (state, action) => {
     if (!quote) return noop(state);
     const insured = action.insured === true;
     const total = quote.total + (insured ? insurancePremium(car.cost) : 0);
-    if (state.money < total) return noop(state);
+    const storage = storageDue(state, car); // стоянка в Японии отпускает машину, только когда хранение оплачено
+    if (state.money < total + storage) return noop(state);
     // Машина ждёт ближайший рейс перевозчика: `departedAtMs` — время вылета (может быть в будущем).
-    const shipment = { countryId: country.id, portId: action.portId, carrierId: action.carrierId, departedAtMs: quote.departsAtMs, arrivesAtMs: quote.arrivesAtMs, fee: total, insured };
+    const shipment = { countryId: country.id, portId: action.portId, carrierId: action.carrierId, departedAtMs: quote.departsAtMs, arrivesAtMs: quote.arrivesAtMs, fee: total, insured, ...(storage > 0 ? { storage } : {}) };
+    const s = book({ ...state, garage: state.garage.map((c) => (c === car ? { ...c, status: 'shipping', shipment } : c)) }, 'freight', -total, car.id);
     return {
-      state: book({ ...state, garage: state.garage.map((c) => (c === car ? { ...c, status: 'shipping', shipment } : c)) }, 'freight', -total, car.id),
-      events: [{ type: 'money.changed', delta: -total }, { type: 'ship.sent', carId: car.id, countryId: country.id }],
+      state: book(s, 'storage', -storage, car.id),
+      events: [{ type: 'money.changed', delta: -(total + storage) }, { type: 'ship.sent', carId: car.id, countryId: country.id }],
     };
   }
 
@@ -82,7 +85,7 @@ export const logisticsSystem: System<LogisticsAction> = (state, action) => {
         // Страховка возмещает потерю цены: долю повреждения от застрахованной стоимости (полной цены покупки).
         if (c.shipment.insured) payouts.push({ carId: c.id, amount: Math.round(c.cost * damage) });
       }
-      return { ...c, status: 'arrived' as const, damage, seized };
+      return { ...c, status: 'arrived' as const, damage, seized, idleSinceMs: c.shipment.arrivesAtMs };
     });
     // Срок задержания вышел — таможня отпускает машину бесплатно (в том числе задним числом при офлайн-догоне).
     const released = garage.map((c) => {

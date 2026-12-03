@@ -4,6 +4,7 @@ import { carById, countries, dealers } from '../../data';
 import { t } from '../../i18n';
 import { useGame } from '../../store/gameStore';
 import { CarRow } from '../garage/CarRow';
+import { StorageNote } from '../garage/StorageNote';
 import { SeizedNotice } from '../garage/SeizedNotice';
 import { Hub } from '../Hub';
 import { requirementText } from '../requirements';
@@ -55,6 +56,7 @@ function CarsForSale() {
         const fits = local.find((d) => board.some((w) => w.dealerId === d.id && lotMatches(c.lot, w)));
         return (
           <CarRow key={c.id} lot={c.lot} testId={`sellable-${c.id}`}>
+            <StorageNote car={c} />
             {fits && (
               <p class="live-leader" data-leader="player" data-testid={`fits-notice-${c.id}`}>
                 {t('board.fitsDealer', { pct: formatPercent(balance.board.premium), dealer: t(fits.nameKey) })}

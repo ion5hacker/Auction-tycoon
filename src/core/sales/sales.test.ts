@@ -189,7 +189,7 @@ describe('книга учёта и сводка дня', () => {
     s = run(s, { type: 'pay.purchase', lotId: lot.id }).state;
     s = run(s, { type: 'ship.dispatch', carId: lot.id, countryId: 'russia', portId: 'toyama', carrierId: 'tokai_line' }).state;
     const fee = s.garage[0]!.shipment!.fee;
-    expect(daySummary(s.ledger, 0)).toEqual({ day: 0, purchases: 900_000, freight: fee, salaries: 0, office: 0, interest: 0, loans: 0, revenue: 0, net: -900_000 - fee });
+    expect(daySummary(s.ledger, 0)).toEqual({ day: 0, purchases: 900_000, freight: fee, salaries: 0, office: 0, interest: 0, storage: 0, loans: 0, revenue: 0, net: -900_000 - fee });
     s = { ...s, clock: { ...s.clock, gameMs: DAY * 2 } };
     s = tickAll(s).state;
     s = run(s, { type: 'sale.open', carId: lot.id, dealerId: vadim.id }).state;
@@ -201,7 +201,8 @@ describe('книга учёта и сводка дня', () => {
   it('старые записи вычищаются по ledgerKeepDays', () => {
     let s = world();
     s = { ...s, ledger: [{ atMs: 0, kind: 'sale', amount: 1, carId: 'a' }] };
-    s = { ...s, clock: { ...s.clock, gameMs: DAY * (balance.sales.ledgerKeepDays + 2) }, garage: [arrivedCar()] };
+    // Машина прибыла только что: хранение не набежало, в книге — одна запись о продаже.
+    s = { ...s, clock: { ...s.clock, gameMs: DAY * (balance.sales.ledgerKeepDays + 2) }, garage: [{ ...arrivedCar(), idleSinceMs: DAY * (balance.sales.ledgerKeepDays + 2) }] };
     s = run(open(s), { type: 'sale.accept', carId: ID }).state;
     expect(s.ledger.map((e) => e.carId)).toEqual([ID]);
   });

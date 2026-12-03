@@ -28,14 +28,17 @@ const dealSchema = z.object({
   fxEffect: z.number().int(),
   cost: z.number().int().min(0),
   freight: z.number().int().min(0),
+  /** Хранение, удержанное из выручки (v44; у старых сделок нет). */
+  storage: z.number().int().min(0).optional(),
   profit: z.number().int(),
 });
 
-export const receivableSchema = z.object({ carId: z.string(), dealerId: z.string(), amount: z.number().int().min(0), dueAtMs: z.number() });
+/** Долг дилера; `storage` — хранение, которое удержится из оплаты в день оплаты (v44). */
+export const receivableSchema = z.object({ carId: z.string(), dealerId: z.string(), amount: z.number().int().min(0), dueAtMs: z.number(), storage: z.number().int().min(0).optional() });
 
 export const ledgerEntrySchema = z.object({
   atMs: z.number(),
-  kind: z.enum(['purchase', 'freight', 'sale', 'salary', 'office', 'interest', 'loan']),
+  kind: z.enum(['purchase', 'freight', 'sale', 'salary', 'office', 'interest', 'loan', 'storage']),
   amount: z.number().int(),
   carId: z.string(),
 });

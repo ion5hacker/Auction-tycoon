@@ -19,7 +19,7 @@ export function book(state: GameState, kind: LedgerEntry['kind'], delta: number,
   return addLedger({ ...state, money: state.money + delta }, { atMs, kind, amount: delta, carId: ref });
 }
 
-const empty = (day: number): DaySummary => ({ day, purchases: 0, freight: 0, salaries: 0, office: 0, interest: 0, loans: 0, revenue: 0, net: 0 });
+const empty = (day: number): DaySummary => ({ day, purchases: 0, freight: 0, salaries: 0, office: 0, interest: 0, storage: 0, loans: 0, revenue: 0, net: 0 });
 
 function add(s: DaySummary, e: LedgerEntry): void {
   switch (e.kind) {
@@ -28,6 +28,7 @@ function add(s: DaySummary, e: LedgerEntry): void {
     case 'salary': s.salaries += -e.amount; break;
     case 'office': s.office += -e.amount; break;
     case 'interest': s.interest += -e.amount; break;
+    case 'storage': s.storage += -e.amount; break;
     case 'sale': s.revenue += e.amount; break;
     case 'loan': s.loans += e.amount; return; // долг не доход и не расход: в «итого» не входит
   }

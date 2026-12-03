@@ -18,6 +18,10 @@
       {
         "stat": "freight",
         "mod": -0.12
+      },
+      {
+        "stat": "storage",
+        "mod": -1
       }
     ],
     "requires": {
@@ -43,6 +47,10 @@
       {
         "stat": "freight",
         "mod": -0.12
+      },
+      {
+        "stat": "storage",
+        "mod": -1
       }
     ],
     "requires": {
@@ -68,6 +76,10 @@
       {
         "stat": "freight",
         "mod": -0.12
+      },
+      {
+        "stat": "storage",
+        "mod": -1
       }
     ],
     "requires": {
@@ -93,6 +105,10 @@
       {
         "stat": "freight",
         "mod": -0.12
+      },
+      {
+        "stat": "storage",
+        "mod": -1
       }
     ],
     "requires": {
@@ -118,6 +134,10 @@
       {
         "stat": "freight",
         "mod": -0.12
+      },
+      {
+        "stat": "storage",
+        "mod": -1
       }
     ],
     "requires": {
@@ -143,6 +163,10 @@
       {
         "stat": "freight",
         "mod": -0.12
+      },
+      {
+        "stat": "storage",
+        "mod": -1
       }
     ],
     "requires": {

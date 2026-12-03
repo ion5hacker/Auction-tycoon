@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { achievementById, achievements, balance, carById, cars } from '../../data';
 import { goalValue, legacyGoals } from '../achievements/progress';
-import { collectedModels, keepBlock } from '../collection/info';
+import { collectedModels } from '../collection/info';
+import { keepBlock } from '../collection/keep';
 import { statMod } from '../effects';
 import { applyAction } from '../game';
 import type { Car } from '../logistics/types';

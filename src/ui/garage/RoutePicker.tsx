@@ -6,6 +6,7 @@ import { t } from '../../i18n';
 import { formatDuration, formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 import { insurancePremium } from '../../core/systems/logistics';
+import { storageDue } from '../../core/storage/info';
 import { LoanHint } from '../LoanHint';
 
 /** Shipping route for a car in stock: pick the port and the carrier, see the live quote, send. */
@@ -26,7 +27,8 @@ export function RoutePicker({ car, countryId }: { car: Car; countryId: string })
   const quote = shippingQuote(game, { hallId, countryId, portId, carrierId });
   const full = carrierFull(game, carrierId);
   const premium = insurancePremium(car.cost);
-  const total = quote ? quote.total + (insured ? premium : 0) : 0;
+  const storage = storageDue(game, car); // paid when the car leaves the yard
+  const total = quote ? quote.total + (insured ? premium : 0) + storage : 0;
   const poor = !quote || game.money < total || full;
   const id = car.id;
 
@@ -66,6 +68,7 @@ export function RoutePicker({ car, countryId }: { car: Car; countryId: string })
           <button class="btn chip" aria-pressed={insured} data-testid={`insure-${id}`} onClick={() => setInsured(!insured)}>
             {t(insured ? 'garage.insured' : 'garage.insure', { amount: formatYen(premium) })}
           </button>
+          {storage > 0 && <p class="live-note" data-sign="neg" data-testid={`quote-storage-${id}`}>{t('garage.quote.storage', { amount: formatYen(storage) })}</p>}
           <p class="live-leader" data-leader="player" data-testid={`quote-total-${id}`}>
             {t('garage.quote.total', { total: formatYen(total), time: formatDuration(quote.waitMs + quote.travelMs) })}
           </p>

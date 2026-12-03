@@ -10,6 +10,8 @@ export const shipmentSchema = z.object({
   fee: z.number().int().min(0),
   /** Груз застрахован (v32): повреждение в пути возмещается. */
   insured: z.boolean(),
+  /** Хранение в Японии, оплаченное при отправке (v44). */
+  storage: z.number().int().min(0).optional(),
 });
 
 export const carSchema = z.object({
@@ -24,5 +26,6 @@ export const carSchema = z.object({
   seized: z.object({ untilMs: z.number(), fine: z.number().int().min(0) }).nullable(),
   /** В ремонте (v39). */
   repair: z.object({ kind: z.enum(['grade', 'damage']), untilMs: z.number() }).optional(),
+  idleSinceMs: z.number().optional(),
   shipment: shipmentSchema.nullable(),
 });

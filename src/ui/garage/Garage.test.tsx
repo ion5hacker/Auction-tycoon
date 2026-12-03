@@ -156,3 +156,21 @@ describe('экран «Порт»', () => {
   });
 });
 
+
+describe('хранение на карточке машины', () => {
+  it('в бесплатные дни — сколько осталось; потом — цена дня и набежавшее, и оно входит в итог отправки', async () => {
+    const { balance } = await import('../../data');
+    const DAY = balance.dayLengthMinutes * 60_000;
+    const g = createInitialState('garage-ui', T0);
+    const gameMs = g.clock.gameMs;
+    const stock = (idleSinceMs: number) => ({ id, lot: mkLot(QUIET), price: 200_000, cost: COST, boughtAtMs: 0, idleSinceMs, damage: 0, seized: null, status: 'in_garage' as const, shipment: null });
+    setup({ purchases: [], garage: [stock(gameMs)] });
+    let root = mount();
+    expect($(root, `storage-${id}`)!.textContent).toBe(t('storage.grace', { days: 0, left: balance.storage.freeDays, rate: formatYen(balance.storage.japanPerDay) }));
+    setup({ purchases: [], garage: [stock(gameMs - (balance.storage.freeDays + 2) * DAY)] });
+    root = mount();
+    const due = 2 * balance.storage.japanPerDay;
+    expect($(root, `storage-${id}`)!.textContent).toBe(t('storage.paid', { days: balance.storage.freeDays + 2, rate: formatYen(balance.storage.japanPerDay), due: formatYen(due) }));
+    expect($(root, `quote-storage-${id}`)!.textContent).toBe(t('garage.quote.storage', { amount: formatYen(due) }));
+  });
+});

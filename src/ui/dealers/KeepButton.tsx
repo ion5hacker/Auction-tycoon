@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { keepBlock } from '../../core/collection/info';
+import { keepBlock } from '../../core/collection/keep';
 import type { Car } from '../../core/logistics/types';
 import { t } from '../../i18n';
 import { useGame } from '../../store/gameStore';

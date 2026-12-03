@@ -21,6 +21,7 @@ export function DaySummary() {
     ['salaries', neg(sum.salaries)],
     ['office', neg(sum.office)],
     ['interest', neg(sum.interest)],
+    ['storage', neg(sum.storage)],
     ['revenue', sum.revenue],
     ['net', sum.net],
     ['loans', sum.loans],

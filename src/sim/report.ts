@@ -16,7 +16,7 @@ export function formatReport(title: string, r: SimResult, every = 10): string {
     lines.push(`${String(row.day).padStart(4)} ${'#'.repeat(Math.max(0, Math.round((row.netWorth / max) * 40)))}`);
   }
   const days = r.rows.length || 1;
-  lines.push(`deals ${r.deals} (${(r.deals / days).toFixed(2)}/day), profit ${Math.round(r.profit).toLocaleString('en-US')}, loss-making ${(r.lossShare * 100).toFixed(0)}%`);
+  lines.push(`deals ${r.deals} (${(r.deals / days).toFixed(2)}/day), profit ${Math.round(r.profit).toLocaleString('en-US')}, loss-making ${(r.lossShare * 100).toFixed(0)}%, storage ${Math.round(r.storagePaid).toLocaleString('en-US')}`);
   if (r.owned.length) lines.push(`owned: ${r.owned.join(', ')}`);
   if (r.bankruptDay !== null) lines.push(`BANKRUPT on day ${r.bankruptDay}`);
   lines.push(`rivals: took ${r.rivals.taken}, lost to bot ${r.rivals.beaten}, won ${r.rivals.wins}; repairs ≥${r.repairs}, collection ${r.collection}`);

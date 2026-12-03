@@ -20,7 +20,7 @@ export const financeSystem: System<FinanceAction> = (state, action) => {
       {
         ...state,
         purchases: state.purchases.filter((x) => x !== p),
-        garage: [...state.garage, { id: p.lot.id, lot: p.lot, price: p.price, cost: p.cost, boughtAtMs: now, damage: 0, seized: null, status: 'in_garage', shipment: null }],
+        garage: [...state.garage, { id: p.lot.id, lot: p.lot, price: p.price, cost: p.cost, boughtAtMs: now, idleSinceMs: now, damage: 0, seized: null, status: 'in_garage', shipment: null }],
       },
       'purchase',
       -p.cost,
