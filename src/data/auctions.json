@@ -50,10 +50,10 @@
     "requires": {
       "rank": 3
     },
-    "transferBase": 25000,
+    "transferBase": 0,
     "pos": {
-      "x": -50,
-      "y": 245
+      "x": 149,
+      "y": 818
     },
     "classWeights": {
       "suv": 4,
@@ -87,8 +87,8 @@
     },
     "transferBase": 20000,
     "pos": {
-      "x": -5,
-      "y": -30
+      "x": -6,
+      "y": -24
     },
     "ageYears": {
       "min": 25,
@@ -119,8 +119,8 @@
     },
     "transferBase": 18000,
     "pos": {
-      "x": -400,
-      "y": -130
+      "x": -377,
+      "y": -111
     }
   },
   {
@@ -147,8 +147,8 @@
     },
     "transferBase": 12000,
     "pos": {
-      "x": -245,
-      "y": -55
+      "x": -250,
+      "y": -57
     },
     "classWeights": {
       "minivan": 1.5,
@@ -179,8 +179,8 @@
     },
     "transferBase": 20000,
     "pos": {
-      "x": 5,
-      "y": 130
+      "x": 106,
+      "y": 286
     },
     "classWeights": {
       "suv": 2.5,
@@ -211,8 +211,8 @@
     },
     "transferBase": 8000,
     "pos": {
-      "x": -120,
-      "y": 180
+      "x": -59,
+      "y": 246
     },
     "classWeights": {
       "suv": 1.5,
@@ -246,8 +246,8 @@
     },
     "transferBase": 15000,
     "pos": {
-      "x": -385,
-      "y": -120
+      "x": -373,
+      "y": -108
     },
     "classWeights": {
       "hatch": 2,
@@ -281,8 +281,8 @@
     },
     "transferBase": 12000,
     "pos": {
-      "x": -120,
-      "y": -55
+      "x": -118,
+      "y": -79
     },
     "classWeights": {
       "hatch": 2,
@@ -316,8 +316,8 @@
     },
     "transferBase": 10000,
     "pos": {
-      "x": 15,
-      "y": -5
+      "x": 6,
+      "y": -3
     },
     "classWeights": {
       "minivan": 2,

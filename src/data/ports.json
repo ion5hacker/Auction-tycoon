@@ -1,8 +1,8 @@
 [
-  { "id": "toyama", "nameKey": "port.toyama.name", "pos": { "x": -220, "y": 60 }, "portFee": 10000 },
-  { "id": "fushiki", "nameKey": "port.fushiki.name", "pos": { "x": -225, "y": 70 }, "portFee": 5000 },
-  { "id": "niigata", "nameKey": "port.niigata.name", "pos": { "x": -130, "y": 190 }, "portFee": 15000 },
-  { "id": "yokohama", "nameKey": "port.yokohama.name", "pos": { "x": -5, "y": -30 }, "portFee": 20000 },
-  { "id": "nagoya", "nameKey": "port.nagoya.name", "pos": { "x": -250, "y": -60 }, "portFee": 12000 },
-  { "id": "osaka", "nameKey": "port.osaka.name", "pos": { "x": -400, "y": -130 }, "portFee": 12000 }
+  { "id": "toyama", "nameKey": "port.toyama.name", "pos": { "x": -233, "y": 119 }, "portFee": 10000 },
+  { "id": "fushiki", "nameKey": "port.fushiki.name", "pos": { "x": -238, "y": 121 }, "portFee": 5000 },
+  { "id": "niigata", "nameKey": "port.niigata.name", "pos": { "x": -58, "y": 243 }, "portFee": 15000 },
+  { "id": "yokohama", "nameKey": "port.yokohama.name", "pos": { "x": -3, "y": -26 }, "portFee": 20000 },
+  { "id": "nagoya", "nameKey": "port.nagoya.name", "pos": { "x": -255, "y": -70 }, "portFee": 12000 },
+  { "id": "osaka", "nameKey": "port.osaka.name", "pos": { "x": -383, "y": -115 }, "portFee": 12000 }
 ]

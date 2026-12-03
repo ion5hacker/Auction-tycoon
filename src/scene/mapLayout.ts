@@ -1,5 +1,6 @@
 import type { AnimItem } from './draw';
 import { auctions, countryById, ports } from '../data';
+import { alongPath, seaRoute } from './mapRoutes';
 import type { Car } from '../core/logistics/types';
 import type { GameState } from '../core/state';
 import { mapData } from './assets';
@@ -23,28 +24,41 @@ export function project(x: number, y: number): [number, number] {
   return [Math.round((x - world.minX) * KM_TO_PX), Math.round((world.maxY - y) * KM_TO_PX)];
 }
 
-/** Точка внутри многоугольника (чётность пересечений луча). */
-export function inPolygon(x: number, y: number, poly: readonly (readonly [number, number])[]): boolean {
-  let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i]!;
-    const [xj, yj] = poly[j]!;
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
-}
+export { inPolygon, onLand } from './mapRoutes';
 
-export const onLand = (x: number, y: number): boolean => mapData.land.some((p) => inPolygon(x, y, p as [number, number][]));
-
-/** Положение судна в километрах: до вылета — в порту, в пути — на линии порт → страна по времени, после прибытия — в порту назначения. */
+/** Положение судна в километрах: до вылета — в порту, в пути — на морском пути порт → страна по времени, после прибытия — в стране назначения. */
 export function shipPosition(car: Car, nowMs: number): { x: number; y: number } | null {
   const sh = car.shipment;
   if (car.status !== 'shipping' || !sh) return null;
-  const port = ports.find((p) => p.id === sh.portId);
-  const country = countryById.get(sh.countryId);
-  if (!port || !country) return null;
-  const done = Math.min(1, Math.max(0, (nowMs - sh.departedAtMs) / Math.max(1, sh.arrivesAtMs - sh.departedAtMs)));
-  return { x: port.pos.x + (country.mapPos.x - port.pos.x) * done, y: port.pos.y + (country.mapPos.y - port.pos.y) * done };
+  const path = seaRoute(sh.portId, sh.countryId);
+  if (!path) return null;
+  const done = (nowMs - sh.departedAtMs) / Math.max(1, sh.arrivesAtMs - sh.departedAtMs);
+  return alongPath(path, done);
+}
+
+export type Compass = 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'nw';
+const COMPASS: Compass[] = ['e', 'ne', 'n', 'nw', 'w', 'sw', 's', 'se'];
+
+/** Куда уходит маршрут из Японии (от Токио к точке страны на краю карты): одна из восьми сторон света. */
+export function compass(x: number, y: number): Compass {
+  const deg = (Math.atan2(y, x) * 180) / Math.PI;
+  return COMPASS[(Math.round(deg / 45) + 8) % 8]!;
+}
+
+/** Подписи направлений у края карты: страны, сгруппированные по стороне света, и точка (пиксели холста) — середина их отметок. */
+export function routeLabels(): { dir: Compass; countryIds: string[]; x: number; y: number }[] {
+  const groups = new Map<Compass, { countryIds: string[]; xs: number[]; ys: number[] }>();
+  for (const c of countryById.values()) {
+    const dir = compass(c.mapPos.x, c.mapPos.y);
+    const g = groups.get(dir) ?? { countryIds: [], xs: [], ys: [] };
+    const [x, y] = project(c.mapPos.x, c.mapPos.y);
+    g.countryIds.push(c.id);
+    g.xs.push(x);
+    g.ys.push(y);
+    groups.set(dir, g);
+  }
+  const mean = (a: number[]) => Math.round(a.reduce((s, v) => s + v, 0) / a.length);
+  return [...groups].map(([dir, g]) => ({ dir, countryIds: g.countryIds, x: mean(g.xs), y: mean(g.ys) }));
 }
 
 const SHIP_W = 7;
@@ -52,7 +66,7 @@ const SHIP_H = 4;
 
 /**
  * Состояние → что рисовать на карте (чистая функция, как `buildScene`): море, суша, пунктир маршрутов
- * порт → страна, порты и залы точками, точки назначения, суда в пути с цветом перевозчика.
+ * порт → страна по морю, залы и порты точками (порты поверх: в портовом городе зал не прячет порт), точки назначения, суда в пути с цветом перевозчика.
  * Суда в одной точке сдвигаются по вертикали, чтобы не слипаться.
  */
 export function buildMap(state: GameState): MapItem[] {
@@ -63,19 +77,19 @@ export function buildMap(state: GameState): MapItem[] {
   const used = new Set(state.garage.flatMap((car) => (car.shipment ? [car.shipment.countryId] : [])));
   for (const country of countryById.values()) {
     for (const portId of country.ports) {
-      const port = ports.find((p) => p.id === portId)!;
-      items.push({ kind: 'line', from: project(port.pos.x, port.pos.y), to: project(country.mapPos.x, country.mapPos.y), color: c.route });
+      const path = seaRoute(portId, country.id)!.map(([x, y]) => project(x, y));
+      for (let i = 1; i < path.length; i++) items.push({ kind: 'line', from: path[i - 1]!, to: path[i]!, color: c.route });
     }
     const [x, y] = project(country.mapPos.x, country.mapPos.y);
     items.push({ kind: 'rect', x: x - 2, y: y - 2, w: 5, h: used.has(country.id) ? 5 : 3, color: c.country });
   }
-  for (const port of ports) {
-    const [x, y] = project(port.pos.x, port.pos.y);
-    items.push({ kind: 'rect', x: x - 1, y: y - 1, w: 3, h: 3, color: c.port });
-  }
   for (const hall of auctions) {
     const [x, y] = project(hall.pos.x, hall.pos.y);
     items.push({ kind: 'rect', x: x - 1, y: y - 1, w: 3, h: 3, color: c.hall });
+  }
+  for (const port of ports) {
+    const [x, y] = project(port.pos.x, port.pos.y);
+    items.push({ kind: 'rect', x: x - 1, y: y - 1, w: 3, h: 3, color: c.port });
   }
 
   const stack = new Map<string, number>();
@@ -86,7 +100,8 @@ export function buildMap(state: GameState): MapItem[] {
     const key = `${x},${y}`;
     const n = stack.get(key) ?? 0;
     stack.set(key, n + 1);
-    const sx = x - Math.floor(SHIP_W / 2);
+    // У края карты (страны стоят на кромке) судно с волнами прижимается внутрь холста.
+    const sx = Math.min(MAP_W - SHIP_W - 2, Math.max(2, x - Math.floor(SHIP_W / 2)));
     const sy = y - SHIP_H - n * (SHIP_H + 1);
     // Судно качается на волнах: волны под корпусом, само судно — кадры с вертикальным сдвигом (anims.json).
     items.push({ kind: 'anim', anim: 'waves', x: sx - 2, y: sy + SHIP_H - 1 });

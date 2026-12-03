@@ -56,7 +56,7 @@ const pointSchema = z.tuple([z.number(), z.number()]);
 
 /**
  * Карта портов: размер холста, «мир» в километрах (та же система координат, что у залов, портов и стран),
- * контуры суши многоугольниками, цвета (имена палитры) и цвет судов каждого перевозчика.
+ * контуры суши многоугольниками (`scripts/map/coast.mjs` из Natural Earth), морские точки пути, цвета (имена палитры) и цвет судов каждого перевозчика.
  */
 export const mapSchema = z.object({
   size: z.tuple([z.number().int().positive(), z.number().int().positive()]),
@@ -64,6 +64,8 @@ export const mapSchema = z.object({
   colors: z.object({ sea: z.string(), land: z.string(), coast: z.string(), route: z.string(), port: z.string(), hall: z.string(), country: z.string() }),
   carrierColors: z.record(z.string(), z.string()),
   land: z.array(z.array(pointSchema).min(3)).min(1),
+  /** Морские точки пути (проливы, мысы): суда идут от порта к стране по кратчайшей ломаной через них, не по суше. */
+  waypoints: z.array(pointSchema),
 });
 
 /**

@@ -26,8 +26,8 @@
       "niigata"
     ],
     "mapPos": {
-      "x": -440,
-      "y": 235
+      "x": -1125,
+      "y": 820
     }
   },
   {
@@ -55,8 +55,8 @@
     "nameToKey": "country.mongolia.to",
     "nameInKey": "country.mongolia.in",
     "mapPos": {
-      "x": -450,
-      "y": 190
+      "x": -1125,
+      "y": 940
     },
     "ports": [
       "toyama",
@@ -87,8 +87,8 @@
     "nameToKey": "country.kyrgyzstan.to",
     "nameInKey": "country.kyrgyzstan.in",
     "mapPos": {
-      "x": -450,
-      "y": 145
+      "x": -1125,
+      "y": 700
     },
     "ports": [
       "toyama",
@@ -121,8 +121,8 @@
     "nameToKey": "country.new_zealand.to",
     "nameInKey": "country.new_zealand.in",
     "mapPos": {
-      "x": 55,
-      "y": -130
+      "x": 500,
+      "y": -790
     },
     "ports": [
       "yokohama",
@@ -148,8 +148,8 @@
     },
     "baseShippingMinutes": 16,
     "mapPos": {
-      "x": 46,
-      "y": -24
+      "x": 570,
+      "y": 150
     },
     "ports": [
       "yokohama",
@@ -184,8 +184,8 @@
     },
     "baseShippingMinutes": 20,
     "mapPos": {
-      "x": -452,
-      "y": -158
+      "x": -1125,
+      "y": -560
     },
     "ports": [
       "osaka",
@@ -232,8 +232,8 @@
       "osaka"
     ],
     "mapPos": {
-      "x": -455,
-      "y": -80
+      "x": -1050,
+      "y": -790
     }
   },
   {
@@ -267,8 +267,8 @@
       "yokohama"
     ],
     "mapPos": {
-      "x": -300,
-      "y": -150
+      "x": -850,
+      "y": -790
     }
   }
 ]

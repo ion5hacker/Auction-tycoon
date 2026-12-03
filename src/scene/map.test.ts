@@ -4,7 +4,8 @@ import type { Car } from '../core/logistics/types';
 import { createInitialState, type GameState } from '../core/state';
 import { anims, mapData, palette, spriteManifest } from './assets';
 import { drawMap } from './mapDraw';
-import { buildMap, inPolygon, KM_TO_PX, MAP_H, MAP_W, onLand, project, shipPosition, type MapItem } from './mapLayout';
+import { buildMap, compass, inPolygon, KM_TO_PX, MAP_H, MAP_W, onLand, project, routeLabels, shipPosition, type MapItem } from './mapLayout';
+import { alongPath, coastDistance, crossesLand, HARBOR_KM, seaRoute } from './mapRoutes';
 import type { Painter } from './draw';
 
 const MIN = 60_000;
@@ -22,10 +23,27 @@ const world = (garage: Car[], nowMs = 0): GameState => {
 const sprites = (items: MapItem[]) => items.filter((i): i is Extract<MapItem, { kind: 'anim' }> => i.kind === 'anim' && i.anim === 'ship_bob');
 
 describe('данные карты', () => {
-  it('порты и залы лежат на суше, точки назначения — в море', () => {
+  it('порты и залы лежат на суше, порт — у самого берега, точки назначения — в море', () => {
     for (const p of ports) expect(onLand(p.pos.x, p.pos.y), p.id).toBe(true);
+    for (const p of ports) expect(coastDistance(p.pos.x, p.pos.y), p.id).toBeLessThan(HARBOR_KM / 2);
     for (const h of auctions) expect(onLand(h.pos.x, h.pos.y), h.id).toBe(true);
     for (const c of countries) expect(onLand(c.mapPos.x, c.mapPos.y), c.id).toBe(false);
+  });
+  it('четыре главных острова, точки пути — в море', () => {
+    expect(mapData.land).toHaveLength(4);
+    for (const [x, y] of mapData.waypoints) expect(onLand(x, y), `${x},${y}`).toBe(false);
+  });
+  it('страны — у края карты, в своей стороне света', () => {
+    const { minX, maxX, minY, maxY } = mapData.world;
+    for (const c of countries) {
+      const { x, y } = c.mapPos;
+      expect(Math.min(x - minX, maxX - x, y - minY, maxY - y), c.id).toBeLessThan(60);
+    }
+    const dir = (id: string) => { const c = countries.find((x) => x.id === id)!.mapPos; return compass(c.x, c.y); };
+    expect(dir('russia')).toBe('nw');
+    expect(dir('uae')).toBe('sw');
+    expect(dir('kenya')).toBe('sw');
+    expect(dir('usa')).toBe('e');
   });
   it('всё нужное внутри рамки мира, а холст соответствует его пропорциям', () => {
     const { minX, maxX, minY, maxY } = mapData.world;
@@ -41,6 +59,48 @@ describe('данные карты', () => {
   });
   it('масштаб ×2 помещается на самом узком экране', () => {
     expect(MAP_W * 2).toBeLessThanOrEqual(360 - 32);
+  });
+});
+
+describe('морские пути', () => {
+  const pairs = countries.flatMap((c) => c.ports.map((p) => [p, c.id] as const));
+  it('каждый путь идёт от порта к стране и нигде не задевает сушу (у порта — только выход из гавани)', () => {
+    for (const [portId, countryId] of pairs) {
+      const path = seaRoute(portId, countryId)!;
+      const port = ports.find((p) => p.id === portId)!.pos;
+      const dest = countries.find((c) => c.id === countryId)!.mapPos;
+      expect(path[0]).toEqual([port.x, port.y]);
+      expect(path.at(-1)).toEqual([dest.x, dest.y]);
+      for (let i = 1; i < path.length; i++) expect(crossesLand(path[i - 1]!, path[i]!, i === 1 ? HARBOR_KM : 0), `${portId}>${countryId} #${i}`).toBe(false);
+    }
+  });
+  it('с Тихоокеанского побережья в ОАЭ — через пролив Кии или вокруг Кии, а не по суше напрямую', () => {
+    // Прямая Осака → ОАЭ пересекает Сикоку и Кюсю; путь обязан огибать.
+    const osaka = ports.find((p) => p.id === 'osaka')!.pos;
+    const uae = countries.find((c) => c.id === 'uae')!.mapPos;
+    expect(crossesLand([osaka.x, osaka.y], [uae.x, uae.y], HARBOR_KM)).toBe(true);
+    expect(seaRoute('osaka', 'uae')!.length).toBeGreaterThan(2);
+  });
+  it('неизвестный порт или страна — пути нет', () => {
+    expect(seaRoute('nowhere', 'russia')).toBeNull();
+    expect(seaRoute('toyama', 'atlantis')).toBeNull();
+  });
+  it('точка на ломаной: по доле длины, края зажаты', () => {
+    const path = [[0, 0], [10, 0], [10, 30]] as const;
+    expect(alongPath(path, 0)).toEqual({ x: 0, y: 0 });
+    expect(alongPath(path, 0.25)).toEqual({ x: 10, y: 0 });
+    expect(alongPath(path, 0.5)).toEqual({ x: 10, y: 10 });
+    expect(alongPath(path, 2)).toEqual({ x: 10, y: 30 });
+    expect(alongPath(path, -1)).toEqual({ x: 0, y: 0 });
+  });
+});
+
+describe('подписи направлений', () => {
+  it('каждая страна ровно в одной подписи, подпись — в пределах холста', () => {
+    const labels = routeLabels();
+    expect(labels.flatMap((l) => l.countryIds).sort()).toEqual(countries.map((c) => c.id).sort());
+    for (const l of labels) expect(l.x >= 0 && l.x <= MAP_W && l.y >= 0 && l.y <= MAP_H, l.dir).toBe(true);
+    expect(labels.find((l) => l.dir === 'nw')!.countryIds).toContain('russia');
   });
 });
 
@@ -61,15 +121,23 @@ describe('проекция и многоугольник', () => {
 });
 
 describe('суда на карте', () => {
-  it('до вылета судно стоит в порту, в пути — на линии порт → страна по времени, не доплыло — не в пункте назначения', () => {
+  it('до вылета судно стоит в порту, в пути — на морском пути по времени и не на суше, не доплыло — не в пункте назначения', () => {
     const port = ports.find((p) => p.id === 'toyama')!.pos;
     const dest = countries.find((c) => c.id === 'russia')!.mapPos;
     const c = car('a', 'shipping');
     expect(shipPosition(c, 5 * MIN)).toEqual(port);
     expect(shipPosition(c, 10 * MIN)).toEqual(port);
-    const mid = shipPosition(c, 15 * MIN)!;
-    expect(mid.x).toBeCloseTo((port.x + dest.x) / 2);
-    expect(mid.y).toBeCloseTo((port.y + dest.y) / 2);
+    expect(shipPosition(c, 15 * MIN)).toEqual(alongPath(seaRoute('toyama', 'russia')!, 0.5));
+    for (let m = 10; m <= 20; m += 0.5) {
+      const p = shipPosition(c, m * MIN)!;
+      if (Math.hypot(p.x - port.x, p.y - port.y) > HARBOR_KM) expect(onLand(p.x, p.y), `${m}`).toBe(false);
+    }
+    const osaka = car('b', 'shipping', { portId: 'osaka', countryId: 'uae' });
+    for (let m = 10; m <= 20; m += 0.25) {
+      const p = shipPosition(osaka, m * MIN)!;
+      const o = ports.find((x) => x.id === 'osaka')!.pos;
+      if (Math.hypot(p.x - o.x, p.y - o.y) > HARBOR_KM) expect(onLand(p.x, p.y), `osaka ${m}`).toBe(false);
+    }
     const almost = shipPosition(c, 20 * MIN - 1)!;
     expect(Math.hypot(almost.x - dest.x, almost.y - dest.y)).toBeLessThan(1);
   });
@@ -94,7 +162,7 @@ describe('суда на карте', () => {
     expect(JSON.stringify(s)).toBe(before);
     const empty = buildMap(world([]));
     expect(sprites(empty)).toEqual([]);
-    expect(empty.filter((i) => i.kind === 'line')).toHaveLength(countries.reduce((n, c) => n + c.ports.length, 0));
+    expect(empty.filter((i) => i.kind === 'line')).toHaveLength(countries.reduce((n, c) => n + c.ports.reduce((k, p) => k + seaRoute(p, c.id)!.length - 1, 0), 0));
     expect(empty.filter((i) => i.kind === 'polygon')).toHaveLength(mapData.land.length);
   });
   it('страна, куда плывут суда, помечена крупнее', () => {
