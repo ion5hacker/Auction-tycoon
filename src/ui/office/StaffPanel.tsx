@@ -7,6 +7,7 @@ import { t } from '../../i18n';
 import { formatDuration, formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 import { DAY_MS } from '../../core/day';
+import { CrewLog } from './CrewLog';
 import { CrewWork } from './CrewTaskEditor';
 
 /** Office staff: seats, current employees with traits and salary, and who can be hired. */
@@ -59,6 +60,7 @@ export function StaffPanel() {
         );
       })}
       {hired.length > 0 && <p class="live-note" data-testid="staff-payroll">{t('staff.payroll', { amount: formatYen(payrollPerDay(game)) })}</p>}
+      <CrewLog />
       <h2 class="section-title">{t('staff.hire.title')}</h2>
       {staffRoles.filter((role) => !role.retired).map((role) => {
         const block = hireBlock(game, role.id);

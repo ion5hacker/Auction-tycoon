@@ -22,7 +22,7 @@ import { storyTick } from './story/queue';
 import type { ContainersState } from '../schemas/containers';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 45;
+export const STATE_VERSION = 46;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -147,7 +147,7 @@ function blankState(seed: string, nowMs: number): GameState {
     collection: { cars: [] },
     achievements: { done: [], legacyDone: false, best: null, worst: null, models: [], countries: [] },
     bankruptcy: null,
-    crew: { day: -1, done: {} },
+    crew: { day: -1, done: {}, work: { order: 0, pay: 0, ship: 0, sell: 0, repay: 0 }, log: [] },
     containers: { open: [], nextId: 1 },
   };
 }

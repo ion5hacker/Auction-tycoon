@@ -1268,5 +1268,20 @@
   "event.dubai_motor_show.text": "SUVs in the Emirates are 10% dearer.",
   "event.mombasa_age_check.name": "Age checks in Mombasa",
   "event.mombasa_age_check.text": "Kenyan customs scrutinise papers: more seizures, lower prices.",
-  "help.dealers.p4": "Every country has several dealers, each with a character: budget, how picky, how fast they pay. Each has favourite classes and pays {liked} more for them. The first in the list is the one most likely to pay the most. Age matters too: Kenya takes cars no older than 8 years, the USA and Britain only from 25."
+  "help.dealers.p4": "Every country has several dealers, each with a character: budget, how picky, how fast they pay. Each has favourite classes and pays {liked} more for them. The first in the list is the one most likely to pay the most. Age matters too: Kenya takes cars no older than 8 years, the USA and Britain only from 25.",
+  "crew.work.title": "Team: {list}",
+  "crew.work.order": "orders {count}",
+  "crew.work.pay": "bought {count}",
+  "crew.work.ship": "shipped {count}",
+  "crew.work.sell": "sold {count}",
+  "crew.work.repay": "repaid loans {count}",
+  "crew.log.title": "Team's latest work",
+  "crew.log.empty": "The team hasn't done anything on its own yet",
+  "crew.log.order": "lot order",
+  "crew.log.pay": "lot paid",
+  "crew.log.ship": "shipment",
+  "crew.log.sell": "sale",
+  "crew.log.repay": "loan repaid",
+  "crew.log.row": "{ago} ago · {role}: {what}",
+  "crew.log.model": "{what} — {model}"
 }

@@ -1,3 +1,4 @@
+import type { CrewWork } from '../../schemas/staff';
 import type { GameEvent } from '../events';
 import type { GameState } from '../state';
 
@@ -22,6 +23,8 @@ export interface OfflineReport {
   levelUp: number | null;
   staffLeft: number;
   biddersDropped: number;
+  /** Что штат сделал сам, по видам дел (события `crew.done`). */
+  crew: Record<CrewWork, number>;
   /** Что ждёт игрока сейчас. */
   waiting: { arrived: number; unpaid: number; orders: number };
 }
@@ -48,6 +51,7 @@ export function buildReport(before: GameState, after: GameState, events: readonl
     levelUp: lastOf('level.up')?.level ?? null,
     staffLeft: count('staff.left'),
     biddersDropped: count('bidder.dropped'),
+    crew: events.reduce((acc, e) => (e.type === 'crew.done' ? { ...acc, [e.work]: acc[e.work] + 1 } : acc), { order: 0, pay: 0, ship: 0, sell: 0, repay: 0 } as Record<CrewWork, number>),
     waiting: {
       arrived: after.garage.filter((c) => c.status === 'arrived').length,
       unpaid: after.purchases.length,

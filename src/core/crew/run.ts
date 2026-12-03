@@ -1,5 +1,5 @@
 import { auctionById, balance, carById, staffRoleById } from '../../data';
-import type { BuyTask, Employee, SellTask } from '../../schemas/staff';
+import type { BuyTask, CrewWork, Employee, SellTask } from '../../schemas/staff';
 import { availableMoney, costParamsFor, maxAffordablePrice } from '../bidding/cost';
 import { gameDay } from '../day';
 import { askStepOf, rateOf } from '../fx/rates';
@@ -44,6 +44,8 @@ export function runCrew(get: Get, run: Run): void {
         run(action);
         if (get() === before) return false;
         run({ type: 'crew.did', employeeId: e.id });
+        const w = workOf(before, action);
+        if (w) run({ type: 'crew.done', employeeId: e.id, ...w });
         return true;
       };
       if (kind === 'treasury') repayDue(get, did);
@@ -51,6 +53,24 @@ export function runCrew(get: Get, run: Run): void {
       else if (kind === 'sell' && e.task?.kind === 'sell') sellCars(get, run, e, e.task);
       else if (kind === 'buy' && e.task?.kind === 'buy') buyLots(get, did, e, e.task);
     }
+  }
+}
+
+/** Что за дело сделал штат этим действием (для итогов дня и ленты); неполный контейнер ушёл — машины уже засчитаны. */
+function workOf(s: GameState, action: GameAction): { work: CrewWork; modelId?: string } | null {
+  const garageModel = (carId: string) => s.garage.find((c) => c.id === carId)?.lot.modelId;
+  switch (action.type) {
+    case 'bidder.place':
+      return { work: 'order', modelId: action.lot.modelId };
+    case 'pay.purchase':
+      return { work: 'pay', modelId: s.purchases.find((p) => p.lot.id === action.lotId)?.lot.modelId };
+    case 'ship.dispatch':
+    case 'container.load':
+      return { work: 'ship', modelId: garageModel(action.carId) };
+    case 'loan.repay':
+      return { work: 'repay' };
+    default:
+      return null;
   }
 }
 
@@ -120,8 +140,9 @@ function sellCars(get: Get, run: Run, e: Employee, task: SellTask): void {
       run({ type: 'sale.ask', carId: car.id, price: Math.ceil(Math.max(o.offer * balance.crew.askMarkup, floorLocal(o.currency)) / step) * step });
     }
     const o = get().sales.offers[car.id];
-    if (!o) continue; // дилер согласился на просьбу
-    if (o.offer >= floorLocal(o.currency)) run({ type: 'sale.accept', carId: car.id });
+    if (o && o.offer >= floorLocal(o.currency)) run({ type: 'sale.accept', carId: car.id });
+    // Продано (дилер согласился на просьбу или агент принял предложение): машины на складе больше нет.
+    if (!get().garage.some((c) => c.id === car.id)) run({ type: 'crew.done', employeeId: e.id, work: 'sell', modelId: car.lot.modelId });
   }
 }
 

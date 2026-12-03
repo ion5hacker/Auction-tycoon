@@ -5,6 +5,7 @@ import { formatYen } from '../../i18n/format';
 import { useGame } from '../../store/gameStore';
 import { ShareDealButton } from '../share/ShareDealButton';
 import { gameDay } from '../../core/day';
+import { crewWorkLine } from './crewWork';
 
 /** Office home: summary of the current game day, totals and the latest deals. */
 export function DaySummary() {
@@ -13,6 +14,8 @@ export function DaySummary() {
   const sales = useGame((s) => s.game.sales);
   const day = useGame((s) => gameDay(s.game));
   const sum = daySummary(ledger, day);
+  // Team totals are kept for the current game day only (core/systems/crew.ts).
+  const crew = useGame((s) => (s.game.crew.day === day ? crewWorkLine(s.game.crew.work) : null));
   const { deals, profit } = sales.stats;
   const neg = (x: number): number => (x === 0 ? 0 : -x); // expenses shown as negative, but never as "-0"
   const rows: [string, number][] = [
@@ -38,6 +41,7 @@ export function DaySummary() {
             </div>
           ))}
         </dl>
+        {crew && <p class="live-note" data-testid="summary-crew">{crew}</p>}
         <p class="live-note" data-testid="summary-totals">{t('summary.totals', { deals, profit: formatYen(profit) })}</p>
       </div>
       <div class="panel">

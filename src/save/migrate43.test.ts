@@ -10,7 +10,7 @@ describe('миграция v42 → v43', () => {
     const emp = { id: 'bidder-1', roleId: 'bidder', level: 1, traits: [], hiredAtMs: 0, trainingUntilMs: null, fatigue: 0, restUntilMs: null };
     const m = migrate({ ...old, version: 42, staff: { ...s.staff, hired: [emp] } }) as Record<string, unknown>;
     expect(m.version).toBe(STATE_VERSION);
-    expect(m.crew).toEqual({ day: -1, done: {} });
+    expect(m.crew).toMatchObject({ day: -1, done: {} }); // v46 добавляет итоги дня и ленту
     expect(gameStateSchema.safeParse(m).success).toBe(true);
   });
 });

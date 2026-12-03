@@ -102,6 +102,21 @@ export type Employee = z.infer<typeof employeeSchema>;
 export type StaffState = z.infer<typeof staffStateSchema>;
 export type StaffLoad = z.infer<typeof staffLoadSchema>;
 
-/** Работа штата за день (v43): сколько дел сделал каждый сотрудник в игровой день `day`. */
-export const crewStateSchema = z.object({ day: z.number().int().min(-1), done: z.record(z.string(), z.number().int().min(0)) });
+/** Вид сделанного штатом (v46): поручение на лот, оплата выигранного, отправка, продажа, погашение кредита. */
+export const crewWorkSchema = z.enum(['order', 'pay', 'ship', 'sell', 'repay']);
+export type CrewWork = z.infer<typeof crewWorkSchema>;
+const count = z.number().int().min(0);
+/** Запись ленты дел штата (v46): кто, что и с какой машиной. */
+export const crewLogEntrySchema = z.object({ atMs: z.number(), employeeId: z.string(), roleId: idSchema, work: crewWorkSchema, modelId: idSchema.optional() });
+export type CrewLogEntry = z.infer<typeof crewLogEntrySchema>;
+/**
+ * Работа штата за день (v43): сколько дел сделал каждый сотрудник в игровой день `day` (лимит роли), итоги дня по видам
+ * и короткая лента последних дел (v46) — для «Сводки дня» и «Штата».
+ */
+export const crewStateSchema = z.object({
+  day: z.number().int().min(-1),
+  done: z.record(z.string(), count),
+  work: z.object({ order: count, pay: count, ship: count, sell: count, repay: count }),
+  log: z.array(crewLogEntrySchema),
+});
 export type CrewState = z.infer<typeof crewStateSchema>;

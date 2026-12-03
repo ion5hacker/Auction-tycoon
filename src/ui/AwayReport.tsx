@@ -2,6 +2,7 @@ import { worldEventById } from '../data';
 import { t } from '../i18n';
 import { formatDuration, formatYen } from '../i18n/format';
 import { useGame } from '../store/gameStore';
+import { crewWorkLine } from './office/crewWork';
 
 /** "While you were away": what happened during the catch-up and what is waiting for the player. */
 export function AwayReport() {
@@ -21,6 +22,8 @@ export function AwayReport() {
   add('away.biddersDropped', { count: r.biddersDropped }, r.biddersDropped);
   if (r.rankUp) add('away.rankUp', { rank: r.rankUp });
   if (r.levelUp) add('away.levelUp', { level: r.levelUp });
+  const crew = crewWorkLine(r.crew);
+  if (crew) lines.push(['away.crew', crew]);
   const quiet = lines.length === 0 && r.worldEvents.length === 0;
   return (
     <div class="modal" role="dialog" aria-modal="true" data-testid="away">

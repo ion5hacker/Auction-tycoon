@@ -388,7 +388,8 @@
     "resaleShare": 0.93,
     "askMarkup": 1.05,
     "buy": { "maxPrice": 2000000, "margin": 0.1, "minGrade": "3.5" },
-    "sell": { "minMargin": 0 }
+    "sell": { "minMargin": 0 },
+    "logSize": 8
   },
   "collection": {
     "perModel": [{ "stat": "salePrice", "mod": 0.004 }],

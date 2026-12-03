@@ -1,3 +1,4 @@
+import type { CrewWork } from '../schemas/staff';
 /** События — единственный способ общения систем друг с другом. */
 export type GameEvent =
   | { type: 'lot.won'; lotId: string; modelId: string; price: number }
@@ -43,6 +44,8 @@ export type GameEvent =
   | { type: 'bidder.took'; lotId: string; day: number }
   | { type: 'staff.hired'; employeeId: string; roleId: string }
   | { type: 'staff.trained'; employeeId: string; level: number }
+  /** Штат сделал дело сам (v46): источник строки «Команда» в сводке и отчёте «пока тебя не было». */
+  | { type: 'crew.done'; employeeId: string; roleId: string; work: CrewWork; modelId?: string }
   | { type: 'staff.left'; employeeId: string; reason: 'fired' | 'unpaid' | 'office' | 'burnout' | 'poached' }
   /** Сотрудника пытались переманить, удержали премией. */
   | { type: 'staff.retained'; employeeId: string; bonus: number }

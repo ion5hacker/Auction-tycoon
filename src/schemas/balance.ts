@@ -251,6 +251,8 @@ export const balanceSchema = z.object({
     askMarkup: z.number().min(1).max(1.5),
     buy: z.object({ maxPrice: z.number().int().min(0), margin: z.number().min(0).max(0.9), minGrade: z.string() }),
     sell: z.object({ minMargin: z.number().min(-0.5).max(1) }),
+    /** Сколько последних дел штата хранит лента в «Штате». */
+    logSize: z.number().int().min(1).max(50),
   }),
   /** Гараж-коллекция: эффекты за каждую разную модель, оставленную себе (не больше `maxModels` моделей). */
   collection: z.object({ perModel: z.array(effectSchema).min(1), maxModels: z.number().int().min(1) }),
