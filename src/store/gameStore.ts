@@ -4,7 +4,8 @@ import { balance } from '../data';
 import { advanceClock, hoursToMs } from '../core/clock';
 import { createInitialState, type GameState } from '../core/state';
 import type { Lot } from '../core/lots/types';
-import { applyAction, tickAll, type GameAction } from '../core/game';
+import { applyAction, type GameAction } from '../core/game';
+import { advanceTo } from '../core/offline/advance';
 import type { GameEvent } from '../core/events';
 import { buildReport, type OfflineReport } from '../core/offline/report';
 import type { AuctionHall } from '../schemas/auctions';
@@ -160,7 +161,7 @@ export const useGame = create<GameStore>((set, get) => ({
     set((s) => {
       const adv = advanceClock(s.game.clock, nowMs, hoursToMs(balance.maxOfflineHours), balance.clockJumpSeconds * 1000);
       const before = s.game;
-      const r = tickAll({ ...s.game, clock: adv.clock });
+      const r = advanceTo(s.game, adv.clock);
       const away = adv.elapsedMs >= balance.offlineReport.minAwayMinutes * 60_000;
       return { game: r.state, report: away ? buildReport(before, r.state, r.events, adv.elapsedMs, adv.capped) : s.report };
     }),
@@ -173,7 +174,7 @@ export const useGame = create<GameStore>((set, get) => ({
   tick: (nowMs) => {
     const before = get().game;
     const clock = advanceClock(before.clock, nowMs, hoursToMs(balance.maxOfflineHours), balance.clockJumpSeconds * 1000).clock;
-    const r = tickAll({ ...before, clock });
+    const r = advanceTo(before, clock);
     set({ game: r.state });
     emitStep(r.events, before, r.state, null);
   },

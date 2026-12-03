@@ -9,7 +9,12 @@ import type { Order } from '../sales/types';
 import { noop, type System, type SystemResult } from './types';
 import { gameDay } from '../day';
 
-export type OrderAction = { type: 'order.fulfill'; orderId: string; carId: string } | { type: 'order.accept'; orderId: string } | { type: 'order.tick' };
+export type OrderAction =
+  | { type: 'order.fulfill'; orderId: string; carId: string }
+  | { type: 'order.accept'; orderId: string }
+  | { type: 'order.tick' }
+  /** Офлайн-догон: дни до `throughDay` включительно заказов не дают (игрок их не видел — просрочка стоила бы доверия). */
+  | { type: 'order.skip'; throughDay: number };
 
 const cfg = () => balance.orders;
 
@@ -57,6 +62,9 @@ export const ordersSystem: System<OrderAction> = (state, action) => {
       const next = book({ ...state, orders: { ...state.orders, open } }, 'sale', advance, o.id);
       return { state: next, events: advance === 0 ? [] : [{ type: 'money.changed', delta: advance }] };
     }
+
+    case 'order.skip':
+      return action.throughDay > state.orders.generatedThroughDay ? { state: { ...state, orders: { ...state.orders, generatedThroughDay: action.throughDay } }, events: [] } : noop(state);
 
     case 'order.tick': {
       const now = state.clock.gameMs;
