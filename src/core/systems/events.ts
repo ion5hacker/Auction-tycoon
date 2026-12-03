@@ -6,7 +6,10 @@ import type { GameState } from '../state';
 import { noop, type System, type SystemResult } from './types';
 import { DAY_MS, dayAt, monthOfDay } from '../day';
 
-export type WorldEventAction = { type: 'event.tick' };
+export type WorldEventAction =
+  | { type: 'event.tick' }
+  /** Офлайн-догон: дни до `throughDay` включительно событий не разыгрывают. */
+  | { type: 'event.skip'; throughDay: number };
 
 /** Курс после скачка: не дальше `maxDeviation` от базового, как и у обычного дрейфа. */
 function shock(state: GameState, code: string, mult: number): GameState {
@@ -36,9 +39,13 @@ function targetOf(state: GameState, e: WorldEvent): string | null | undefined {
 
 /**
  * Мировые события: раз в игровой день с шансом `events.chancePerDay` начинается одно (вес по данным),
- * пока открыт ранг из `events.requires`. Бросок — от (сид, день): не зависит от частоты тиков. Офлайн-дни не догоняются.
+ * пока открыт ранг из `events.requires`. Бросок — от (сид, день): не зависит от частоты тиков. Офлайн-дни не догоняются
+ * (`event.skip` перед догоном шагами, см. core/offline/advance.ts).
  */
 export const eventsSystem: System<WorldEventAction> = (state, action) => {
+  if (action?.type === 'event.skip') {
+    return action.throughDay > state.events.generatedThroughDay ? { state: { ...state, events: { ...state.events, generatedThroughDay: action.throughDay } }, events: [] } : noop(state);
+  }
   if (action?.type !== 'event.tick') return noop(state);
   const now = state.clock.gameMs;
   const events: SystemResult['events'] = [];

@@ -12,6 +12,8 @@ export const balanceSchema = z.object({
   maxOfflineHours: z.number().positive(),
   /** Шаг реальных часов длиннее этого — «прыжок» (офлайн или перевод часов): сначала гасит долг перемотки (T9). */
   clockJumpSeconds: z.number().positive(),
+  /** Офлайн-догон идёт шагами не длиннее этого (игровые минуты): штат, торги и доставка живут по дням, как в открытой игре. */
+  catchUpStepMinutes: z.number().positive(),
   /** Опыт, нужный для перехода на уровень N (индекс 0 = уровень 2). */
   xpCurve: z.array(z.number().int().positive()).min(1),
   /** Автосейв не чаще, чем раз в N мс. */
