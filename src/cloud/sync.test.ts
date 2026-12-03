@@ -91,6 +91,39 @@ describe('CloudSync', () => {
   });
 });
 
+describe('CloudSync: облачная запись, которую эта версия не читает', () => {
+  const readable = (d: unknown) => typeof (d as { money?: unknown } | null)?.money === 'number';
+  const broken = (updatedAt: number): SaveRecord => ({ slot: 'main', version: STATE_VERSION, updatedAt, data: { money: 'oops' } });
+  const setup = () => {
+    const local = new MemoryBackend();
+    const cloud = new MemoryBackend();
+    return { local, cloud, sync: new CloudSync(local, cloud, 'main', readable) };
+  };
+
+  it('при запуске не затирает локальный сейв и не трогает облачный', async () => {
+    const { local, cloud, sync } = setup();
+    await local.save(rec(100, 7));
+    await sync.sync();
+    await cloud.save(broken(300)); // другое устройство записало то, что эта версия не читает
+    expect(await sync.sync()).toEqual({ kind: 'cloud_newer' });
+    expect((await local.load('main'))!.data).toMatchObject({ money: 7 });
+    expect((await cloud.load('main'))!.updatedAt).toBe(300);
+  });
+  it('новое устройство без своего сейва: облачный не тянется', async () => {
+    const { local, cloud, sync } = setup();
+    await cloud.save(broken(300));
+    expect(await sync.sync()).toEqual({ kind: 'cloud_newer' });
+    expect(await local.load('main')).toBeNull();
+  });
+  it('выбор «облачный» в конфликте не заменяет локальный нечитаемым', async () => {
+    const { local, cloud, sync } = setup();
+    await local.save(rec(100, 1));
+    await cloud.save(broken(120));
+    expect(await sync.resolve('cloud', rec(100, 1), broken(120))).toEqual({ kind: 'cloud_newer' });
+    expect((await local.load('main'))!.data).toMatchObject({ money: 1 });
+  });
+});
+
 describe('summarize', () => {
   it('сводка читаемого сейва и null для битого', () => {
     expect(summarize(rec(1, 777))).toMatchObject({ money: 777, level: 1, rank: 1, day: 0, deals: 0, updatedAt: 1 });
