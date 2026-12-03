@@ -12,13 +12,14 @@ TypeScript (strict) · Vite + vite-plugin-pwa · Preact + Zustand · zod · Vite
 - `npm run typecheck` — `tsc --noEmit`
 - `npm run check` — typecheck + тесты + проверка кириллицы в `ui/`
 - `npm run sim -- [дни] [сид]` — симуляция баланса: бот играет N дней, печатает кривую денег
+- `npm run save:golden` — золотой сейв текущей версии формата в `src/save/golden/` (после смены `STATE_VERSION`)
 - `npm run build` — продакшн-сборка (base path берётся из `VITE_BASE`, по умолчанию `/Auction-tycoon/`)
 
 ## Жёсткие правила
 1. **Контент — только в `src/data/*.json`**, у каждого файла есть zod-схема в `src/schemas/`. Новая машина, страна, сотрудник — запись в данных, не правка кода.
 2. **Логика — в `src/core/`, без DOM** (никаких `window`, `document`, `localStorage`, Preact). Только чистые функции `(state, action) → state`.
 3. **Никакого текста в UI.** Только `t('key')`. Данные хранят ключи (`"nameKey"`), не текст. Кириллицы в `src/ui/` быть не должно (проверяет тест).
-4. **`GameState` — один сериализуемый объект с полем `version`.** Изменили формат — добавили миграцию `vN → vN+1` в `src/save/migrations.ts` и тест на неё.
+4. **`GameState` — один сериализуемый объект с полем `version`.** Изменили формат — добавили миграцию `vN → vN+1` в `src/save/migrations.ts`, тест на неё и золотой сейв новой версии (`npm run save:golden`).
 5. **Случайность — только через сидируемый RNG** (`src/core/rng.ts`). `Math.random()` и `Date.now()` в `core/` запрещены: время приходит аргументом.
 6. **ID в данных никогда не переименовываются** (на них ссылаются сейвы) — только добавляются.
 7. **Системы не импортируют друг друга**, общаются событиями (`lot.won`, `ship.arrived`).
