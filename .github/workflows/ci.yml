@@ -45,8 +45,11 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: ms-playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-      - name: Smoke test of the built game (Chromium 390×844)
-        run: npx playwright install --with-deps chromium && npm run smoke
+      # WebKit — движок Safari: на iPhone в нём работает любой браузер, а это главная мобильная платформа игры.
+      - name: Smoke test of the built game (Chromium and WebKit, 390×844 and 360 px)
+        run: npx playwright install --with-deps chromium webkit && npm run smoke
+        env:
+          SMOKE_BROWSERS: chromium,webkit
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3

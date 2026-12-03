@@ -3,6 +3,7 @@
 // в портрете 390×844 и проходит: загрузка без ошибок → все 6 вкладок → новая игра → первый лот. Затем середина партии на 360 px:
 // каждая вкладка и каждый её раздел — ничего не шире экрана, кнопки не меньше 44 px (CLAUDE.md, «Мобильный UX»).
 // Облако (Supabase) в смоуке отрезано: игра должна жить без него, а боевой проект не копит анонимов.
+// SMOKE_BROWSERS=chromium,webkit — в каких движках (по умолчанию chromium; CI гоняет и WebKit — движок Safari на iPhone).
 // SMOKE_SHOTS=<папка> — сохранить скриншоты шагов.
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
@@ -10,17 +11,22 @@ import { join } from 'node:path';
 import { preview } from 'vite';
 import { loadSsr } from './ssr.mjs';
 
-const { chromium } = createRequire(import.meta.url)('playwright'); // CJS: находит и локальный, и предустановленный пакет
+const playwright = createRequire(import.meta.url)('playwright'); // CJS: находит и локальный, и предустановленный пакет
+const BROWSERS = (process.env.SMOKE_BROWSERS ?? 'chromium').split(',').map((b) => b.trim()).filter(Boolean);
 const TABS = ['office', 'auction', 'garage', 'shipping', 'dealers', 'orders'];
 const shots = process.env.SMOKE_SHOTS;
 const failures = [];
-const fail = (msg) => failures.push(msg);
+let engine = BROWSERS[0];
+const fail = (msg) => failures.push(`[${engine}] ${msg}`);
 
 const server = await preview({ logLevel: 'error', preview: { port: 4173 } });
 const url = server.resolvedUrls?.local[0];
 if (!url) throw new Error('vite preview did not start');
 const origin = new URL(url).origin;
-const browser = await chromium.launch();
+// Середина партии для проверки вёрстки (src/sim/midGame.ts) — одна на все движки.
+const { midGame } = await loadSsr('src/sim/midGame.ts');
+const midSave = midGame();
+let browser;
 
 /** Новая страница с журналом ошибок: исключения, ошибки консоли и 4xx/5xx своего сайта. `save` — начать с этого сейва. */
 async function open(locale, { width = 390, height = 844, save } = {}) {
@@ -37,6 +43,8 @@ async function open(locale, { width = 390, height = 844, save } = {}) {
     if (m.type() !== 'error') return;
     const from = m.location().url ?? '';
     if (!/^csp: /.test(m.text()) && (/^cloud /.test(m.text()) || /supabase\.co/.test(from + m.text()))) return; // облако отрезано нарочно
+    // Сетевые сбои своего сайта ловят 'response' и 'requestfailed' ниже, а WebKit пишет это сообщение без адреса — и про отрезанное облако.
+    if (/^Failed to load resource/.test(m.text())) return;
     fail(`${tag} console: ${m.text()}`);
   });
   page.on('response', (r) => r.url().startsWith(origin) && r.status() >= 400 && fail(`${tag} HTTP ${r.status()} ${r.url()}`));
@@ -65,7 +73,7 @@ async function open(locale, { width = 390, height = 844, save } = {}) {
 const shot = async (page, name) => {
   if (!shots) return;
   mkdirSync(shots, { recursive: true });
-  await page.screenshot({ path: join(shots, `${name}.png`) });
+  await page.screenshot({ path: join(shots, `${engine}-${name}.png`) });
 };
 
 /** Вкладка открылась и не показывает «Что-то сломалось». */
@@ -96,16 +104,21 @@ async function checkLayout(page, where) {
   for (const b of bad) fail(`${where}: ${b}`);
 }
 
-try {
+/** Все шаги смоука в текущем движке. */
+async function suite() {
   const { context, page } = await open('ru-RU');
   if ((await page.locator('.nav-btn').count()) !== TABS.length) fail(`expected ${TABS.length} tabs`);
   const fontsOk = await page.evaluate(async () => (await document.fonts.ready, document.fonts.check('16px "Pixelify Sans"', 'Аукцион')));
   if (!fontsOk) fail('font Pixelify Sans is not loaded');
   if (!(await page.locator('meta[http-equiv="Content-Security-Policy"]').count())) fail('no Content-Security-Policy meta');
   const sw = await page.evaluate(() =>
-    Promise.race([navigator.serviceWorker.ready.then((r) => Boolean(r.active)), new Promise((ok) => setTimeout(() => ok(false), 10_000))]),
+    'serviceWorker' in navigator
+      ? Promise.race([navigator.serviceWorker.ready.then((r) => Boolean(r.active)), new Promise((ok) => setTimeout(() => ok(false), 10_000))])
+      : 'unsupported',
   );
-  if (!sw) fail('service worker is not active');
+  // Сборка WebKit в Playwright может быть без service worker вовсе (в Safari он есть): это пометка, а не провал.
+  if (sw === 'unsupported') console.log(`[${engine}] no service worker API in this build: offline check skipped`);
+  else if (!sw) fail('service worker is not active');
   await shot(page, '0-start');
 
   // Манифест PWA: иконки 192 и 512, отдельная maskable; каждая иконка и apple-touch отдаются картинкой своего размера.
@@ -160,8 +173,7 @@ try {
   await en.context.close();
 
   // Середина партии (src/sim/midGame.ts: заказы, кредит, штат, склад) на самом узком экране — 360 px.
-  const { midGame } = await loadSsr('src/sim/midGame.ts');
-  const mid = await open('ru-RU', { width: 360, height: 780, save: midGame() });
+  const mid = await open('ru-RU', { width: 360, height: 780, save: structuredClone(midSave) });
   for (let i = 0; i < TABS.length; i++) {
     await visit(mid.page, i);
     await checkLayout(mid.page, `[360] ${TABS[i]}`);
@@ -186,10 +198,21 @@ try {
   await checkLayout(mid.page, '[360] lot sheet');
   await shot(mid.page, '9-360-lot');
   await mid.context.close();
-} catch (err) {
-  fail(`smoke aborted: ${err instanceof Error ? err.message : err}`);
+}
+
+try {
+  for (const name of BROWSERS) {
+    engine = name;
+    browser = await playwright[name].launch();
+    try {
+      await suite();
+    } catch (err) {
+      fail(`smoke aborted: ${err instanceof Error ? err.message : err}`);
+    } finally {
+      await browser.close();
+    }
+  }
 } finally {
-  await browser.close();
   await new Promise((done) => server.httpServer.close(done));
 }
 
@@ -197,4 +220,4 @@ if (failures.length) {
   console.error(`smoke: ${failures.length} problem(s)\n- ${failures.join('\n- ')}`);
   process.exit(1);
 }
-console.log(`smoke: ok (${url})`);
+console.log(`smoke: ok (${BROWSERS.join(', ')}; ${url})`);
