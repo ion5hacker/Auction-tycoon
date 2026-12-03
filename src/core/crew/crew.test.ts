@@ -9,6 +9,9 @@ import { isAuctionDay } from '../lots/generate';
 import { createInitialState, type GameState } from '../state';
 import { mkLot } from '../testing/bidKit';
 import { workLeft, workPerDay } from './run';
+import { forecast } from '../finance/report';
+import { bestDestination } from './value';
+import { costParamsFor, purchaseCost } from '../bidding/cost';
 import { waitingCars } from './containers';
 
 const hall = auctions.find((h) => h.id === 'tokyo_central')!;
@@ -136,6 +139,26 @@ describe('штат работает сам', () => {
     const cls = carById.get(r.bidder.orders[0]!.lot.modelId)!.class;
     const only = applyAction(s0, { type: 'staff.task', employeeId: b.id, task: { kind: 'buy', hallId: hall.id, classes: [cls], minGrade: 'R', maxPrice: 9_000_000, margin: 0 } }).state;
     for (const o of tickAll(only).state.bidder.orders) expect(carById.get(o.lot.modelId)!.class).toBe(cls);
+  });
+
+  it('закупщик оставляет деньги на завтрашние зарплаты, аренду и проценты (иначе штат увольняется за неуплату)', () => {
+    // Здание за ¥300k в день и денег впритык: без запаса закупщик ставил бы и деньги на завтрашние расходы.
+    const at = (money: number) => ({ ...hire(world({ office: { ...world().office, level: 4, paidThroughDay: 100_000 } }), 'buyer'), money });
+    const upkeep = forecast(at(50_000_000)).total;
+    expect(upkeep).toBeGreaterThan(300_000);
+    let placed = 0;
+    for (let money = 500_000; money <= 3_000_000; money += 50_000) {
+      const s0 = at(money);
+      const costs = costParamsFor(hall, s0);
+      // Поручение биддер-закупщик может сразу начать: смотрим и поручения, и начатые торги (предел — в автоставке).
+      const r = tickAll(s0).state;
+      const limits = [...r.bidder.orders.map((o) => ({ lot: o.lot, limit: o.limit })), ...r.bidding.sessions.flatMap((x) => (x.autoBid ? [{ lot: x.lot, limit: x.autoBid.limit }] : []))];
+      for (const o of limits) {
+        placed++;
+        expect(purchaseCost(o.limit, costs) + bestDestination(s0, o.lot)!.quote.total + upkeep).toBeLessThanOrEqual(money);
+      }
+    }
+    expect(placed).toBeGreaterThan(0);
   });
 
   it('задание не той роли или не того вида не ставится', () => {

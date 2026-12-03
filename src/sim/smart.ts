@@ -8,7 +8,7 @@ import { inspectorReport } from '../core/lots/inspect';
 import { statMod } from '../core/effects';
 import { askStepOf } from '../core/fx/rates';
 import { cheapestRoute, type Quote, type Route } from '../core/logistics/quote';
-import { cheapestFree } from './smartRoutes';
+import { cheapestFree, shipFullContainers } from './smartRoutes';
 import { invest } from './smartInvest';
 import { collectCars, growOffice, hireCrew, repairCars } from './smartExtras';
 import { countryAccepts } from '../core/market/age';
@@ -45,11 +45,13 @@ export interface SmartStrategy extends Strategy {
   repair: boolean;
   /** Оставлять машины новых моделей в коллекции, когда бонус к цене окупает отказ от продажи. */
   collect: boolean;
+  /** Класть машины в контейнер, когда он набирается сразу и за машину дешевле ро-ро (smartRoutes.ts). */
+  containers: boolean;
   /** С ранга 3 бот сам не покупает, не отправляет и не продаёт — нанимает штат, который делает это сам (smartExtras.ts). */
   handsOff?: boolean;
 }
 
-export const SMART_STRATEGY: SmartStrategy = { margin: 0.1, maxLotsPerDay: 6, askMarkup: 1.05, resaleShare: 0.93, expand: true, halls: true, office: true, tenders: true, invest: true, borrow: true, cashTarget: 3_000_000, inspector: true, insure: true, repair: true, collect: true };
+export const SMART_STRATEGY: SmartStrategy = { margin: 0.1, maxLotsPerDay: 6, askMarkup: 1.05, resaleShare: 0.93, expand: true, halls: true, office: true, tenders: true, invest: true, borrow: true, cashTarget: 3_000_000, inspector: true, insure: true, repair: true, collect: true, containers: true };
 
 const apply = (s: GameState, a: GameAction): GameState => applyAction(s, a).state;
 
@@ -220,6 +222,15 @@ export function manageSmart(s0: GameState, st: SmartStrategy): GameState {
   let s = s0;
   for (const p of s.purchases) s = apply(s, { type: 'pay.purchase', lotId: p.lot.id });
   s = collectCars(repairCars(s, st), st);
+  if (st.containers)
+    s = shipFullContainers(
+      s,
+      (x, car) => {
+        const d = bestDestination(x, car.lot, st);
+        return d ? { countryId: d.country.id, total: d.quote.total } : null;
+      },
+      apply,
+    );
   for (const c of s.garage) {
     if (c.status !== 'in_garage') continue;
     const d = bestDestination(s, c.lot, st);

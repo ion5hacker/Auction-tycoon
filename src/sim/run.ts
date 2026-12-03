@@ -43,11 +43,14 @@ export interface SimResult {
   bankruptDay: number | null;
   /** Сколько заплачено за хранение за всю игру, иены (по записям книги учёта). */
   storagePaid: number;
+  /** Сколько контейнеров открыто за игру. */
+  containers: number;
 }
 
 /** Бот играет `days` игровых дней от стартовых денег. Детерминирован по (seed, strategy). */
 export function runSim<S extends Strategy = Strategy>(seed: string, days: number, strategy: S = DEFAULT_STRATEGY as S, play: PlayDay<S> = playDay as PlayDay<S>, start: Partial<GameState> = {}): SimResult {
   let s: GameState = { ...createInitialState(seed, 0), ...start };
+  const start0 = s;
   let repairs = 0;
   let storagePaid = 0;
   const seen = new WeakSet<object>(); // книга учёта чистится от старых записей — считаем каждую запись один раз
@@ -75,6 +78,7 @@ export function runSim<S extends Strategy = Strategy>(seed: string, days: number
     bankruptDay: s.bankruptcy ? s.bankruptcy.day + 1 : null,
     collection: s.collection.cars.length,
     storagePaid,
+    containers: s.containers.nextId - start0.containers.nextId,
     lossShare: journal.length ? journal.filter((d) => d.profit < 0).length / journal.length : 0,
   };
 }

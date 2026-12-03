@@ -20,6 +20,7 @@ export function main(args: string[]): void {
       ['smart: no repair', { ...SMART_STRATEGY, repair: false }, {}],
       ['smart: no collection', { ...SMART_STRATEGY, collect: false }, {}],
       ['smart: no invest', { ...SMART_STRATEGY, invest: false }, {}],
+      ['smart: no containers', { ...SMART_STRATEGY, containers: false }, {}],
       ['poor ¥1M + loans', SMART_STRATEGY, poor],
       ['poor ¥1M, no loans', { ...SMART_STRATEGY, borrow: false }, poor],
       ['hands off from rank 3 (crew)', { ...SMART_STRATEGY, handsOff: true }, {}],

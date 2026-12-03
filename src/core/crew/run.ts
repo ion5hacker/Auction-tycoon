@@ -13,6 +13,7 @@ import type { GameState } from '../state';
 import { hallClosed } from '../worldEvents/info';
 import type { GameAction } from '../router';
 import { bestDealer, bestDestination, worthInsuring } from './value';
+import { unchargedUpkeep, upkeepPerDay } from '../finance/upkeep';
 
 /** Применить действие к текущему состоянию (передаёт game.ts: системы друг друга не вызывают). */
 type Run = (action: GameAction) => void;
@@ -126,7 +127,8 @@ function sellCars(get: Get, run: Run, e: Employee, task: SellTask): void {
 
 /**
  * Закупщик: лоты сегодняшних торгов своего зала по правилу (класс, оценка не ниже, предел), поручение с пределом =
- * ожидаемая выручка × (1 − маржа) − доставка, пересчитанные в ставку со сборами, и не выше предела правила и свободных денег.
+ * ожидаемая выручка × (1 − маржа) − доставка, пересчитанные в ставку со сборами, и не выше предела правила и свободных денег
+ * (за вычетом доставки и завтрашних расходов: зарплат, аренды, процентов).
  * Лоты, где предел ниже нижней границы обычных покупателей (`bidding.limitShare.min` × рыночная цена), не берутся —
  * их не выиграть; остальные — по запасу предела против ожидаемой цены торгов.
  */
@@ -137,7 +139,9 @@ function buyLots(get: Get, did: (a: GameAction) => boolean, e: Employee, task: B
   if (!hall || hall.mode !== 'live' || !s.halls.joined.includes(hall.id) || !isAuctionDay(hall, day) || hallClosed(s, hall.id)) return;
   const costs = costParamsFor(hall, s);
   const share = balance.bidding.limitShare;
-  const reserve = freightReserve(s) + s.purchases.reduce((sum, p) => sum + (bestDestination(s, p.lot)?.quote.total ?? 0), 0);
+  // Запас: доставка ждущих и неоплаченных машин, ещё не списанные и завтрашние зарплаты, аренда, содержание, проценты —
+  // иначе штат уволится за неуплату (crew работает в тике раньше списаний).
+  const reserve = freightReserve(s) + s.purchases.reduce((sum, p) => sum + (bestDestination(s, p.lot)?.quote.total ?? 0), 0) + unchargedUpkeep(s) + upkeepPerDay(s).charged;
   const busy = (id: string) => Boolean(s.bidding.results[id]) || s.bidding.sessions.some((x) => x.lot.id === id) || s.bidder.orders.some((o) => o.lot.id === id);
   const picks = generateLots(hall, day, s.seed)
     .filter((lot) => !busy(lot.id) && (task.classes.length === 0 || task.classes.includes(carById.get(lot.modelId)?.class ?? '')) && gradeAtLeast(lot.grade, task.minGrade))
