@@ -25,6 +25,17 @@ export function parseSave(raw: unknown): GameState {
   return gameStateSchema.parse(migrate(raw)) as GameState;
 }
 
+/**
+ * Что не так с состоянием текущей версии с точки зрения схемы: «путь: сообщение» первой ошибки или null.
+ * Это та же проверка, которую сейв пройдёт при следующей загрузке, — только сразу, в момент записи.
+ */
+export function saveProblem(state: GameState): string | null {
+  const r = gameStateSchema.safeParse(state);
+  if (r.success) return null;
+  const issue = r.error.issues[0]!;
+  return `${issue.path.join('.')}: ${issue.message}`;
+}
+
 /** Загрузится ли сейв в этой версии игры (миграция и схема), без исключения. */
 export function isReadableSave(raw: unknown): boolean {
   try {

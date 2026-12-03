@@ -1,6 +1,6 @@
 import { STATE_VERSION, type GameState } from '../core/state';
 import { isNewDay, type Backups } from './backups';
-import { parseSave } from './codec';
+import { parseSave, saveProblem } from './codec';
 import { DEFAULT_SLOT, type SaveBackend, type SaveRecord } from './types';
 
 export interface SaveManagerOptions {
@@ -11,6 +11,11 @@ export interface SaveManagerOptions {
   backups?: Backups;
   /** Запись не удалась (квота, ошибка хранилища): сказать игроку. Состояние остаётся в очереди до следующей записи. */
   onError?: (err: unknown) => void;
+  /**
+   * Состояние не проходит схему — при следующем запуске сейв не откроется. Запись всё равно идёт (прогресс не теряется),
+   * а проблема («путь: сообщение») сообщается сразу, по разу на каждую новую.
+   */
+  onInvalid?: (problem: string) => void;
 }
 
 /** Версия формата внутри записи (её читает миграция); у старых записей могла не совпадать с полем записи. */
@@ -33,6 +38,8 @@ export class SaveManager {
   private chain: Promise<void> = Promise.resolve();
   /** Последнее загруженное или записанное состояние: из него снимается дневная копия. */
   private last: GameState | null = null;
+  /** О каких проблемах схемы уже сообщено: одна и та же не повторяется на каждой записи. */
+  private reported = new Set<string>();
 
   constructor(
     private backend: SaveBackend,
@@ -74,6 +81,7 @@ export class SaveManager {
     const prev = this.last;
     this.last = state;
     const backup = prev && isNewDay(prev, state) ? this.opts.backups : undefined;
+    this.check(state);
     const write = async () => {
       await this.guard(backup?.addDaily(prev!, savedAt));
       await this.backend.save({ slot: this.slot, version: state.version, data: state, updatedAt: savedAt });
@@ -87,6 +95,15 @@ export class SaveManager {
     });
     this.chain = run.catch(() => undefined);
     return run;
+  }
+
+  /** Проверка схемой до записи (≈ 1 мс на сейв середины игры). */
+  private check(state: GameState): void {
+    const problem = saveProblem(state);
+    if (problem === null || this.reported.has(problem)) return;
+    this.reported.add(problem);
+    console.error('save does not match schema', problem);
+    this.opts.onInvalid?.(problem);
   }
 
   /** Копия не записалась — сам сейв всё равно пишем: резерв не должен мешать основному. */
