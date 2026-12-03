@@ -15,8 +15,9 @@
 [data-sign='pos'] { color: var(--c-neon); }
 .staff-row { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-top: var(--px) solid var(--c-dusk); }
 .staff-row p, .staff-row span { margin: 0; }
-/* Office scene: logical 160x96, shown at exactly x2 (fits 360-430px screens with 16px gutters). */
-.scene-panel { display: flex; justify-content: center; padding: 8px; }
+/* Scene and map: 160 logical px at exactly x2 = 320px, 336px with the panel frame. Below 376px the screen gutters
+   shrink to 12px (styles.css), so on a 360px screen the canvas fills the panel inside its frame. */
+.scene-panel { display: flex; justify-content: center; padding: 8px 0; }
 .scene { width: 320px; height: 192px; image-rendering: pixelated; touch-action: manipulation; }
 .xp-bar { height: 12px; background: var(--c-ink); border: var(--px) solid var(--c-slate); }
 .xp-fill { height: 100%; background: var(--c-gold); }
