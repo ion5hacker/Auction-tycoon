@@ -57,7 +57,27 @@ function makeDefects(rng: Rng, count: number, b: Balance): Defect[] {
  * Лоты зала на день. Чистая функция: тот же (сид, зал, день) → те же лоты.
  * В день без торгов зала — пустой список.
  */
-export function generateLots(hall: AuctionHall, day: number, worldSeed: string, ctx: LotsContext = defaults): Lot[] {
+export function generateLots(hall: AuctionHall, day: number, worldSeed: string, ctx: LotsContext = defaults): readonly Lot[] {
+  if (ctx !== defaults) return buildLots(hall, day, worldSeed, ctx);
+  let byHall = memo.get(hall);
+  if (!byHall) memo.set(hall, (byHall = new Map()));
+  const key = `${worldSeed}:${day}`;
+  const hit = byHall.get(key);
+  if (hit) return hit;
+  const lots = Object.freeze(buildLots(hall, day, worldSeed, ctx));
+  if (byHall.size >= MEMO_PER_HALL) byHall.delete(byHall.keys().next().value!);
+  byHall.set(key, lots);
+  return lots;
+}
+
+/**
+ * Последние наборы лотов по залу: генерация чистая, а зовут её часто — лента зала, закупщик штата на каждом тике, заказы,
+ * офлайн-догон шагами. Набор заморожен: общий для всех, кто его прочёл.
+ */
+const memo = new WeakMap<AuctionHall, Map<string, readonly Lot[]>>();
+const MEMO_PER_HALL = 8;
+
+function buildLots(hall: AuctionHall, day: number, worldSeed: string, ctx: LotsContext): Lot[] {
   if (!isAuctionDay(hall, day)) return [];
   const { cars, balance: b, remarks } = ctx;
   const rng = Rng.from(`${worldSeed}:${hall.id}:${day}`);
