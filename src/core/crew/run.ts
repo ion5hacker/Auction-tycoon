@@ -10,6 +10,7 @@ import { workingStaff } from '../staff/effects';
 import { storageBilling, storageDue, storageRate } from '../storage/info';
 import { packContainers, waitingCars } from './containers';
 import type { GameState } from '../state';
+import type { Lot } from '../lots/types';
 import { hallClosed } from '../worldEvents/info';
 import type { GameAction } from '../router';
 import { bestDealer, bestDestination, worthInsuring } from './value';
@@ -176,22 +177,29 @@ function buyLots(get: Get, did: (a: GameAction) => boolean, e: Employee, task: B
   // иначе штат уволится за неуплату (crew работает в тике раньше списаний).
   const reserve = freightReserve(s) + s.purchases.reduce((sum, p) => sum + (bestDestination(s, p.lot)?.quote.total ?? 0), 0) + unchargedUpkeep(s) + upkeepPerDay(s).charged;
   const busy = (id: string) => Boolean(s.bidding.results[id]) || s.bidding.sessions.some((x) => x.lot.id === id) || s.bidder.orders.some((o) => o.lot.id === id);
+  /** Предел поручения на лот в состоянии `st` (null — лот не взять): ожидаемая выручка за вычетом маржи и доставки. */
+  const quote = (st: GameState, lot: Lot): { limit: number; edge: number } | null => {
+    const d = bestDestination(st, lot);
+    if (!d) return null;
+    const want = maxAffordablePrice(d.value * (1 - task.margin) - d.quote.total, costs);
+    // Свободные деньги минус доставка: ждущих на складе, ещё не оплаченных и этой машины.
+    const cash = availableMoney(st) - reserve - d.quote.total;
+    const limit = roundDown(Math.min(want, task.maxPrice, maxAffordablePrice(cash, costs)), hall.bidStep);
+    // Предел ниже того, что дают обычные покупатели зала, — лот не выиграть: дело на него не тратится.
+    const hammer = lot.marketPrice * (share.min + share.max) / 2;
+    return limit >= lot.startPrice && limit >= lot.marketPrice * share.min ? { limit, edge: limit / hammer } : null;
+  };
   const picks = generateLots(hall, day, s.seed)
     .filter((lot) => !busy(lot.id) && (task.classes.length === 0 || task.classes.includes(carById.get(lot.modelId)?.class ?? '')) && gradeAtLeast(lot.grade, task.minGrade))
     .flatMap((lot) => {
-      const d = bestDestination(s, lot);
-      if (!d) return [];
-      const want = maxAffordablePrice(d.value * (1 - task.margin) - d.quote.total, costs);
-      // Свободные деньги минус доставка: ждущих на складе, ещё не оплаченных и этой машины.
-      const cash = availableMoney(s) - reserve - d.quote.total;
-      const limit = roundDown(Math.min(want, task.maxPrice, maxAffordablePrice(cash, costs)), hall.bidStep);
-      // Предел ниже того, что дают обычные покупатели зала, — лот не выиграть: дело на него не тратится.
-      const hammer = lot.marketPrice * (share.min + share.max) / 2;
-      return limit >= lot.startPrice && limit >= lot.marketPrice * share.min ? [{ lot, limit, edge: limit / hammer }] : [];
+      const q = quote(s, lot);
+      return q ? [{ lot, edge: q.edge }] : [];
     })
     .sort((a, b) => b.edge - a.edge);
-  for (const { lot, limit } of picks) {
+  for (const { lot } of picks) {
     if (workLeft(get(), e) <= 0) return;
-    did({ type: 'bidder.place', lot, limit });
+    // Предел — заново: прошлое поручение могло добрать партию крупного контракта, и этот лот уже не стоит его цены.
+    const q = quote(get(), lot);
+    if (q) did({ type: 'bidder.place', lot, limit: q.limit });
   }
 }

@@ -35,6 +35,8 @@ export const contractSchema = z.object({
   delivered: z.number().int().min(0),
   /** Выплачено за сданные машины, иены (от этой суммы — бонус за выполнение). */
   earned: z.number().int().min(0),
+  /** Машины, которые клиент осмотрел и не взял: второй раз их не предлагают. */
+  rejected: z.array(z.string()).optional(),
 });
 export type Contract = z.infer<typeof contractSchema>;
 

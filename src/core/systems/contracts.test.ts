@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { balance, carById, contractTemplateById, contractTemplates, countryById, dealerById } from '../../data';
 import type { Contract } from '../../schemas/contracts';
-import { contractPayout, eligibleTemplates, fitsContract, newOffer } from '../contracts/info';
+import { contractDestination, contractPayout, eligibleTemplates, fitsContract, newOffer } from '../contracts/info';
 import { DAY_MS } from '../day';
 import { applyAction, tickAll } from '../game';
 import type { Car } from '../logistics/types';
@@ -63,6 +63,50 @@ describe('предложения', () => {
     const s = tickAll(at(withContract(offer(), { contracts: { list: [offer()], nextId: 2, lastOfferDay: 1000 } }), 3 * DAY_MS + 1)).state;
     expect(s.contracts.list).toEqual([]);
     expect(s.reputation).toBe(0);
+  });
+});
+
+describe('ревью: края контрактов', () => {
+  const lawyer = { id: 'l', roleId: 'lawyer', level: 1, traits: [], hiredAtMs: 0, trainingUntilMs: null, fatigue: 0, restUntilMs: null };
+  const opened = (c: Contract, over: Partial<GameState> = {}): GameState => {
+    const s = withContract(c, over);
+    return { ...s, reputation: 1000, office: { ...s.office, level: 4 }, staff: { ...s.staff, hired: [lawyer] } };
+  };
+  it('страна клиента не впускает машину по возрасту — под контракт её не везут', () => {
+    const mombasa = opened(offer({ templateId: 'mombasa_taxi', accepted: true, deadlineMs: 1e12 }));
+    const old = mkLot({ modelId: 'tomowa_hiaso', year: 2014, grade: '4', marketPrice: 1_000_000 }); // 12 лет, в Кении — не старше 8
+    const fresh = mkLot({ modelId: 'tomowa_hiaso', year: 2021, grade: '4', marketPrice: 1_500_000 });
+    expect(contractDestination(mombasa, old)).toBeNull();
+    expect(contractDestination(mombasa, fresh)!.countryId).toBe('kenya');
+  });
+  it('под контракт не набирают лишнего: выигранные неоплаченные лоты и поручения биддеру — тоже в счёт партии', () => {
+    const t = contractTemplateById.get('vladivostok_suv')!;
+    const lots = Array.from({ length: t.count }, (_, i) => mkLot({ id: `p${i}`, modelId: 'tomowa_ravo', year: 2023, grade: '4.5', marketPrice: 2_000_000 }));
+    const purchases = lots.map((lot) => ({ lot, price: 1, cost: 1, wonAtMs: 0 }));
+    const s = withContract(offer({ accepted: true, deadlineMs: 1e12 }), { purchases });
+    expect(contractDestination(s, mkLot({ id: 'x', modelId: 'tomowa_ravo', year: 2023, grade: '4.5', marketPrice: 2_000_000 }))).toBeNull();
+    const orders = lots.map((lot) => ({ lot, limit: 1, placedAtMs: 0 }));
+    const s2 = withContract(offer({ accepted: true, deadlineMs: 1e12 }), { bidder: { orders } });
+    expect(contractDestination(s2, mkLot({ id: 'x', modelId: 'tomowa_ravo', year: 2023, grade: '4.5', marketPrice: 2_000_000 }))).toBeNull();
+  });
+  it('забракованную машину клиент второй раз не смотрит: без нового события, и она больше «не подходит»', () => {
+    const s = withContract(offer({ accepted: true, deadlineMs: 10 * DAY_MS }), { garage: [suv('lie', {}, '4.5', '3')] });
+    const once = deliver(s, 'lie');
+    expect(once.events).toContainEqual({ type: 'contract.rejected', contractId: 'k1', carId: 'lie' });
+    expect(fitsContract(once.state.garage[0]!, once.state.contracts.list[0]!)).toBe(false);
+    expect(deliver(once.state, 'lie').events).toEqual([]);
+  });
+  it('машину без спроса в стране клиента сдать нельзя (вместо ¥0)', () => {
+    // Лендкрузер-легенда не продаётся в Россию (спрос 0), хотя он внедорожник от 4.
+    const land = suv('land', { lot: mkLot({ id: 'land', modelId: 'tomowa_landcrusa', year: 2023, grade: '4.5', marketPrice: 2_000_000 }) });
+    const s = withContract(offer({ accepted: true, deadlineMs: 10 * DAY_MS }), { garage: [land] });
+    expect(fitsContract(land, s.contracts.list[0]!)).toBe(false);
+    expect(deliver(s, 'land').state.garage).toHaveLength(1);
+  });
+  it('пока дилер-посредник пропал, сдать нельзя', () => {
+    const s = withContract(offer({ accepted: true, deadlineMs: 10 * DAY_MS }), { garage: [suv('c0')] });
+    const gone = { ...s, events: { ...s.events, active: [{ id: 'dealer_vanishes', startMs: 0, endMs: 1e12, target: vlad.dealerId }] } } as GameState;
+    expect(deliver(gone, 'c0').state.garage).toHaveLength(1);
   });
 });
 

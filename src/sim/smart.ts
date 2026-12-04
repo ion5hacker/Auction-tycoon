@@ -195,7 +195,7 @@ function buyDay(s0: GameState, day: number, st: SmartStrategy): GameState {
   for (const { hall, lot, limit } of picks) {
     if (gameDay(s) !== day) break;
     const cap = Math.floor(maxAffordablePrice(availableMoney(s) - shipReserve(s, st, hall.id), costParamsFor(hall, s)) / hall.bidStep) * hall.bidStep;
-    const capped = Math.min(limit, cap);
+    const capped = Math.min(limit, smartLimit(s, hall, lot, st), cap); // заново: прошлые покупки могли добрать партию контракта
     if (capped >= lot.startPrice) s = tradeLot(s, lot, hall, capped);
   }
   return placeTenders(s, tenderHalls, st);

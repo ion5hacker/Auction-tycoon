@@ -3,6 +3,7 @@ import { acceptBlock, clientRejects, contractPayout, fitsContract, newOffer, tem
 import { DAY_MS, gameDay } from '../day';
 import { book } from '../ledger';
 import { closeDeal } from '../sales/deal';
+import { dealerVanished } from '../worldEvents/info';
 import type { Contract } from '../../schemas/contracts';
 import type { GameState } from '../state';
 import { noop, type System, type SystemResult } from './types';
@@ -51,8 +52,13 @@ export const contractsSystem: System<ContractAction> = (state, action) => {
       const car = state.garage.find((x) => x.id === action.carId);
       const t = c && templateOf(c);
       if (!c || !t || !car || !c.accepted || state.clock.gameMs >= c.deadlineMs || !fitsContract(car, c) || state.sales.offers[car.id]) return noop(state);
-      // Клиент осмотрел машину: лист приукрашен — не берёт, машина остаётся у игрока, контракт ждёт другую.
-      if (clientRejects(car, t)) return { state, events: [{ type: 'contract.rejected', contractId: c.id, carId: car.id }] };
+      // Посредник пропал (мировое событие): сдавать некому, пока не вернётся — срок идёт.
+      if (dealerVanished(state, t.dealerId)) return noop(state);
+      // Клиент осмотрел машину: лист приукрашен — не берёт и запоминает; машина остаётся у игрока, контракт ждёт другую.
+      if (clientRejects(car, t)) {
+        const list = state.contracts.list.map((x) => (x.id === c.id ? { ...x, rejected: [...(x.rejected ?? []), car.id] } : x));
+        return { state: withList(state, list), events: [{ type: 'contract.rejected', contractId: c.id, carId: car.id }] };
+      }
       const price = contractPayout(car, c);
       const sold = closeDeal(state, car.id, t.dealerId, 'JPY', price);
       const updated = { ...c, delivered: c.delivered + 1, earned: c.earned + price };

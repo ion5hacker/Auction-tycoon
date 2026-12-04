@@ -3,7 +3,7 @@ import type { Contract, ContractTemplate } from '../../schemas/contracts';
 import { DAY_MS } from '../day';
 import type { Car } from '../logistics/types';
 import type { Lot } from '../lots/types';
-import { carAgeYears } from '../market/age';
+import { carAgeYears, countryAccepts } from '../market/age';
 import { gradeAtLeast } from '../orders/match';
 import { meetsRequires } from '../requires';
 import { Rng } from '../rng';
@@ -21,12 +21,18 @@ export const countryOf = (t: ContractTemplate): string | undefined => dealerById
 export const contractsOpen = (s: GameState): boolean => meetsRequires(s, cfg().requires);
 export const activeContracts = (s: GameState): Contract[] => s.contracts.list.filter((c) => c.accepted);
 
-/** Машина подходит под контракт так, как её видно по листу: прибыла в страну клиента, класс, оценка, возраст. */
+/** Спрос на модель в стране есть: иначе цена страны 0 и машину «сдали» бы даром. */
+const wanted = (modelId: string, countryId: string): boolean => (carById.get(modelId)?.demand[countryId] ?? 0) > 0;
+
+/**
+ * Машина подходит под контракт так, как её видно по листу: прибыла в страну клиента, класс, оценка, возраст, спрос в
+ * стране есть; клиент её ещё не браковал.
+ */
 export function fitsContract(car: Car, c: Contract): boolean {
   const t = templateOf(c);
-  const model = carById.get(car.lot.modelId);
-  if (!t || !model || car.status !== 'arrived' || car.seized || car.repair || car.shipment?.countryId !== countryOf(t)) return false;
-  return t.classes.includes(model.class) && gradeAtLeast(car.lot.grade, t.minGrade) && (t.maxAgeYears === undefined || carAgeYears(car.lot.year) <= t.maxAgeYears);
+  const countryId = t && countryOf(t);
+  if (!t || !countryId || car.status !== 'arrived' || car.seized || car.repair || car.shipment?.countryId !== countryId) return false;
+  return lotFitsTemplate(car.lot, t) && wanted(car.lot.modelId, countryId) && !(c.rejected ?? []).includes(car.id);
 }
 
 /** Клиент проверяет машину сам: истинная оценка ниже нужной или подвох (скрученный пробег, утопленник…) — не примет. */
@@ -95,8 +101,14 @@ export function contractDestination(s: GameState, lot: Lot): { countryId: string
     const countryId = t && countryOf(t);
     const country = countryId ? countryById.get(countryId) : undefined;
     const model = carById.get(lot.modelId);
-    if (!t || !country || !model || !lotFitsTemplate(lot, t)) continue;
-    const pending = s.garage.filter((car) => car.lot.id !== lot.id && lotFitsTemplate(car.lot, t) && (car.status === 'in_garage' || car.shipment?.countryId === country.id)).length;
+    // Страна должна впустить машину (возраст) и быть открыта; спрос на модель — есть.
+    if (!t || !country || !model || !lotFitsTemplate(lot, t) || !wanted(lot.modelId, country.id) || !countryAccepts(country, lot.year) || !meetsRequires(s, country.requires)) continue;
+    // Уже идущее под партию: на складе и в пути туда, выигранное и не оплаченное, поручения биддеру.
+    const fits = (other: Lot) => other.id !== lot.id && lotFitsTemplate(other, t);
+    const pending =
+      s.garage.filter((car) => fits(car.lot) && (car.status === 'in_garage' || car.shipment?.countryId === country.id)).length +
+      s.purchases.filter((p) => fits(p.lot)).length +
+      s.bidder.orders.filter((o) => fits(o.lot)).length;
     if (c.delivered + pending >= t.count) continue;
     const value = localValue(lot, model, country, lot.grade) * (1 + cfg().premium) * (1 + cfg().bonusShare);
     if (!best || value > best.value) best = { countryId: country.id, value };
