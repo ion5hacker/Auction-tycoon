@@ -9,7 +9,7 @@
     "effects": [
       {
         "stat": "salePrice",
-        "mod": 0.03
+        "mod": 0.05
       },
       {
         "stat": "trustGain",
@@ -40,12 +40,12 @@
     "countryId": "mongolia",
     "nameKey": "branch.mongolia.name",
     "descKey": "branch.desc",
-    "buyCost": 4000000,
-    "rentPerDay": 40000,
+    "buyCost": 3000000,
+    "rentPerDay": 30000,
     "effects": [
       {
         "stat": "salePrice",
-        "mod": 0.03
+        "mod": 0.05
       },
       {
         "stat": "trustGain",
@@ -76,12 +76,12 @@
     "countryId": "kyrgyzstan",
     "nameKey": "branch.kyrgyzstan.name",
     "descKey": "branch.desc",
-    "buyCost": 5000000,
-    "rentPerDay": 50000,
+    "buyCost": 2500000,
+    "rentPerDay": 25000,
     "effects": [
       {
         "stat": "salePrice",
-        "mod": 0.03
+        "mod": 0.05
       },
       {
         "stat": "trustGain",
@@ -112,12 +112,12 @@
     "countryId": "new_zealand",
     "nameKey": "branch.new_zealand.name",
     "descKey": "branch.desc",
-    "buyCost": 8000000,
-    "rentPerDay": 70000,
+    "buyCost": 4000000,
+    "rentPerDay": 40000,
     "effects": [
       {
         "stat": "salePrice",
-        "mod": 0.03
+        "mod": 0.05
       },
       {
         "stat": "trustGain",
@@ -148,12 +148,12 @@
     "countryId": "usa",
     "nameKey": "branch.usa.name",
     "descKey": "branch.desc",
-    "buyCost": 15000000,
-    "rentPerDay": 120000,
+    "buyCost": 6000000,
+    "rentPerDay": 40000,
     "effects": [
       {
         "stat": "salePrice",
-        "mod": 0.03
+        "mod": 0.05
       },
       {
         "stat": "trustGain",
@@ -184,12 +184,84 @@
     "countryId": "uk",
     "nameKey": "branch.uk.name",
     "descKey": "branch.desc",
-    "buyCost": 12000000,
-    "rentPerDay": 100000,
+    "buyCost": 5000000,
+    "rentPerDay": 35000,
     "effects": [
       {
         "stat": "salePrice",
-        "mod": 0.03
+        "mod": 0.05
+      },
+      {
+        "stat": "trustGain",
+        "mod": 0.5
+      },
+      {
+        "stat": "payDelay",
+        "mod": -0.3
+      },
+      {
+        "stat": "dealerNitpick",
+        "mod": -0.2
+      },
+      {
+        "stat": "storage",
+        "mod": -0.5
+      }
+    ],
+    "requires": {
+      "rank": 5,
+      "staff": [
+        "lawyer"
+      ]
+    }
+  },
+  {
+    "id": "branch_uae",
+    "countryId": "uae",
+    "nameKey": "branch.uae.name",
+    "descKey": "branch.desc",
+    "buyCost": 4000000,
+    "rentPerDay": 40000,
+    "effects": [
+      {
+        "stat": "salePrice",
+        "mod": 0.05
+      },
+      {
+        "stat": "trustGain",
+        "mod": 0.5
+      },
+      {
+        "stat": "payDelay",
+        "mod": -0.3
+      },
+      {
+        "stat": "dealerNitpick",
+        "mod": -0.2
+      },
+      {
+        "stat": "storage",
+        "mod": -0.5
+      }
+    ],
+    "requires": {
+      "rank": 5,
+      "staff": [
+        "lawyer"
+      ]
+    }
+  },
+  {
+    "id": "branch_kenya",
+    "countryId": "kenya",
+    "nameKey": "branch.kenya.name",
+    "descKey": "branch.desc",
+    "buyCost": 2500000,
+    "rentPerDay": 25000,
+    "effects": [
+      {
+        "stat": "salePrice",
+        "mod": 0.05
       },
       {
         "stat": "trustGain",

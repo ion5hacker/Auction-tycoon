@@ -44,7 +44,7 @@ function revenuePerDay(s: GameState, countryId: string): number {
 
 /**
  * Инвестиции по расчёту окупаемости: склад в порту, своё судно, филиал покупаются, только если экономия за
- * `PAYBACK_DAYS` дней покрывает цену и содержание. Экономия — по сметам перевозки (склад, судно) и +3% к выручке страны (филиал).
+ * `PAYBACK_DAYS` дней покрывает цену и содержание. Экономия — по сметам перевозки (склад, судно) и надбавке филиала к цене в его стране (из данных).
  */
 export function invest(s0: GameState, st: SmartStrategy): GameState {
   if (!st.invest || s0.sales.stats.deals < 30) return s0;
@@ -65,7 +65,8 @@ export function invest(s0: GameState, st: SmartStrategy): GameState {
   }
   for (const b of branches) {
     if (s.branches.owned.includes(b.id) || !meetsRequires(s, b.requires) || !rich(b.buyCost)) continue;
-    if (worth(revenuePerDay(s, b.countryId) * 0.03, b.buyCost, b.rentPerDay)) s = applyAction(s, { type: 'branch.buy', branchId: b.id }).state;
+    const bonus = b.effects.filter((e) => e.stat === 'salePrice').reduce((sum, e) => sum + e.mod, 0);
+    if (worth(revenuePerDay(s, b.countryId) * bonus, b.buyCost, b.rentPerDay)) s = applyAction(s, { type: 'branch.buy', branchId: b.id }).state;
   }
   return s;
 }

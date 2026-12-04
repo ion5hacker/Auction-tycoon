@@ -6,7 +6,7 @@ import { useGame, time } from '../../store/gameStore';
 import { createInitialState } from '../../core/state';
 import { branchById, balance } from '../../data';
 import { t } from '../../i18n';
-import { formatYen } from '../../i18n/format';
+import { formatPercent, formatYen } from '../../i18n/format';
 import { useNav } from '../../store/navStore';
 
 // Панели живут в разделах меню вкладки: открываем нужный раздел.
@@ -30,6 +30,12 @@ describe('филиалы на экране «Дилеры»', () => {
     const root = mount({ rank: 1, staff: { hired: [], hiredTotal: 0, paidThroughDay: 0, load: { day: -1, lots: 0, overdue: 0 } } });
     expect(($(root, `branch-open-${b.id}`) as HTMLButtonElement).disabled).toBe(true);
     expect($(root, `branch-need-${b.id}`)!.textContent).toContain(t('requires.rank', { rank: 5 }));
+  });
+  it('что даёт филиал — цифры из его эффектов в данных, без заглушек', () => {
+    const root = mount();
+    const text = $(root, `branch-desc-${b.id}`)!.textContent!;
+    expect(text).toContain(`+${formatPercent(b.effects.find((e) => e.stat === 'salePrice')!.mod)}`);
+    expect(text).not.toMatch(/[{}]/);
   });
   it('открытие списывает цену, показывает аренду; закрытие возвращает половину', async () => {
     const root = mount();

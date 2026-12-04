@@ -76,7 +76,7 @@ describe('аренда', () => {
 describe('бонусы только дилерам своей страны', () => {
   const s = open(fresh()).state;
   it('эффекты действуют в стране филиала и не видны общим запросам и чужим странам', () => {
-    expect(statMod(s, 'salePrice', { country: 'russia' })).toBeCloseTo(1.03);
+    expect(statMod(s, 'salePrice', { country: 'russia' })).toBeCloseTo(1 + ru.effects.find((e) => e.stat === 'salePrice')!.mod);
     expect(statMod(s, 'trustGain', { country: 'russia' })).toBeCloseTo(1.5);
     expect(statMod(s, 'payDelay', { country: 'russia' })).toBeCloseTo(0.7);
     expect(statMod(s, 'salePrice', { country: 'mongolia' })).toBe(1);
