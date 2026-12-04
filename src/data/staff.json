@@ -154,7 +154,7 @@
     "id": "logistician",
     "nameKey": "staff.logistician.name",
     "descKey": "staff.logistician.desc",
-    "salaryPerDay": 35000,
+    "salaryPerDay": 25000,
     "hireFee": 120000,
     "effects": [],
     "requires": {
@@ -175,7 +175,7 @@
     "id": "sales_agent",
     "nameKey": "staff.sales_agent.name",
     "descKey": "staff.sales_agent.desc",
-    "salaryPerDay": 45000,
+    "salaryPerDay": 30000,
     "hireFee": 200000,
     "effects": [],
     "requires": {
@@ -196,7 +196,7 @@
     "id": "buyer",
     "nameKey": "staff.buyer.name",
     "descKey": "staff.buyer.desc",
-    "salaryPerDay": 60000,
+    "salaryPerDay": 40000,
     "hireFee": 250000,
     "parallelLots": 1,
     "effects": [],
@@ -210,7 +210,7 @@
     },
     "work": {
       "kind": "buy",
-      "perDay": 6,
+      "perDay": 8,
       "perDayPerLevel": 3
     }
   },

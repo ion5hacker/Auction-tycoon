@@ -12,7 +12,11 @@
     2300,
     3300,
     4600,
-    6200
+    6200,
+    9000,
+    13000,
+    19000,
+    27000
   ],
   "autosaveThrottleMs": 3000,
   "saveBackups": 3,
@@ -361,7 +365,7 @@
   },
   "insurance": { "rate": 0.015 },
   "storage": { "freeDays": 3, "japanPerDay": 3000, "abroadPerDay": 6000 },
-  "container": { "slots": 4, "freightShare": 0.6, "requires": { "rank": 2 } },
+  "container": { "slots": 4, "freightShare": 0.55, "requires": { "rank": 2 } },
   "repair": {
     "grade": { "minGrade": "2", "maxGrade": "4.5", "costShare": 0.7, "flat": 40000, "days": 1 },
     "damage": { "costShare": 0.5, "days": 0.5 }
@@ -389,7 +393,7 @@
   "crew": {
     "resaleShare": 0.93,
     "askMarkup": 1.05,
-    "buy": { "maxPrice": 2000000, "margin": 0.1, "minGrade": "3.5" },
+    "buy": { "maxPrice": 3000000, "margin": 0.08, "minGrade": "3" },
     "sell": { "minMargin": 0 },
     "logSize": 8
   },

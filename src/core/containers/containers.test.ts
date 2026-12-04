@@ -6,7 +6,7 @@ import type { Car } from '../logistics/types';
 import { shippingQuote } from '../logistics/quote';
 import { createInitialState, type GameState } from '../state';
 import { mkLot } from '../testing/bidKit';
-import { containerOf, containerQuote, containerSlots, fullContainerCost, loadBlock } from './info';
+import { containerFreight, containerOf, containerQuote, containerSlots, fullContainerCost, loadBlock } from './info';
 import { waitingCars } from '../crew/containers';
 
 const cfg = balance.container;
@@ -38,6 +38,12 @@ describe('цена контейнера', () => {
   it('перк «плотная погрузка» добавляет место', () => {
     expect(containerSlots(world([]))).toBe(cfg.slots);
     expect(containerSlots(world([], { perks: { owned: ['container_pro'] } }))).toBe(cfg.slots + 1);
+  });
+  it('плотная погрузка: контейнер стоит как прежде, а машин в нём больше — за машину дешевле', () => {
+    const plain = world([car('a')]);
+    const packed = world([car('a')], { perks: { owned: ['container_pro'] } });
+    expect(containerFreight(packed, packed.garage[0]!, route)).toBe(containerFreight(plain, plain.garage[0]!, route));
+    expect(fullContainerCost(packed, packed.garage[0]!, route)!).toBeLessThan(fullContainerCost(plain, plain.garage[0]!, route)!);
   });
 });
 

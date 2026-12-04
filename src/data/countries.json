@@ -83,7 +83,7 @@
         "lawyer"
       ]
     },
-    "freightFee": 130000,
+    "freightFee": 110000,
     "nameToKey": "country.kyrgyzstan.to",
     "nameInKey": "country.kyrgyzstan.in",
     "mapPos": {
@@ -109,7 +109,7 @@
       "max": 7
     },
     "baseShippingMinutes": 12,
-    "dutyRate": 0.2,
+    "dutyRate": 0.1,
     "requires": {
       "rank": 3,
       "staff": [
@@ -117,7 +117,7 @@
       ],
       "officeLevel": 2
     },
-    "freightFee": 150000,
+    "freightFee": 130000,
     "nameToKey": "country.new_zealand.to",
     "nameInKey": "country.new_zealand.in",
     "mapPos": {
@@ -216,7 +216,7 @@
       "max": 10
     },
     "baseShippingMinutes": 18,
-    "freightFee": 380000,
+    "freightFee": 300000,
     "dutyRate": 0.15,
     "requires": {
       "rank": 4,
@@ -250,8 +250,8 @@
       "max": 8
     },
     "baseShippingMinutes": 22,
-    "freightFee": 280000,
-    "dutyRate": 0.35,
+    "freightFee": 240000,
+    "dutyRate": 0.25,
     "maxAgeYears": 8,
     "requires": {
       "rank": 5,

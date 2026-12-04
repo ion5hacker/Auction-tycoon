@@ -1,7 +1,7 @@
 [
-  { "id": "phone_line", "nameKey": "furniture.phone_line.name", "descKey": "furniture.phone_line.desc", "cost": 200000, "effects": [{ "stat": "negotiationChance", "mod": 0.05 }], "requires": { "officeLevel": 1 } },
-  { "id": "coffee_machine", "nameKey": "furniture.coffee_machine.name", "descKey": "furniture.coffee_machine.desc", "cost": 150000, "effects": [{ "stat": "salePrice", "mod": 0.02 }], "requires": { "officeLevel": 1 } },
-  { "id": "second_monitor", "nameKey": "furniture.second_monitor.name", "descKey": "furniture.second_monitor.desc", "cost": 250000, "effects": [{ "stat": "timerSeconds", "mod": 0.2 }], "requires": { "officeLevel": 2 } },
-  { "id": "archive_cabinet", "nameKey": "furniture.archive_cabinet.name", "descKey": "furniture.archive_cabinet.desc", "cost": 400000, "effects": [{ "stat": "auctionFee", "mod": -0.05 }], "requires": { "officeLevel": 2 } },
-  { "id": "tool_cart", "nameKey": "furniture.tool_cart.name", "descKey": "furniture.tool_cart.desc", "cost": 120000, "effects": [{ "stat": "repairTime", "mod": -0.2 }, { "stat": "repairCost", "mod": -0.05 }], "requires": { "officeLevel": 1 } }
+  { "id": "phone_line", "nameKey": "furniture.phone_line.name", "descKey": "furniture.phone_line.desc", "cost": 400000, "effects": [{ "stat": "negotiationChance", "mod": 0.05 }], "requires": { "officeLevel": 1 } },
+  { "id": "coffee_machine", "nameKey": "furniture.coffee_machine.name", "descKey": "furniture.coffee_machine.desc", "cost": 500000, "effects": [{ "stat": "salePrice", "mod": 0.02 }], "requires": { "officeLevel": 1 } },
+  { "id": "second_monitor", "nameKey": "furniture.second_monitor.name", "descKey": "furniture.second_monitor.desc", "cost": 500000, "effects": [{ "stat": "timerSeconds", "mod": 0.2 }], "requires": { "officeLevel": 2 } },
+  { "id": "archive_cabinet", "nameKey": "furniture.archive_cabinet.name", "descKey": "furniture.archive_cabinet.desc", "cost": 800000, "effects": [{ "stat": "auctionFee", "mod": -0.05 }], "requires": { "officeLevel": 2 } },
+  { "id": "tool_cart", "nameKey": "furniture.tool_cart.name", "descKey": "furniture.tool_cart.desc", "cost": 300000, "effects": [{ "stat": "repairTime", "mod": -0.2 }, { "stat": "repairCost", "mod": -0.05 }], "requires": { "officeLevel": 1 } }
 ]

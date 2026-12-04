@@ -12,6 +12,7 @@ TypeScript (strict) · Vite + vite-plugin-pwa · Preact + Zustand · zod · Vite
 - `npm run typecheck` — `tsc --noEmit`
 - `npm run check` — typecheck + тесты + проверка кириллицы в `ui/`
 - `npm run sim -- [дни] [сид]` — симуляция баланса: бот играет N дней, печатает кривую денег
+- `npm run sim -- 150 s seeds 24` — баланс пакетом: варианты бота на сидах s1…s24, медиана и разброс вех (сравнивать «до/после» только так, см. `docs/BALANCE.md`)
 - `npm run save:golden` — золотой сейв текущей версии формата в `src/save/golden/` (после смены `STATE_VERSION`)
 - `npm run build` — продакшн-сборка (base path берётся из `VITE_BASE`, по умолчанию `/Auction-tycoon/`)
 

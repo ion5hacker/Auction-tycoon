@@ -30,10 +30,13 @@ export const containerOf = (state: GameState, carId: string): Container | null =
 export const containerFor = (state: GameState, r: ContainerRoute): Container | null =>
   state.containers.open.find((c) => c.countryId === r.countryId && c.portId === r.portId && c.carrierId === r.carrierId && c.carIds.length < containerSlots(state)) ?? null;
 
-/** Фрахт всего контейнера: места × фрахт ро-ро на машину × `freightShare` (полный — дешевле за машину, неполный — за весь). */
+/**
+ * Фрахт всего контейнера: базовые места × фрахт ро-ро на машину × `freightShare` (полный — дешевле за машину, неполный — за весь).
+ * Цена — за сам контейнер: перк «Плотная погрузка» кладёт в тот же контейнер машину сверх базовых мест, и за машину выходит дешевле.
+ */
 export function containerFreight(state: GameState, car: Car, r: ContainerRoute): number | null {
   const q = shippingQuote(state, { hallId: car.lot.hallId, ...r });
-  return q ? Math.round(q.freight * containerSlots(state) * cfg.freightShare) : null;
+  return q ? Math.round(q.freight * cfg.slots * cfg.freightShare) : null;
 }
 
 /** Сколько машина стоит в полном контейнере: перегон и порт — её, фрахт — доля полного. Сравнивается с ро-ро. */

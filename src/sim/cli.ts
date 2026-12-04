@@ -1,12 +1,19 @@
 import { DEFAULT_STRATEGY, type Strategy } from './bot';
+import { formatBatch, runBatch } from './batch';
 import { formatReport } from './report';
 import { runSim } from './run';
 import { playSmartDay, SMART_STRATEGY } from './smart';
 
-/** `npm run sim -- [days] [seed]`: прогон трёх стратегий (осторожная, базовая, жадная). */
+/** `npm run sim -- [days] [seed] [new|smart|seeds [N]]`: без режима — три стратегии (осторожная, базовая, жадная). */
 export function main(args: string[]): void {
   const days = Number(args[0] ?? 100);
   const seed = args[1] ?? 'sim';
+  if (args[2] === 'seeds') {
+    // Пакет: сиды `<seed>1…<seed>N` (N — четвёртый аргумент, по умолчанию 8), медиана и разброс вех.
+    const seeds = Array.from({ length: Number(args[3] ?? 8) }, (_, i) => `${seed}${i + 1}`);
+    console.log(formatBatch(`${days} days, seeds ${seeds.join(' ')}`, runBatch(seeds, days)));
+    return;
+  }
   const variants: [string, Strategy][] = [
     ['careful (margin 20%)', { ...DEFAULT_STRATEGY, margin: 0.2 }],
     ['default (margin 10%)', DEFAULT_STRATEGY],

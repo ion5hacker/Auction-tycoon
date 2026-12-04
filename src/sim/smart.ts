@@ -11,6 +11,7 @@ import { cheapestRoute, type Quote, type Route } from '../core/logistics/quote';
 import { cheapestFree, shipFullContainers } from './smartRoutes';
 import { invest } from './smartInvest';
 import { collectCars, growOffice, hireCrew, repairCars } from './smartExtras';
+import { growPerks } from './smartPerks';
 import { countryAccepts } from '../core/market/age';
 import { meetsRequires } from '../core/requires';
 import { bankRoom, totalDebt } from '../core/loans/info';
@@ -20,6 +21,8 @@ import type { GameState } from '../core/state';
 import type { Country } from '../schemas/countries';
 import type { AuctionHall } from '../schemas/auctions';
 import { dayStartMs, gameDay } from '../core/day';
+import { freightReserve } from '../core/crew/run';
+import { upkeepPerDay } from '../core/finance/upkeep';
 
 /** «Умный» бот: к базовой стратегии добавляет решения следующих этапов игры (всё включается флагами — для сравнения). */
 export interface SmartStrategy extends Strategy {
@@ -49,6 +52,8 @@ export interface SmartStrategy extends Strategy {
   containers: boolean;
   /** С ранга 3 бот сам не покупает, не отправляет и не продаёт — нанимает штат, который делает это сам (smartExtras.ts). */
   handsOff?: boolean;
+  /** Тратить очки уровней на перки и ставить полезную мебель (smartPerks.ts); по умолчанию — да. */
+  perks?: boolean;
 }
 
 export const SMART_STRATEGY: SmartStrategy = { margin: 0.1, maxLotsPerDay: 6, askMarkup: 1.05, resaleShare: 0.93, expand: true, halls: true, office: true, tenders: true, invest: true, borrow: true, cashTarget: 3_000_000, inspector: true, insure: true, repair: true, collect: true, containers: true };
@@ -244,7 +249,7 @@ export function manageSmart(s0: GameState, st: SmartStrategy): GameState {
 export function playSmartDay(s0: GameState, day: number, st: SmartStrategy): GameState {
   if (st.handsOff && s0.rank >= 3) return playHandsOffDay(s0, day, st);
   let s = manageSmart(s0, st);
-  s = invest(upgradeOffice(hireInspector(hireLawyer(joinHalls(s, st), st), st), st), st);
+  s = growPerks(invest(upgradeOffice(hireInspector(hireLawyer(joinHalls(s, st), st), st), st), st), st);
   const buying = auctions.some((h) => s.halls.joined.includes(h.id) && (h.mode !== 'tender' || st.tenders) && isAuctionDay(h, day));
   s = manageLoans(s, st, buying);
   if (buying) s = buyDay(s, day, st);
@@ -256,11 +261,29 @@ export function playSmartDay(s0: GameState, day: number, st: SmartStrategy): Gam
   return manageLoans(s, st, false);
 }
 
+/**
+ * Купленные машины стоят на складе, а денег на их отправку нет (закупщики потратили всё, кредит уже взят): живой игрок
+ * займёт ещё на фрахт — иначе машины так и не доедут до дилера, а долг дорастёт до банкротства. Бот делает так же.
+ */
+function rescueLoan(s0: GameState): GameState {
+  let s = s0;
+  let need = freightReserve(s) + upkeepPerDay(s).charged - s.money;
+  for (const bank of [...banks].sort((a, b) => a.interestPerDay - b.interestPerDay)) {
+    if (need <= 0) break;
+    const amount = Math.min(Math.ceil(need / step) * step, Math.floor(bankRoom(bank, s) / step) * step);
+    if (amount <= 0 || !meetsRequires(s, bank.requires)) continue;
+    s = apply(s, { type: 'loan.take', bankId: bank.id, amount });
+    need -= amount;
+  }
+  return s;
+}
+
 /** День бота «руки прочь»: залы, офис и найм штата; покупки, отправку, продажу и кредиты ведёт штат (tickAll → core/crew). */
 function playHandsOffDay(s0: GameState, day: number, st: SmartStrategy): GameState {
-  let s = hireCrew(growOffice(joinHalls(s0, st)));
+  let s = growPerks(hireCrew(growOffice(joinHalls(s0, st))), st);
   // Кредит берёт сам бот (решение владельца), гасит — казначей; без денег на отправку штат встаёт.
   if (st.borrow && s.money < st.cashTarget && s.loans.items.length === 0) s = manageLoans(s, { ...st, cashTarget: 2_000_000 }, true);
+  if (st.borrow) s = rescueLoan(s);
   const end = dayStartMs(day + 1);
   while (s.clock.gameMs < end) s = advance(s, Math.min(30_000, end - s.clock.gameMs));
   // Взятый ботом кредит бот и гасит (наступивший — всеми деньгами), даже если казначея нанять некуда.

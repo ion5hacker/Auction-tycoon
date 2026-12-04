@@ -57,7 +57,7 @@
     },
     "classWeights": {
       "suv": 4,
-      "kei": 3,
+      "kei": 1.5,
       "truck": 3,
       "minivan": 1,
       "hatch": 0.5,

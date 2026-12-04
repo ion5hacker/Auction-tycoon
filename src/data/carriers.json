@@ -62,8 +62,8 @@
     "departEveryMinutes": 1,
     "damageRisk": 0.03,
     "own": {
-      "buyCost": 10000000,
-      "upkeepPerDay": 50000,
+      "buyCost": 8000000,
+      "upkeepPerDay": 40000,
       "capacity": 4,
       "requires": {
         "rank": 6

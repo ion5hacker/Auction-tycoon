@@ -48,8 +48,9 @@
     "rank": 6,
     "nameKey": "rank.6.name",
     "requires": {
-      "deals": 300,
-      "money": 100000000
+      "deals": 400,
+      "officeLevel": 4,
+      "money": 50000000
     }
   }
 ]
