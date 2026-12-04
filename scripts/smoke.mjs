@@ -110,6 +110,23 @@ async function suite() {
   if ((await page.locator('.nav-btn').count()) !== TABS.length) fail(`expected ${TABS.length} tabs`);
   const fontsOk = await page.evaluate(async () => (await document.fonts.ready, document.fonts.check('16px "Pixelify Sans"', 'Аукцион')));
   if (!fontsOk) fail('font Pixelify Sans is not loaded');
+  // Лигатуры пиксельного шрифта: «fi» в Pixelify Sans — один глиф, похожий на «A» (first → «Arst», profit → «proAt»).
+  // Без лигатур «fi» в тексте и на кнопке шириной ровно «f» + «i». Замер через CSSOM: инлайновый style запрещён CSP.
+  const ligatures = await page.evaluate(() => {
+    const width = (parent, text) => {
+      const el = document.createElement('span');
+      el.textContent = text;
+      el.style.position = 'absolute';
+      el.style.whiteSpace = 'pre';
+      parent.appendChild(el);
+      const w = el.getBoundingClientRect().width;
+      el.remove();
+      return w;
+    };
+    const btn = document.querySelector('.nav-btn') ?? document.body;
+    return [document.body, btn].map((p) => Math.abs(width(p, 'fi') - width(p, 'f') - width(p, 'i')) < 0.5);
+  });
+  if (!ligatures.every(Boolean)) fail(`"fi" is drawn as a ligature (text, button): ${ligatures}`);
   if (!(await page.locator('meta[http-equiv="Content-Security-Policy"]').count())) fail('no Content-Security-Policy meta');
   const sw = await page.evaluate(() =>
     'serviceWorker' in navigator

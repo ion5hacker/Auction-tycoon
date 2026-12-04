@@ -55,6 +55,9 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* Pixelify Sans draws "fi" as one glyph that reads as "A" (first -> "Arst", profit -> "proAt"). `!important`: every
+   `font:` shorthand (buttons, titles, prices) would otherwise switch ligatures back on. The smoke test checks it. */
+*, *::before, *::after { font-variant-ligatures: none !important; }
 
 html, body {
   margin: 0;
