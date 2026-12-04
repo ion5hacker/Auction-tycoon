@@ -1,0 +1,147 @@
+[
+  {
+    "id": "vladivostok_suv",
+    "nameKey": "contract.vladivostok_suv.name",
+    "descKey": "contract.vladivostok_suv.desc",
+    "dealerId": "dealer_vadim",
+    "classes": [
+      "suv"
+    ],
+    "count": 5,
+    "minGrade": "4",
+    "maxAgeYears": 6,
+    "days": 24,
+    "deposit": 3000000,
+    "reputation": 30,
+    "requires": {
+      "rank": 6
+    }
+  },
+  {
+    "id": "ulaanbaatar_mining",
+    "nameKey": "contract.ulaanbaatar_mining.name",
+    "descKey": "contract.ulaanbaatar_mining.desc",
+    "dealerId": "dealer_bat",
+    "classes": [
+      "suv"
+    ],
+    "count": 5,
+    "minGrade": "3.5",
+    "days": 28,
+    "deposit": 2500000,
+    "reputation": 30,
+    "requires": {
+      "rank": 6
+    }
+  },
+  {
+    "id": "bishkek_taxi",
+    "nameKey": "contract.bishkek_taxi.name",
+    "descKey": "contract.bishkek_taxi.desc",
+    "dealerId": "dealer_asan",
+    "classes": [
+      "sedan"
+    ],
+    "count": 6,
+    "minGrade": "3.5",
+    "maxAgeYears": 8,
+    "days": 28,
+    "deposit": 2500000,
+    "reputation": 35,
+    "requires": {
+      "rank": 6
+    }
+  },
+  {
+    "id": "auckland_rental",
+    "nameKey": "contract.auckland_rental.name",
+    "descKey": "contract.auckland_rental.desc",
+    "dealerId": "dealer_jack",
+    "classes": [
+      "hatch"
+    ],
+    "count": 6,
+    "minGrade": "4",
+    "maxAgeYears": 5,
+    "days": 28,
+    "deposit": 3000000,
+    "reputation": 35,
+    "requires": {
+      "rank": 6
+    }
+  },
+  {
+    "id": "mombasa_taxi",
+    "nameKey": "contract.mombasa_taxi.name",
+    "descKey": "contract.mombasa_taxi.desc",
+    "dealerId": "dealer_wanjiru",
+    "classes": [
+      "minivan"
+    ],
+    "count": 6,
+    "minGrade": "3.5",
+    "days": 30,
+    "deposit": 3000000,
+    "reputation": 40,
+    "requires": {
+      "rank": 6,
+      "reputation": 60
+    }
+  },
+  {
+    "id": "dubai_hotels",
+    "nameKey": "contract.dubai_hotels.name",
+    "descKey": "contract.dubai_hotels.desc",
+    "dealerId": "dealer_rashid",
+    "classes": [
+      "suv"
+    ],
+    "count": 4,
+    "minGrade": "4.5",
+    "maxAgeYears": 4,
+    "days": 30,
+    "deposit": 5000000,
+    "reputation": 50,
+    "requires": {
+      "rank": 6,
+      "reputation": 100
+    }
+  },
+  {
+    "id": "california_club",
+    "nameKey": "contract.california_club.name",
+    "descKey": "contract.california_club.desc",
+    "dealerId": "dealer_mike",
+    "classes": [
+      "sport"
+    ],
+    "count": 3,
+    "minGrade": "3.5",
+    "days": 35,
+    "deposit": 6000000,
+    "reputation": 60,
+    "requires": {
+      "rank": 6,
+      "reputation": 150
+    }
+  },
+  {
+    "id": "london_club",
+    "nameKey": "contract.london_club.name",
+    "descKey": "contract.london_club.desc",
+    "dealerId": "dealer_oliver",
+    "classes": [
+      "hatch",
+      "sedan"
+    ],
+    "count": 3,
+    "minGrade": "3.5",
+    "days": 35,
+    "deposit": 5000000,
+    "reputation": 60,
+    "requires": {
+      "rank": 6,
+      "reputation": 150
+    }
+  }
+]

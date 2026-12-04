@@ -1,0 +1,77 @@
+import { balance, carById, contractTemplateById, contractTemplates, countryById, dealerById } from '../../data';
+import type { Contract, ContractTemplate } from '../../schemas/contracts';
+import { DAY_MS } from '../day';
+import type { Car } from '../logistics/types';
+import { carAgeYears } from '../market/age';
+import { gradeAtLeast } from '../orders/match';
+import { meetsRequires } from '../requires';
+import { Rng } from '../rng';
+import { localValue } from '../sales/pricing';
+import type { GameState } from '../state';
+import { dealerVanished } from '../worldEvents/info';
+
+const cfg = () => balance.contracts;
+
+/** Шаблон контракта (клиент) и его страна — страна дилера-посредника. */
+export const templateOf = (c: Pick<Contract, 'templateId'>): ContractTemplate | undefined => contractTemplateById.get(c.templateId);
+export const countryOf = (t: ContractTemplate): string | undefined => dealerById.get(t.dealerId)?.countryId;
+
+/** Крупные контракты открыты (`balance.contracts.requires`). */
+export const contractsOpen = (s: GameState): boolean => meetsRequires(s, cfg().requires);
+export const activeContracts = (s: GameState): Contract[] => s.contracts.list.filter((c) => c.accepted);
+
+/** Машина подходит под контракт так, как её видно по листу: прибыла в страну клиента, класс, оценка, возраст. */
+export function fitsContract(car: Car, c: Contract): boolean {
+  const t = templateOf(c);
+  const model = carById.get(car.lot.modelId);
+  if (!t || !model || car.status !== 'arrived' || car.seized || car.repair || car.shipment?.countryId !== countryOf(t)) return false;
+  return t.classes.includes(model.class) && gradeAtLeast(car.lot.grade, t.minGrade) && (t.maxAgeYears === undefined || carAgeYears(car.lot.year) <= t.maxAgeYears);
+}
+
+/** Клиент проверяет машину сам: истинная оценка ниже нужной или подвох (скрученный пробег, утопленник…) — не примет. */
+export const clientRejects = (car: Car, t: ContractTemplate): boolean => !gradeAtLeast(car.lot.hidden.trueGrade, t.minGrade) || car.lot.hidden.fraud !== null;
+
+/** Выплата за машину: цена в стране клиента по истинной оценке × (1 + надбавка) × (1 − повреждение). Без торга и бюджета дилера. */
+export function contractPayout(car: Car, c: Contract): number {
+  const t = templateOf(c);
+  const country = t && countryById.get(countryOf(t) ?? '');
+  const model = carById.get(car.lot.modelId);
+  if (!t || !country || !model) return 0;
+  return Math.round(localValue(car.lot, model, country, car.lot.hidden.trueGrade) * (1 + cfg().premium) * (1 - car.damage));
+}
+
+export type ContractAcceptBlock = 'none' | 'accepted' | 'expired' | 'active' | 'funds';
+
+/** Почему контракт нельзя принять (null — можно): уже принят, предложение истекло, занят лимит, нет денег на залог. */
+export function acceptBlock(s: GameState, contractId: string): ContractAcceptBlock | null {
+  const c = s.contracts.list.find((x) => x.id === contractId);
+  const t = c && templateOf(c);
+  if (!c || !t) return 'none';
+  if (c.accepted) return 'accepted';
+  if (s.clock.gameMs >= c.buyByMs) return 'expired';
+  if (activeContracts(s).length >= cfg().maxActive) return 'active';
+  if (s.money < t.deposit) return 'funds';
+  return null;
+}
+
+/** Клиенты, которые могут прийти сейчас: условие шаблона, страна открыта, дилер на месте, такого контракта ещё нет. */
+export function eligibleTemplates(s: GameState): ContractTemplate[] {
+  return contractTemplates.filter((t) => {
+    const country = countryById.get(countryOf(t) ?? '');
+    return !!country && meetsRequires(s, t.requires) && meetsRequires(s, country.requires) && !dealerVanished(s, t.dealerId) && !s.contracts.list.some((c) => c.templateId === t.id);
+  });
+}
+
+/**
+ * Новое предложение на день `day` (null — нет): открыто, прошло `everyDays` с прошлого предложения, предложений меньше
+ * `maxOffered`, есть подходящий клиент. Клиент — бросок от (сид мира, день): не зависит от частоты тиков.
+ */
+export function newOffer(s: GameState, day: number): Contract | null {
+  if (!contractsOpen(s) || day - s.contracts.lastOfferDay < cfg().everyDays) return null;
+  if (s.contracts.list.filter((c) => !c.accepted).length >= cfg().maxOffered) return null;
+  const pool = eligibleTemplates(s);
+  if (pool.length === 0) return null;
+  const t = pool[Rng.from(`${s.seed}:contracts:${day}`).int(0, pool.length - 1)]!;
+  const now = s.clock.gameMs;
+  return { id: `contract-${s.contracts.nextId}`, templateId: t.id, offeredAtMs: now, buyByMs: now + cfg().offerDays * DAY_MS, accepted: false, deadlineMs: 0, delivered: 0, earned: 0 };
+}

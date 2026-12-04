@@ -25,6 +25,7 @@ import charactersRaw from './characters.json';
 import storyRaw from './story.json';
 import helpRaw from './help.json';
 import tipsRaw from './tips.json';
+import contractsRaw from './contracts.json';
 import traitsRaw from './traits.json';
 import { auctionsSchema } from '../schemas/auctions';
 import { balanceSchema } from '../schemas/balance';
@@ -50,6 +51,7 @@ import { staffSchema, traitsSchema } from '../schemas/staff';
 import { charactersSchema, storySchema } from '../schemas/story';
 import { helpSchema } from '../schemas/help';
 import { tipsSchema } from '../schemas/tips';
+import { contractTemplatesSchema } from '../schemas/contracts';
 
 /** Данные парсятся через zod при загрузке: битый JSON падает сразу и виден в тестах. */
 export const balance = balanceSchema.parse(balanceRaw);
@@ -80,6 +82,7 @@ export const characters = charactersSchema.parse(charactersRaw);
 export const story = storySchema.parse(storyRaw);
 export const help = helpSchema.parse(helpRaw);
 export const tips = tipsSchema.parse(tipsRaw);
+export const contractTemplates = contractTemplatesSchema.parse(contractsRaw);
 
 const byId = <T extends { id: string }>(list: readonly T[]) => new Map(list.map((x) => [x.id, x] as const));
 export const worldEventById = byId(worldEvents);
@@ -101,4 +104,5 @@ export const portById = byId(ports);
 export const carrierById = byId(carriers);
 export const currencyById = byId(currencies);
 export const characterById = byId(characters);
+export const contractTemplateById = byId(contractTemplates);
 export const sceneById = byId(story);

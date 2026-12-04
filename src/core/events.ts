@@ -18,6 +18,13 @@ export type GameEvent =
   | { type: 'fraud.found'; carId: string; dealerId: string; fraud: 'rolled_back_odometer' | 'rebuilt_body' | 'flood' }
   | { type: 'order.done'; orderId: string; carId: string; price: number }
   | { type: 'order.failed'; orderId: string; reason: 'expired' | 'wrong' }
+  /** Крупные контракты (v48): предложен, принят (залог уплачен), машина сдана, клиент не принял машину, выполнен, сорван. */
+  | { type: 'contract.offered'; contractId: string; templateId: string }
+  | { type: 'contract.accepted'; contractId: string; templateId: string }
+  | { type: 'contract.delivered'; contractId: string; carId: string; price: number }
+  | { type: 'contract.rejected'; contractId: string; carId: string }
+  | { type: 'contract.done'; contractId: string; templateId: string; bonus: number; reputation: number }
+  | { type: 'contract.failed'; contractId: string; templateId: string; reputation: number }
   | { type: 'loan.taken'; loanId: string; amount: number }
   | { type: 'loan.repaid'; loanId: string; amount: number; closed: boolean }
   | { type: 'loan.capitalized'; loanId: string; amount: number }

@@ -25,6 +25,7 @@ import { staffSchema, traitsSchema } from './staff';
 import { charactersSchema, storySchema } from './story';
 import { helpSchema } from './help';
 import { tipsSchema } from './tips';
+import { contractTemplatesSchema } from './contracts';
 export const dataSchemas: Record<string, ZodType> = {
   'balance.json': balanceSchema,
   'makers.json': makersSchema,
@@ -47,6 +48,7 @@ export const dataSchemas: Record<string, ZodType> = {
   'story.json': storySchema,
   'help.json': helpSchema,
   'tips.json': tipsSchema,
+  'contracts.json': contractTemplatesSchema,
   'rivals.json': rivalsSchema,
   'achievements.json': achievementsSchema,
   'quests.json': questsSchema,

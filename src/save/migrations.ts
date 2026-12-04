@@ -11,6 +11,8 @@ export type Migration = (data: Record<string, unknown>) => Record<string, unknow
 export type MigrationMap = Record<number, Migration>;
 
 export const migrations: MigrationMap = {
+  // v47 -> v48: крупные контракты — ни одного, первое предложение придёт, как только они откроются.
+  47: (d) => ({ ...d, contracts: { list: [], nextId: 1, lastOfferDay: -1000 } }),
   // v46 -> v47: открытки Гэна после финала — день последней ещё не отмечен (отсчёт начнётся со следующего тика после финала).
   46: (d) => ({ ...d, story: { ...((d.story as Rec | undefined) ?? { seen: [], queue: [] }), postcardDay: null } }),
   // v1 -> v2: живые торги и покупки.

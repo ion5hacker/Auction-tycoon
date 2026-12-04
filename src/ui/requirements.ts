@@ -11,6 +11,7 @@ export function requirementText(r: Requires): string {
   if (r.rank !== undefined && r.rank > 1) parts.push(t('requires.rank', { rank: r.rank }));
   if (r.deals !== undefined) parts.push(t('requires.deals', { count: r.deals }));
   if (r.countries !== undefined) parts.push(t('requires.countries', { count: r.countries }));
+  if (r.reputation !== undefined) parts.push(t('requires.reputation', { count: r.reputation }));
   if (r.money !== undefined) parts.push(t('requires.money', { amount: formatYen(r.money) }));
   return parts.join(', ');
 }

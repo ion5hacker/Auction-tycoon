@@ -256,6 +256,21 @@ export const balanceSchema = z.object({
   tender: z.object({ shade: range, maxBids: z.number().int().positive() }),
   /** Заказы дилеров по описанию и по номеру лота. */
   orders: ordersBalanceSchema,
+  /**
+   * Крупные контракты: открываются по `requires`; новое предложение — раз в `everyDays` дней, пока предложений меньше
+   * `maxOffered`; принять — за `offerDays`; одновременно не больше `maxActive`. Машина — по рынку × (1 + `premium`);
+   * выполнил — залог назад и бонус `bonusShare` от выплаченного; сорвал — залог потерян и `reputationLoss` репутации.
+   */
+  contracts: z.object({
+    requires: requiresSchema,
+    everyDays: z.number().int().min(1),
+    maxOffered: z.number().int().min(1),
+    maxActive: z.number().int().min(1),
+    offerDays: z.number().int().min(1),
+    premium: z.number().min(0),
+    bonusShare: z.number().min(0),
+    reputationLoss: z.number().int().min(0),
+  }),
   /** Комиссия посредника на ранге 1 (доля от ставки). */
   intermediaryCommissionRate: z.number().min(0).max(1),
 });

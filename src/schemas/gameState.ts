@@ -15,6 +15,7 @@ import { lotSchema } from './lot';
 import { crewStateSchema, staffStateSchema } from './staff';
 import { containersStateSchema } from './containers';
 import { storyStateSchema } from './story';
+import { contractsStateSchema } from './contracts';
 import { marketStateSchema } from './market';
 import { ledgerEntrySchema, ordersStateSchema, receivableSchema, salesStateSchema } from './sales';
 
@@ -42,6 +43,7 @@ export const gameStateSchema = z.object({
   trust: z.record(z.string(), z.number().min(0)),
   receivables: z.array(receivableSchema),
   orders: ordersStateSchema,
+  contracts: contractsStateSchema,
   events: eventsStateSchema,
   quests: questsStateSchema,
   rivals: rivalsStateSchema,

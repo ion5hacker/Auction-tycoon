@@ -10,6 +10,7 @@ import type { TendersState } from '../schemas/tenders';
 import type { OwnedState } from '../schemas/common';
 import type { FxState } from '../schemas/currencies';
 import type { LoansState } from '../schemas/banks';
+import type { ContractsState } from '../schemas/contracts';
 import type { PerksState } from '../schemas/perks';
 import type { OfficeState } from '../schemas/offices';
 import type { CrewState, StaffState } from '../schemas/staff';
@@ -22,7 +23,7 @@ import { storyTick } from './story/queue';
 import type { ContainersState } from '../schemas/containers';
 
 /** Текущая версия формата сейва. Меняешь GameState — подними и добавь миграцию. */
-export const STATE_VERSION = 47;
+export const STATE_VERSION = 48;
 
 /** Единственный источник правды: сериализуемый объект без функций и классов. */
 export interface GameState {
@@ -66,6 +67,8 @@ export interface GameState {
   receivables: Receivable[];
   /** Заказы дилеров по описанию (v16). */
   orders: OrdersState;
+  /** Крупные контракты (эндгейм, v48): предложенные и принятые. */
+  contracts: ContractsState;
   /** Залы, в которые игрок вступил (v18): взнос платится один раз. */
   halls: { joined: string[] };
   /** Мировые события: действующие и последний день розыгрыша (v19). */
@@ -133,6 +136,7 @@ function blankState(seed: string, nowMs: number): GameState {
     trust: {},
     receivables: [],
     orders: { open: [], nextId: 1, generatedThroughDay: -1 },
+    contracts: { list: [], nextId: 1, lastOfferDay: -1000 },
     halls: { joined: ['tokyo_central'] },
     events: { active: [], generatedThroughDay: -1 },
     quests: { day: -1, active: [] },

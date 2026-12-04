@@ -71,6 +71,9 @@ export interface GameStore {
   fulfillOrder(orderId: string, carId: string): void;
   /** Принять заказ по лоту (получить аванс, если дилер платит вперёд). */
   acceptOrder(orderId: string): void;
+  /** Крупный контракт: принять (уплатить залог) и сдать подходящую машину. */
+  acceptContract(contractId: string): void;
+  deliverContract(contractId: string, carId: string): void;
   /** Вступить в зал (платится членский взнос). */
   joinHall(hallId: string): void;
   /** Поручение биддеру: торговать лот до лимита / снять поручение. */
@@ -198,6 +201,8 @@ export const useGame = create<GameStore>((set, get) => ({
   fulfillOrder: (orderId, carId) => dispatch({ type: 'order.fulfill', orderId, carId }),
   joinHall: (hallId) => dispatch({ type: 'hall.join', hallId }),
   acceptOrder: (orderId) => dispatch({ type: 'order.accept', orderId }),
+  acceptContract: (contractId) => dispatch({ type: 'contract.accept', contractId }),
+  deliverContract: (contractId, carId) => dispatch({ type: 'contract.deliver', contractId, carId }),
   placeOrder: (lot, limit) => dispatch({ type: 'bidder.place', lot, limit }),
   placeOrders: (items) => {
     useGame.getState().tick(time.now());

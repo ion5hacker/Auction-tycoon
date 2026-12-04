@@ -390,6 +390,7 @@
     "catchUpDays": 30
   },
   "finance": { "runwayWarnDays": 10 },
+  "contracts": { "requires": { "rank": 6 }, "everyDays": 7, "maxOffered": 2, "maxActive": 2, "offerDays": 3, "premium": 0.1, "bonusShare": 0.15, "reputationLoss": 20 },
   "crew": {
     "resaleShare": 0.93,
     "askMarkup": 1.05,

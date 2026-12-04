@@ -72,6 +72,6 @@ export function tickAll(state: GameState): SystemResult {
     run({ type: 'bid.tick' });
     run({ type: 'bidder.tick' });
   }
-  for (const type of ['ship.tick', 'repair.tick', 'fx.tick', 'event.tick', 'quest.tick', 'sale.tick', 'order.tick', 'office.tick', 'warehouse.tick', 'fleet.tick', 'branch.tick', 'loan.tick', 'staff.tick', 'tutorial.tick', 'story.tick'] as const) run({ type });
+  for (const type of ['ship.tick', 'repair.tick', 'fx.tick', 'event.tick', 'quest.tick', 'sale.tick', 'order.tick', 'contract.tick', 'office.tick', 'warehouse.tick', 'fleet.tick', 'branch.tick', 'loan.tick', 'staff.tick', 'tutorial.tick', 'story.tick'] as const) run({ type });
   return { state: s, events };
 }

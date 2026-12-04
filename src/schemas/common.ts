@@ -80,6 +80,8 @@ export const requiresSchema = z.object({
   deals: z.number().int().min(0).optional(),
   /** Сколько стран уже открыто (их собственные условия выполнены). */
   countries: z.number().int().min(1).optional(),
+  /** Репутация компании (крупные контракты, v48). */
+  reputation: z.number().int().min(0).optional(),
 });
 
 export type Effect = z.infer<typeof effectSchema>;

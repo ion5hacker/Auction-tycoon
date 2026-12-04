@@ -17,12 +17,14 @@ import { installGlobalErrorHandlers } from './ui/globalErrors';
 import { blockZoomGestures } from './ui/noZoom';
 import { installSound } from './audio';
 import { installAchievementToasts } from './ui/achievementToasts';
+import { installContractToasts } from './ui/contractToasts';
 import { applyThemeToDocument, useTheme } from './store/themeStore';
 
 installGlobalErrorHandlers(window);
 blockZoomGestures(document);
 installSound(document);
 installAchievementToasts();
+installContractToasts();
 applyThemeToDocument(useTheme.getState().theme); // до первой отрисовки: без вспышки темы по умолчанию
 
 // Словарь языка и сейв грузятся параллельно; первая отрисовка ждёт оба.

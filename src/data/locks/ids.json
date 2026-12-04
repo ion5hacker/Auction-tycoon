@@ -436,5 +436,15 @@
     "saturation",
     "storage",
     "tender"
+  ],
+  "contracts.json": [
+    "auckland_rental",
+    "bishkek_taxi",
+    "california_club",
+    "dubai_hotels",
+    "london_club",
+    "mombasa_taxi",
+    "ulaanbaatar_mining",
+    "vladivostok_suv"
   ]
 }
