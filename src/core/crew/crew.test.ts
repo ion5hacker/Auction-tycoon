@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { auctions, balance, carById, staffRoleById } from '../../data';
+import { auctions, balance, carById, contractTemplateById, staffRoleById } from '../../data';
 import { dayStartMs } from '../day';
 import { statMod } from '../effects';
 import { applyAction, tickAll } from '../game';
@@ -117,6 +117,23 @@ describe('штат работает сам', () => {
     const kept = tickAll({ ...strict, garage: [arrived('cheap', 'russia', 5_000_000)] }).state;
     expect(kept.sales.journal).toHaveLength(0);
     expect(kept.garage).toHaveLength(1);
+  });
+
+  it('крупный контракт: агент сдаёт подходящую машину клиенту, а не дилеру; логист везёт подходящее в страну клиента', () => {
+    // Окленд: хэтчбеки от 4 и не старше 5 лет — гибрид 2021 года подходит.
+    const t = contractTemplateById.get('auckland_rental')!;
+    const contract = { id: 'k1', templateId: t.id, offeredAtMs: 0, buyByMs: 0, accepted: true, deadlineMs: 1e12, delivered: 0, earned: 0 };
+    const lawyer = { id: 'l', roleId: 'lawyer', level: 1, traits: [], hiredAtMs: 0, trainingUntilMs: null, fatigue: 0, restUntilMs: null };
+    const base = world({ rank: 6, contracts: { list: [contract], nextId: 2, lastOfferDay: 100_000 } });
+    const open = { ...base, staff: { ...base.staff, hired: [lawyer] } };
+    const nz = car('nz', { status: 'arrived', shipment: { ...ship, countryId: 'new_zealand' } });
+    const r = tickAll(hire({ ...open, garage: [nz] }, 'sales_agent')).state;
+    expect(r.contracts.list[0]!.delivered).toBe(1);
+    expect(r.sales.journal[0]!.dealerId).toBe(t.dealerId);
+    expect(bestDestination(open, lotOf('x'))!.countryId).toBe('new_zealand');
+    // Партия набрана (на складе уже столько, сколько нужно) — машина едет туда, где выгоднее без контракта.
+    const full = { ...open, garage: Array.from({ length: t.count }, (_, i) => car(`g${i}`)) };
+    expect(bestDestination(full, lotOf('x'))!.countryId).toBe(bestDestination({ ...open, contracts: { ...open.contracts, list: [] } }, lotOf('x'))!.countryId);
   });
 
   it('закупщик ставит поручения по правилу: свой зал, сегодняшние лоты, предел не выше правила и кратен шагу', () => {

@@ -9,6 +9,7 @@ import { likedFactor, localValue } from '../sales/pricing';
 import { trustLevel } from '../dealers/trust';
 import type { Dealer } from '../../schemas/dealers';
 import { dealerVanished } from '../worldEvents/info';
+import { contractDestination } from '../contracts/info';
 import type { GameState } from '../state';
 
 /** Самый дешёвый маршрут, которым можно ехать сейчас: свои суда без места пропускаются. */
@@ -54,6 +55,13 @@ export function bestDestination(state: GameState, lot: Lot): Destination | null 
     const value = Math.min(localValue(lot, model, country, lot.grade) * saturationAhead(state, country.id, model.id) * balance.crew.resaleShare, dealer.budget);
     if (value <= 0) continue;
     if (!best || value - r.quote.total > best.value - best.quote.total) best = { countryId: country.id, route: r.route, quote: r.quote, value };
+  }
+  // Принятый крупный контракт берёт лот дороже рынка: штат везёт и покупает под него, пока партия не набрана.
+  const k = contractDestination(state, lot);
+  const kr = k && cheapestFreeRoute(state, lot.hallId, k.countryId);
+  if (k && kr) {
+    const value = k.value * balance.crew.resaleShare;
+    if (!best || value - kr.quote.total > best.value - best.quote.total) best = { countryId: k.countryId, route: kr.route, quote: kr.quote, value };
   }
   return best;
 }

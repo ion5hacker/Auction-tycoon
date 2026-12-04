@@ -14,6 +14,7 @@ import { hallClosed } from '../worldEvents/info';
 import type { GameAction } from '../router';
 import { bestDealer, bestDestination, worthInsuring } from './value';
 import { unchargedUpkeep, upkeepPerDay } from '../finance/upkeep';
+import { contractFor } from '../contracts/info';
 
 /** Применить действие к текущему состоянию (передаёт game.ts: системы друг друга не вызывают). */
 type Run = (action: GameAction) => void;
@@ -111,7 +112,7 @@ function shipCars(get: Get, did: (a: GameAction) => boolean): void {
 }
 
 /**
- * Агент: показывает прибывшие машины лучшему дилеру страны (бюджет × доверие × любимый класс) — сначала в своей стране,
+ * Агент: машину под принятый крупный контракт сдаёт клиенту; остальные прибывшие показывает лучшему дилеру страны (бюджет × доверие × любимый класс) — сначала в своей стране,
  * свободными делами — в странах, где своего агента нет; просит сверх предложения (`crew.askMarkup`,
  * но не ниже порога) все раунды и соглашается, если выручка не ниже затрат на машину × (1 + `minMargin`). Ниже —
  * оставляет предложение истекать (машина ждёт следующего дня). Когда хранение уже платное, порог ниже на день хранения:
@@ -127,6 +128,16 @@ function sellCars(get: Get, run: Run, e: Employee, task: SellTask): void {
     const s0 = get();
     if (workLeft(s0, e) <= 0) return;
     if (car.seized || car.repair || s0.sales.offers[car.id]) continue;
+    // Под принятый крупный контракт машину сдают клиенту (дороже рынка), а не дилеру; клиент не принял — продаём как обычно.
+    const contract = contractFor(s0, car);
+    if (contract) {
+      run({ type: 'contract.deliver', contractId: contract.id, carId: car.id });
+      if (!get().garage.some((c) => c.id === car.id)) {
+        run({ type: 'crew.did', employeeId: e.id });
+        run({ type: 'crew.done', employeeId: e.id, work: 'sell', modelId: car.lot.modelId });
+        continue;
+      }
+    }
     const dealer = bestDealer(s0, countryId, car.lot.modelId);
     if (!dealer) continue;
     run({ type: 'sale.open', carId: car.id, dealerId: dealer.id });

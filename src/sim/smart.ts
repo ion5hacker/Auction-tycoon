@@ -12,7 +12,7 @@ import { cheapestFree, shipFullContainers } from './smartRoutes';
 import { invest } from './smartInvest';
 import { collectCars, growOffice, hireCrew, repairCars } from './smartExtras';
 import { growPerks } from './smartPerks';
-import { contractDestination, manageContracts } from './smartContracts';
+import { contractDestinationFor, manageContracts } from './smartContracts';
 import { countryAccepts } from '../core/market/age';
 import { meetsRequires } from '../core/requires';
 import { bankRoom, totalDebt } from '../core/loans/info';
@@ -92,7 +92,7 @@ export function bestDestination(s: GameState, lot: Lot, st: SmartStrategy): Dest
     if (!best || value - r.quote.total > best.value - best.quote.total) best = { country, route: r.route, quote: r.quote, value };
   }
   // Крупный контракт берёт лот дороже рынка (надбавка и бонус): туда, пока партия не набрана (smartContracts.ts).
-  const k = contractDestination(s, lot, st);
+  const k = contractDestinationFor(s, lot, st);
   const kr = k && cheapestFree(s, lot.hallId, k.countryId);
   if (k && kr && (!best || k.value - kr.quote.total > best.value - best.quote.total)) best = { country: countryById.get(k.countryId)!, route: kr.route, quote: kr.quote, value: k.value };
   return best;
@@ -287,7 +287,7 @@ function rescueLoan(s0: GameState): GameState {
 
 /** День бота «руки прочь»: залы, офис и найм штата; покупки, отправку, продажу и кредиты ведёт штат (tickAll → core/crew). */
 function playHandsOffDay(s0: GameState, day: number, st: SmartStrategy): GameState {
-  let s = growPerks(hireCrew(growOffice(joinHalls(s0, st))), st);
+  let s = manageContracts(growPerks(hireCrew(growOffice(joinHalls(s0, st))), st), st); // контракты принимает игрок, сдаёт агент
   // Кредит берёт сам бот (решение владельца), гасит — казначей; без денег на отправку штат встаёт.
   if (st.borrow && s.money < st.cashTarget && s.loans.items.length === 0) s = manageLoans(s, { ...st, cashTarget: 2_000_000 }, true);
   if (st.borrow) s = rescueLoan(s);

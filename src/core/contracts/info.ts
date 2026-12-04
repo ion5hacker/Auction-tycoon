@@ -2,6 +2,7 @@ import { balance, carById, contractTemplateById, contractTemplates, countryById,
 import type { Contract, ContractTemplate } from '../../schemas/contracts';
 import { DAY_MS } from '../day';
 import type { Car } from '../logistics/types';
+import type { Lot } from '../lots/types';
 import { carAgeYears } from '../market/age';
 import { gradeAtLeast } from '../orders/match';
 import { meetsRequires } from '../requires';
@@ -75,3 +76,33 @@ export function newOffer(s: GameState, day: number): Contract | null {
   const now = s.clock.gameMs;
   return { id: `contract-${s.contracts.nextId}`, templateId: t.id, offeredAtMs: now, buyByMs: now + cfg().offerDays * DAY_MS, accepted: false, deadlineMs: 0, delivered: 0, earned: 0 };
 }
+
+/** Лот подходит под контракт по листу (класс, оценка, возраст) — без страны: её решает отправка. */
+export function lotFitsTemplate(lot: Lot, t: ContractTemplate): boolean {
+  const model = carById.get(lot.modelId);
+  return !!model && t.classes.includes(model.class) && gradeAtLeast(lot.grade, t.minGrade) && (t.maxAgeYears === undefined || carAgeYears(lot.year) <= t.maxAgeYears);
+}
+
+/**
+ * Куда везти лот ради принятого контракта и сколько он там даст: цена страны клиента по листу × (1 + надбавка) × (1 + бонус)
+ * — бонус платится от выплаченного, поэтому он часть цены машины. Только пока партия не набрана: машины на складе и в пути
+ * туда, подходящие под контракт, вычитаются. null — ни один контракт этот лот не берёт. Общая для штата и бота.
+ */
+export function contractDestination(s: GameState, lot: Lot): { countryId: string; value: number } | null {
+  let best: { countryId: string; value: number } | null = null;
+  for (const c of activeContracts(s)) {
+    const t = templateOf(c);
+    const countryId = t && countryOf(t);
+    const country = countryId ? countryById.get(countryId) : undefined;
+    const model = carById.get(lot.modelId);
+    if (!t || !country || !model || !lotFitsTemplate(lot, t)) continue;
+    const pending = s.garage.filter((car) => car.lot.id !== lot.id && lotFitsTemplate(car.lot, t) && (car.status === 'in_garage' || car.shipment?.countryId === country.id)).length;
+    if (c.delivered + pending >= t.count) continue;
+    const value = localValue(lot, model, country, lot.grade) * (1 + cfg().premium) * (1 + cfg().bonusShare);
+    if (!best || value > best.value) best = { countryId: country.id, value };
+  }
+  return best;
+}
+
+/** Первый принятый контракт, под который машина подходит сейчас (по листу), или undefined. */
+export const contractFor = (s: GameState, car: Car): Contract | undefined => activeContracts(s).find((c) => fitsContract(car, c));
