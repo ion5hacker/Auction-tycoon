@@ -92,3 +92,7 @@
 
 /* A small second line inside a button: why this choice (dealer likes the class, pays the most). */
 .btn-note { display: block; margin-top: 2px; font-family: var(--font-body, inherit); font-size: 11px; opacity: 0.85; }
+
+/* Gen's tip of the day on the Office: mini portrait and one line. */
+.tip { display: flex; gap: 8px; align-items: flex-start; }
+.tip-text { flex: 1; margin: 0; font-size: 14px; line-height: 1.3; }

@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { routeOptions } from '../core/logistics/quote';
-import { auctions, balance, banks, carriers, cars, currencies, countries, dealers, furniture, ports, makers, offices, perks, quests, branches, warehouses, tutorial, rivals, achievements, ranks, worldEvents, remarks, staffRoles, traits, characters, story, help } from './index';
+import { auctions, balance, banks, carriers, cars, currencies, countries, dealers, furniture, ports, makers, offices, perks, quests, branches, warehouses, tutorial, rivals, achievements, ranks, worldEvents, remarks, staffRoles, traits, characters, story, help, tips } from './index';
 import { dictionaries } from '../i18n';
 
-const lists = { 'makers.json': makers, 'cars.json': cars, 'auctions.json': auctions, 'countries.json': countries, 'dealers.json': dealers, 'staff.json': staffRoles, 'traits.json': traits, 'remarks.json': remarks, 'offices.json': offices, 'furniture.json': furniture, 'perks.json': perks, 'ranks.json': ranks, 'quests.json': quests, 'branches.json': branches, 'warehouses.json': warehouses, 'tutorial.json': tutorial, 'rivals.json': rivals, 'achievements.json': achievements, 'events.json': worldEvents, 'banks.json': banks, 'currencies.json': currencies, 'ports.json': ports, 'carriers.json': carriers, 'characters.json': characters, 'story.json': story, 'help.json': help };
+const lists = { 'makers.json': makers, 'cars.json': cars, 'auctions.json': auctions, 'countries.json': countries, 'dealers.json': dealers, 'staff.json': staffRoles, 'traits.json': traits, 'remarks.json': remarks, 'offices.json': offices, 'furniture.json': furniture, 'perks.json': perks, 'ranks.json': ranks, 'quests.json': quests, 'branches.json': branches, 'warehouses.json': warehouses, 'tutorial.json': tutorial, 'rivals.json': rivals, 'achievements.json': achievements, 'events.json': worldEvents, 'banks.json': banks, 'currencies.json': currencies, 'ports.json': ports, 'carriers.json': carriers, 'characters.json': characters, 'story.json': story, 'help.json': help, 'tips.json': tips };
 
 describe('целостность данных', () => {
   it.each(Object.entries(lists))('%s: id уникальны', (_f, list) => {

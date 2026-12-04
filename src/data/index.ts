@@ -24,6 +24,7 @@ import staffRaw from './staff.json';
 import charactersRaw from './characters.json';
 import storyRaw from './story.json';
 import helpRaw from './help.json';
+import tipsRaw from './tips.json';
 import traitsRaw from './traits.json';
 import { auctionsSchema } from '../schemas/auctions';
 import { balanceSchema } from '../schemas/balance';
@@ -48,6 +49,7 @@ import { remarksSchema } from '../schemas/remarks';
 import { staffSchema, traitsSchema } from '../schemas/staff';
 import { charactersSchema, storySchema } from '../schemas/story';
 import { helpSchema } from '../schemas/help';
+import { tipsSchema } from '../schemas/tips';
 
 /** Данные парсятся через zod при загрузке: битый JSON падает сразу и виден в тестах. */
 export const balance = balanceSchema.parse(balanceRaw);
@@ -77,6 +79,7 @@ export const traits = traitsSchema.parse(traitsRaw);
 export const characters = charactersSchema.parse(charactersRaw);
 export const story = storySchema.parse(storyRaw);
 export const help = helpSchema.parse(helpRaw);
+export const tips = tipsSchema.parse(tipsRaw);
 
 const byId = <T extends { id: string }>(list: readonly T[]) => new Map(list.map((x) => [x.id, x] as const));
 export const worldEventById = byId(worldEvents);

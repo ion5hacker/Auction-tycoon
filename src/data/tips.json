@@ -1,0 +1,153 @@
+[
+  {
+    "id": "kei_step",
+    "textKey": "tip.kei_step"
+  },
+  {
+    "id": "limit",
+    "textKey": "tip.limit"
+  },
+  {
+    "id": "reference",
+    "textKey": "tip.reference"
+  },
+  {
+    "id": "remarks",
+    "textKey": "tip.remarks"
+  },
+  {
+    "id": "interior",
+    "textKey": "tip.interior"
+  },
+  {
+    "id": "reserve",
+    "textKey": "tip.reserve"
+  },
+  {
+    "id": "haggle",
+    "textKey": "tip.haggle"
+  },
+  {
+    "id": "likes",
+    "textKey": "tip.likes"
+  },
+  {
+    "id": "board",
+    "textKey": "tip.board"
+  },
+  {
+    "id": "saturation",
+    "textKey": "tip.saturation"
+  },
+  {
+    "id": "storage",
+    "textKey": "tip.storage"
+  },
+  {
+    "id": "insurance",
+    "textKey": "tip.insurance"
+  },
+  {
+    "id": "prep",
+    "textKey": "tip.prep"
+  },
+  {
+    "id": "loans",
+    "textKey": "tip.loans"
+  },
+  {
+    "id": "fx",
+    "textKey": "tip.fx"
+  },
+  {
+    "id": "container",
+    "textKey": "tip.container",
+    "requires": {
+      "rank": 2
+    }
+  },
+  {
+    "id": "rivals",
+    "textKey": "tip.rivals",
+    "requires": {
+      "rank": 2
+    }
+  },
+  {
+    "id": "lawyer",
+    "textKey": "tip.lawyer",
+    "requires": {
+      "rank": 2
+    }
+  },
+  {
+    "id": "burnout",
+    "textKey": "tip.burnout",
+    "requires": {
+      "rank": 2
+    }
+  },
+  {
+    "id": "niches",
+    "textKey": "tip.niches",
+    "requires": {
+      "rank": 3
+    }
+  },
+  {
+    "id": "fraud",
+    "textKey": "tip.fraud",
+    "requires": {
+      "rank": 3
+    }
+  },
+  {
+    "id": "nitpick",
+    "textKey": "tip.nitpick",
+    "requires": {
+      "rank": 3
+    }
+  },
+  {
+    "id": "buyer",
+    "textKey": "tip.buyer",
+    "requires": {
+      "rank": 3
+    }
+  },
+  {
+    "id": "collection",
+    "textKey": "tip.collection",
+    "requires": {
+      "rank": 3
+    }
+  },
+  {
+    "id": "tender",
+    "textKey": "tip.tender",
+    "requires": {
+      "rank": 4
+    }
+  },
+  {
+    "id": "far_markets",
+    "textKey": "tip.far_markets",
+    "requires": {
+      "rank": 4
+    }
+  },
+  {
+    "id": "branch",
+    "textKey": "tip.branch",
+    "requires": {
+      "rank": 5
+    }
+  },
+  {
+    "id": "legends",
+    "textKey": "tip.legends",
+    "requires": {
+      "rank": 6
+    }
+  }
+]

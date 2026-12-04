@@ -22,6 +22,7 @@ import { LinkHint } from './LinkHint';
 import { HelpPanel } from '../help/HelpPanel';
 import { StaffPanel } from './StaffPanel';
 import { StorageHint } from './StorageHint';
+import { TipPanel } from './TipPanel';
 
 /** Office hub: the scene and the day at a glance; staff, perks, finances and the rest open as sections. */
 export function OfficeScreen() {
@@ -37,6 +38,7 @@ export function OfficeScreen() {
           <LinkHint />
           <StorageHint />
           <NewsPanel />
+          <TipPanel />
         </>
       }
       foot={<DaySummary />}
