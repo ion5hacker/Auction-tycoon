@@ -1781,5 +1781,29 @@
         "textKey": "story.postcard_last.l2"
       }
     ]
+  },
+  {
+    "id": "first_contract",
+    "trigger": {
+      "on": "contract.accepted"
+    },
+    "priority": 30,
+    "lines": [
+      {
+        "speaker": "misaki",
+        "emotion": "happy",
+        "textKey": "story.first_contract.l1"
+      },
+      {
+        "speaker": "misaki",
+        "emotion": "neutral",
+        "textKey": "story.first_contract.l2"
+      },
+      {
+        "speaker": "misaki",
+        "emotion": "stern",
+        "textKey": "story.first_contract.l3"
+      }
+    ]
   }
 ]

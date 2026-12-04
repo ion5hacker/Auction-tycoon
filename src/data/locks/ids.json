@@ -370,7 +370,8 @@
     "postcard_fleet",
     "postcard_classics",
     "postcard_tanaka",
-    "postcard_last"
+    "postcard_last",
+    "first_contract"
   ],
   "help.json": [
     "bidding",
@@ -386,7 +387,8 @@
     "rivals",
     "sheet",
     "shipping",
-    "staff"
+    "staff",
+    "contracts"
   ],
   "achievements.json": [
     "big_deal",

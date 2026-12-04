@@ -30,6 +30,7 @@ export const BATCH_VARIANTS: Variant[] = [
   smart('smart: no collection', { collect: false }),
   smart('smart: no invest', { invest: false }),
   smart('smart: no containers', { containers: false }),
+  smart('smart: no contracts', { contracts: false }),
   smart('poor ¥1M, no loans', { borrow: false }, { money: 1_000_000 }),
   smart('hands off from rank 3', { handsOff: true }),
 ];

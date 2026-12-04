@@ -104,12 +104,12 @@ describe('исполнение', () => {
     expect(r.state.contracts.list[0]!.delivered).toBe(0);
   });
 
-  it('срок вышел: контракт сорван — залог не вернётся, репутация падает (не ниже нуля)', () => {
-    const s = withContract(offer({ accepted: true, deadlineMs: DAY_MS }), { reputation: 50 });
+  it('срок вышел: контракт сорван — залог не вернётся, репутации теряется столько, сколько он дал бы (не ниже нуля)', () => {
+    const s = withContract(offer({ accepted: true, deadlineMs: DAY_MS }), { reputation: 100 });
     const r = tickAll(at(s, DAY_MS + 1));
     expect(r.state.contracts.list.some((c) => c.id === 'k1')).toBe(false);
-    expect(r.state.reputation).toBe(50 - cfg.reputationLoss);
-    expect(r.events).toContainEqual({ type: 'contract.failed', contractId: 'k1', templateId: vlad.id, reputation: cfg.reputationLoss });
+    expect(r.state.reputation).toBe(100 - vlad.reputation);
+    expect(r.events).toContainEqual({ type: 'contract.failed', contractId: 'k1', templateId: vlad.id, reputation: vlad.reputation });
     expect(tickAll(at({ ...s, reputation: 5 }, DAY_MS + 1)).state.reputation).toBe(0);
   });
 });

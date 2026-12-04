@@ -1377,5 +1377,16 @@
   "contracts.toast.failed": "Contract failed: deposit lost, reputation −{rep}",
   "contracts.toast.rejected": "The client rejected the car: the grade is lower than stated",
   "requires.reputation": "reputation {count}",
-  "rank.reputation": "Reputation: {count}"
+  "rank.reputation": "Reputation: {count}",
+  "help.contracts.title": "Big contracts",
+  "help.contracts.p1": "At rank six bigger clients than dealers turn up: taxi fleets, rentals, hotels, clubs. They want a batch: several cars of one kind in one country by a deadline. They pay market +{cPremium} with no haggling, and another +{cBonus} on what was paid for the whole batch. The deposit is paid up front: miss the deadline and it's gone, and your reputation with it.",
+  "help.contracts.p2": "The client inspects every car himself: an overstated grade won't pass, however much you plead. Reputation brings bigger clients:",
+  "help.contracts.p3": "A container suits a batch for one country, and gather the cars across several halls: one hall won't fill it in time. And don't take two contracts if your money only covers one deposit and the buying.",
+  "help.col.client": "Client",
+  "help.col.batch": "Batch",
+  "help.contracts.rep": "from reputation {count}",
+  "help.contracts.batch": "{count} × {classes}, {grade}+, {days} days",
+  "story.first_contract.l1": "I heard you took a whole batch on contract! Gen-san would grumble that nobody worked like that in his day.",
+  "story.first_contract.l2": "A tip from the port: pack them into a container. Nine cars to one country one by one means nine freight bills.",
+  "story.first_contract.l3": "And watch the deadline. The client won't wait: miss it and next time he'll call someone else."
 }

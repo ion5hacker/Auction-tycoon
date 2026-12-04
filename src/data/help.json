@@ -247,5 +247,23 @@
         "text": "help.legacy.p3"
       }
     ]
+  },
+  {
+    "id": "contracts",
+    "titleKey": "help.contracts.title",
+    "blocks": [
+      {
+        "text": "help.contracts.p1"
+      },
+      {
+        "text": "help.contracts.p2"
+      },
+      {
+        "table": "contracts"
+      },
+      {
+        "text": "help.contracts.p3"
+      }
+    ]
   }
 ]

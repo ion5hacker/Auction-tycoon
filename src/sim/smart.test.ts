@@ -55,6 +55,13 @@ describe('умный бот симуляции', { timeout: 30_000 }, () => {
     expect(runSim('sim', 200, SMART_STRATEGY, playSmartDay).owned).toContain('blue_marlin');
   });
 
+  it('на ранге 6 бот берёт крупные контракты и выполняет их, растёт репутация', () => {
+    const r = runSim('sim', 150, SMART_STRATEGY, playSmartDay);
+    expect(r.contracts.done).toBeGreaterThan(0);
+    expect(r.contracts.done).toBeGreaterThan(r.contracts.failed);
+    expect(r.contracts.reputation).toBeGreaterThan(0);
+  });
+
   it('экономия склада/судна считается как неотрицательная величина', () => {
     const s = createInitialState('inv', 0);
     expect(freightSaving(s, { ...s, warehouses: { owned: ['warehouse_toyama'], paidThroughDay: 0 } })).toBeGreaterThanOrEqual(0);

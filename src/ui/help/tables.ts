@@ -1,4 +1,4 @@
-import { achievements, auctions, balance, banks, carriers, currencies, ranks, rivals } from '../../data';
+import { achievements, auctions, balance, banks, carriers, contractTemplates, countryById, currencies, dealerById, ranks, rivals } from '../../data';
 import type { HelpTable } from '../../schemas/help';
 import { t } from '../../i18n';
 import { formatNumber, formatPercent, formatYen } from '../../i18n/format';
@@ -83,12 +83,24 @@ export function helpTable(name: HelpTable): TableData {
         head: [t('help.col.goal'), t('help.col.what')],
         rows: achievements.filter((a) => a.legacy).map((a) => [t(a.nameKey), t(a.descKey)]),
       };
+    case 'contracts':
+      return {
+        head: [t('help.col.client'), t('help.col.batch')],
+        rows: contractTemplates.map((c) => {
+          const country = countryById.get(dealerById.get(c.dealerId)?.countryId ?? '');
+          const what = t('help.contracts.batch', { count: c.count, classes: c.classes.map((cls) => t(`car.class.${cls}`)).join(' / '), grade: c.minGrade, days: c.days });
+          const rep = c.requires.reputation ? `, ${t('help.contracts.rep', { count: c.requires.reputation })}` : '';
+          return [`${t(c.nameKey)}${country ? ` (${t(country.nameKey)})` : ''}${rep}`, what];
+        }),
+      };
   }
 }
 
 /** Numbers the note texts quote ({trust}, {premium}, {commission}): taken from the data, like the tables. */
 export const helpVars = (): Record<string, string | number> => ({
   trust: balance.trust.gainPerSale,
+  cPremium: formatPercent(balance.contracts.premium),
+  cBonus: formatPercent(balance.contracts.bonusShare),
   premium: formatPercent(balance.board.premium),
   commission: formatPercent(balance.intermediaryCommissionRate),
   satStep: formatPercent(balance.market.saturation.step, 1),

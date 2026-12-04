@@ -45,6 +45,8 @@ export interface SimResult {
   storagePaid: number;
   /** Сколько контейнеров открыто за игру. */
   containers: number;
+  /** Крупные контракты: выполнено, сорвано (по исчезновению принятого контракта и росту репутации), репутация в конце. */
+  contracts: { done: number; failed: number; reputation: number };
 }
 
 /** Бот играет `days` игровых дней от стартовых денег. Детерминирован по (seed, strategy). */
@@ -55,9 +57,14 @@ export function runSim<S extends Strategy = Strategy>(seed: string, days: number
   let storagePaid = 0;
   const seen = new WeakSet<object>(); // книга учёта чистится от старых записей — считаем каждую запись один раз
   const rows: DayRow[] = [];
+  const contracts = { done: 0, failed: 0 };
   for (let day = 0; day < days; day++) {
     const before = s.garage.filter((c) => c.repair).map((c) => c.id);
+    const active = s.contracts.list.filter((c) => c.accepted).map((c) => c.id);
+    const rep = s.reputation;
     s = play(s, day, strategy);
+    const ended = active.filter((id) => !s.contracts.list.some((c) => c.id === id)).length;
+    if (ended > 0) (s.reputation > rep ? (contracts.done += ended) : (contracts.failed += ended));
     repairs += s.garage.filter((c) => c.repair && !before.includes(c.id)).length;
     for (const e of s.ledger) {
       if (seen.has(e)) continue;
@@ -79,6 +86,7 @@ export function runSim<S extends Strategy = Strategy>(seed: string, days: number
     collection: s.collection.cars.length,
     storagePaid,
     containers: s.containers.nextId - start0.containers.nextId,
+    contracts: { ...contracts, reputation: s.reputation },
     lossShare: journal.length ? journal.filter((d) => d.profit < 0).length / journal.length : 0,
   };
 }

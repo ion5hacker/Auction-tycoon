@@ -12,6 +12,7 @@ import { cheapestFree, shipFullContainers } from './smartRoutes';
 import { invest } from './smartInvest';
 import { collectCars, growOffice, hireCrew, repairCars } from './smartExtras';
 import { growPerks } from './smartPerks';
+import { contractDestination, manageContracts } from './smartContracts';
 import { countryAccepts } from '../core/market/age';
 import { meetsRequires } from '../core/requires';
 import { bankRoom, totalDebt } from '../core/loans/info';
@@ -54,6 +55,8 @@ export interface SmartStrategy extends Strategy {
   handsOff?: boolean;
   /** Тратить очки уровней на перки и ставить полезную мебель (smartPerks.ts); по умолчанию — да. */
   perks?: boolean;
+  /** Брать крупные контракты и везти под них машины (smartContracts.ts); по умолчанию — да. */
+  contracts?: boolean;
 }
 
 export const SMART_STRATEGY: SmartStrategy = { margin: 0.1, maxLotsPerDay: 6, askMarkup: 1.05, resaleShare: 0.93, expand: true, halls: true, office: true, tenders: true, invest: true, borrow: true, cashTarget: 3_000_000, inspector: true, insure: true, repair: true, collect: true, containers: true };
@@ -88,6 +91,10 @@ export function bestDestination(s: GameState, lot: Lot, st: SmartStrategy): Dest
     if (value <= 0) continue;
     if (!best || value - r.quote.total > best.value - best.quote.total) best = { country, route: r.route, quote: r.quote, value };
   }
+  // Крупный контракт берёт лот дороже рынка (надбавка и бонус): туда, пока партия не набрана (smartContracts.ts).
+  const k = contractDestination(s, lot, st);
+  const kr = k && cheapestFree(s, lot.hallId, k.countryId);
+  if (k && kr && (!best || k.value - kr.quote.total > best.value - best.quote.total)) best = { country: countryById.get(k.countryId)!, route: kr.route, quote: kr.quote, value: k.value };
   return best;
 }
 
@@ -226,7 +233,7 @@ function sellCar(s0: GameState, carId: string, countryId: string, st: SmartStrat
 export function manageSmart(s0: GameState, st: SmartStrategy): GameState {
   let s = s0;
   for (const p of s.purchases) s = apply(s, { type: 'pay.purchase', lotId: p.lot.id });
-  s = collectCars(repairCars(s, st), st);
+  s = manageContracts(collectCars(repairCars(s, st), st), st);
   if (st.containers)
     s = shipFullContainers(
       s,

@@ -259,7 +259,7 @@ export const balanceSchema = z.object({
   /**
    * Крупные контракты: открываются по `requires`; новое предложение — раз в `everyDays` дней, пока предложений меньше
    * `maxOffered`; принять — за `offerDays`; одновременно не больше `maxActive`. Машина — по рынку × (1 + `premium`);
-   * выполнил — залог назад и бонус `bonusShare` от выплаченного; сорвал — залог потерян и `reputationLoss` репутации.
+   * выполнил — залог назад, бонус `bonusShare` от выплаченного и репутация клиента; сорвал — залог и столько же репутации потеряны.
    */
   contracts: z.object({
     requires: requiresSchema,
@@ -269,7 +269,6 @@ export const balanceSchema = z.object({
     offerDays: z.number().int().min(1),
     premium: z.number().min(0),
     bonusShare: z.number().min(0),
-    reputationLoss: z.number().int().min(0),
   }),
   /** Комиссия посредника на ранге 1 (доля от ставки). */
   intermediaryCommissionRate: z.number().min(0).max(1),

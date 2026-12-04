@@ -16,9 +16,9 @@ const cfg = () => balance.contracts;
 const withList = (s: GameState, list: Contract[]): GameState => ({ ...s, contracts: { ...s.contracts, list } });
 const without = (s: GameState, id: string): GameState => withList(s, s.contracts.list.filter((c) => c.id !== id));
 
-/** Срыв срока: контракт снят, залог (уже уплачен) потерян, репутация падает. */
+/** Срыв срока: контракт снят, залог (уже уплачен) потерян, репутации — столько же, сколько дал бы контракт (не ниже нуля). */
 function fail(s: GameState, c: Contract): SystemResult {
-  const loss = Math.min(s.reputation, cfg().reputationLoss);
+  const loss = Math.min(s.reputation, templateOf(c)?.reputation ?? 0);
   return { state: { ...without(s, c.id), reputation: s.reputation - loss }, events: [{ type: 'contract.failed', contractId: c.id, templateId: c.templateId, reputation: loss }] };
 }
 

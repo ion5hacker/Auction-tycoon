@@ -7,12 +7,12 @@
     "classes": [
       "suv"
     ],
-    "count": 5,
+    "count": 7,
     "minGrade": "4",
     "maxAgeYears": 6,
-    "days": 24,
-    "deposit": 3000000,
-    "reputation": 30,
+    "days": 12,
+    "deposit": 3500000,
+    "reputation": 40,
     "requires": {
       "rank": 6
     }
@@ -25,11 +25,11 @@
     "classes": [
       "suv"
     ],
-    "count": 5,
+    "count": 7,
     "minGrade": "3.5",
-    "days": 28,
-    "deposit": 2500000,
-    "reputation": 30,
+    "days": 14,
+    "deposit": 3000000,
+    "reputation": 40,
     "requires": {
       "rank": 6
     }
@@ -42,12 +42,12 @@
     "classes": [
       "sedan"
     ],
-    "count": 6,
+    "count": 9,
     "minGrade": "3.5",
     "maxAgeYears": 8,
-    "days": 28,
-    "deposit": 2500000,
-    "reputation": 35,
+    "days": 14,
+    "deposit": 3000000,
+    "reputation": 45,
     "requires": {
       "rank": 6
     }
@@ -60,12 +60,12 @@
     "classes": [
       "hatch"
     ],
-    "count": 6,
+    "count": 9,
     "minGrade": "4",
     "maxAgeYears": 5,
-    "days": 28,
-    "deposit": 3000000,
-    "reputation": 35,
+    "days": 14,
+    "deposit": 3500000,
+    "reputation": 45,
     "requires": {
       "rank": 6
     }
@@ -78,11 +78,11 @@
     "classes": [
       "minivan"
     ],
-    "count": 6,
+    "count": 9,
     "minGrade": "3.5",
-    "days": 30,
-    "deposit": 3000000,
-    "reputation": 40,
+    "days": 15,
+    "deposit": 3500000,
+    "reputation": 50,
     "requires": {
       "rank": 6,
       "reputation": 60
@@ -96,15 +96,15 @@
     "classes": [
       "suv"
     ],
-    "count": 4,
+    "count": 6,
     "minGrade": "4.5",
     "maxAgeYears": 4,
-    "days": 30,
-    "deposit": 5000000,
-    "reputation": 50,
+    "days": 15,
+    "deposit": 6000000,
+    "reputation": 60,
     "requires": {
       "rank": 6,
-      "reputation": 100
+      "reputation": 120
     }
   },
   {
@@ -115,14 +115,14 @@
     "classes": [
       "sport"
     ],
-    "count": 3,
+    "count": 4,
     "minGrade": "3.5",
-    "days": 35,
-    "deposit": 6000000,
-    "reputation": 60,
+    "days": 18,
+    "deposit": 8000000,
+    "reputation": 75,
     "requires": {
       "rank": 6,
-      "reputation": 150
+      "reputation": 200
     }
   },
   {
@@ -136,12 +136,12 @@
     ],
     "count": 3,
     "minGrade": "3.5",
-    "days": 35,
+    "days": 21,
     "deposit": 5000000,
-    "reputation": 60,
+    "reputation": 75,
     "requires": {
       "rank": 6,
-      "reputation": 150
+      "reputation": 200
     }
   }
 ]
