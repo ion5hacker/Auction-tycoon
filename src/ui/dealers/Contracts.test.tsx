@@ -52,6 +52,13 @@ describe('крупные контракты на вкладке «Заказы»
     expect($(root, 'contract-nocar-k1')).not.toBeNull();
   });
 
+  it('непринятое предложение видно на счётчике вкладки «Заказы»; принятое — нет', () => {
+    const offered = mount({ contracts: { list: [contract()], nextId: 2, lastOfferDay: 0 } });
+    expect($(offered, 'orders-badge')!.textContent).toBe('1');
+    const taken = mount({ contracts: { list: [contract({ accepted: true, deadlineMs: T0 + DAY })], nextId: 2, lastOfferDay: 0 } });
+    expect($(taken, 'orders-badge')).toBeNull();
+  });
+
   it('без денег на залог кнопка закрыта и говорит почему', () => {
     const root = mount({ money: vlad.deposit - 1, contracts: { list: [contract()], nextId: 2, lastOfferDay: 0 } });
     const btn = $(root, 'contract-accept-k1') as HTMLButtonElement;

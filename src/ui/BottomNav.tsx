@@ -11,7 +11,8 @@ export function BottomNav() {
   // Tapping the current tab again leaves its open section for the menu.
   const go = (id: Tab) => (id === tab ? closeSection(id) : setTab(id));
   const hint = useGame((s) => currentTutorialStep(s.game)?.tab ?? null);
-  const orders = useGame((s) => s.game.orders.open.length);
+  // Dealer orders plus big-contract offers waiting for an answer (they expire in a few days).
+  const orders = useGame((s) => s.game.orders.open.length + s.game.contracts.list.filter((c) => !c.accepted).length);
   const live = useGame((s) => s.game.bidding.sessions.length);
   return (
     <nav class="bottom-nav">
