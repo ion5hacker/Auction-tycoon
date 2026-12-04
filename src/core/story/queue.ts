@@ -56,7 +56,7 @@ export function enqueue(state: GameState, ids: readonly string[]): GameState {
   const ordered = head === undefined ? sorted : [head, ...sorted];
   const keep = ordered.slice(0, balance.story.maxQueue);
   const dropped = ordered.slice(balance.story.maxQueue);
-  return { ...state, story: { seen: dropped.length ? [...seen, ...dropped] : seen, queue: keep } };
+  return { ...state, story: { ...state.story, seen: dropped.length ? [...seen, ...dropped] : seen, queue: keep } };
 }
 
 /** Сцены по подсказке из интерфейса (`cue:<имя>`). */
@@ -69,7 +69,7 @@ export function replay(state: GameState, sceneId: string): GameState {
   const queue = [sceneId, ...state.story.queue.filter((id) => id !== sceneId)];
   const keep = queue.slice(0, balance.story.maxQueue);
   const seen = [...state.story.seen.filter((id) => id !== sceneId), ...queue.slice(balance.story.maxQueue)];
-  return { ...state, story: { seen, queue: keep } };
+  return { ...state, story: { ...state.story, seen, queue: keep } };
 }
 
 /** Убирает из очереди сцены, к которым игрок уже не относится (шаг обучения пройден или обучение пропущено). */
@@ -79,7 +79,7 @@ function dropStale(state: GameState, currentOn: string | null): GameState {
     return on.startsWith(TUTORIAL) && on !== currentOn;
   });
   if (stale.length === 0) return state;
-  return { ...state, story: { seen: [...state.story.seen, ...stale], queue: state.story.queue.filter((id) => !stale.includes(id)) } };
+  return { ...state, story: { ...state.story, seen: [...state.story.seen, ...stale], queue: state.story.queue.filter((id) => !stale.includes(id)) } };
 }
 
 export function storyTick(state: GameState): GameState {

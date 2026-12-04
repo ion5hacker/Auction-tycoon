@@ -51,7 +51,7 @@ describe('насыщение рынка', () => {
   });
 
   it('сцена Гэна — когда цена какой-то модели просела на 10% и больше', () => {
-    const base = { ...s0, story: { seen: ['prologue', 'tutorial_first_bid'], queue: [] } };
+    const base = { ...s0, story: { seen: ['prologue', 'tutorial_first_bid'], queue: [], postcardDay: null } };
     const few = sell(base, 2);
     expect(worstSaturation(few)).toBeGreaterThan(0.9);
     expect(storyTick(few).story.queue).not.toContain('market_saturated');

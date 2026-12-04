@@ -28,7 +28,13 @@ export const STORY_EVENTS = [
 export const STORY_EVENT_WHEN = ['profitPositive', 'profitNegative', 'foreignCurrency'] as const;
 /** Проверки состояния для триггера `state` (смотрятся на каждом тике). */
 export const STORY_STATE_WHEN = ['accreditationSuspended', 'marketSaturated', 'rivalsHunting'] as const;
-export const STORY_WHEN = [...STORY_EVENT_WHEN, ...STORY_STATE_WHEN] as const;
+/**
+ * Намёки открыток (триггер `postcard`): открытка о механике, которой игрок не пользуется, приходит первой, пока это так.
+ * Без `when` — просто открытка (рыбалка, Кумагаи), в порядке данных.
+ */
+export const STORY_POSTCARD_WHEN = ['noBranches', 'noWarehouses', 'noFleet', 'collectionIncomplete', 'classicsUntouched'] as const;
+export type PostcardWhen = (typeof STORY_POSTCARD_WHEN)[number];
+export const STORY_WHEN = [...STORY_EVENT_WHEN, ...STORY_STATE_WHEN, ...STORY_POSTCARD_WHEN] as const;
 /** Подсказки из интерфейса: то, что видит игрок, но не меняет состояние (например, замечания без переводчика). */
 export const STORY_CUES = ['remarks_untranslated'] as const;
 export type StoryCue = (typeof STORY_CUES)[number];
@@ -44,6 +50,7 @@ export const storyTriggerSchema = z
     on: z.union([
       z.literal('start'),
       z.literal('state'),
+      z.literal('postcard'),
       z.string().regex(/^tutorial:[a-z][a-z0-9_]*$/),
       z.templateLiteral(['cue:', z.enum(STORY_CUES)]),
       z.enum(STORY_EVENTS),
@@ -56,8 +63,10 @@ export const storyTriggerSchema = z
     (t) =>
       t.on === 'state'
         ? (STORY_STATE_WHEN as readonly (string | undefined)[]).includes(t.when)
-        : t.when === undefined || (STORY_EVENT_WHEN as readonly string[]).includes(t.when),
-    { message: 'триггер state требует проверку состояния в when; остальные — только проверку события' },
+        : t.on === 'postcard'
+          ? t.when === undefined || (STORY_POSTCARD_WHEN as readonly string[]).includes(t.when)
+          : t.when === undefined || (STORY_EVENT_WHEN as readonly string[]).includes(t.when),
+    { message: 'триггер state требует проверку состояния в when; postcard — только намёк открытки; остальные — только проверку события' },
   );
 
 export const storyLineSchema = z.object({ speaker: idSchema, emotion: emotionSchema, textKey: i18nKeySchema });
@@ -85,6 +94,9 @@ export const sceneSchema = z
 export const storySchema = z.array(sceneSchema).min(1);
 export type StoryScene = z.infer<typeof sceneSchema>;
 
-/** Сюжет в сейве: сыгранные сцены и очередь на показ (v30). */
-export const storyStateSchema = z.object({ seen: z.array(z.string()), queue: z.array(z.string()) });
+/**
+ * Сюжет в сейве: сыгранные сцены и очередь на показ (v30); день последней открытки Гэна (v47) — null, пока финал
+ * не сыгран (после него отсчёт начинается с ближайшего тика).
+ */
+export const storyStateSchema = z.object({ seen: z.array(z.string()), queue: z.array(z.string()), postcardDay: z.number().int().nullable() });
 export type StoryState = z.infer<typeof storyStateSchema>;

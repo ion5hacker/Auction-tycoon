@@ -1586,5 +1586,200 @@
         "textKey": "story.dealer_otieno_first.l1"
       }
     ]
+  },
+  {
+    "id": "postcard_fishing",
+    "trigger": {
+      "on": "postcard"
+    },
+    "priority": 5,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "happy",
+        "textKey": "story.postcard_fishing.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.postcard_fishing.l2"
+      }
+    ]
+  },
+  {
+    "id": "postcard_branches",
+    "trigger": {
+      "on": "postcard",
+      "when": "noBranches"
+    },
+    "priority": 5,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.postcard_branches.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.postcard_branches.l2"
+      }
+    ]
+  },
+  {
+    "id": "postcard_kumagai",
+    "trigger": {
+      "on": "postcard"
+    },
+    "priority": 5,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.postcard_kumagai.l1"
+      },
+      {
+        "speaker": "kumagai",
+        "emotion": "happy",
+        "textKey": "story.postcard_kumagai.l2"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "happy",
+        "textKey": "story.postcard_kumagai.l3"
+      }
+    ]
+  },
+  {
+    "id": "postcard_collection",
+    "trigger": {
+      "on": "postcard",
+      "when": "collectionIncomplete"
+    },
+    "priority": 5,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.postcard_collection.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "sad",
+        "textKey": "story.postcard_collection.l2"
+      }
+    ]
+  },
+  {
+    "id": "postcard_warehouses",
+    "trigger": {
+      "on": "postcard",
+      "when": "noWarehouses"
+    },
+    "priority": 5,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.postcard_warehouses.l1"
+      }
+    ]
+  },
+  {
+    "id": "postcard_snow",
+    "trigger": {
+      "on": "postcard"
+    },
+    "priority": 5,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "happy",
+        "textKey": "story.postcard_snow.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.postcard_snow.l2"
+      }
+    ]
+  },
+  {
+    "id": "postcard_fleet",
+    "trigger": {
+      "on": "postcard",
+      "when": "noFleet"
+    },
+    "priority": 5,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.postcard_fleet.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "happy",
+        "textKey": "story.postcard_fleet.l2"
+      }
+    ]
+  },
+  {
+    "id": "postcard_classics",
+    "trigger": {
+      "on": "postcard",
+      "when": "classicsUntouched"
+    },
+    "priority": 5,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "stern",
+        "textKey": "story.postcard_classics.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.postcard_classics.l2"
+      }
+    ]
+  },
+  {
+    "id": "postcard_tanaka",
+    "trigger": {
+      "on": "postcard"
+    },
+    "priority": 5,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.postcard_tanaka.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "happy",
+        "textKey": "story.postcard_tanaka.l2"
+      }
+    ]
+  },
+  {
+    "id": "postcard_last",
+    "trigger": {
+      "on": "postcard"
+    },
+    "priority": 5,
+    "lines": [
+      {
+        "speaker": "gen",
+        "emotion": "neutral",
+        "textKey": "story.postcard_last.l1"
+      },
+      {
+        "speaker": "gen",
+        "emotion": "happy",
+        "textKey": "story.postcard_last.l2"
+      }
+    ]
   }
 ]

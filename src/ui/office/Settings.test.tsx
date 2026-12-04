@@ -11,7 +11,7 @@ import { createInitialState } from '../../core/state';
 const $ = (root: Element, tid: string) => root.querySelector(`[data-testid="${tid}"]`) as HTMLElement | null;
 function mount(tab: 'office' | 'auction' = 'office') {
   time.now = () => 0;
-  const game = { ...createInitialState('settings-ui', 0), story: { seen: ['prologue', 'tutorial_first_bid'], queue: [] } };
+  const game = { ...createInitialState('settings-ui', 0), story: { seen: ['prologue', 'tutorial_first_bid'], queue: [], postcardDay: null } };
   useGame.setState({ game, tab, saveEnabled: false, report: null });
   const root = document.createElement('div');
   document.body.replaceChildren(root);

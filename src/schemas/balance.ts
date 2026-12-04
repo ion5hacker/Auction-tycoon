@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { effectSchema, requiresSchema } from './common';
+import { effectSchema, idSchema, requiresSchema } from './common';
 import { lotsBalanceSchema, marketBalanceSchema, ordersBalanceSchema, range } from './balanceTrade';
 
 export const balanceSchema = z.object({
@@ -198,7 +198,10 @@ export const balanceSchema = z.object({
   collection: z.object({ perModel: z.array(effectSchema).min(1), maxModels: z.number().int().min(1) }),
   /** Ежедневные задания: с какого момента и сколько в день. */
   /** Сюжет: сколько сцен может ждать показа (офлайн-догон не высыпает весь сюжет; лишние, менее важные, пропускаются). */
-  story: z.object({ maxQueue: z.number().int().min(1) }),
+  /**
+   * `postcards` — открытки Гэна после сцены `afterScene` (финал): по одной раз в `everyDays` игровых дней, пока не кончатся.
+   */
+  story: z.object({ maxQueue: z.number().int().min(1), postcards: z.object({ afterScene: idSchema, everyDays: z.number().int().min(1) }) }),
   /**
    * Мошенничество с лотами: шанс, что у лота подвох, виды с весом и потерей цены (когда дилер вскрыл);
    * `inspectorChance` — с какой вероятностью инспектор замечает подвох до торгов (× эффект `fraudDetection`).

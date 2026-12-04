@@ -16,7 +16,7 @@ const T0 = 5_000_000;
 function mountWith(queue: string[]) {
   time.now = () => T0;
   const s = createInitialState('cut-ui', T0);
-  useGame.setState({ game: { ...s, office: { ...s.office, level: 2 }, story: { seen: ['prologue'], queue } }, tab: 'office', saveEnabled: false, report: null });
+  useGame.setState({ game: { ...s, office: { ...s.office, level: 2 }, story: { seen: ['prologue'], queue, postcardDay: null } }, tab: 'office', saveEnabled: false, report: null });
   const root = document.createElement('div');
   document.body.replaceChildren(root);
   render(<App />, root);
@@ -36,7 +36,7 @@ describe('катсцены: данные', () => {
     }
   });
   it('найм: сначала катсцена, потом сцена-диалог; переезд — катсцена офиса', () => {
-    const s0 = { ...createInitialState('cut', 0), rank: 3, money: 10_000_000, tutorial: { skipped: true, reached: 99 }, story: { seen: ['prologue'], queue: [] } };
+    const s0 = { ...createInitialState('cut', 0), rank: 3, money: 10_000_000, tutorial: { skipped: true, reached: 99 }, story: { seen: ['prologue'], queue: [], postcardDay: null } };
     const hired = applyAction({ ...s0, office: { ...s0.office, level: 2 } }, { type: 'staff.hire', roleId: 'logistician' }).state;
     expect(hired.story.queue.slice(0, 2)).toEqual(['cut_hire_logistician', 'hire_logistician']);
     const moved = applyAction(s0, { type: 'office.upgrade' }).state;

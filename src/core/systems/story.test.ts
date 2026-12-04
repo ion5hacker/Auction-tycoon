@@ -11,13 +11,13 @@ const soldOnce = (s: GameState): GameState => ({ ...s, sales: { ...s.sales, stat
 
 describe('система story', () => {
   it('новая игра: сначала пролог, за ним сцена первого шага обучения', () => {
-    expect(tick(fresh()).story).toEqual({ seen: [], queue: ['prologue', 'tutorial_first_bid'] });
+    expect(tick(fresh()).story).toEqual({ seen: [], queue: ['prologue', 'tutorial_first_bid'], postcardDay: null });
   });
 
   it('сцена играет один раз: закрытая уходит в сыгранные и больше не встаёт в очередь', () => {
     let s = tick(fresh());
     s = close(close(s, 'prologue'), 'tutorial_first_bid');
-    expect(s.story).toEqual({ seen: ['prologue', 'tutorial_first_bid'], queue: [] });
+    expect(s.story).toEqual({ seen: ['prologue', 'tutorial_first_bid'], queue: [], postcardDay: null });
     expect(tick(s)).toBe(s);
   });
 
@@ -57,7 +57,7 @@ describe('система story', () => {
   });
 
   it('продажа: в плюс / в минус, первая сделка с дилером, не в рублях — каждая сцена один раз', () => {
-    const base = { ...fresh(), story: { seen: ['prologue', 'tutorial_first_bid'], queue: [] } };
+    const base = { ...fresh(), story: { seen: ['prologue', 'tutorial_first_bid'], queue: [], postcardDay: null } };
     const sold = (dealerId: string, profit: number) => storySystem(base, { type: 'story.events', events: [{ type: 'car.sold', carId: 'c', dealerId, price: 1, profit }] }).state.story.queue;
     expect(sold('dealer_vadim', 5)).toEqual(['first_profit', 'dealer_vadim_first']);
     expect(sold('dealer_vadim', -5)).toEqual(['first_loss', 'dealer_vadim_first']);
@@ -67,27 +67,27 @@ describe('система story', () => {
   });
 
   it('match: повышение до ранга 3 — карточка и юрист, до ранга 2 — своя сцена', () => {
-    const base = { ...fresh(), story: { seen: ['prologue', 'tutorial_first_bid'], queue: [] } };
+    const base = { ...fresh(), story: { seen: ['prologue', 'tutorial_first_bid'], queue: [], postcardDay: null } };
     const up = (rank: number) => storySystem(base, { type: 'story.events', events: [{ type: 'rank.up', rank }] }).state.story.queue;
     expect(up(2)).toEqual(['rank_2']);
     expect(up(3)).toEqual(['rank_3', 'lawyer']);
   });
 
   it('соперник Танака: только когда лот ушёл именно ему', () => {
-    const base = { ...fresh(), story: { seen: ['prologue', 'tutorial_first_bid'], queue: [] } };
+    const base = { ...fresh(), story: { seen: ['prologue', 'tutorial_first_bid'], queue: [], postcardDay: null } };
     const closed = (leader: string) => storySystem(base, { type: 'story.events', events: [{ type: 'lot.closed', lotId: 'l', status: 'lost', leader, price: 1 }] }).state;
     expect(closed('rival:mori_motors')).toBe(base);
     expect(closed('rival:tanaka_trade').story.queue).toEqual(['tanaka_first']);
   });
 
   it('первая в очереди (уже на экране) не сдвигается более важной сценой', () => {
-    const base = { ...fresh(), story: { seen: ['prologue', 'tutorial_first_bid'], queue: ['first_branch'] } };
+    const base = { ...fresh(), story: { seen: ['prologue', 'tutorial_first_bid'], queue: ['first_branch'], postcardDay: null } };
     const s = storySystem(base, { type: 'story.events', events: [{ type: 'rank.up', rank: 6 }] }).state;
     expect(s.story.queue).toEqual(['first_branch', 'rank_6']);
   });
 
   it('подсказка из интерфейса и проверка состояния', () => {
-    const base = { ...fresh(), story: { seen: ['prologue', 'tutorial_first_bid'], queue: [] } };
+    const base = { ...fresh(), story: { seen: ['prologue', 'tutorial_first_bid'], queue: [], postcardDay: null } };
     expect(storySystem(base, { type: 'story.cue', cue: 'remarks_untranslated' }).state.story.queue).toEqual(['oda_remarks']);
     const overdue: GameState = { ...base, loans: { items: [{ id: 'loan-1', bankId: 'small_bank', principal: 1, takenAtMs: 0, dueDay: 0 }], taken: 1, paidThroughDay: -1 } };
     const s = { ...overdue, clock: { ...overdue.clock, gameMs: 1e9 } };
@@ -99,6 +99,6 @@ describe('система story', () => {
     s = storySystem(s, { type: 'story.replay', sceneId: 'prologue' }).state;
     expect(s.story.queue).toEqual(['prologue']);
     expect(tick(s)).toBe(s);
-    expect(close(s, 'prologue').story).toEqual({ seen: ['tutorial_first_bid', 'prologue'], queue: [] });
+    expect(close(s, 'prologue').story).toEqual({ seen: ['tutorial_first_bid', 'prologue'], queue: [], postcardDay: null });
   });
 });

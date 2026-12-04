@@ -7,7 +7,7 @@ import { storySystem } from './story';
 /** Мир ранга 3 без сыгранного обучения: сцены видно в очереди или в сыгранных. */
 const world = (over: Partial<GameState> = {}): GameState => {
   const s = createInitialState('arcs', 0);
-  return { ...s, rank: 3, money: 20_000_000, office: { ...s.office, level: 3 }, tutorial: { skipped: true, reached: 99 }, story: { seen: [], queue: [] }, ...over };
+  return { ...s, rank: 3, money: 20_000_000, office: { ...s.office, level: 3 }, tutorial: { skipped: true, reached: 99 }, story: { seen: [], queue: [], postcardDay: null }, ...over };
 };
 const queued = (s: GameState, id: string) => s.story.queue.includes(id) || s.story.seen.includes(id);
 
@@ -52,7 +52,7 @@ describe('сюжет второй волны', () => {
   });
 
   it('тик без событий сцен не добавляет', () => {
-    const s = world({ story: { seen: ['prologue'], queue: [] } });
+    const s = world({ story: { seen: ['prologue'], queue: [], postcardDay: null } });
     expect(tickAll(s).state.story.queue).toEqual([]);
   });
 });

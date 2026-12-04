@@ -353,7 +353,7 @@
     },
     "chancePerDay": 0.25
   },
-  "story": { "maxQueue": 3 },
+  "story": { "maxQueue": 3, "postcards": { "afterScene": "finale", "everyDays": 21 } },
   "fraud": {
     "chance": 0.06,
     "types": {

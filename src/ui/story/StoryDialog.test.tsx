@@ -45,7 +45,7 @@ describe('сюжетный диалог', () => {
     await vi.waitFor(() => expect($(root, 'story')!.dataset.scene).toBe('tutorial_first_bid'));
     $(root, 'story-skip')!.click();
     await vi.waitFor(() => expect($(root, 'story')).toBeNull());
-    expect(useGame.getState().game.story).toEqual({ seen: ['prologue', 'tutorial_first_bid'], queue: [] });
+    expect(useGame.getState().game.story).toEqual({ seen: ['prologue', 'tutorial_first_bid'], queue: [], postcardDay: null });
   });
 
   it('во время своих торгов диалог ждёт и не перекрывает лот', () => {
@@ -76,7 +76,7 @@ describe('сюжетный диалог', () => {
 
   it('Настройки: «Выкл» прячет сцены (очередь ждёт), «Показать пролог снова» ставит пролог первым', async () => {
     localStorage.clear();
-    const seen = { ...createInitialState('story-ui', 0), story: { seen: ['prologue', 'tutorial_first_bid'], queue: [] } };
+    const seen = { ...createInitialState('story-ui', 0), story: { seen: ['prologue', 'tutorial_first_bid'], queue: [], postcardDay: null } };
     const root = mount(seen);
     const panel = document.createElement('div');
     document.body.append(panel);
@@ -94,7 +94,7 @@ describe('сюжетный диалог', () => {
   });
 
   it('замечания без переводчика — сцена инспектора Оды (один раз)', async () => {
-    const seen = { ...createInitialState('story-ui', 0), story: { seen: ['prologue', 'tutorial_first_bid'], queue: [] } };
+    const seen = { ...createInitialState('story-ui', 0), story: { seen: ['prologue', 'tutorial_first_bid'], queue: [], postcardDay: null } };
     const root = mount(seen);
     const panel = document.createElement('div');
     document.body.append(panel);

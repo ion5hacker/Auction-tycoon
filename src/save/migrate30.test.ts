@@ -13,7 +13,7 @@ describe('миграция v29 → v30', () => {
   it('начатая игра: пролог отмечен сыгранным, очередь пуста; сейв проходит схему', () => {
     const m = migrate(v29({ clock: { gameMs: 5_000_000, lastRealMs: 0 } }));
     expect(m.version).toBe(STATE_VERSION);
-    expect(m.story).toEqual({ seen: ['prologue'], queue: [] });
+    expect(m.story).toEqual({ seen: ['prologue'], queue: [], postcardDay: null });
     expect(gameStateSchema.safeParse(m).success).toBe(true);
   });
   it('отказ от обучения: сцены обучения тоже сыграны', () => {
@@ -21,6 +21,6 @@ describe('миграция v29 → v30', () => {
     expect((m.story as { seen: string[] }).seen).toEqual(['prologue', 'tutorial_first_bid', 'tutorial_win_lot', 'tutorial_pay_lot', 'tutorial_ship_car', 'tutorial_wait_ship', 'tutorial_sell_car']);
   });
   it('игра на нулевой минуте (ещё не начата) получит пролог', () => {
-    expect(migrate(v29()).story).toEqual({ seen: [], queue: [] });
+    expect(migrate(v29()).story).toEqual({ seen: [], queue: [], postcardDay: null });
   });
 });

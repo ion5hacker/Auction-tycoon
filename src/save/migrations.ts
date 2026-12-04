@@ -11,6 +11,8 @@ export type Migration = (data: Record<string, unknown>) => Record<string, unknow
 export type MigrationMap = Record<number, Migration>;
 
 export const migrations: MigrationMap = {
+  // v46 -> v47: открытки Гэна после финала — день последней ещё не отмечен (отсчёт начнётся со следующего тика после финала).
+  46: (d) => ({ ...d, story: { ...((d.story as Rec | undefined) ?? { seen: [], queue: [] }), postcardDay: null } }),
   // v1 -> v2: живые торги и покупки.
   1: (d) => ({ ...d, bidding: { session: null, results: {} }, purchases: [] }),
   // v2 -> v3: у идущей сессии появляется автоставка (по умолчанию выключена).

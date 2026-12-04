@@ -360,7 +360,17 @@
     "tutorial_sell_car",
     "tutorial_ship_car",
     "tutorial_wait_ship",
-    "tutorial_win_lot"
+    "tutorial_win_lot",
+    "postcard_fishing",
+    "postcard_branches",
+    "postcard_kumagai",
+    "postcard_collection",
+    "postcard_warehouses",
+    "postcard_snow",
+    "postcard_fleet",
+    "postcard_classics",
+    "postcard_tanaka",
+    "postcard_last"
   ],
   "help.json": [
     "bidding",
