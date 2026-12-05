@@ -5,6 +5,7 @@ import { SUPABASE_KEY, SUPABASE_URL } from './config';
 import { MemoryBackend } from '../save/indexeddb';
 import { CloudSync } from './sync';
 import { SupabaseBackend } from './supabaseBackend';
+import { CLOUD_SAVE_MAX_BYTES } from './limits';
 
 /** Живая проверка против настоящего проекта. По умолчанию пропускается: `CLOUD_LIVE=1 npx vitest run src/cloud/cloud.live.test.ts`. */
 const live = process.env.CLOUD_LIVE ? describe : describe.skip;
@@ -23,26 +24,45 @@ live('Supabase вживую', () => {
 
     const ba = new SupabaseBackend(a);
     const bb = new SupabaseBackend(b);
-    const rec = { slot: 'live-test', version: 21, data: { money: 123, nested: { ok: true } }, updatedAt: 1_700_000_000_123 };
+    // Слот — 'main': база принимает только слоты игры (миграция …_saves_hardening.sql). Игроки свежие — чужого не тронем.
+    const rec = { slot: 'main', version: 21, data: { money: 123, nested: { ok: true } }, updatedAt: 1_700_000_000_123 };
     try {
       await ba.save(rec);
-      expect(await ba.load('live-test')).toEqual(rec);
+      expect(await ba.load('main')).toEqual(rec);
       await ba.save({ ...rec, version: 22, updatedAt: rec.updatedAt + 5 });
-      expect((await ba.load('live-test'))!.version).toBe(22);
-      expect(await bb.load('live-test')).toBeNull(); // RLS: чужое не видно
+      expect((await ba.load('main'))!.version).toBe(22);
+      expect(await bb.load('main')).toBeNull(); // RLS: чужое не видно
       // Чужую строку нельзя ни перезаписать, ни удалить.
       await bb.save({ ...rec, data: { money: 999 } }); // это строка игрока B, не A
-      expect((await ba.load('live-test'))!.data).toEqual(rec.data);
-      await bb.remove('live-test');
-      expect(await ba.load('live-test')).not.toBeNull();
+      expect((await ba.load('main'))!.data).toEqual(rec.data);
+      await bb.remove('main');
+      expect(await ba.load('main')).not.toBeNull();
     } finally {
-      await ba.remove('live-test');
-      await bb.remove('live-test');
+      await ba.remove('main');
+      await bb.remove('main');
     }
-    expect(await ba.load('live-test')).toBeNull();
+    expect(await ba.load('main')).toBeNull();
     // Без входа таблица недоступна совсем.
     const anon = await fresh().from('saves').select('slot');
     expect(anon.error).not.toBeNull();
+  }, 60_000);
+
+  it('база сама отклоняет чужой слот и слишком большой сейв (мимо проверок клиента)', async () => {
+    const c = fresh();
+    const r = await ensureAnonymous(c);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const row = (slot: string, data: unknown) => ({ user_id: r.userId, slot, version: 1, data, updated_at_ms: 1 });
+    try {
+      const badSlot = await c.from('saves').upsert(row('junk', { a: 1 }), { onConflict: 'user_id,slot' });
+      expect(badSlot.error?.message).toContain('saves_slot_allowed');
+      const huge = await c.from('saves').upsert(row('main', { blob: 'x'.repeat(CLOUD_SAVE_MAX_BYTES) }), { onConflict: 'user_id,slot' });
+      expect(huge.error).not.toBeNull(); // ограничение базы (или раньше — предел тела запроса шлюза)
+      const notObject = await c.from('saves').upsert(row('main', [1, 2]), { onConflict: 'user_id,slot' });
+      expect(notObject.error?.message).toContain('saves_data_size');
+    } finally {
+      await c.from('saves').delete().eq('user_id', r.userId);
+    }
   }, 60_000);
 
   it('синк двух устройств одного игрока через настоящее облако: отправка, получение, конфликт', async () => {
@@ -50,7 +70,7 @@ live('Supabase вживую', () => {
     const r = await ensureAnonymous(c);
     expect(r.ok).toBe(true);
     const cloudBackend = new SupabaseBackend(c);
-    const slot = 'live-sync';
+    const slot = 'main';
     const devA = new MemoryBackend();
     const devB = new MemoryBackend();
     const a = new CloudSync(devA, cloudBackend, slot);

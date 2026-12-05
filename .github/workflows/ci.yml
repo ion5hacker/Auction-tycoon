@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Токен GITHUB_TOKEN по умолчанию — только чтение кода; права на запись выдаются лишь задаче deploy.
+permissions:
+  contents: read
+
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
@@ -15,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # токен не остаётся в .git/config, его не прочтут скрипты зависимостей
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -26,10 +32,15 @@ jobs:
   build:
     needs: test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read # configure-pages читает настройки Pages
     env:
       VITE_BASE: /${{ github.event.repository.name }}/ # base path = repository name (сборка и vite preview в смоуке)
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22

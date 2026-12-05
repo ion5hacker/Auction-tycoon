@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { SaveBackend, SaveRecord } from '../save/types';
 import { currentUserId } from './auth';
+import { CLOUD_SAVE_MAX_BYTES, CLOUD_SLOTS, cloudSaveBytes } from './limits';
 
 interface Row {
   slot: string;
@@ -31,6 +32,9 @@ export class SupabaseBackend implements SaveBackend {
   }
 
   async save(record: SaveRecord): Promise<void> {
+    if (!CLOUD_SLOTS.includes(record.slot)) throw new Error(`cloud save: slot ${record.slot} is not allowed`);
+    const bytes = cloudSaveBytes(record.data);
+    if (bytes > CLOUD_SAVE_MAX_BYTES) throw new Error(`cloud save: too large (${bytes} > ${CLOUD_SAVE_MAX_BYTES} bytes)`);
     const uid = await this.uid();
     if (!uid) throw new Error('cloud save: no session');
     const row = { user_id: uid, slot: record.slot, version: record.version, data: record.data, updated_at_ms: record.updatedAt };

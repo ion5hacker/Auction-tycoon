@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { DEFAULT_SUPABASE_URL } from './cloud/project';
 import { buildCsp, cspMetaTag } from './csp';
 
@@ -20,5 +22,9 @@ describe('политика безопасности страницы', () => {
   it('не https — ошибка сборки; meta-тег экранирует кавычки', () => {
     expect(() => buildCsp('http://x.supabase.co')).toThrow();
     expect(cspMetaTag(DEFAULT_SUPABASE_URL)).toMatch(/^<meta http-equiv="Content-Security-Policy" content="default-src 'self'; [^"]+" \/>$/);
+  });
+  it('адрес страницы (и что после входа по ссылке из письма бывает в нём) не уходит другим сайтам в Referer', () => {
+    const html = readFileSync(join(__dirname, '../index.html'), 'utf8');
+    expect(html).toContain('<meta name="referrer" content="no-referrer" />');
   });
 });
